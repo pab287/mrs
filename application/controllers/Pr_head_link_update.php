@@ -1,0 +1,195 @@
+<?php
+defined('BASEPATH') OR exit('No direct script access allowed');
+
+class Pr_head_link_update extends CI_Controller
+{
+    public function __construct()
+    {
+        parent::__construct();
+        $this->load->model('Mrs_m','test');
+        $this->load->model('Mrs_detail_m', 'mrsdetails');
+        $this->load->model('Pr_head_m', 'prheadtbl');
+        $this->load->model('Pr_body_m', 'prbodytbl');
+        $this->load->model('CanvasedSuppliers_m', 'canvas_model');
+        $this->load->model('Suppliers_m', 'tblSuppliers');
+        $this->load->model('Users_m', 'tblusers');
+        $this->load->model('Project_m', 'tblProject'); 
+        $this->load->model('itemsupplier_m', 'tblItemSupplier');
+        $this->load->helper('url');
+        $this->load->database();
+    }
+    
+    public function index(){
+		$post = $this->input->post();
+		$resultset = array();
+		$emailSent = false;
+		if(isset($post["id"], $post["type"]) && $post["id"] && $post["type"]){
+			$id= $post["id"];
+			$type= $post["type"];
+			$remarks= $post["remarks"];
+			$itemStatus = "";
+			$get_pr_head = $this->prbodytbl->get_by_pr_head_id($id);
+			if($type == "approve"){      
+				$itemStatus = "Approved Item";
+				$data = array('itemStatus'=>'Approved Item');    
+				$wherePrBody = array('itemStatus'=>'Pending Item', 'pr_id' => $id);
+				$this->prbodytbl->update($wherePrBody, $data);
+				
+				$pr_head = array('pr_status' => 'Approved PR', 'approved_dt' => date('Y-m-d'));    
+				$this->prheadtbl->update(array('id' => $id), $pr_head);
+				
+				foreach ($get_pr_head as $key){
+					/*** mrs table ***/
+					$update_mrsdetail = array('itemStatus' => 'Approved Item'); 
+					$this->mrsdetails->update(array('id'=>$key->mrsbody_id, 'itemStatus'=>'Pending Item'), $update_mrsdetail);
+					
+					$updateCancelled = array("itemStatus"=>"PENDING", "itempr"=>NULL);
+					$this->mrsdetails->update(array('id'=>$key->mrsbody_id, 'itemStatus'=>'Recanvass Item'), $updateCancelled);
+
+					/*** supplier table ***/
+					$update_itemsupplier = array('status' => 'Approved Item'); 
+					$this->tblItemSupplier->update(array('id' => $key->itemsupplier_id, 'status'=>'Pending Item'), $update_itemsupplier);
+					
+					if($remarks){
+						$supplierId = $key->itemsupplier_id;
+						$ssData = $this->db->get_where("gccmrs.itemsupplier", array("id"=>$supplierId));
+						if($ssData->num_rows() == 1){
+							$ssRow = $ssData->row_array();
+							$dataUpdate = array();
+							for($i=1; $i<=5; $i++):
+								if($ssRow["s{$i}isawarded"] == 1){
+									$dataUpdate["s{$i}remarks"] = $remarks;
+								}
+							endfor;
+							
+							if($dataUpdate){
+								$itemSupplierRemarks = $this->db->update("gccmrs.itemsupplier", $dataUpdate, array("id"=>$supplierId, "status"=>"Approved Item"));
+							}
+						}
+					}
+					
+					$updateCancelledSupplier = array(
+						"prno"=>NULL, "s1isawarded"=>0, 
+						"s2isawarded"=>0, "s3isawarded"=>0, 
+						"s4isawarded"=>0, "s5isawarded"=>0);
+					
+					$this->tblItemSupplier->update(array('id' => $key->itemsupplier_id, 'status'=>'PENDING'), $updateCancelledSupplier);
+					
+				}
+			}
+
+			/* if($type == "hold"){
+				$itemStatus = "Hold Item";
+				$data = array('itemStatus' => 'Hold Item');    
+				$array = array('itemStatus !=' => 'remove item', 'pr_id' => $id);
+				$this->prbodytbl->update($array, $data);
+				
+				$pr_head = array('pr_status' => 'Hold PR');    
+				$this->prheadtbl->update(array('id' => $id), $pr_head);
+
+				foreach ($get_pr_head as $key){
+					$update_mrsdetail = array('itemStatus' => 'Hold Item'); 
+					$this->mrsdetails->update(array('id' => $key->mrsbody_id), $update_mrsdetail);
+
+					$update_itemsupplier = array('status' => 'Hold Item'); 
+					$this->tblItemSupplier->update(array('id' => $key->itemsupplier_id), $update_itemsupplier);
+					
+					if($remarks){
+						$supplierId = $key->itemsupplier_id;
+						$ssData = $this->db->get_where("gccmrs.itemsupplier", array("id"=>$supplierId));
+						if($ssData->num_rows() == 1){
+							$ssRow = $ssData->row_array();
+							$dataUpdate = array();
+							for($i=1; $i<=5; $i++):
+								if($ssRow["s{$i}isawarded"] == 1){
+									$dataUpdate["s{$i}remarks"] = $remarks;
+								}
+							endfor;
+							
+							if($dataUpdate){
+								$itemSupplierRemarks = $this->db->update("gccmrs.itemsupplier", $dataUpdate, array("id"=>$supplierId));
+							}
+						}
+					}
+					
+					$updateCancelledSupplier = array(
+						"prno"=>"", "s1isawarded"=>0, 
+						"s2isawarded"=>0, "s3isawarded"=>0, 
+						"s4isawarded"=>0, "s5isawarded"=>0);
+					
+					$this->tblItemSupplier->update(array('id' => $key->itemsupplier_id, 'status'=>'PENDING'), $updateCancelledSupplier);
+				}
+			} */
+			
+			if($type == "disapprove"){
+				$itemStatus = "Disapproved Item";
+				$data = array('itemStatus' => 'Disapproved Item');    
+				$wherePrBody = array('itemStatus'=>'Pending Item', 'pr_id' => $id);
+				$this->prbodytbl->update($wherePrBody, $data); 
+				
+				$pr_head = array('pr_status' => 'Disapproved PR');    
+				$this->prheadtbl->update(array('id'=>$id), $pr_head);  
+
+				foreach ($get_pr_head as $key){
+					$update_mrsdetail = array('itemStatus' => 'Disapproved Item'); 
+					$this->mrsdetails->update(array('id'=>$key->mrsbody_id, 'itemStatus'=>'Pending Item'), $update_mrsdetail);
+					
+					$updateCancelled = array("itemStatus"=>"PENDING", "itempr"=>NULL);
+					$this->mrsdetails->update(array('id'=>$key->mrsbody_id, 'itemStatus'=>'Recanvass Item'), $updateCancelled);
+					
+					$update_itemsupplier = array('status' => 'Disapproved Item'); 
+					$this->tblItemSupplier->update(array('id' => $key->itemsupplier_id, 'status'=>'Pending Item'), $update_itemsupplier);
+					
+					if($remarks){
+						$supplierId = $key->itemsupplier_id;
+						$ssData = $this->db->get_where("gccmrs.itemsupplier", array("id"=>$supplierId));
+						if($ssData->num_rows() == 1){
+							$ssRow = $ssData->row_array();
+							$dataUpdate = array();
+							for($i=1; $i<=5; $i++):
+								if($ssRow["s{$i}isawarded"] == 1){
+									$dataUpdate["s{$i}remarks"] = $remarks;
+								}
+							endfor;
+							
+							if($dataUpdate){
+								$itemSupplierRemarks = $this->db->update("gccmrs.itemsupplier", $dataUpdate, array("id"=>$supplierId, "status"=>"Disapproved Item"));
+							}
+						}
+					}
+					
+					$updateCancelledSupplier = array(
+						"prno"=>"", "s1isawarded"=>0, 
+						"s2isawarded"=>0, "s3isawarded"=>0, 
+						"s4isawarded"=>0, "s5isawarded"=>0);
+					
+					$this->tblItemSupplier->update(array('id' => $key->itemsupplier_id, 'status'=>'PENDING'), $updateCancelledSupplier);
+				}
+			}
+			
+			$prHead = $this->db->get_where("gccmrs.pr_head", array("id"=>$id));
+			if($prHead->num_rows() == 1){
+				$row = $prHead->row_array();
+				if($row){
+					$postData = array();
+					$postData["id"] = $row["id"];
+					$postData["pr_no"] = $row["prno"];
+					$postData["status"] = $itemStatus;
+					$postData["remarks"] = $remarks;
+					
+					$sentx = $this->prbodytbl->sendEmailTemplate($postData);
+					if($sentx){
+						$emailSent = true;
+					}
+				}
+			}
+			
+			$resultset["redirect"] = site_url("pr_head/pr_list");
+			$resultset["response"] = true;
+		}else{
+			$resultset["response"] = false;
+		}
+		$resultset["email_sent"] = $emailSent;
+		echo json_encode($resultset);
+    }
+}

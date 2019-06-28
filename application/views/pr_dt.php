@@ -1,0 +1,1239 @@
+<div class="page-content-wrapper">
+<div class="page-content">
+<div class="page-bar"></div>
+<!--START CONTENT HERE -JC -->
+<div class="clearfix"></div>
+<?php $get = $this->input->get();
+	$prId = (isset($get["id"]) && $get["id"])? $get["id"]: 0;
+	$prStatus = (isset($get["status"]) && $get["status"])? $get["status"]: "undefined";
+	$isTicked = (isset($get["is_ticked"]) && $get["is_ticked"] == true)? true: false;
+	
+	$prApproveDisapprove = (isset($pr_approve_disapprove) && $pr_approve_disapprove == true)? true: false;
+?>
+<section class="content-header">
+  <h3>Purchase Request - View</h3>
+  <ol class="breadcrumb">
+	<li><a href="<?php echo site_url("dashboard"); ?>"><i class="fa fa-dashboard"></i> Dashboard</a></li>
+	<li><a href="<?php echo site_url("pr_head/pr_list"); ?>">Purchase Request</a></li>
+	<li class="active">Purchase Request - View</li>
+  </ol>
+  <div class="content-notification"></div>
+</section>
+<section class="content">
+<div class="portlet light bordered">
+	<div class="portlet-body">
+		<div class="row">
+			<div class="col-md-4">
+				<div class="portlet box blue">
+					<div class="portlet-title">
+						<div class="caption">
+							<i class="fa fa-gift"></i>Purchase Request</div>
+						<!-- div class="tools">
+							<a href="javascript:void(0);" class="collapse"></a>
+						</div -->
+					</div>
+					<div class="portlet-body form">
+						<div class="form-body">
+						<div class="row">
+							<div class="col-md-12">
+								<div class="form-group">
+									<label class="control-label col-xs-4 col-sm-4 col-md-4">PR NO:</label>
+									<div class="col-xs-8 col-sm-8 col-md-8" id="prno"></div>
+								</div>
+								<div class="form-group">
+									<label class="control-label col-xs-4 col-sm-4 col-md-4">Status:</label>
+									<div class="col-xs-8 col-sm-8 col-md-8" id="status"></div>
+								</div>
+								<div class="form-group">
+									<label class="control-label col-xs-4 col-sm-4 col-md-4">Company:</label>
+									<div class="col-xs-8 col-sm-8 col-md-8" id="company"></div>
+								</div>
+							</div>
+						</div>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div class="col-md-8">
+				<div class="portlet box blue">
+					<div class="portlet-title">
+						<div class="caption">
+							<i class="fa fa-gift"></i>Supplier - <small>Information</small></div>
+					</div>
+					<div class="portlet-body form">
+						<div class="form-body">
+						<div class="row">
+							<div class="col-md-12">
+								<div class="form-group">
+									<label class="control-label col-sm-3 col-md-2">Supplier Name:</label>
+									<div class="col-sm-9 col-md-10" id="supplier"></div>
+								</div>
+								<div class="form-group">
+									<label class="control-label col-sm-3 col-md-2">Address:</label>
+									<div class="col-sm-9 col-md-10" id="address"></div>
+								</div>
+								<div class="form-group">
+									<label class="control-label col-sm-3 col-md-2">Created Date:</label>
+									<div class="col-sm-9 col-md-10" id="created_dt"></div>
+								</div>
+							</div>
+						</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+	<div class="portlet box red">
+		<div class="portlet-title">
+		<div class="caption">
+			<i class="fa fa-pencil-square-o"></i>Award Items - <small>List</small>
+		</div>
+		<div class="tools"><a href="javascript:void(0);" class="collapse"></a></div>
+		</div>
+		<div id="awarded-item_list" class="portlet-body">                               
+		<div class="table-scrollable">
+		<div id="pr-listing">
+		<div id="toolbar">
+			<div class="form-group">
+				<?php if(($_state["recanvass"] == false && $_state["cancelled"] == false) || $_state["pending"] == true): ?>
+					<?php if($_state["disapproved"] == false && $_state["approved"] == false): ?>
+						<?php if($this->core_layout->getUserPrivilege("resend_email")): ?>
+							<button id="btnresend" type="button" class="btn btn-sm btn-info" onclick="resend_pr('approve')">Resend</button>
+						<?php endif; ?>
+						<?php if(($this->core_layout->getUserPrivilege("edit_pr_list"))): ?>
+							<button type="button" class="btn btn-success btn-sm ml-1 btnEditList" data-id="<?php echo $prId; ?>"><i class="fa fa-edit"></i> Edit</button>
+						<?php endif; ?>
+					<?php endif; ?>
+				<?php endif; ?>
+			</div>
+		</div>
+		<table id="table_pr" class="table table-striped table-bordered table-hover" 
+			data-toggle="table"
+			data-url="<?php echo site_url("pr_head/ajax_table_pr/{$prId}"); ?>"
+			data-mobile-responsive="true">
+		<thead>
+			<tr>
+			  <th data-field="code" data-width="10%" data-class="code">Stock Code</th>
+			  <th data-field="item" data-width="30%" data-class="item">Item Name</th>
+			  <th data-field="delivery_location" data-width="20%" data-class="location">Delivery Location</th>
+			  <th data-field="qty" data-width="6%" data-halign="center" data-align="center" data-class="qty">Qty</th>
+			  <th data-field="uom" data-width="2%" data-halign="center" data-align="center">Uom</th>
+			  <th data-field="price" data-width="10%" data-halign="right" data-align="right" data-class="price">Price</th>
+			  <th data-field="total" data-width="10%" data-halign="right" data-align="right" data-class="total">Total</th>
+			  <th data-field="status" data-width="10%" data-halign="center" data-align="center" data-class="status">Status</th>
+			  <?php if($prApproveDisapprove == false): ?>
+			  <th data-field="remarks" data-width="5%" data-halign="center" data-align="center">Action</th>
+			  <?php endif; ?>
+			</tr>
+		</thead>
+		<tbody></tbody>
+		</table>
+		</div>
+		<table id="table3" class="table table-striped table-bordered table-hover hidden" >
+		<thead>
+		<tr>
+		  <th data-field="sc">Stock Code</th>
+		  <!-- <th data-field="mrsno">MRS Noy</th> -->
+		  <th data-field="desc">Item Name</th>
+		  <th data-field="dl">Delivery Location</th>
+		  <th data-field="qty">Qty</th>
+		  <th data-field="uom">UOM</th>
+		  <th data-field="price">Price</th>
+		  <th data-field="total">Total</th>
+		  <th data-field="remarks">Remarks</th>
+		  <th data-field="status">Status</th>
+		  <!-- <th data-field="fname">fn</th> -->
+		  <th data-field="action">Action</th>
+		</tr>
+		</thead>
+		<tbody id="tbody3">
+		</tbody> 
+		</table>
+		</div>
+		<?php if($this->core_layout->getUserPrivilege("manage_pr") && $prApproveDisapprove == false): ?>
+		<div class="form-actions">
+			<div class="row">
+				<div class="col-md-12">
+				<?php if(($_state["recanvass"] == false && $_state["cancelled"] == false) || $_state["pending"] == true): ?>
+				<?php if($_state["disapproved"] == false && $_state["approved"] == false): ?>
+					<?php if($this->core_layout->getUserPrivilege("approved_by_purchaser") || $this->core_layout->getUserPrivilege("manage_pr")): ?>
+						<button id="btnApproved" type="button" class="btn btn-sm btn-success ml-1 pull-right" onclick="save_status('approve','approved')">Approve</button> &#9;
+					<?php endif; ?>
+				<?php endif; ?>
+					<button id="btnDisApproved" type="button" class="btn btn-sm btn-danger pull-right" onclick="save_status('disapprove','disapproved')">Disapprove</button> &#9;
+				<?php endif; ?>
+				<?php /*** var_dump($_state); ***/ ?>
+				<?php /*** <button id="btnHold" type="button" class="btn btn-sm btn-warning pull-right" onclick="save_status('hold','hold')">Hold</button> ***/ ?>
+				</div>
+			</div>
+		</div>
+		<?php endif; ?>
+		<?php /* } } */ ?> 
+		</div>
+	</div>
+</div>
+</section>
+</div>
+</div>
+<script type="text/javascript">
+var prno;
+var _awardedItemList = $("#awarded-item_list");
+var _isTicked = <?php echo ($isTicked)? "true": "false"; ?>;
+
+if(_isTicked == true){
+	var _id = <?php echo ($prId)? $prId: 0; ?>;
+	if(_id){
+		$.ajax({
+			url: "<?php echo site_url("pr_head/get_pr_status"); ?>",
+			type: "post",
+			dataType: "json",
+			data: { id: _id },
+			success: function(json){
+				if(json.response){
+					toastr.success(json.toastr_msg, null, { timeOut: 7000 });
+				}
+			}
+		});		
+	}
+}
+$(document).ready(function() {
+	$('#btnClose').prop('disabled', false);
+	pr_details();
+	var getUrlStatus = function getUrlParameter(sParam){
+		var sPageURL = decodeURIComponent(window.location.search.substring(1)), sURLVariables = sPageURL.split('&'), sParameterName, i;
+		for (i = 0; i < sURLVariables.length; i++){
+			sParameterName = sURLVariables[i].split('=');
+			if (sParameterName[0] === sParam){
+				return sParameterName[1] === undefined ? true : sParameterName[1];
+			}
+		}
+	};
+	$('#btnClose').prop('disabled', false);
+	
+	$("#table_pr").bootstrapTable({
+		onLoadSuccess: function (result) {
+			var _data = result.data;
+			
+			_modalRemarks();
+			returnNumeric();
+			doneTypingQty("pr_qty");
+			
+			setTimeout(function(){
+				_disableCancelledItems(_data);
+			}, 200);
+		},
+	});
+});
+
+jQuery(document).on("click", ".btnSaveChanges", function(){
+	var prId = $(this).data("id");
+	var _form = $("#frmPrItems");
+	var _editedContent = $(".edited-content").length;
+	
+	if(typeof _form !== "undefined"){
+		var _prQty = $(".pr_qty");
+		if(typeof _prQty !== "undefined" && _prQty.length > 0){
+			var _action = _form.attr("action");
+			if(typeof _action !== "undefined"){
+				var _formData = _form.serialize();
+				
+				if(_editedContent > 0){	_formData += "&id="+prId+"&edited_content=true"; }
+				else{ _formData += "&id="+prId+"&edited_content=false"; }
+				
+				$.ajax({
+					url: _action,
+					type: "post",
+					dataType: "json",
+					data: _formData,
+					success: function(json){
+						if(json.response){
+							location.reload();
+						}else{
+							/*** toastr.error("Purchase Request - View", "Error saving changes!"); ***/
+							toastr.error("Purchase Request - View", json.toastr_msg);
+						}
+					}
+				});
+			}			
+		}else{
+			location.reload();
+		}
+	}
+});
+
+jQuery(document).on("change", "#item_status", function(){
+	var _self = $(this);
+	var _dataId = _self.data("id");
+	var _value = _self.val();
+	var _title = "";
+	
+	if(_value == "Recanvass Item"){
+		_title = "Purchase Request - Recanvass Item";
+	}
+	if(_value == "Cancelled Item"){
+		_title = "Purchase Request - Cancelled Item";	
+	}
+	
+	var _htmlx = "<p>Leave your remarks?</p>";
+	_htmlx += "<textarea id='txtRemarks' class='form-control' rows='5' placeholder='Enter Remarks (Optional)'></textarea>";
+	swal({
+		title: _title,
+		text: _htmlx,
+		html: true,
+		showCancelButton: true,
+		confirmButtonClass: "btn-danger",
+		confirmButtonText: "Yes",
+		cancelButtonText: "No",
+		closeOnConfirm: true,
+	}, function(d){
+		var _remarks = document.getElementById("txtRemarks").value;
+		var rowRemarks = $("#pr_remarks-"+_dataId);
+		rowRemarks.val(_remarks);
+	});
+});
+
+jQuery(document).on("click", ".btnEditList", function(){
+	var prId = $(this).data("id");
+	$.ajax({
+		url: "<?php echo site_url("pr_head/get_ajax_edit_prlist"); ?>",
+		type: "post",
+		dataType: "json",
+		data: { id: prId },
+		success: function(json){
+			if(json.response){
+				_awardedItemList.empty().append(json.html);
+				$("#table_pr").bootstrapTable({
+					onLoadSuccess: function (result) {
+						var _data = result.data;
+						_disableCancelledItems(_data);
+						
+						_modalRemarks();
+						returnNumeric();
+						doneTypingQty("pr_qty");
+						_editableContent();
+					},
+				});
+			}else{
+				toastr.error("Purchase Request - View", "Edit Action has no data to fetch!");
+			}
+		}
+	});
+});
+var _disableCancelledItems = function(_data){
+	var tbody = $("#table_pr").find("tbody");
+	if(typeof tbody !== "undefined"){
+		_data.forEach(function(row, i){
+			if(row.state == false){
+				var _rows = tbody.find("tr");
+				if(typeof _rows !== "undefined" && _rows.length > 0){
+					var cRow = $(_rows[i]);
+					console.log(_rows[i]);
+					if(typeof cRow !== "undefined"){
+						cRow.addClass("row-disabled");
+						cRow.find("td.bs-checkbox").empty();
+						cRow.find("td.status").addClass("status-disabled");
+					}
+				}
+			}
+		});							
+	}
+}
+
+var _modalRemarks = function(){
+	$("#table_pr").on("click", ".btnRemarks", function(){
+		var _prId = $(this).data("pr_id");
+		$.ajax({
+			url: "<?php echo site_url("pr_head/get_ajax_pr_remarks"); ?>",
+			type: "post",
+			dataType: "json",
+			data: { id: _prId },
+			success: function(json){
+				if(json.response){
+					var _mdlRemarks = $("#modal-remarks");
+					if(typeof _mdlRemarks !== "undefined"){
+						_mdlRemarks.find(".modal-content").empty().append(json.html);
+						_mdlRemarks.modal("show");
+					}
+				}else{
+					toastr.error("Purchase Request", "Row data does not exist!");
+				}
+			}
+		});
+	});
+}
+
+jQuery(document).on("click", ".btnRecanvassItems", function(){
+	var _prId = $(this).data("pr_id");
+	_prId = (_prId)? _prId: 0;
+	
+	var _selected = $("#table_pr").bootstrapTable("getSelections");
+	if(typeof _selected !== "undefined" && _selected.length > 0){
+		_arrIds = [];
+		_selected.forEach(function(row){
+			_arrIds.push(parseInt(row.id));
+		});
+		
+		var _htmlx = "<p>Are you sure you want recanvass this items from purchase request?</p>";
+		_htmlx += "<textarea id='txtRemarks' class='' rows='5' placeholder='Enter Remarks'></textarea>";
+		swal({
+			title: "Purchase Request - Recanvass Item(s)",
+			text: _htmlx,
+			html: true,
+			showCancelButton: true,
+			confirmButtonClass: "btn-danger",
+			confirmButtonText: "Yes",
+			cancelButtonText: "Cancel",
+			closeOnConfirm: true,
+		}, function(){
+			var _remarks = document.getElementById("txtRemarks").value;
+			
+			$.ajax({
+				url: "<?php echo site_url("pr_head/recanvass_pritems"); ?>",
+				type: "post",
+				dataType: "json",
+				data: { id: _arrIds, pr_id: _prId, remarks: _remarks },
+				beforeSend: function(){
+					$("#modal_form_loading").modal('show');
+				},
+				success: function(json){
+					var _modalClose = false;
+					if(json.response){
+						$("#table_pr").bootstrapTable("refresh");
+						$("#table_pr").bootstrapTable({
+							onLoadSuccess: function (data) {
+								var _data = result.data;
+								_disableCancelledItems(_data);
+							
+								_modalRemarks();
+								returnNumeric();
+								doneTypingQty("pr_qty");
+							},
+						});
+						toastr.success("PR Items", "PR Items has been set to recanvass.");
+						_modalClose = true;
+					}else{
+						toastr.error("PR Items", "Error on executing the PR Re-canvass Item");
+						_modalClose = true;
+					}
+					if(_modalClose){ $("#modal_form_loading").modal('hide'); }
+					if(json.email_sent){ toastr.success("PR Re-canvass Items", "Email has been sent.");
+					}else{ toastr.error("PR Re-canvass Items", "Error sending email!"); }
+				}
+			});
+		});
+	}
+});
+
+jQuery(document).on("click", ".btnCancelItems", function(){
+	var _prId = $(this).data("pr_id");
+	_prId = (_prId)? _prId: 0;
+	
+	var _selected = $("#table_pr").bootstrapTable("getSelections");
+	if(typeof _selected !== "undefined" && _selected.length > 0){
+		_arrIds = [];
+		_selected.forEach(function(row){
+			_arrIds.push(parseInt(row.id));
+		});
+		
+		var _htmlx = "<p>Are you sure you want cancel this items from purchase request?</p>";
+		_htmlx += "<textarea id='txtRemarks' class='' rows='5' placeholder='Enter Remarks'></textarea>";
+		swal({
+			title: "Purchase Request - Cancel Items(s)",
+			text: _htmlx,
+			html: true,
+			showCancelButton: true,
+			confirmButtonClass: "btn-danger",
+			confirmButtonText: "Yes",
+			cancelButtonText: "Cancel",
+			closeOnConfirm: true,
+		}, function(){
+			var _remarks = document.getElementById("txtRemarks").value;
+			
+			$.ajax({
+				url: "<?php echo site_url("pr_head/cancel_pritems"); ?>",
+				type: "post",
+				dataType: "json",
+				data: { id: _arrIds, pr_id: _prId, remarks: _remarks },
+				beforeSend: function(){
+					$("#modal_form_loading").modal('show');
+				},
+				success: function(json){
+					var _modalClose = false;
+					if(json.response){
+						$("#table_pr").bootstrapTable("refresh");
+						$("#table_pr").bootstrapTable({
+							onLoadSuccess: function (data) {
+								var _data = result.data;
+								_disableCancelledItems(_data);
+							
+								_modalRemarks();
+								returnNumeric();
+								doneTypingQty("pr_qty");
+							},
+						});
+						toastr.success("PR Items", "PR Items has been cancelled.");
+						_modalClose = true;
+					}else{
+						toastr.error("PR Items", "Error on executing the PR Cancel Item");
+						_modalClose = true;
+					}
+					if(_modalClose){ $("#modal_form_loading").modal('hide'); }
+					if(json.email_sent){ toastr.success("PR Cancelled Items", "Email has been sent.");
+					}else{ toastr.error("PR Cancelled Items", "Error sending email!"); }
+				}
+			});
+		});
+	}
+});
+
+
+jQuery(document).on("click", ".btnSaveRemarks", function(){
+	var _mdlRemarks = $("#modal-remarks");
+	if(typeof _mdlRemarks !== "undefined"){
+		var inptId = _mdlRemarks.find(".form-group input#modal-id");
+		var inptRemarks = _mdlRemarks.find(".form-group textarea#modal-remarks");
+		
+		if(typeof inptId !== "undefined" && typeof inptRemarks !== "undefined"){
+			var _remarksId = inptId.val();
+			var nRemarks = inptRemarks.val();
+			
+			$.ajax({
+				url: "<?php echo site_url("pr_head/ajax_update_pr_remarks"); ?>",
+				type: "post",
+				dataType: "json",
+				data: { id: _remarksId, remarks: nRemarks },
+				success: function(json){
+					if(json.response){
+						var btnRemarks = $("#"+json.remarks_id);
+						if(typeof btnRemarks !== "undefined"){
+							if(json.state){
+								if(!btnRemarks.hasClass("btn-info")){ btnRemarks.addClass("btn-info"); }
+							}else{
+								if(btnRemarks.hasClass("btn-info")){ btnRemarks.removeClass("btn-info"); }
+							}
+						}
+						toastr.success("Purchase Request - Remarks", "Remarks has been saved.");
+					}else{
+						toastr.error("Purchase Request - Remarks", "Row data does not exist!");
+					}
+				}
+			});
+			/* var hiddenRemarks = $("#"+_remarksId);
+			
+			if(typeof hiddenRemarks !== "undefined"){ hiddenRemarks.val(nRemarks); } */
+		}
+		_mdlRemarks.modal("hide");
+	}
+});
+
+var prTableRefresh = function(){ $("#table_pr").bootstrapTable("refresh"); }
+var returnNumeric = function(){
+	$('.numeric-qty').bind('keypress', function(e){
+		var keyCode = (e.which)?e.which:event.keyCode
+		return !(keyCode>31 && (keyCode<48 || keyCode>57)); 
+	});
+}
+
+var _editableContent = function(){
+	jQuery("#frmPrItems").on("change keyup", "input, select", function(){
+		var _self = jQuery(this);
+		if(!_self.hasClass("edited-content")){
+			_self.addClass("edited-content");			
+		}
+	});
+}
+
+var doneTypingQty = function(docId, callback){
+	var typingTimer;
+	var doneTypingInterval = 500;
+	var $input = $('.'+docId);
+
+	$input.on('keyup', function () {
+		var _self = $(this);
+		clearTimeout(typingTimer);
+		typingTimer = setTimeout(function(){
+			doneTyping(_self);
+		}, doneTypingInterval);
+	});
+
+	$input.on('keydown', function () {
+	  clearTimeout(typingTimer);
+	});
+	
+	function doneTyping(_input) {
+		var _row = _input.closest("tr");
+		var _index = _input.data("index");
+		var _qty = _input.val();
+		
+		if(typeof _row !== "undefined"){
+			var _price = _row.find("td.price");
+			var _total = _row.find("td.total");
+			
+			var strPrice = _price.text();
+			var strTotal = _total.text();
+			
+			strPrice = strPrice.replace(/\,/g, "");
+			strTotal = strTotal.replace(/\,/g, "");
+			
+			console.log(_qty);
+			console.log(strPrice);
+			var _zTotal = parseInt(_qty) * parseFloat(strPrice);
+			_zTotal = (_zTotal)? _zTotal.toLocaleString(): "0.00";
+			_total.text(_zTotal);
+			
+		}
+	}
+}
+
+function pr_details(){
+	var getUrlParameter = function getUrlParameter(sParam){
+		var sPageURL = decodeURIComponent(window.location.search.substring(1)),sURLVariables = sPageURL.split('&'),sParameterName,i;
+		for (i = 0; i < sURLVariables.length; i++){
+			sParameterName = sURLVariables[i].split('=');
+			if (sParameterName[0] === sParam){
+				return sParameterName[1] === undefined ? true : sParameterName[1];
+			}
+		}
+	};
+
+	if(getUrlParameter('status')=="Approved"){ 
+		toastr.success("This Purchase Request has been approved.", null, { timeOut: 7000 });
+		$("#btnapp").addClass('hidden');
+		$("#btnhld").addClass('hidden');
+		$("#btndap").addClass('hidden');
+		$(':button').prop('disabled', true);
+		$('#btnClose').prop('disabled', false);
+	}
+
+	if(getUrlParameter('status')=="Hold"){
+		$("#btnapp").removeClass('hidden');
+		$("#btnhld").addClass('hidden');
+		$("#btndap").removeClass('hidden');
+		$('#btnClose').prop('disabled', false);
+	}
+
+	if(getUrlParameter('status')=="Disapproved"){
+		toastr.error("This Purchase Request has been disapproved.", null, { timeOut: 7000 });
+		$("#btnapp").removeClass('hidden');
+		$("#btnhld").removeClass('hidden');
+		$("#btndap").addClass('hidden');
+		$(':button').prop('disabled', true);
+		$('#btnClose').prop('disabled', false);
+	}
+
+	if(getUrlParameter('status')=="ForApproved"){
+		toastr.info("This Purchase Request is for approval", null, { timeOut: 10000 });
+		$('#btnClose').prop('disabled', false);
+	}
+	
+	if(getUrlParameter('status')=="prDonePO"){
+		toastr.info("The status of this purchase request is `DONE PO`.", null, { timeOut: 7000 });
+	}
+	
+	if(getUrlParameter('status')=="prApproved"){
+		toastr.success("The status of this purchase request is `Approved`.", null, { timeOut: 7000 });
+	}
+	
+	if(getUrlParameter('status')=="prDisapproved"){
+		toastr.danger("The status of this purchase request is `Disapproved`.", null, { timeOut: 7000 });
+	}
+	
+	$('#btnClose').prop('disabled', false);
+	$.ajax({
+		url : "<?php echo site_url('Pr_head/ajax_edit')?>"+"/"+getUrlParameter('id'),
+		type: "GET",
+		dataType: "JSON",
+		success: function(data){
+			var _createdAt = moment(data.data.created_dt).format('MMMM DD, YYYY');
+			var _prAddress = (data.data.address)? data.data.address: "No Assigned Address";
+			$('#prno').append('<p style="padding: 7px 0px 0px 0px;"><b>'+data.data.prno+'</b></p>');
+			prno = data.data.prno;
+			$('#supplier').append('<p style="padding: 7px 0px 0px 0px;"><b>'+data.data.supplier_name+'</b></p>');
+			$('#term').append('<p style="padding: 7px 0px 0px 0px;"><b>'+data.data.term+'</b></p>');
+			$('#address').append('<p style="padding: 7px 0px 0px 0px;"><b>'+_prAddress+'</b></p>');
+			$('#cp').append('<p style="padding: 7px 0px 0px 0px;"><b>'+data.data.contact_person+'</b></p>');
+			$('#status').append('<p style="padding: 7px 0px 0px 0px;"><b><span class="label label-success">'+(data.data.pr_status=="PR PENDING"?"PENDING PR":data.data.pr_status)+'</span></b></p>');
+			$('#approved_by').append('<p style="padding: 7px 0px 0px 0px;"><b>'+data.data.approved_by+'</b></p>');
+			$('#approved_dt').append('<p style="padding: 7px 0px 0px 0px;"><b>'+data.data.approved_dt+'</b></p>');
+			$('#company').append('<p style="padding: 7px 0px 0px 0px;"><b>'+data.data.project_desc+'</b></p>');
+			$('#created_dt').append('<p style="padding: 7px 0px 0px 0px;"><b>'+_createdAt+'</b></p>');
+			
+			/* view_items(getUrlParameter('id')); */
+			if(data.data.pr_status=='Approved PR'){
+				$("#btnApproved").attr('disabled',true);
+				$("#btnHold").attr('disabled',true);
+				$("#btnDisApproved").attr('disabled',true);
+				$("#btnresend").attr('disabled',true);
+			}
+		},
+		error: function (jqXHR, textStatus, errorThrown){
+			if(errorThrown){ toastr.error(errorThrown); }
+		}
+	});
+}
+function view_items(id){    
+	var getUrlParameter = function getUrlParameter(sParam){
+		var sPageURL = decodeURIComponent(window.location.search.substring(1)),sURLVariables = sPageURL.split('&'),sParameterName,i;
+		for (i = 0; i < sURLVariables.length; i++){
+			sParameterName = sURLVariables[i].split('=');
+			if (sParameterName[0] === sParam){
+				return sParameterName[1] === undefined ? true : sParameterName[1];
+			}
+		}
+	};  
+	var url = "<?php echo site_url('Pr_head/ajax_get_pr_body')?>/" + id;
+	if(getUrlParameter('status')=="Approved"){
+		url = "<?php echo site_url('Pr_head/ajax_get_pr_body3')?>/" + id;
+	}
+	$.ajax({
+		url : url,
+		type: "POST",
+		dataType: "JSON",
+		success: function(data){
+			if(getUrlParameter('status')=="Approved"){
+				$('#table3').on('post-body.bs.table', function() {
+					$(':button').prop('disabled', true); 
+				});
+				$("#table3").removeClass('hidden');          
+				var a = new Array();
+				for (x = 0; x < data.data.length; x++) {
+					a[x] = {
+						//"mrsno": data.data[x][0],
+						"desc": data.data[x][2],
+						"price": data.data[x][9],
+						"qty": data.data[x][10],
+						"total": data.data[x][11], 
+						"remarks": data.data[x][14], 
+						"action": data.data[x][13], 
+						"status": data.data[x][15], 
+						"fname": data.data[x][16], 
+						"action": data.data[x][17], 
+						"dl": data.data[x][18], 
+						"sc": data.data[x][1], 
+						"uom": data.data[x][19], 
+						"info": data.data[x][20], 
+					};
+				}
+				
+				$('#table3').bootstrapTable({
+					data: a,
+					detailView: true,
+					onExpandRow: function (index, row, $detail){
+						var supplier;
+						var price;
+						if(row.info[0].s1isawarded==1){
+							supplier = 's1name';
+							price = numberWithCommas('s1amount');
+						}
+						if(row.info[0].s2isawarded==1){
+							supplier = 's2name';
+							price = numberWithCommas('s2amount');
+						}
+						if(row.info[0].s3isawarded==1){
+							supplier = 's3name';
+							price = numberWithCommas('s3amount');
+						}
+						if(row.info[0].s4isawarded==1){
+							supplier = 's4name';
+							price = numberWithCommas('s4amount');
+						}
+						if(row.info[0].s5isawarded==1){
+							supplier = 's5name';
+							price = numberWithCommas('s5amount');
+						}
+						price2 = price;
+						$detail.html('<table></table>').find('table').bootstrapTable({
+						columns: [{	field: 's1amount', title: row.info[0].s1name },
+							{ field: 's2amount', title: row.info[0].s2name },
+							{ field: 's3amount',	title: row.info[0].s3name },
+							{ field: 's4amount',title: row.info[0].s4name },
+							{ field: 's5amount',title: row.info[0].s5name },
+							{ field: supplier,title: 'Supplier'	},
+							{field: price2,	title: 'Price' },
+							{field: 'itempr',title: 'PR NO' },
+							{field: 'prdt',title: 'PR Date' },
+							{field: 'itempo',title: 'PO NO'},
+							{field: 'update_po_dt',title: 'PO Date' },
+							{field: '',title: 'Remarks' },
+						],
+						data: row.info,
+						filter: true                     
+						});
+					}
+
+				});
+			}else{
+				$("#table2").removeClass('hidden');
+				$("#table2").find("tbody").empty();
+				for (x = 0; x < data.data.length; x++) {	
+					var _html = '';
+					_html += '<tr class="trclass">';
+					_html += '<td class="bs-checkbox"><input data-id="'+data.data[x][0]+'" name="btSelectItem" type="checkbox"></td>';
+					_html += '<td>' + data.data[x][1] + '</td><td>' + data.data[x][2]+ '</td><td>' + data.data[x][15]+ '</td>';
+					_html += '<td>' + data.data[x][10]+ '</td><td>' + data.data[x][16]+ '</td><td>' + data.data[x][9]+ '</td>';
+					_html += '<td>' + data.data[x][11]+ '</td><td>' + data.data[x][13]+ '</td><td>' + data.data[x][14] + '</td>';
+					_html += '</tr>';
+					
+					$('#tbody2').append(_html);                  
+				}
+			}
+			$(".item_status").select2();
+		},
+		error: function (jqXHR, textStatus, errorThrown){
+			alert('Error: "ajax_view_destinations"');
+		}
+	});
+}
+
+function numberWithCommas(x)
+{
+return x.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+}
+
+function formatThousandsWithRounding(n, dp){
+var w = n.toFixed(dp), k = w|0, b = n < 0 ? 1 : 0,
+u = Math.abs(w-k), d = (''+u.toFixed(dp)).substr(2, dp),
+s = ''+k, i = s.length, r = '';
+while ( (i-=3) > b ) { r = ',' + s.substr(i, 3) + r; }
+return s.substr(0, i + 3) + r + (d ? '.'+d: '');
+};
+
+
+function actionbtn(status)
+{
+$('#modal_form_loading').modal({backdrop: 'static',keyboard: false});
+var getUrlParameter = function getUrlParameter(sParam){var sPageURL = decodeURIComponent(window.location.search.substring(1)),sURLVariables = sPageURL.split('&'),sParameterName,i;for (i = 0; i < sURLVariables.length; i++){sParameterName = sURLVariables[i].split('=');if (sParameterName[0] === sParam){return sParameterName[1] === undefined ? true : sParameterName[1];}}};
+$.ajax({
+url : "<?php echo site_url('Mrsdetails_Email/mrs_request_status_offline')?>/" +status+"/"+ getUrlParameter('id'),
+type: "POST",
+dataType: "JSON",
+success: function(data)
+{  
+$('#modal_form_loading').modal('hide');
+//closex();
+},
+error: function (jqXHR, textStatus, errorThrown)
+{
+alert('Error: "ajax_view_destinations"');
+}
+});
+}
+function updateitemstatus(id,item,select)
+{
+var getUrlParameter = function getUrlParameter(sParam){var sPageURL = decodeURIComponent(window.location.search.substring(1)),sURLVariables = sPageURL.split('&'),sParameterName,i;for (i = 0; i < sURLVariables.length; i++){sParameterName = sURLVariables[i].split('=');if (sParameterName[0] === sParam){return sParameterName[1] === undefined ? true : sParameterName[1];}}};
+
+BootstrapDialog.show({
+title: 'Suspend User Account',
+type: 'type-primary',
+message: 'Do you want to update <b>'+item+'</b> item to <b>'+$("#"+select).val()+'</b> status?',
+buttons: [{
+label: '  Yes',
+icon: 'glyphicon glyphicon-ok',
+cssClass: 'btn-primary',
+action: function(dialog) {
+$.ajax({
+url : "<?php echo site_url('Pr_head/ajax_update_item_status')?>/" + id+"/"+$("#"+select).val(),
+type: "POST",
+dataType: "JSON",
+success: function(data)
+{
+dialog.close();
+$('#tbody2').empty();
+view_items(getUrlParameter('id'));
+},
+error: function (jqXHR, textStatus, errorThrown)
+{
+alert('Error in adding or updating data!');
+}
+});
+}
+}, {
+label: '  No',
+icon: 'glyphicon glyphicon-remove',
+cssClass: 'btn-danger',
+action: function(dialog) {
+dialog.close(); 
+}
+}]
+});
+}
+
+function closex()
+{                
+var getUrlParameter = function getUrlParameter(sParam){var sPageURL = decodeURIComponent(window.location.search.substring(1)),sURLVariables = sPageURL.split('&'),sParameterName,i;for (i = 0; i < sURLVariables.length; i++){sParameterName = sURLVariables[i].split('=');if (sParameterName[0] === sParam){return sParameterName[1] === undefined ? true : sParameterName[1];}}};
+window.location.replace("<?php echo site_url('Pr_head/pr_list?status='); ?>");
+}
+
+function update_po(id,item) {
+$("#mrsdetailid").val(id);
+$("#modal_form_po").modal("show");
+$("#desc").empty('');
+$("#desc").append('<p style="padding: 7px 0px 0px 0px;"><b>'+item+'</b></p>');
+}
+
+function update_pono()
+{
+$.ajax({
+url : "<?php echo site_url('Mrsdetails/ajax_item_pono')?>/" + $("#mrsdetailid").val(),
+type: "POST",
+data: $('#form_po').serialize(), 
+dataType: "JSON",
+success: function(data)
+{  
+$("#modal_form_po").modal("hide");                    
+},
+error: function (jqXHR, textStatus, errorThrown)
+{
+alert('Error: "ajax_view_destinations"');
+}
+});
+
+$.ajax({
+url : "<?php echo site_url('Pr_head/ajax_item_pono')?>/" + $("#mrsdetailid").val(),
+type: "POST",
+data: $('#form_po').serialize(), 
+dataType: "JSON",
+success: function(data)
+{  
+$("#modal_form_po").modal("hide");                    
+},
+error: function (jqXHR, textStatus, errorThrown)
+{
+alert('Error: "ajax_view_destinations"');
+}
+});
+}
+
+function done_po()
+{
+var getUrlParameter = function getUrlParameter(sParam){var sPageURL = decodeURIComponent(window.location.search.substring(1)),sURLVariables = sPageURL.split('&'),sParameterName,i;for (i = 0; i < sURLVariables.length; i++){sParameterName = sURLVariables[i].split('=');if (sParameterName[0] === sParam){return sParameterName[1] === undefined ? true : sParameterName[1];}}};
+$.ajax({
+url : "<?php echo site_url('Pr_head/ajax_done_po')?>/" + getUrlParameter('id'),
+data:{
+pono: $("#pono").val(),
+},
+type: "POST",
+dataType: "JSON",
+success: function(data)
+{  
+alert("UPDATED!");                 
+},
+error: function (jqXHR, textStatus, errorThrown)
+{
+alert('Error: "ajax_view_destinations"');
+}
+});
+}
+
+function finance_approved() {
+$("#modal_form_finance").modal("show");
+$("#finance_remarks").val('');
+}
+
+function finance_approved_btn() {
+	var getUrlParameter = function getUrlParameter(sParam){
+		var sPageURL = decodeURIComponent(window.location.search.substring(1)),sURLVariables = sPageURL.split('&'),sParameterName,i;
+		for (i = 0; i < sURLVariables.length; i++){
+			sParameterName = sURLVariables[i].split('=');
+			if (sParameterName[0] === sParam){
+				return sParameterName[1] === undefined ? true : sParameterName[1];
+			}
+		}
+	};
+	$.ajax({
+		url : "<?php echo site_url('Pr_head/ajax_finance_approved')?>/" + getUrlParameter('id'),
+		type: "POST",
+		data: $('#form_finance').serialize(), 
+		dataType: "JSON",
+		success: function(data){
+			window.location.replace("<?php echo site_url('Pr_head/pr_list?status='); ?>"+getUrlParameter('status'));                
+		},
+		error: function (jqXHR, textStatus, errorThrown){
+			alert('Error: "ajax_view_destinations"');
+		}
+	});
+}
+
+function save_status(type,type2){
+	var getUrlParameter = function getUrlParameter(sParam){
+		var sPageURL = decodeURIComponent(window.location.search.substring(1)),sURLVariables = sPageURL.split('&'),sParameterName,i;
+		for (i = 0; i < sURLVariables.length; i++){
+			sParameterName = sURLVariables[i].split('=');
+			if (sParameterName[0] === sParam){
+				return sParameterName[1] === undefined ? true : sParameterName[1];
+			}
+		}
+	};
+	
+	/*** var t = [];
+	var tbl = $('#table3').bootstrapTable('getSelections');     
+
+	$.each( tbl, function( key, value ) {
+		console.log(value);
+		t.push(value.fname);
+	}); 
+	var data = $('#form_items').serializeArray();
+	data.push({ name: 'fields', value:t }); ***/
+	
+	var _htmlx = "<p>Are you sure you want "+type+" this items from purchase request?</p>";
+		_htmlx += "<textarea id='txtRemarks' class='' rows='5' placeholder='Enter Remarks'></textarea>";
+		swal({
+			title: "Purchase Request - "+type+" items(s)",
+			text: _htmlx,
+			html: true,
+			showCancelButton: true,
+			confirmButtonClass: "btn-danger",
+			confirmButtonText: "Yes",
+			cancelButtonText: "Cancel",
+			closeOnConfirm: true,
+		}, function(){
+			var _remarks = document.getElementById("txtRemarks").value;
+			
+			/*** fields: t, ***/
+			$.ajax({
+				url: "<?php echo site_url("pr_head_link_update"); ?>" ,
+				type: "POST",
+				dataType: "JSON",
+				data:{
+					id: getUrlParameter('id'),
+					type: type,
+					remarks: _remarks
+				},
+				beforeSend: function(){
+					$("#modal_form_loading").modal('show');
+				},
+				success: function(json) {
+					if(json.response){
+						toastr.success("PR "+type+" item(s)", "PR No. "+prno+" has been "+type2);						
+						setTimeout(function(){
+							window.location.href = json.redirect;
+						}, 3000);
+					}else{
+						toastr.error("PR "+type+" item(s)", "Failed to "+type2+"PR No. "+prno);
+					}
+					$("#modal_form_loading").modal('hide');
+					if(json.email_sent){ toastr.success("PR "+type+" item(s)", "Email has been sent."); }
+				},
+				error: function(jqXHR, textStatus, errorThrown){
+					toastr.error("PR "+type+" item(s)", "Failed to "+type2+"PR No. "+prno);
+				}
+			});         
+		});
+			
+}
+
+function remove_item(id) {
+	var getUrlParameter = function getUrlParameter(sParam){
+		var sPageURL = decodeURIComponent(window.location.search.substring(1)),sURLVariables = sPageURL.split('&'),sParameterName,i;
+		for (i = 0; i < sURLVariables.length; i++){
+			sParameterName = sURLVariables[i].split('=');
+			if(sParameterName[0] === sParam){
+				return sParameterName[1] === undefined ? true : sParameterName[1];
+			}
+		}
+	};
+	$.ajax({
+		url :  "<?php echo site_url('Pr_head/remove_item')?>/"+id,
+		type: "POST",
+		dataType: "JSON",
+		success: function(data){
+			location = location;
+		},
+		error: function (jqXHR, textStatus, errorThrown){
+			alert('Error adding / update data');
+		}
+	});
+}
+
+function edit_remarks(id) {
+$.ajax({
+url :  "<?php echo site_url('Pr_head/edit_remarks')?>/",
+type: "POST",
+data:{
+id: id,
+field: $("#ip_id_"+id).val(),
+},
+dataType: "JSON",
+success: function(data)
+{
+toastr.success('Remarks has been Saved!','Message:');
+},
+
+error: function (jqXHR, textStatus, errorThrown)
+{
+alert('Error adding / update data');
+}
+});
+
+
+
+}
+
+function readd_item(id) {
+var getUrlParameter = function getUrlParameter(sParam){var sPageURL = decodeURIComponent(window.location.search.substring(1)),sURLVariables = sPageURL.split('&'),sParameterName,i;for (i = 0; i < sURLVariables.length; i++){sParameterName = sURLVariables[i].split('=');if (sParameterName[0] === sParam){return sParameterName[1] === undefined ? true : sParameterName[1];}}};
+$.ajax({
+url :  "<?php echo site_url('Pr_head/readd_item')?>/"+id,
+type: "POST",
+dataType: "JSON",
+success: function(data)
+{
+//view_items(getUrlParameter('id'));
+location = location;
+},
+
+error: function (jqXHR, textStatus, errorThrown)
+{
+alert('Error adding / update data');
+}
+});
+
+}
+
+/*** function resend_pr(){
+var getUrlParameter = function getUrlParameter(sParam){var sPageURL = decodeURIComponent(window.location.search.substring(1)),sURLVariables = sPageURL.split('&'),sParameterName,i;for (i = 0; i < sURLVariables.length; i++){sParameterName = sURLVariables[i].split('=');if (sParameterName[0] === sParam){return sParameterName[1] === undefined ? true : sParameterName[1];}}};
+if (confirm('Are you sure you want to resend this pr?')) {
+$("#modal_form_loading").modal('show');
+$.ajax({
+url: "<?php echo site_url('Add_supplier/resend_email')?>"+"/"+getUrlParameter('id') ,
+type: "POST",
+dataType: "JSON",
+success: function(data) {
+$("#modal_form_loading").modal('hide');
+},
+error: function(jqXHR, textStatus, errorThrown) {
+alert('Error get data from ajax');
+}
+});
+}
+} ***/
+
+function resend_pr(){
+	var getUrlParameter = function getUrlParameter(sParam){
+		var sPageURL = decodeURIComponent(window.location.search.substring(1)),sURLVariables = sPageURL.split('&'),sParameterName,i;
+		for (i = 0; i < sURLVariables.length; i++){
+			sParameterName = sURLVariables[i].split('=');
+			if (sParameterName[0] === sParam){
+				return sParameterName[1] === undefined ? true : sParameterName[1];
+			}
+		}
+	}
+	
+	var parameterId = getUrlParameter('id');
+	$("#modal-resend_pr").find(".btnResendPr").attr("data-id", parameterId)
+	$("#modal-resend_pr").modal("show");
+}
+
+$(document).on("click", ".btnResendPr", function(){
+	var _dataId = $(this).data("id");
+	$.ajax({
+	url: "<?php echo site_url('Add_supplier/resend_email')?>"+"/"+_dataId ,
+	type: "POST",
+	dataType: "JSON",
+	beforeSend: function(){
+		$("#modal-resend_pr").modal("hide");
+		$("#modal_form_loading").modal('show');
+	},
+	success: function(json) {
+		if(json.response){
+			$("#modal_form_loading").modal('hide');
+			toastr.success("Resend purchase request email successful");
+		}else{
+			toastr.error("Failed to resend purchase request email");
+		}
+	},
+	error: function(jqXHR, textStatus, errorThrown) {
+		if(errorThrown){
+			toastr.error(errorThrown);
+		}
+	}
+	});
+});
+
+function cancelpr () {
+var getUrlParameter = function getUrlParameter(sParam){var sPageURL = decodeURIComponent(window.location.search.substring(1)),sURLVariables = sPageURL.split('&'),sParameterName,i;for (i = 0; i < sURLVariables.length; i++){sParameterName = sURLVariables[i].split('=');if (sParameterName[0] === sParam){return sParameterName[1] === undefined ? true : sParameterName[1];}}};
+$.ajax({
+url: "<?php echo site_url('Mrsdetails/cancelpr')?>/"+getUrlParameter('id') ,
+type: "POST",
+dataType: "JSON",
+success: function(data) {
+// location = "<?php echo site_url('Pr_head/pr_list')?>"; 
+location = location;
+},
+error: function(jqXHR, textStatus, errorThrown) {
+alert('Error get data from ajax');
+}
+});
+}
+
+</script>
+<div class="modal fade" id="modal-resend_pr" role="dialog">
+<div class="modal-dialog"> 
+<div class="modal-content">
+<div class="modal-header">
+<button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+<h3 class="modal-title">Re-send Purchase Request</h3>
+</div>
+<div class="modal-body">
+<p class="text-center">Are you sure you want to resend this purchase request?</p>
+</div>
+<div class="modal-footer">
+	<button type="button" class="btn btn-primary btnResendPr">Yes</button>
+	<button type="button" class="btn btn-default" data-dismiss="modal">No</button>
+</div>
+</div><!-- /.modal-content -->
+</div><!-- /.modal-dialog -->
+</div><!-- /.modal -->
+
+<div class="modal fade" id="modal_form_loading" role="dialog">
+<div class="modal-dialog" style="margin-top:15%;"> 
+<div class="modal-content">
+<div class="modal-header">
+<!-- <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button> -->
+<h3 class="modal-title">Please wait. Do not refresh or close this page.<br>Loading data is in progress...</h3>
+</div>
+<div class="modal-body form">
+<div class="progress active">
+<div class="progress-bar progress-bar-primary progress-bar-striped" role="progressbar" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100" style="width: 100%">
+<!-- <span class="sr-only">20% Complete</span> -->
+</div>
+</div>
+</div>
+</div><!-- /.modal-content -->
+</div><!-- /.modal-dialog -->
+</div><!-- /.modal -->
+
+<div class="modal fade in" id="modal-remarks">
+<div class="modal-dialog modal-md">
+<div class="modal-content">
+	<div class="modal-header">
+		<button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">×</span></button>
+		<h4 class="modal-title">Remarks</h4>
+	</div>
+	<div class="modal-body">
+		<div class="row">
+		<div class="col-md-12">
+			<div class="form-group">
+				<label>Stock Code</label>
+				<p class="form-control custom-modal-p" id="modal-code"></p>
+            </div>
+			<div class="form-group">
+				<label>Item Name</label>
+				<p class="form-control custom-modal-p" id="modal-item"></p>
+            </div>
+			<div class="form-group">
+				<input type="hidden" id="modal-id" value="0" />
+				<textarea id="modal-remarks" class="form-control" rows="8" placeholder="Enter Remarks"></textarea>
+			</div>
+		</div>
+		</div>
+	</div>
+	<div class="modal-footer">
+	<button type="button" class="btn btn-primary btnSaveRemarks">Save</button>
+	<button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+	</div>
+</div>
+<!-- /.modal-content -->
+</div>
+<!-- /.modal-dialog -->
+</div>

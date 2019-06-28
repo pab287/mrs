@@ -1,0 +1,757 @@
+<?php defined('BASEPATH') OR exit('No direct script access allowed');
+class Pr_body_m extends CI_Model {
+	var $table = 'pr_body2';
+	var $column = array('id','department_desc','department_code');
+	var $order = array('id' => 'department_desc');
+
+	public function __construct(){
+		parent::__construct();
+		$this->load->database();
+		$this->load->model('Mrs_m','mrs_model');
+		$this->load->model('Pr_head_m', 'prheadtbl');
+	}
+
+	private function _get_datatables_query()
+	{
+		
+		$this->db->from($this->table);
+
+		$i = 0;
+	
+		foreach ($this->column as $item) 
+		{
+			if($_POST['search']['value'])
+				($i===0) ? $this->db->like($item, $_POST['search']['value']) : $this->db->or_like($item, $_POST['search']['value']);
+			$column[$i] = $item;
+			$i++;
+		}
+		
+		if(isset($_POST['order']))
+		{
+			$this->db->order_by($column[$_POST['order']['0']['column']], $_POST['order']['0']['dir']);
+		} 
+		else if(isset($this->order))
+		{
+			$order = $this->order;
+			$this->db->order_by(key($order), $order[key($order)]);
+		}
+	}	
+
+	function view_hold_items()
+	{
+		$this->db->from($this->table);
+		$this->db->where('itemstatus','Hold');	
+		$this->db->order_by('id','desc');	
+		$query = $this->db->get(); 
+		return $query->result();
+	}	
+
+	function view_disapproved_items()
+	{
+		$this->db->from($this->table);
+		$this->db->where('itemstatus','Disapproved');	
+		$this->db->order_by('id','desc');	
+		$query = $this->db->get(); 
+		return $query->result();
+	}
+
+	function get_datatables()
+	{
+		$query = $this->db->query('SELECT * FROM pr_body ORDER BY id ASC'); //$this->db->get();
+		return $query->result();
+	}
+
+	function count_filtered()
+	{
+		$this->_get_datatables_query();
+		$query = $this->db->get();
+		return $query->num_rows();
+	}
+
+	public function count_all()
+	{
+		$this->db->from($this->table);
+		return $this->db->count_all_results();
+	}
+
+	public function get_by_id($id)
+	{
+		$this->db->from($this->table);
+		$this->db->where('id',$id);
+		$query = $this->db->get();
+		return $query->row();
+	}
+
+	public function send_for_po($id)
+	{
+		$this->db->from($this->table);
+		//$this->db->where('pr_status','Approved PR item');
+		$this->db->where('pr_id',$id);
+		$this->db->where('pr_status',"PENDING PO");
+		$query = $this->db->get();
+		return $query->result();
+	}
+
+	public function get_pr_id($id)
+	{
+		$this->db->from($this->table);
+		$this->db->where('pr_id',$id);
+		$query = $this->db->get();
+		return $query->result();
+	}
+
+	public function get_itemsupplier_id($id)
+	{
+		$this->db->from('itemsupplier');
+		$this->db->where('id',$id);
+		$query = $this->db->get();
+		return $query->row();
+	}
+
+	public function get_mrsbody_id($id)
+	{
+		$this->db->from($this->table);
+		$this->db->where('pr_id',$id);
+		$query = $this->db->get();
+		return $query->result();
+	}
+
+	public function get_last_record($id)
+	{
+		$this->db->from($this->table);
+		$this->db->order_by('id','desc');
+		$query = $this->db->get();
+		return $query->result();
+	}
+
+	public function get_by_pr_head_id($id)
+	{
+		/*** $this->db->from($this->table); ***/
+		$this->db->select("a.*, b.description as item_description, b.uom as item_unit");
+		$this->db->from("pr_body2 a");
+		$this->db->join("mrsdetails b", "b.id = a.mrsbody_id");
+		/*** $this->db->where('pr_status','PENDING PR'); ***/
+		$this->db->where('a.pr_id',$id);
+		$query = $this->db->get();
+		return $query->result();
+	}
+
+	function get_awarded_items($id)
+	{
+		$this->db->from('pr_body2');
+		$this->db->where('mrsbody_id',$id);
+		$query = $this->db->get();
+		return $query->result();
+	}
+
+	public function get_by_pr_id($id)
+	{
+		$this->db->distinct();
+		$this->db->select('mrsbody_id, mrsno, itemsupplier_id'); 
+		$this->db->from($this->table);
+		$this->db->where('pr_id',$id);
+		$query = $this->db->get();
+		return $query->result();
+	}
+
+	public function get_by_po_head_id($id)
+	{
+		$this->db->from($this->table);
+		$this->db->where('pr_status','PENDING PO');
+		$this->db->where('pr_id',$id);
+		$query = $this->db->get();
+		return $query->result();
+	}
+
+	public function get_approved_pr($id=null, $itemStatus=null)
+	{
+		$this->db->select("a.*, b.description as item_description, b.uom as item_unit");
+		$this->db->from('pr_body2 a');
+		$this->db->join("mrsdetails b", "b.id = a.mrsbody_id");
+		if($id){ $this->db->where('a.pr_id',$id); }
+		if($itemStatus){ $this->db->where("a.itemstatus", $itemStatus); }
+		$query = $this->db->get();
+		return $query->result();
+	}
+
+	public function resend_pr($id)
+	{
+		$this->db->select("a.*, b.description as item_description, b.uom as item_unit");
+		$this->db->from('pr_body2 a');
+		$this->db->join("mrsdetails b", "b.id = a.mrsbody_id");
+		$this->db->where('a.pr_id',$id);
+		$this->db->where('a.itemstatus','Pending Item');
+		
+		$query = $this->db->get();
+		return $query->result();
+	}
+
+	public function save($data)
+	{
+		$this->db->insert($this->table, $data);
+		return $this->db->insert_id();
+	}
+
+	public function update($where, $data)
+	{
+		$this->db->update($this->table, $data, $where);
+		return $this->db->affected_rows();
+	}
+
+	public function save2($data)
+	{
+		$this->db->insert('pr_body2', $data);
+		return $this->db->insert_id();
+	}
+
+	public function update2($where, $data)
+	{
+		$this->db->update('pr_body2', $data, $where);
+		return $this->db->affected_rows();
+	}
+
+	public function delete_by_id($id)
+	{
+		$this->db->where('id', $id);
+		$this->db->delete($this->table);
+	}
+
+	function get_query_builder_result($qry)
+	{
+		$this->db->from($this->table);
+		$this->db->where($qry);
+		$this->db->order_by('id','asc');
+		$query = $this->db->get();
+		return $query->result();
+	}
+
+	function count_filtered_qb($qry)
+	{
+		$this->_get_datatables_query_qb();
+		$this->db->where($qry);
+		$query = $this->db->get();
+		return $query->num_rows();
+	}
+
+	public function count_all_qb($qry)
+	{
+		$this->db->from($this->table);
+		$this->db->where($qry);
+		return $this->db->count_all_results();
+	}
+
+	function get_items_for_pr($id)
+	{
+		$this->db->distinct();
+		$this->db->select('p.code,p.item,p.brand,p.price,p.qty'); 
+		$this->db->from('pr_body p');
+		//$this->db->join('mrsdetails m', 'c.mrsbody_id = m.id', 'full');
+		$this->db->where('p.pr_id',$id);
+		$query = $this->db->get(); 
+		return $query->result();
+	}
+
+	public function update_qty_history($where, $data)
+	{
+		$this->db->update('prhistory', $data, $where);
+		return $this->db->affected_rows();
+	}
+
+	public function save_qty_history($data)
+	{
+		$this->db->insert('prhistory', $data);
+		return $this->db->insert_id();
+	}
+	
+	/***** new code 090318 *****/
+	public function updatePrListItems_oldcode_061919(){
+		$post = $this->input->post();
+		$resultset = array();
+		if(isset($post["pr_id"], $post["qty"]) && ($post["pr_id"] && $post["qty"])){
+			$ids = (isset($post["pr_id"]) && $post["pr_id"])? $post["pr_id"]: array();
+			$qty = (isset($post["qty"]) && $post["qty"])? $post["qty"]: array();
+			
+			foreach($ids as $index => $cId){
+				$cQty = $qty[$index];
+				$data = array();
+				$data["qty"] = intval($cQty);
+				
+				$where = array();
+				$where["id"] = $cId;
+				
+				$updatePrBody = $this->db->update("gccmrs.pr_body2", $data, $where);
+			}
+			
+			$resultset["response"] = true;
+		}else{
+			$resultset["response"] = false;
+		}
+		
+		return $resultset;
+	}
+	
+	public function updatePrListItems(){
+		$post = $this->input->post();
+		$resultset = array();
+		
+		if(isset($post["id"], $post["pr_id"], $post["qty"]) && ($post["pr_id"] && $post["qty"] && $post["id"])){
+			$id = (isset($post["id"]) && $post["id"])? $post["id"]: 0;
+			$countUpdates = 0;
+			$editedPr = false;
+			$editedContent = (isset($post["edited_content"]) && $post["edited_content"] == "true")? true: false;
+			
+			$ids = (isset($post["pr_id"]) && $post["pr_id"])? $post["pr_id"]: array();
+			$qty = (isset($post["qty"]) && $post["qty"])? $post["qty"]: array();
+			$item_status = (isset($post["item_status"]) && $post["item_status"])? $post["item_status"]: array();
+			$item_remarks = (isset($post["remarks"]) && $post["remarks"])? $post["remarks"]: array();
+			
+			$cancelCount = 0;
+			
+			foreach($ids as $index => $cId){
+				$cQty = (isset($qty[$index]) && $qty[$index])? $qty[$index]: 0;
+				$_ItemStatus = (isset($item_status[$index]) && $item_status[$index])? $item_status[$index]: "Pending Item";
+				$_ItemRemarks = (isset($item_remarks[$index]) && $item_remarks[$index])? $item_remarks[$index]: "";
+				
+				$data = array();
+				$data["qty"] = intval($cQty);
+				
+				$data["itemStatus"] = $_ItemStatus;
+				if($_ItemRemarks){
+					$data["remarks"] = $_ItemRemarks;					
+				}
+				
+				$where = array();
+				$where["id"] = $cId;
+				
+				$updatePrBody = $this->db->update("gccmrs.pr_body2", $data, $where);
+				if($updatePrBody){
+					if($_ItemStatus == "Recanvass Item"){
+						$updateRecanvass = $this->updateRecanvassPrItems($cId);
+						if($updateRecanvass){ $editedPr = true; }
+					}else if($_ItemStatus == "Cancelled Item"){
+						$updateCancelled = $this->updateCancelledPrItems($cId);	
+						if($updateCancelled){ $editedPr = true; $cancelCount++; }
+					}
+					
+					$this->updatePrRemarks($cId, $_ItemRemarks, $_ItemStatus);
+					$countUpdates++;
+				}
+			}
+			
+			if($cancelCount > 0 && $cancelCount == count($ids)){
+				$disapproved = $this->updateDisapprovedPr($id);
+			}
+			
+			if($countUpdates > 0 && $editedPr && $editedContent){
+				$emailSent = $this->sendEditedPrEmailTemplate($id);
+				$resultset["response"] = true;
+			}else{				
+				$resultset["response"] = false;
+				$resultset["toastr_msg"] = "No changes has been made!";
+			}
+		}else{
+			$resultset["response"] = false;
+			$resultset["toastr_msg"] = "No data found!";
+		}
+		
+		return $resultset;
+	}
+	
+	function updateDisapprovedPr($prId=null){
+		if($prId){
+			$where = array();
+			$where["id"] = $prId;
+			
+			$data = array();
+			$data["pr_status"] = "Disapproved PR";
+			
+			$update = $this->db->update("gccmrs.pr_head", $data, $where);
+			if($update){ return true; }
+			else{ return false; }
+		}else{ return false; }
+	}
+	
+	function updatePrRemarks($bodyId=null, $remarks=null, $itemStatus="Pending Item"){
+		if($bodyId && $remarks){
+			$user = $this->core_layout->getUserLoggedIn();
+			$data = array();
+			$data["body_id"] = $bodyId;
+			$data["remarks"] = $remarks;
+			$data["item_status"] = $itemStatus;
+			$data["user_id"] = (isset($user["employee_id"]) && $user["employee_id"])? $user["employee_id"]: 0;
+			
+			$added = $this->db->insert("gccmrs.pr_item_remarks", $data);
+			if($added){ return true; }
+			else{ return false; }
+		}else{ return false; }
+	}
+	
+	public function updateCancelledPrItems($id=null){
+		if($id){
+			$updateCount = 0;
+			$prBody = $this->db->get_where("gccmrs.pr_body2", array("id"=>$id));
+			if($prBody->num_rows() > 0){
+				$row = $prBody->row();
+				if($row){
+					$itemSupplierUpdate = $this->db->update("gccmrs.itemsupplier", array("status"=>"Cancelled Item"), array("id"=>$row->itemsupplier_id));
+					if($itemSupplierUpdate){ $updateCount++; }
+					$mrsBodyUpdate = $this->db->update("gccmrs.mrsdetails", array("itemStatus"=>"Cancelled Item"), array("id"=>$row->mrsbody_id));
+					if($mrsBodyUpdate){ $updateCount++; }
+				}
+				if($updateCount > 0){
+					return true;
+				}else{
+					return false;
+				}
+			}else{
+				return false;
+			}
+		}else{
+			return false;
+		}
+	}
+	
+	public function updateRecanvassPrItems($id=null){
+		if($id){
+			$updateCount = 0;
+			$prBody = $this->db->get_where("gccmrs.pr_body2", array("id"=>$id));
+			if($prBody->num_rows() > 0){
+				$row = $prBody->row();
+				
+				if($row){
+					$itemSupplierUpdate = $this->db->update("gccmrs.itemsupplier", array("status"=>"PENDING"), array("id"=>$row->itemsupplier_id));
+					if($itemSupplierUpdate){
+						$updateCount++;
+					}
+					$mrsBodyUpdate = $this->db->update("gccmrs.mrsdetails", array("itemStatus"=>"PENDING"), array("id"=>$row->mrsbody_id));
+					if($mrsBodyUpdate){ $updateCount++; }
+				}
+				if($updateCount > 0){
+					return true;
+				}else{
+					return false;
+				}
+			}else{
+				return false;
+			}
+		}else{
+			return false;
+		}
+	}
+	
+	public function sendEditedPrEmailTemplate($id = null){
+		if($id){
+			$getMrsDet = $this->prheadtbl->get_by_id($id); 
+			$getMrsDetails = $this->prbodytbl->get_approved_pr($id);
+			if($getMrsDetails){
+				$prno = $getMrsDet->prno;
+				
+				$ndata = array();
+                $ndata['id'] = $id;
+                $ndata['pass_id'] = $id;
+                $ndata['item_detail'] = $getMrsDetails;
+                $ndata['mrs_detail'] = $getMrsDet;
+				$ndata["mrs_data"] = $this->mrs_model;
+				
+				$module = "mrs_pr_process";
+				
+				$email_title = "Procurement System - {$prno}";
+				
+				$tempSubject = "Changes has been made - {$prno}";
+				/*** switch($itemStatus){
+					case "Approved Item": $tempSubject .= " has been Approved"; break;					
+					case "Disapproved Item": $tempSubject .= " has been Disapproved"; break;					
+					case "Recanvass Item": $tempSubject .= ", Items has been Recanvassed"; break;					
+					case "Cancelled Item": $tempSubject .= ", Items has been Cancelled"; break;
+				} ***/
+				
+                $subject = $tempSubject;
+				
+				$content = "";
+                $content .= $this->load->view("templates/email-edited_pr_template", $ndata, true);
+				
+				$overrideMailer = array();
+                $overrideMailer["email_user"] = "procureaide@gmail.com";
+                $overrideMailer["email_pass"] = "user!234";
+				
+				$overrideMailer["send_bcc"] = array("jonalieemaquilan@gmail.com");
+
+                $sent_mail = $this->core_layout->send_email($module, $email_title, $subject, $content, $overrideMailer);
+
+                if($sent_mail){ return true; }
+				else{ return false; }
+			}else{ return false; }
+		}else{ return false; }
+	}
+	
+	public function getPrList(){
+		$post = $this->input->post();
+		$resultset = array();
+		if(isset($post["id"]) && $post["id"]){
+			$arrData = array();
+			$arrData["prId"] = $post["id"];
+			$html = $this->load->view("purchase_request/table/pr_edit", $arrData, true);
+			$resultset["html"] = $html;
+			$resultset["response"] = true;
+		}else{
+			$resultset["response"] = false;
+		}
+		
+		return $resultset;
+	}
+	
+	public function cancelPrItems(){
+		$post = $this->input->post();
+		$resultset = array();
+		
+		$emailSent = false;
+		if(isset($post["id"], $post["pr_id"]) && $post["id"] && $post["pr_id"]){
+			$prId = $post["pr_id"];
+			$itemStatus = "Cancelled Item";
+			$remarks = $post["remarks"];
+			
+			foreach($post["id"] as $id){
+				$prBody = $this->db->get_where("gccmrs.pr_body2", array("id"=>$id));
+				if($prBody->num_rows() > 0){
+					$row = $prBody->row_array();
+					if($row){
+						$updatePrBody = $this->db->update("gccmrs.pr_body2", array("itemstatus"=>$itemStatus, "remarks"=>$remarks), array("id"=>$row["id"]));
+						if($updatePrBody){
+							$itemSupplierUpdate = $this->db->update("gccmrs.itemsupplier", array("status"=>"Cancelled Item"), array("id"=>$row["itemsupplier_id"]));
+							$mrsBodyUpdate = $this->db->update("gccmrs.mrsdetails", array("itemStatus"=>"Cancelled Item"), array("id"=>$row["mrsbody_id"]));
+						}
+						
+						if($remarks){
+							$supplierId = $row["itemsupplier_id"];
+							$ssData = $this->db->get_where("gccmrs.itemsupplier", array("id"=>$supplierId));
+							if($ssData->num_rows() == 1){
+								$ssRow = $ssData->row_array();
+								$dataUpdate = array();
+								for($i=1; $i<=5; $i++):
+									if($ssRow["s{$i}isawarded"] == 1){
+										$dataUpdate["s{$i}remarks"] = $remarks;
+									}
+								endfor;
+								
+								if($dataUpdate){
+									$itemSupplierRemarks = $this->db->update("gccmrs.itemsupplier", $dataUpdate, array("id"=>$supplierId));
+								}
+							}
+						}
+					}
+				}
+			}
+			
+			$prHead = $this->db->get_where("gccmrs.pr_head", array("id"=>$prId));
+			if($prHead->num_rows() == 1){
+				$row = $prHead->row_array();
+				if($row){
+					$postData = array();
+					$postData["id"] = $row["id"];
+					$postData["pr_no"] = $row["prno"];
+					$postData["status"] = $itemStatus;
+					$postData["remarks"] = $remarks;
+					
+					$sentx = $this->sendEmailTemplate($postData);
+					if($sentx){
+						$emailSent = true;
+					}
+				}
+			}
+			
+			$resultset["response"] = true;
+		}else{
+			$resultset["response"] = false;
+		}
+		$resultset["email_sent"] = $emailSent;
+		
+		return $resultset;
+	}
+	public function recanvassPrItems(){
+		$post = $this->input->post();
+		$resultset = array();
+		
+		$emailSent = false;
+		if(isset($post["id"], $post["pr_id"]) && $post["id"] && $post["pr_id"]){
+			$prId = $post["pr_id"];
+			$itemStatus = "Recanvass Item";
+			$remarks = $post["remarks"];
+			
+			foreach($post["id"] as $id){
+				$prBody = $this->db->get_where("gccmrs.pr_body2", array("id"=>$id));
+				if($prBody->num_rows() > 0){
+					$row = $prBody->row_array();
+					if($row){
+						$updatePrBody = $this->db->update("gccmrs.pr_body2", array("itemstatus"=>$itemStatus, "remarks"=>$remarks), array("id"=>$row["id"]));
+						if($updatePrBody){
+							$itemSupplierUpdate = $this->db->update("gccmrs.itemsupplier", array("status"=>"PENDING"), array("id"=>$row["itemsupplier_id"]));
+							$mrsBodyUpdate = $this->db->update("gccmrs.mrsdetails", array("itemStatus"=>"PENDING"), array("id"=>$row["mrsbody_id"]));
+						}
+						
+						if($remarks){
+							$supplierId = $row["itemsupplier_id"];
+							$ssData = $this->db->get_where("gccmrs.itemsupplier", array("id"=>$supplierId));
+							if($ssData->num_rows() == 1){
+								$ssRow = $ssData->row_array();
+								$dataUpdate = array();
+								for($i=1; $i<=5; $i++):
+									if($ssRow["s{$i}isawarded"] == 1){
+										$dataUpdate["s{$i}remarks"] = $remarks;
+									}
+								endfor;
+								
+								if($dataUpdate){
+									$itemSupplierRemarks = $this->db->update("gccmrs.itemsupplier", $dataUpdate, array("id"=>$supplierId));
+								}
+							}
+						}
+					}
+				}
+			}
+			
+			$prHead = $this->db->get_where("gccmrs.pr_head", array("id"=>$prId));
+			if($prHead->num_rows() == 1){
+				$row = $prHead->row_array();
+				if($row){
+					$postData = array();
+					$postData["id"] = $row["id"];
+					$postData["pr_no"] = $row["prno"];
+					$postData["status"] = $itemStatus;
+					$postData["remarks"] = $remarks;
+					
+					$sentx = $this->sendEmailTemplate($postData);
+					if($sentx){
+						$emailSent = true;
+					}
+				}
+			}
+			
+			$resultset["response"] = true;
+		}else{
+			$resultset["response"] = false;
+		}
+		$resultset["email_sent"] = $emailSent;
+		
+		return $resultset;
+	}
+	
+	public function sendEmailTemplate($post = array()){
+		if(isset($post['id'], $post['pr_no'], $post["status"]) && $post['id'] && $post['pr_no'] && $post["status"]){
+			$id = $post["id"];
+			$prno = $post["pr_no"];
+			$itemStatus = (isset($post["status"]) && $post["status"])? $post["status"]: "";
+			$remarks = (isset($post["remarks"]) && $post["remarks"])? $post["remarks"]: "";
+			
+			$getMrsDet = $this->prheadtbl->get_by_id($id); 
+			$getMrsDetails = $this->get_approved_pr($id, $itemStatus);
+			if($getMrsDetails){
+                $ndata = array();
+                $ndata['id'] = $id;
+                $ndata['pass_id'] = $id;
+                $ndata['item_detail'] = $getMrsDetails;
+                $ndata['mrs_detail'] = $getMrsDet;
+                $ndata['remarks'] = $remarks;
+                $ndata['item_status'] = $itemStatus;
+
+                $ndata["mrs_data"] = $this->test;
+
+                $module = "mrs_pr_process";
+                $email_title = "Procurement System - {$prno}";
+				
+				$tempSubject = "{$prno}";
+				switch($itemStatus){
+					case "Approved Item": $tempSubject .= " has been Approved"; break;					
+					case "Disapproved Item": $tempSubject .= " has been Disapproved"; break;					
+					case "Recanvass Item": $tempSubject .= ", Items has been Recanvassed"; break;					
+					case "Cancelled Item": $tempSubject .= ", Items has been Cancelled"; break;
+				}
+				
+                $subject = $tempSubject;
+
+                $content = "";
+                $content .= $this->load->view("templates/email-pr_template", $ndata, true);
+
+                $overrideMailer = array();
+                $overrideMailer["email_user"] = "procureaide@gmail.com";
+                $overrideMailer["email_pass"] = "user!234";
+				
+				$overrideMailer["send_bcc"] = array("jonalieemaquilan@gmail.com");
+
+                $sent_mail = $this->core_layout->send_email($module, $email_title, $subject, $content, $overrideMailer);
+
+                if($sent_mail){
+                    return true;
+                }else{
+                    return false;
+                }   
+            }else{
+                return false;
+            }	
+		}else{
+			return false;
+		}
+	}
+	
+	public function sendEmailTemplate_121818($post = array()){
+		if(isset($post['id'], $post['pr_no'], $post["status"]) && $post['id'] && $post['pr_no'] && $post["status"]){
+			$id = $post["id"];
+			$prno = $post["pr_no"];
+			$itemStatus = (isset($post["status"]) && $post["status"])? $post["status"]: "";
+			$remarks = (isset($post["remarks"]) && $post["remarks"])? $post["remarks"]: "";
+			
+			$getMrsDet = $this->prheadtbl->get_by_id($id); 
+			$getMrsDetails = $this->prbodytbl->get_approved_pr($id, $itemStatus);
+			
+			$ndata = array();
+			$ndata['id'] = $id;
+			$ndata['pass_id'] = $id;
+			$ndata['item_detail'] = $getMrsDetails;
+			$ndata['mrs_detail'] = $getMrsDet;
+			$ndata['remarks'] = $remarks;
+			$ndata['item_status'] = $itemStatus;
+			
+			$ndata["mrs_data"] = $this->test;
+			
+			$config = Array(
+			   'protocol' => 'smtp',
+			   'smtp_host' => 'ssl://smtp.googlemail.com',  
+			   'smtp_port' => 465, 
+			   'smtp_user' => 'procureaide@gmail.com',
+			   'smtp_pass' => 'user!234',
+			   'mailtype'  => 'html', 
+			   'charset'   => 'iso-8859-1',
+			   'wordwrap' => TRUE
+			);
+			
+			$this->load->library('email', $config);
+			$this->email->set_newline("\r\n");
+			$this->email->from("procureaide@gccph.com", "Procurement System");
+			
+			$this->email->to("busysanalyst@gccph.com");
+			$this->email->cc('jp01@gccph.com, julie.tolosa516@gmail.com, qmsassistant@gccph.com');
+			
+			/* $this->email->to("busysanalyst@gccph.com");
+			$this->email->cc("qmsassistant@gccph.com"); */ 
+			/*** $this->email->to("julie.tolosa516@gmail.com");
+			$this->email->cc('procureaide@gmail.com, qmsassistant@gccph.com, julie.tolosa516@gmail.com'); ***/
+			
+			$subject = "PR No: {$prno}";
+			$message = "";
+			/* $message .= $this->load->view("templates/pr3", $ndata, true); */
+			/* $message .= $this->load->view("templates/pr_template", $ndata, true); */
+			$message .= $this->load->view("templates/email-pr_template", $ndata, true);
+			$this->email->subject($subject);
+			$this->email->message($message);
+			$sent = $this->email->send();
+			
+			if($sent){
+				return true;
+			}else{
+				return false;
+			}	
+		}else{
+			return false;
+		}
+	}
+	/***** new code 090318 *****/
+}

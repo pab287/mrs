@@ -1,0 +1,173 @@
+<?php
+defined('BASEPATH') OR exit('No direct script access allowed');
+
+class Users_m extends CI_Model {
+
+	public function __construct()
+	{
+		parent::__construct();
+		$this->load->database();
+	}
+
+	/*function get_datatables()
+	{
+		$this->db->select('gccmaster.tblusers.*,gccmaster.tblemployees.firstname,gccmaster.tblemployees.lastname');
+		$this->db->from('gccmaster.tblusers');
+		$this->db->join('gccmaster.tblemployees','gccmaster.tblemployees.id = gccmaster.tblusers.emp_id');
+		//$this->db->join('gccmrs.tblgroups','gccmrs.tblgroups.id = gccmaster.tblusers.group_id');
+		$this->db->where('gccmaster.tblusers.is_suspended',0);
+		$this->db->order_by('id','asc');
+		$query = $this->db->get();
+		return $query->result();
+	}*/
+
+	function get_datatables()
+	{
+		$this->db->select('gccmaster.tblusers.*,gccmaster.tblemployees.firstname,gccmaster.tblemployees.lastname,gccmaster.tblusers.group_id as grp_id');
+		$this->db->from('gccmaster.tblusers');
+		$this->db->join('gccmaster.tblemployees','gccmaster.tblemployees.id = gccmaster.tblusers.emp_id');
+		//$this->db->join('gccmrs.tblgroups','gccmrs.tblgroups.id = gccmaster.tblusers.group_id');
+		$this->db->where('gccmaster.tblusers.is_suspended',0);
+		$this->db->order_by('id','asc');
+		$query = $this->db->get();
+		return $query->result();
+	}
+
+	/*function get_datatables()
+	{
+		$this->db->select('gccmaster.tblusers.*,gccmaster.tblemployees.firstname,gccmaster.tblemployees.lastname,gccmrs.tblgroups.description');
+		$this->db->from('gccmaster.tblusers');
+		$this->db->join('gccmaster.tblemployees','gccmaster.tblemployees.id = gccmaster.tblusers.emp_id');
+		$this->db->join('gccmrs.tblgroups','gccmrs.tblgroups.id = gccmaster.tblusers.group_id');
+		$this->db->where('gccmaster.tblusers.is_suspended',0);
+		$this->db->order_by('id','asc');
+		$query = $this->db->get();
+		return $query->result();
+	}*/
+
+	function get_datatables_suspended()
+	{
+		$this->db->select('gccmaster.tblusers.*,gccmaster.tblemployees.firstname,gccmaster.tblemployees.lastname,tblgroups.description');
+		$this->db->from('gccmaster.tblusers');
+		$this->db->join('gccmaster.tblemployees','gccmaster.tblemployees.id = gccmaster.tblusers.emp_id');
+		$this->db->join('tblgroups','tblgroups.id = gccmaster.tblusers.group_id');
+		$this->db->where('is_suspended',1);
+		$this->db->order_by('id','asc');
+		$query = $this->db->get();
+		return $query->result();
+	}
+
+	public function get_by_id($id)
+	{
+		$this->db->select('gccmaster.tblusers.*,gccmaster.tblemployees.firstname,gccmaster.tblemployees.lastname');
+		$this->db->from('gccmaster.tblusers');
+		$this->db->join('gccmaster.tblemployees','gccmaster.tblemployees.id = gccmaster.tblusers.emp_id');
+		//$this->db->join('tblgroups','tblgroups.id = gccmaster.tblusers.group_id');
+		$this->db->where('gccmaster.tblusers.id',$id);
+		$query = $this->db->get();
+
+		return $query->row();
+	}
+
+	// public function get_by_id($id)
+	// {
+	// 	$this->db->select('gccmaster.tblusers.*,gccmaster.tblemployees.firstname,gccmaster.tblemployees.lastname,tblgroups.description');
+	// 	$this->db->from('gccmaster.tblusers');
+	// 	$this->db->join('gccmaster.tblemployees','gccmaster.tblemployees.id = gccmaster.tblusers.emp_id');
+	// 	$this->db->join('tblgroups','tblgroups.id = gccmaster.tblusers.group_id');
+	// 	$this->db->where('gccmaster.tblusers.id',$id);
+	// 	$query = $this->db->get();
+
+	// 	return $query->row();
+	// }
+
+	public function check_user($emp_id)
+	{
+		$this->db->from('gccmaster.tblusers');
+		$this->db->where('emp_id',$emp_id);
+		$query = $this->db->get();
+		return $query->result();
+	}
+
+	public function check_employee($emp_id)
+	{
+		$this->db->from('gccmaster.tblemployees');
+		$this->db->where('id',$emp_id);
+		$query = $this->db->get();
+		return $query->row();
+	}
+
+	public function save($data)
+	{
+		$this->db->insert('gccmaster.tblusers', $data);
+		return $this->db->insert_id();
+	}
+
+	public function update($where, $data)
+	{
+		$this->db->update('gccmaster.tblusers', $data, $where);
+		return $this->db->affected_rows();
+	}
+
+	public function delete_by_id($id)
+	{
+		$this->db->where('id', $id);
+		$this->db->delete('gccmaster.tblusers');
+	}
+
+	public function delete_all_privileges_by_id($id)
+	{
+		$this->db->where('user_id', $id);
+		$this->db->delete('tblprivilegeusers');
+	}
+
+	function get_privileges_by_id($id)
+	{
+		$this->db->from('tblprivilegeusers');
+		$this->db->where('user_id',$id);
+		$this->db->order_by('id','asc');
+		$query = $this->db->get();
+		return $query->result();
+	}
+
+	function update_privileges($user_id, $privilege_id)
+	{
+		$this->db->from('tblprivilegeusers');
+		$this->db->where('user_id',$user_id);
+		$this->db->where('privilege_id',$privilege_id);
+		$this->db->order_by('id','asc');
+		$query = $this->db->get();
+		return $query->result();
+	}
+
+	public function save_privileges($data)
+	{
+		$this->db->insert('tblprivilegeusers', $data);
+		return $this->db->insert_id();
+	}
+
+	public function delete_privileges($id)
+	{
+		$this->db->where('id', $id);
+		$this->db->delete('tblprivilegeusers');
+	}
+
+	public function dropdown_list_group()
+	{
+		$this->db->from('tblgroups');
+		$this->db->order_by('id','asc');
+		$query = $this->db->get();
+		return $query->result();
+	}
+
+	public function dropdown_list_employees()
+	{
+		$this->db->from('gccmaster.tblemployees');
+		$this->db->order_by('firstname','asc');
+		$this->db->order_by('middlename','asc');
+		$this->db->order_by('lastname','asc');
+		$query = $this->db->get();
+		return $query->result();
+	}
+
+}

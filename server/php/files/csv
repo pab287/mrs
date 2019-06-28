@@ -1,0 +1,11 @@
+<div class="error"><h1>Error</h1><p><strong>SQL query:</strong>
+<a href="./url.php?url=http%3A%2F%2Fdev.mysql.com%2Fdoc%2Frefman%2F5.7%2Fen%2Fselect.html" target="mysql_doc"><img src="themes/dot.gif" title="Documentation" alt="Documentation" class="icon ic_b_help" /></a><a href="tbl_sql.php?sql_query=select+concat%28c.firstname%2C%27+%27%2Cc.lastname%29+as+name%2Ccompany%2Cdepartment%2Creference_no%2Cb.asset_code%2Cb.description%2Cdate_issued%2Cstatus+FROM+%60accountability%60+left+join+accountability_body+b+on+id+%3D+b.accountability_id+left+join+gccmaster.tblemployees+c+on+issued_to+%3D+c.id&amp;show_query=1&amp;db=gcceforms&amp;table=accountability&amp;token=d2d938ab59180804e2f621f3df24ea2f"><span class="nowrap"><img src="themes/dot.gif" title="Edit" alt="Edit" class="icon ic_b_edit" />&nbsp;Edit</span></a>    </p>
+<p>
+<code class="sql"><pre>
+select concat(c.firstname,' ',c.lastname) as name,company,department,reference_no,b.asset_code,b.description,date_issued,status FROM `accountability` left join accountability_body b on id = b.accountability_id left join gccmaster.tblemployees c on issued_to = c.id
+</pre></code>
+</p>
+<p>
+    <strong>MySQL said: </strong><a href="./url.php?url=http%3A%2F%2Fdev.mysql.com%2Fdoc%2Frefman%2F5.7%2Fen%2Ferror-messages-server.html" target="mysql_doc"><img src="themes/dot.gif" title="Documentation" alt="Documentation" class="icon ic_b_help" /></a>
+</p>
+<code>#1052 - Column 'id' in on clause is ambiguous</code><br/></div>
