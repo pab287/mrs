@@ -356,6 +356,8 @@ var doCellModal = function(dataId, bodyId, itemId, columnId){
 
 function format ( d ) {
 	var _stockCode = (d.inventorycode)? d.inventorycode: "---";
+	var _requestedQty = d.requested_qty;
+	_requestedQty = _requestedQty.toLocaleString(undefined, {minimumFractionDigits: 2});
 	return '<div class="extra_container"><table class="bordered table-stripped" cellpadding="5" cellspacing="0" border="0" width="100%">'+
 		'<col width="10%">'+
 		'<col width="15%">'+
@@ -374,7 +376,7 @@ function format ( d ) {
         '<tr>'+
             '<td>'+_stockCode+'</td>'+
             '<td>'+d.project+'</td>'+
-            '<td>'+d.requested_qty+'</td>'+
+            '<td>'+_requestedQty+'</td>'+
             '<td>'+d.uom+'</td>'+
             '<td><div class="custom-content">'+
 			'<p>'+d.purpose+'</p><p>'+d.purpose_reason+'</p>'+

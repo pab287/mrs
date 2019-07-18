@@ -371,10 +371,7 @@ class Mrs_m extends CI_Model {
 	}
 
 	
-	public function updateStatus($where,$data)
-	{
-
-		
+	public function updateStatus($where,$data){		
 		$this->db->set('h.status', '1');
 		$this->db->where($where);
 		$this->db->where('h.id = d.mrshead_id');
@@ -382,7 +379,28 @@ class Mrs_m extends CI_Model {
 		$query = $this->db->get();
 		return $query->row();
 	}
-
 	
+	public function getUpdatedQuantityByBodyId($bodyId=null, $updateCode=null){
+		$resultset = array();
+		if($bodyId && $updateCode){
+			$query = $this->db->get_where("gccmrs.pr_updated_qty", array("body_id"=>$bodyId, "update_code"=>$updateCode));
+			if($query->num_rows() == 1){
+				$resultset = $query->row();
+			}
+		}
+		return $resultset;
+	}
 	
+	public function getRemarksByBodyId($bodyId=null, $updateCode=null){
+		$remarks = "";
+		if($bodyId && $updateCode){
+			$query = $this->db->get_where("gccmrs.pr_item_remarks", array("body_id"=>$bodyId, "update_code"=>$updateCode));
+			if($query->num_rows() == 1){
+				$row = $query->row();
+				$remarks = $row->remarks;
+			}
+		}
+		
+		return $remarks;
+	}
 }

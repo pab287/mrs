@@ -116,9 +116,9 @@
 			<tr>
 			  <th data-field="code" data-width="10%" data-class="code">Stock Code</th>
 			  <th data-field="item" data-width="30%" data-class="item">Item Name</th>
-			  <th data-field="delivery_location" data-width="20%" data-class="location">Delivery Location</th>
-			  <th data-field="qty" data-width="6%" data-halign="center" data-align="center" data-class="qty">Qty</th>
-			  <th data-field="uom" data-width="2%" data-halign="center" data-align="center">Uom</th>
+			  <th data-field="delivery_location" data-width="15%" data-class="location">Delivery Location</th>
+			  <th data-field="qty" data-width="10%" data-halign="center" data-align="center" data-class="qty">Qty</th>
+			  <th data-field="uom" data-width="5%" data-halign="center" data-align="center">Uom</th>
 			  <th data-field="price" data-width="10%" data-halign="right" data-align="right" data-class="price">Price</th>
 			  <th data-field="total" data-width="10%" data-halign="right" data-align="right" data-class="total">Total</th>
 			  <th data-field="status" data-width="10%" data-halign="center" data-align="center" data-class="status">Status</th>
@@ -530,7 +530,7 @@ jQuery(document).on("click", ".btnSaveRemarks", function(){
 var prTableRefresh = function(){ $("#table_pr").bootstrapTable("refresh"); }
 var returnNumeric = function(){
 	$('.numeric-qty').bind('keypress', function(e){
-		var keyCode = (e.which)?e.which:event.keyCode
+		var keyCode = (e.which)?e.which:event.keyCode;
 		return !(keyCode>31 && (keyCode<48 || keyCode>57)); 
 	});
 }
@@ -549,13 +549,13 @@ var doneTypingQty = function(docId, callback){
 	var doneTypingInterval = 500;
 	var $input = $('.'+docId);
 
-	$input.on('keyup', function () {
+	$input.on('keyup change', function () {
 		var _self = $(this);
 		clearTimeout(typingTimer);
 		typingTimer = setTimeout(function(){
 			doneTyping(_self);
 		}, doneTypingInterval);
-	});
+	}).maskMoney();
 
 	$input.on('keydown', function () {
 	  clearTimeout(typingTimer);
@@ -573,13 +573,17 @@ var doneTypingQty = function(docId, callback){
 			var strPrice = _price.text();
 			var strTotal = _total.text();
 			
+			strQty = _qty.replace(/\,/g, "");
 			strPrice = strPrice.replace(/\,/g, "");
 			strTotal = strTotal.replace(/\,/g, "");
 			
-			console.log(_qty);
+			var _zTotal = parseFloat(strQty) * parseFloat(strPrice);
+			_zTotal = (_zTotal)? _zTotal.toLocaleString(undefined, {minimumFractionDigits: 2}): "0.00";
+			
+			/*** console.log(_qty);
 			console.log(strPrice);
-			var _zTotal = parseInt(_qty) * parseFloat(strPrice);
-			_zTotal = (_zTotal)? _zTotal.toLocaleString(): "0.00";
+			console.log(_zTotal); ***/
+			
 			_total.text(_zTotal);
 			
 		}

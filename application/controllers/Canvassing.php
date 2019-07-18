@@ -60,7 +60,7 @@ class Canvassing extends CI_Controller {
 		$project = (isset($post["adv_company"]) && $post["adv_company"])? $post["adv_company"]: "";
 		
 		$resultset = array();
-		$sqlSelect = "a.description, a.requested_qty, a.uom, a.id as body_id, b.mrscontrolno, b.id, b.project, b.purpose, b.purpose_reason, c.id as itemid, ";
+		$sqlSelect = "a.description, FORMAT(IF(a.edited_qty = 0, a.requested_qty, a.edited_qty), 2) as requested_qty, a.uom, a.id as body_id, b.mrscontrolno, b.id, b.project, b.purpose, b.purpose_reason, c.id as itemid, ";
 		$sqlSelect .= "c.s1name, c.s2name, c.s3name, c.s4name, c.s5name, ";
 		$sqlSelect .= "c.s1comment, c.s2comment, c.s3comment, c.s4comment, c.s5comment, ";
 		$sqlSelect .= "c.s1remarks, c.s2remarks, c.s3remarks, c.s4remarks, c.s5remarks, ";

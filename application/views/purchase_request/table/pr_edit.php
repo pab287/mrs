@@ -24,12 +24,11 @@
 				data-mobile-responsive="true">
 			<thead>
 			<tr>
-			  <?php /*** th data-field="state" data-checkbox="true" data-width="2%"></th ***/ ?>
 			  <th data-field="code" data-width="10%" data-class="code">Stock Code</th>
-			  <th data-field="item" data-width="20%" data-class="item">Item Name</th>
-			  <th data-field="delivery_location" data-width="25%" data-class="location">Delivery Location</th>
-			  <th data-field="qty" data-width="6%" data-halign="center" data-class="qty">Qty</th>
-			  <th data-field="uom" data-width="2%" data-halign="center" data-align="center">Uom</th>
+			  <th data-field="item" data-width="25%" data-class="item">Item Name</th>
+			  <th data-field="delivery_location" data-width="15%" data-class="location">Delivery Location</th>
+			  <th data-field="qty" data-width="10%" data-halign="center" data-class="qty">Qty</th>
+			  <th data-field="uom" data-width="5%" data-halign="center" data-align="center">Uom</th>
 			  <th data-field="price" data-width="10%" data-halign="center" data-align="right" data-class="price">Price</th>
 			  <th data-field="total" data-width="10%" data-halign="center" data-align="right" data-class="total">Total</th>
 			  <th data-field="status" data-width="12%" data-halign="center" data-align="center" data-class="status">Status</th>

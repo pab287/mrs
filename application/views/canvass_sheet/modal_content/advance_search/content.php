@@ -2,7 +2,7 @@
 <h4 class="modal-title">Advanced Search</h4>
 </div>
 <div class="modal-body">
-<form class="form-horizontal">
+<form class="form-horizontal" action="javascript:void(0)">
 	<div class="box-body">
 		<div class="form-group">
 		  <label for="company" class="col-md-3 control-label">Company</label>

@@ -1,6 +1,10 @@
-<?php defined('BASEPATH') OR exit('No direct script access allowed');
-class Mrsdetails_email extends CI_Controller{
-    public function __construct(){
+<?php
+defined('BASEPATH') OR exit('No direct script access allowed');
+
+class Mrsdetails_Email extends CI_Controller
+{
+    public function __construct()
+    {
         parent::__construct();
         $this->load->model('Mrs_m', 'test');
         $this->load->model('Mrs_detail_m', 'mrsdetails');
@@ -23,7 +27,9 @@ class Mrsdetails_email extends CI_Controller{
         $this->load->library('session');
     }
     
-    public function index(){}
+    public function index()
+    {        
+    }
 
     public function mrs_request_status($status,$id)
     {
@@ -49,136 +55,53 @@ class Mrsdetails_email extends CI_Controller{
 
         redirect('Pr_head?id='.$id);
     }
-	
-	private function allowPrPending($id){
-		$this->db->from("gccmrs.pr_head");
-		$this->db->where("id", $id);
-		$this->db->where("pr_status !=", "DONE PO");
-		$this->db->where("pr_status", "PR PENDING");
-		$query = $this->db->get();
-		if($query->num_rows() == 1){ return true; }
-		else{ return false; }
-	}
-	 
-	public function mrs_request_approval($id){
-		$urlRedirect = "pr_head/pr_list";
-		if($id){
-			$resp = $this->allowPrPending($id);
-			if($resp){
-				$urlRedirect = "pr_head/pr_dt?id={$id}&status=ForApproved";
-			}else{
-				$status = "";
-				$query = $this->db->get_where("gccmrs.pr_head", array("id"=>$id));
-				if($query->num_rows() == 1){
-					$row = $query->row();
-					switch(strtolower($row->pr_status)){
-						case "done po": $status = "prDonePO"; break; 
-						case "approved pr": $status = "prApproved"; break; 
-						case "disapproved pr": $status = "prDisapproved"; break; 
-					}
-				}
-				
-				if($status){
-					$urlRedirect = "pr_head/pr_dt?id={$id}&status={$status}";
-				}else{
-					$urlRedirect = "pr_head/pr_dt?id={$id}";
-				}
-			}
-		}
-		
-		redirect($urlRedirect, "refresh");
-	}
-	
-    public function mrs_request_status_offline($status, $id){
-		$emailSent = false;
-		if($status == "Approved" || $status == "Approve"){ $status = "Approved"; }
-		if($status == "Disapproved" || $status == "Disapprove"){ $status = "Disapproved"; }
-		
-		$prStatus = "{$status} PR";
-		$urlRedirect = "pr_head/pr_list";
-		if($id){
-			$urlRedirect = "pr_head/pr_dt?id={$id}";
-			$resp = $this->allowPrPending($id);
-			if($resp){
-				$prno = "PR".date("y-").str_pad($id, 5, "0", STR_PAD_LEFT);
-				$data = array(
-					'approved_by' => 'Charles M. Dumancas',
-					'approved_dt' => date("Y-m-d"),
-					'pr_status' =>  $prStatus,
-				);
-				
-				$this->prheadtbl->update(array('id' => $id), $data);
-				$get_mrs_ids = $this->prbodytbl->get_by_pr_id($id);
-				if($get_mrs_ids){
-					foreach ($get_mrs_ids as $key) {
-						$data1 = array('itemStatus' => "{$status} Item", 'itempr' => $prno); 
-						$this->mrsdetails->update(array('id' => $key->mrsbody_id), $data1);
 
-						$data2 = array('itempr' => $prno); 
-						$this->prbodytbl->update(array('mrsbody_id' => $key->mrsbody_id), $data2);
+    public function mrs_request_status_offline($status,$id)
+    {
+       $prno = "PR".date("y-").str_pad($id, 5, "0", STR_PAD_LEFT);
+        $data = array(
+            'approved_by' => 'Charles M. Dumancas',
+            'approved_dt' => date("Y-m-d"),
+            'pr_status' =>  "{$status} PR",
+        );        
+        $this->prheadtbl->update(array('id' => $id), $data);
 
-						if($status=="Hold"){
-							$data3 = array(
-								'itemstatus' => "Hold"
-							); 
-							 $this->prbodytbl->update(array('mrsbody_id' => $key->mrsbody_id), $data3);
-							 $update_itemsupplier = array(
-										'status' => 'Hold Item',
-									); 
-									$this->tblItemSupplier->update(array('id' => $key->itemsupplier_id), $update_itemsupplier);
-						}
+        $get_mrs_ids = $this->prbodytbl->get_by_pr_id($id);
 
-						if($status=="Disapproved"){
-							$data4 = array('itemstatus' => 'Disapproved Item'); 
-							$this->prbodytbl->update(array('mrsbody_id' => $key->mrsbody_id), $data4);
-							$update_itemsupplier = array('status' => 'Disapproved Item'); 
-							$this->tblItemSupplier->update(array('id' => $key->itemsupplier_id), $update_itemsupplier);
-						}
+        foreach ($get_mrs_ids as $key) {
+            $data1 = array('itemStatus' => "{$status} Item", 'itempr' => $prno); 
+            $this->mrsdetails->update(array('id' => $key->mrsbody_id), $data1);
 
-						if($status=="Approved"){
-							$data4 = array('itemstatus' => "Approved Item"); 
-							$this->prbodytbl->update(array('mrsbody_id' => $key->mrsbody_id), $data4);
-							$update_itemsupplier = array('status' => 'Approved Item');
-							$this->tblItemSupplier->update(array('id' => $key->itemsupplier_id), $update_itemsupplier);
-						}
-					}
+            $data2 = array('itempr' => $prno); 
+            $this->prbodytbl->update(array('mrsbody_id' => $key->mrsbody_id), $data2);
 
-					$prHead = $this->db->get_where("gccmrs.pr_head", array("id"=>$id));
-					if($prHead->num_rows() == 1){
-						$row = $prHead->row_array();
-						if($row){
-							$itemStatus = "";
-							
-							switch($status){
-								case "Approved": $itemStatus = "Approved Item"; break;
-								case "Disapproved": $itemStatus = "Disapproved Item"; break;
-								case "Hold": $itemStatus = "Hold"; break;
-								default: $itemStatus = ""; break;
-							}
-							
-							$remarks = $status;
-							
-							$postData = array();
-							$postData["id"] = $row["id"];
-							$postData["pr_no"] = $row["prno"];
-							$postData["status"] = $itemStatus;
-							$postData["remarks"] = $remarks;
-							
-							$sentx = $this->prbodytbl->sendEmailTemplate($postData);
-							if($sentx){
-								$emailSent = true;
-							}
-						}
-					}
+            if($status=="Hold"){
+                $data3 = array(
+                    'itemstatus' => "Hold"
+                ); 
+                 $this->prbodytbl->update(array('mrsbody_id' => $key->mrsbody_id), $data3);
+                 $update_itemsupplier = array(
+                            'status' => 'Hold Item',
+                        ); 
+                        $this->tblItemSupplier->update(array('id' => $key->itemsupplier_id), $update_itemsupplier);
+            }
 
-					$urlRedirect = "pr_head/pr_dt?id={$id}&status={$status}&emailsent={$emailSent}";
-				}
-			}else{
-				$urlRedirect = "pr_head/pr_dt?id={$id}&is_ticked=true"; 
-			}
-		}
-		
-		redirect($urlRedirect, "refresh");
+            if($status=="Disapproved"){
+                $data4 = array('itemstatus' => 'Disapproved Item'); 
+				$this->prbodytbl->update(array('mrsbody_id' => $key->mrsbody_id), $data4);
+				$update_itemsupplier = array('status' => 'Disapproved Item'); 
+                $this->tblItemSupplier->update(array('id' => $key->itemsupplier_id), $update_itemsupplier);
+            }
+
+            if($status=="Approved"){
+                $data4 = array('itemstatus' => "Approved Item"); 
+				$this->prbodytbl->update(array('mrsbody_id' => $key->mrsbody_id), $data4);
+				$update_itemsupplier = array('status' => 'Approved Item');
+				$this->tblItemSupplier->update(array('id' => $key->itemsupplier_id), $update_itemsupplier);
+            }
+        }
+        
+		redirect('Pr_head/pr_dt?id='.$id.'&status='.$status);
     }
 
     public function ajax_send_email($id)

@@ -80,7 +80,7 @@ if($loggedIn){
 				</li>
 
 				<li class="nav-item request_item">
-					<a href="<?php echo site_url("mrs?status=ALL"); ?>" class="request_item nav-link nav-toggle">
+					<a href="<?php echo site_url("request"); ?>" class="request_item nav-link nav-toggle">
 						<i class="fa fa-file-text"></i><span class="title">Request (Item)</span><span class="selected"></span>
 					</a>
 				</li>

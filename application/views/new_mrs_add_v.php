@@ -807,7 +807,7 @@ function search_item(){
 }
 
 function close_req(){
-   location = "<?php echo site_url('mrs?status=ALL'); ?>";
+   location = "<?php echo site_url('request'); ?>";
 }
 
 function save_item(){

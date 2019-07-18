@@ -3,6 +3,7 @@
 $ci =&get_instance();
 $ci->load->model("canvassed_m", "canvassed");
 $totalCurrency = "";
+$updatedQtyItems = array();
 ?>
 <html lang="en">
 <head>
@@ -183,14 +184,11 @@ $totalCurrency = "";
 									</tr>
 									<tr>
 										<th width="180" align="right" style="color: #333333; font-size: 14px; font-family: 'Work Sans', Calibri, sans-serif; font-weight: 600; mso-line-height-rule: exactly; line-height: 23px; padding-right: 20px; vertical-align: text-top; text-align: right;">SUPPLIER ADDRESS: </th>
-										<td width="490" align="left" style="color: #333333; font-size: 14px; font-family: 'Work Sans', Calibri, sans-serif; line-height: 24px;"><?php echo ($mrs_detail->delivery)? $mrs_detail->delivery: "No Assigned Address"; ?></td>
-									</tr>
-									<tr>
-										<td height="20" style="font-size: 20px; line-height: 20px;" colspan="2">&nbsp;</td>
+										<td width="490" align="left" style="color: #333333; font-size: 14px; font-family: 'Work Sans', Calibri, sans-serif; line-height: 24px; font-weight: bold;"><?php echo ($mrs_detail->delivery)? strtoupper($mrs_detail->delivery): strtoupper("No Assigned Address"); ?></td>
 									</tr>
 									<tr>
 										<th width="180" align="right" style="color: #333333; font-size: 14px; font-family: 'Work Sans', Calibri, sans-serif; font-weight: 600; mso-line-height-rule: exactly; line-height: 23px; padding-right: 20px; text-align: right;">COMPANY: </th>
-										<td width="490" align="left" style="color: #333333; font-size: 14px; font-family: 'Work Sans', Calibri, sans-serif; line-height: 24px; font-weight: bold;"><?php echo ($mrs_detail->company)? $mrs_detail->company: "---"; ?></td>
+										<td width="490" align="left" style="color: #333333; font-size: 14px; font-family: 'Work Sans', Calibri, sans-serif; line-height: 24px; font-weight: bold;"><?php echo ($mrs_detail->company)? strtoupper($mrs_detail->company): "---"; ?></td>
 									</tr>
 									</tbody>
 								</table>
@@ -240,38 +238,46 @@ $totalCurrency = "";
 					</tr>
                    </thead>
 				   <tbody>
-				   <?php if(isset($item_detail) && $item_detail): ?>
-				   <?php foreach($item_detail as $key => $value): ?>
-				   <?php
-						$ccx = $ci->canvassed->getCurrencyAwarded($value->itemsupplier_id);
-						$xxcurr = ($ccx)? $ccx: "php";
-						$nscurrency = $ci->canvassed->customCurrencies($xxcurr, false);
-						$nscurrency = ($nscurrency)? $nscurrency: "&#8369;";
-						$totalCurrency = $nscurrency;
+					<?php if(isset($item_detail) && $item_detail): ?>
+					<?php foreach($item_detail as $key => $value): ?>
+					<?php
+					$ccx = $ci->canvassed->getCurrencyAwarded($value->itemsupplier_id);
+					$xxcurr = ($ccx)? $ccx: "php";
+					$nscurrency = $ci->canvassed->customCurrencies($xxcurr, false);
+					$nscurrency = ($nscurrency)? $nscurrency: "&#8369;";
+					$totalCurrency = $nscurrency;
 					?>
-				   <?php $qty = (isset($value->qty) && $value->qty)? intval($value->qty): 0; ?>
-				   <?php $price = (isset($value->price) && $value->price)? floatval($value->price): 0; ?>
-				   <?php $total = $qty * $price; ?>
-				   <?php $totalAmount = floatval($totalAmount) + floatval($total); ?>
+					<?php $rowRemarks = $mrs_data->getRemarksByBodyId($value->id, $update_code); ?>
+					<?php $rowUpdatedQty = $mrs_data->getUpdatedQuantityByBodyId($value->id, $update_code); ?>
+					<?php if($rowUpdatedQty): ?>
+					<?php  $rowx["stockcode"] = (isset($value->code) && $value->code)? $value->code: "NO STOCK CODE"; ?>
+					<?php  $rowx["item_description"] = (isset($value->item_description) && $value->item_description)? $value->item_description: "---"; ?>
+					<?php  $rowx["previous_qty"] = (isset($rowUpdatedQty->current_qty) && $rowUpdatedQty->current_qty)? $rowUpdatedQty->current_qty: 0; ?>
+					<?php  $rowx["current_qty"] = (isset($rowUpdatedQty->edited_qty) && $rowUpdatedQty->edited_qty)? $rowUpdatedQty->edited_qty: 0; ?>
+					<?php $updatedQtyItems[] = $rowx; ?>
+					<?php endif; ?>
+					
+					<?php $qty = (isset($value->qty) && $value->qty)? number_format($value->qty, 2, ".", ""): 0; ?>
+					<?php $price = (isset($value->price) && $value->price)? floatval($value->price): 0; ?>
+					<?php $total = $qty * $price; ?>
+					<?php $totalAmount = floatval($totalAmount) + floatval($total); ?>
+
+					<?php $color = "#333333"; ?>
+					<?php $borderColor = "#CCCCCC"; ?>
+					<?php $backgroundColor = "transparent"; ?>
 				   
-				   <?php $color = "#333333"; ?>
-				   <?php $borderColor = "#CCCCCC"; ?>
-				   <?php $backgroundColor = "transparent"; ?>
-				   
-				   <?php if($value->itemstatus == "Recanvass Item"): ?>
-				   <?php /*** $color="#FFFFFF"; ***/
+					<?php if($value->itemstatus == "Recanvass Item"): ?>
+					<?php
 						$borderColor="#CCCCCC";
 						$backgroundColor = "#E5E5FF";
-						/*** $backgroundColor="#0000FF"; ***/
 					?>
-				   <?php endif; ?>
-				   <?php if($value->itemstatus == "Cancelled Item"): ?>
-				   <?php /*** $color="#FFFFFF"; ***/
+					<?php endif; ?>
+					<?php if($value->itemstatus == "Cancelled Item"): ?>
+					<?php
 						$borderColor = "#CCCCCC";
 						$backgroundColor="#FFE5E5";
-						/*** $backgroundColor = "#FF0000"; ***/
 					?>
-				   <?php endif; ?>
+					<?php endif; ?>
 					<tr>
 						<td width="350" align="left" style="color: <?php echo $color; ?>; font-size: 14px; font-family: 'Work Sans', Calibri, sans-serif; line-height: 18px; border: 1px solid <?php echo $borderColor; ?>; padding: 8px; vertical-align: top; background-color: <?php echo $backgroundColor; ?>;">
 							<p><?php echo (isset($value->code) && $value->code)? $value->code: "NO STOCK CODE"; ?></p>
@@ -279,8 +285,8 @@ $totalCurrency = "";
 						</td>
 						<td width="210" align="left" style="color: <?php echo $color; ?>; font-size: 14px; font-family: 'Work Sans', Calibri, sans-serif; line-height: 18px; border: 1px solid <?php echo $borderColor; ?>; padding: 8px; vertical-align: top; background-color: <?php echo $backgroundColor; ?>;">
 							<p style="text-align: center; margin-bottom: 15px;"><?php echo (isset($value->itemstatus) && $value->itemstatus)? strtoupper($value->itemstatus): strtoupper("Pending Item"); ?></p>
-							<?php if(isset($value->remarks) && $value->remarks): ?>
-								<p><strong>Remarks: </strong><?php echo (isset($value->remarks) && $value->remarks)? strtoupper($value->remarks): "---"; ?></p>
+							<?php if(isset($rowRemarks) && $rowRemarks): ?>
+								<p><strong>Remarks: </strong><?php echo (isset($rowRemarks) && $rowRemarks)? strtoupper($rowRemarks): "---"; ?></p>
 							<?php endif; ?>
 						</td>
 						<td width="70" align="center" style="color: <?php echo $color; ?>; font-size: 14px; font-family: 'Work Sans', Calibri, sans-serif; line-height: 18px; border: 1px solid <?php echo $borderColor; ?>; padding: 8px; vertical-align: top; background-color: <?php echo $backgroundColor; ?>;"><?php echo $qty; ?></td>
@@ -288,8 +294,8 @@ $totalCurrency = "";
 						<td width="140" align="right" style="color: <?php echo $color; ?>; font-size: 14px; font-family: 'Work Sans', Calibri, sans-serif; line-height: 18px; border: 1px solid <?php echo $borderColor; ?>; padding: 8px; text-align: right; vertical-align: top; background-color: <?php echo $backgroundColor; ?>;"><?php echo $nscurrency; ?><?php echo number_format($price, 2, ".", ","); ?></td>
 						<td width="140" align="right" style="color: <?php echo $color; ?>; font-size: 14px; font-family: 'Work Sans', Calibri, sans-serif; line-height: 18px; border: 1px solid <?php echo $borderColor; ?>; padding: 8px; text-align: right; vertical-align: top; background-color: <?php echo $backgroundColor; ?>;"><?php echo $nscurrency; ?><?php echo number_format($total, 2, ".",","); ?></td>
 					</tr>
-				   <?php endforeach; ?>
-				   <?php endif; ?>
+					<?php endforeach; ?>
+					<?php endif; ?>
                    </tbody>
 				   <tfoot>
 						<tr>
@@ -303,6 +309,40 @@ $totalCurrency = "";
 		<tr>
             <td height="40" style="font-size: 40px; line-height: 40px;">&nbsp;</td>
         </tr>
+		<?php if(isset($updatedQtyItems) && $updatedQtyItems): ?>
+		<tr>
+            <td align="center">
+				<p>Here are the items with updated <strong>Quantity</strong>.</p>
+			</td>
+		</tr>
+		<tr>
+            <td height="20" style="font-size: 20px; line-height: 20px;">&nbsp;</td>
+        </tr>
+		<tr>
+            <td align="center">
+				<table border="0" align="center" width="980" cellpadding="0" cellspacing="0">
+					<thead>
+						<tr>
+							<th align="left" style="border: 1px solid #CCCCCC; padding: 8px;">Stock Code</th>
+							<th align="left" style="border: 1px solid #CCCCCC; padding: 8px;">Item Description</th>
+							<th align="center" style="border: 1px solid #CCCCCC; padding: 8px;">Previous Qty</th>
+							<th align="center" style="border: 1px solid #CCCCCC; padding: 8px;">Current Qty</th>
+						</tr>
+					</thead>
+					<tbody>
+						<?php foreach($updatedQtyItems as $items): ?>
+						<tr>
+							<td style="border: 1px solid #CCCCCC; padding: 8px;" align="left"><?php echo $items["stockcode"]; ?></td>
+							<td style="border: 1px solid #CCCCCC; padding: 8px;" align="left"><?php echo $items["item_description"]; ?></td>
+							<td style="border: 1px solid #CCCCCC; padding: 8px;" align="center"><?php echo $items["previous_qty"]; ?></td>
+							<td style="border: 1px solid #CCCCCC; padding: 8px;" align="center"><?php echo $items["current_qty"]; ?></td>
+						</tr>
+						<?php endforeach; ?>
+					</tbody>
+				</table>
+			</td>
+        </tr>
+		<?php endif; ?>
 		</tbody>
 		<tfoot>
 			<tr>

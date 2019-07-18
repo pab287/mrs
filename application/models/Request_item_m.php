@@ -1,0 +1,238 @@
+<?php defined('BASEPATH') OR exit('No direct script access allowed');
+class Request_item_m extends CI_Model {
+	private $privilegeNames = array();
+	private $sessionId = 0;
+	function __construct(){
+		parent::__construct();
+		
+		$session_data = $this->session->userdata('logged_in');
+		if($session_data){
+			$this->sessionId = $session_data["id"];
+			$privileges = $session_data['privileges'];
+			if($privileges){
+				foreach($privileges as $priv){ $this->privilegeNames[] = $priv->privilege_name; }
+			}
+		}
+	}
+	
+	function getRequestItem(){
+		$get = $this->input->get();
+		$limit = (isset($get["limit"]) && $get["limit"])? $get["limit"]: 10;
+		$offset = (isset($get["offset"]) && $get["offset"])? $get["offset"]: 0;
+		$filter = (isset($get["advanced_filter"]) && $get["advanced_filter"])? $get["advanced_filter"]: array();
+		
+		$resultset = array();
+		
+		$allPost = array();
+		$allPostCount = 0;
+		$allPostNoFilterCount = 0;
+		
+		if($filter){
+			$allPost = $this->get_all_searched_post($limit, $offset, $filter);
+			$allPostCount = $this->get_all_searched_count($filter);
+			$allPostNoFilterCount = $this->get_all_searched_count($filter);
+		}else{
+			$allPost = $this->get_all_post($limit, $offset);			
+			$allPostCount = $this->get_all_post_count();
+			$allPostNoFilterCount = $this->get_all_post_count();
+		}
+		
+		
+		if(count($allPost) > 0){
+			$resultset["rows"] = $allPost;
+			$resultset["total"] = $allPostCount;
+			$resultset["totalNotFiltered"] = $allPostNoFilterCount;
+		}else{
+			$resultset["rows"] = array();
+			$resultset["total"] = 0;
+			$resultset["totalNotFiltered"] = 0;
+		}
+		
+		$resultset["search_filter"] = $filter;
+		return $resultset;
+	}
+	
+	function get_all_post($limit=10, $offset=0){
+		$sqlSelect = "b.served_qty, b.rr, h.cancelled_reason, b.date_needed, b.description, b.update_po_dt, IF(b.edited_qty = 0, b.requested_qty, b.edited_qty) as requested_qty, b.uom, b.itemStatus as status, ";
+		$sqlSelect .= "b.itempr, b.itempo, b.category, b.id as body_id, CONCAT(prep1.lastname, ', ',prep1.firstname, ' ', prep1.middlename) AS created_by, ";
+		$sqlSelect .= "x.desc as project_desc, h.section, h.domain_code, h.pono, h.prno, h.mrsnumber, ";
+		$sqlSelect .= "CONCAT(prep0.lastname, ', ',prep0.firstname, ' ', prep0.middlename) AS prepared_by, h.id, h.date_requested, ";
+		$sqlSelect .= "h.mrscontrolno, h.date_needed as requested_date, i.s1amount, i.s2amount, i.s3amount, i.s4amount, i.s5amount, ";
+		$sqlSelect .= "i.s1name, i.s2name, i.s3name, i.s4name, i.s5name, ";
+		$sqlSelect .= "i.s1isawarded, i.s2isawarded, i.s3isawarded, i.s4isawarded, i.s5isawarded";
+		
+		$this->db->select($sqlSelect);
+		$this->db->from('mrsdetails b');
+		$this->db->join('mrshead h', 'b.mrshead_id = h.id');	
+		$this->db->join('itemsupplier i', 'b.id = i.mrsdetailid');
+		$this->db->join('project x', 'x.code = h.project');
+		$this->db->join('gccmaster.tblemployees prep0', 'prep0.id = h.prepared_by');
+		$this->db->join('gccmaster.tblusers user1', 'user1.id = h.created_by');
+		$this->db->join('gccmaster.tblemployees prep1', 'prep1.id = user1.emp_id');
+		if(in_array("view_own_request", $this->privilegeNames)){
+			$this->db->where("h.created_by", $this->sessionId);
+		}
+		$this->db->limit($limit, $offset);
+		$this->db->order_by('h.mrscontrolno','desc');
+		
+		$query = $this->db->get();
+		if($query->num_rows() > 0){ return $query->result(); }
+		else{ return array(); }
+	}
+	
+	function get_all_searched_count($filter = array()){
+		$resultTotal = 0;
+		
+		if($filter){
+			$arrFields = array();
+			foreach($filter as $key => $value){
+				if(($key == "mrsnumber" || $key == "mrscontrolno" || $key == "pono" || $key == "prno") && $value){ $arrFields["h.{$key}"] = $value; }
+				if(($key == "description" || $key == "itemStatus" ||$key == "rr") && $value){ $arrFields["b.{$key}"] = $value; }
+				if($key == "project" && $value){ $arrFields["x.code"] = $value; }
+			}
+						
+			if($arrFields){
+				$arrLikeDescription = "";
+				if(isset($arrFields["b.description"]) && $arrFields["b.description"]){
+					$arrLikeDescription = $arrFields["b.description"];
+					unset($arrFields["b.description"]);					
+				}
+				
+				$this->db->select("b.id");
+				$this->db->from('mrsdetails b');
+				$this->db->join('mrshead h', 'b.mrshead_id = h.id');	
+				$this->db->join('itemsupplier i', 'b.id = i.mrsdetailid');
+				$this->db->join('project x', 'x.code = h.project');
+				if(in_array("view_own_request", $this->privilegeNames)){
+					$this->db->where("h.created_by", $this->sessionId);
+				}
+				$this->db->where($arrFields);
+				if($arrLikeDescription){ $this->db->like("b.description", $arrLikeDescription); }
+				$query = $this->db->get();
+				
+				$resultTotal = $query->num_rows();
+			}
+			
+		}
+		
+		return $resultTotal;
+	}
+	
+	function get_all_searched_post($limit=10, $offset=0, $filter = array()){
+		$searchFilterIds = $this->search_filter($filter);
+		
+		$sqlSelect = "b.served_qty, b.rr, h.cancelled_reason, b.date_needed, b.description, b.update_po_dt, IF(b.edited_qty = 0, b.requested_qty, b.edited_qty) as requested_qty, b.uom, b.itemStatus as status, ";
+		$sqlSelect .= "b.itempr, b.itempo, b.category, b.id as body_id, CONCAT(prep1.lastname, ', ',prep1.firstname, ' ', prep1.middlename) AS created_by, ";
+		$sqlSelect .= "x.desc as project_desc, h.section, h.domain_code, h.pono, h.prno, h.mrsnumber, ";
+		$sqlSelect .= "CONCAT(prep0.lastname, ', ',prep0.firstname, ' ', prep0.middlename) AS prepared_by, h.id, h.date_requested, ";
+		$sqlSelect .= "h.mrscontrolno, h.date_needed as requested_date, i.s1amount, i.s2amount, i.s3amount, i.s4amount, i.s5amount, ";
+		$sqlSelect .= "i.s1name, i.s2name, i.s3name, i.s4name, i.s5name, ";
+		$sqlSelect .= "i.s1isawarded, i.s2isawarded, i.s3isawarded, i.s4isawarded, i.s5isawarded";
+		
+		$this->db->select($sqlSelect);
+		$this->db->from('mrsdetails b');
+		$this->db->join('mrshead h', 'b.mrshead_id = h.id');	
+		$this->db->join('itemsupplier i', 'b.id = i.mrsdetailid');
+		$this->db->join('project x', 'x.code = h.project');
+		$this->db->join('gccmaster.tblemployees prep0', 'prep0.id = h.prepared_by');
+		$this->db->join('gccmaster.tblusers user1', 'user1.id = h.created_by');
+		$this->db->join('gccmaster.tblemployees prep1', 'prep1.id = user1.emp_id');
+		if(in_array("view_own_request", $this->privilegeNames)){
+			$this->db->where("h.created_by", $this->sessionId);
+		}
+		if($searchFilterIds){
+			$this->db->where_in("b.id", $searchFilterIds);			
+		}
+		
+		$this->db->limit($limit, $offset);
+		$this->db->order_by('h.mrscontrolno','desc');
+		
+		$query = $this->db->get();
+		if($query->num_rows() > 0){
+			return $query->result();
+		}else{
+			return array();
+		}
+	}
+	
+	function search_filter($filter=array()){
+		$ids = array();
+		
+		if($filter){
+			$arrFields = array();
+			foreach($filter as $key => $value){
+				if(($key == "mrsnumber" || $key == "mrscontrolno" || $key == "pono" || $key == "prno") && $value){ $arrFields["h.{$key}"] = $value; }
+				if(($key == "description" || $key == "itemStatus" || $key == "rr") && $value){ $arrFields["b.{$key}"] = $value; }
+				if($key == "project" && $value){ $arrFields["x.code"] = $value; }
+			}
+			
+			if($arrFields){
+				$arrLikeDescription = "";
+				if(isset($arrFields["b.description"]) && $arrFields["b.description"]){
+					$arrLikeDescription = $arrFields["b.description"];
+					unset($arrFields["b.description"]);					
+				}
+				
+				$this->db->select("b.id");
+				$this->db->from('mrsdetails b');
+				$this->db->join('mrshead h', 'b.mrshead_id = h.id');	
+				$this->db->join('itemsupplier i', 'b.id = i.mrsdetailid');
+				$this->db->join('project x', 'x.code = h.project');
+				if(in_array("view_own_request", $this->privilegeNames)){
+					$this->db->where("h.created_by", $this->sessionId);
+				}
+				$this->db->where($arrFields);
+				if($arrLikeDescription){ $this->db->like("b.description", $arrLikeDescription); }
+				$query = $this->db->get();
+				
+				if($query->num_rows() > 0){
+					foreach($query->result() as $rs){
+						$ids[] = $rs->id;
+					}
+				}
+			}
+		}
+		
+		return $ids;
+	}
+	
+	function get_all_post_count(){
+		$this->db->from('mrsdetails b');
+		$this->db->join('mrshead h', 'b.mrshead_id = h.id');	
+		$this->db->join('itemsupplier i', 'b.id = i.mrsdetailid');
+		$this->db->join('project x', 'x.code = h.project');
+		if(in_array("view_own_request", $this->privilegeNames)){
+			$this->db->where("h.created_by", $this->sessionId);
+		}
+		$query = $this->db->get();
+		
+		return $query->num_rows();
+	}
+	
+	function getModalSearchItemRequest(){
+		$resultset = array();
+		$options = $this->getSearchFilterOptions();
+		$html = $this->load->view("request_item/modal/seach_request_content", $options, true);
+		$resultset["html"] = $html;
+		
+		return $resultset;
+	}
+	
+	function getSearchFilterOptions(){
+		$resultset = array();
+		$projectx = array();
+		$itemStatus = array("PENDING", "CANVASSED", "AWARDED", "DONE PO", "Complete", "Pending Item", "Approved Item", "Dispproved Item", "Cancelled Item");
+		
+		$projects = $this->db->get("project");
+		if($projects->num_rows() > 0){
+			foreach($projects->result() as $rs){
+				$projectx[$rs->code] = $rs->desc;
+			}
+		}
+		
+		$resultset["project"] = $projectx;
+		$resultset["item_status"] = $itemStatus;
+		
+		return $resultset;
+	}
+}

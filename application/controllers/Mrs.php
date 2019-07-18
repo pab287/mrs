@@ -51,7 +51,40 @@ class Mrs extends CI_Controller{
 		  redirect('login', 'refresh');
 		}
     }
-
+	
+	public function request_item(){
+		$this->core_layout->setPageIdentifier("request_item");
+		if($this->session->userdata('logged_in')){
+			$session_data = $this->session->userdata('logged_in');
+			$data['id'] = $session_data['id'];
+			$data['username'] = $session_data['firstname'].' '.$session_data['lastname'];
+			$data['privileges'] = $session_data['privileges'];
+			$data['group_id'] = $session_data['group_id'];
+			$privileges = $session_data['privileges'];
+			$viewpage = "";
+			for ($i=0; $i<sizeof($privileges); $i++) {
+				if($privileges[$i]->privilege_name == "Mrs_view")
+				  {
+					$viewpage = TRUE;
+				  }
+			}
+			if ($viewpage)
+			{
+				$this->load->view('templates/header');
+				$this->load->view('templates/nav',$data);
+				$this->load->view('Mrs_v');
+				$this->load->view('templates/footer');
+			} else if ($viewpage == "") {
+				redirect('dashboard', 'refresh');   
+			}
+		}
+		else
+		{
+		  //If no session, redirect to login page
+		  redirect('login', 'refresh');
+		}
+	}
+	
     public function ViewMrs(){
 		$this->core_layout->setPageIdentifier("request_rs");
        if($this->session->userdata('logged_in')){

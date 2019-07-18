@@ -293,6 +293,7 @@ class Pr_body_m extends CI_Model {
 	public function updatePrListItems(){
 		$post = $this->input->post();
 		$resultset = array();
+		$updateCode = "";
 		
 		if(isset($post["id"], $post["pr_id"], $post["qty"]) && ($post["pr_id"] && $post["qty"] && $post["id"])){
 			$id = (isset($post["id"]) && $post["id"])? $post["id"]: 0;
@@ -308,12 +309,12 @@ class Pr_body_m extends CI_Model {
 			$cancelCount = 0;
 			
 			foreach($ids as $index => $cId){
-				$cQty = (isset($qty[$index]) && $qty[$index])? $qty[$index]: 0;
+				$cQty = (isset($qty[$index]) && $qty[$index])? str_replace(",","",$qty[$index]): 0;
 				$_ItemStatus = (isset($item_status[$index]) && $item_status[$index])? $item_status[$index]: "Pending Item";
 				$_ItemRemarks = (isset($item_remarks[$index]) && $item_remarks[$index])? $item_remarks[$index]: "";
 				
 				$data = array();
-				$data["qty"] = intval($cQty);
+				$data["qty"] = floatval($cQty);
 				
 				$data["itemStatus"] = $_ItemStatus;
 				if($_ItemRemarks){
@@ -323,17 +324,44 @@ class Pr_body_m extends CI_Model {
 				$where = array();
 				$where["id"] = $cId;
 				
+				$qq = $this->db->get_where("gccmrs.pr_body2", $where);
+				$currentQty = 0;
+				$requestedQty = 0;
+				$mrsBody = 0;
+				if($qq->num_rows() == 1){
+					$currentQty = $qq->row()->qty;
+					$mrsBody = $qq->row()->mrsbody_id;
+										
+					$mrsBodyItem = $this->db->get_where("gccmrs.mrsdetails", array("id"=>$mrsBody));
+					if($mrsBodyItem->num_rows() == 1){	
+						$requestedQty = $mrsBodyItem->row()->requested_qty;
+					}
+				}
+				
+				
 				$updatePrBody = $this->db->update("gccmrs.pr_body2", $data, $where);
 				if($updatePrBody){
-					if($_ItemStatus == "Recanvass Item"){
-						$updateRecanvass = $this->updateRecanvassPrItems($cId);
-						if($updateRecanvass){ $editedPr = true; }
-					}else if($_ItemStatus == "Cancelled Item"){
-						$updateCancelled = $this->updateCancelledPrItems($cId);	
-						if($updateCancelled){ $editedPr = true; $cancelCount++; }
+					$updateCode = md5(date("YmdHis"));
+					
+					$arrData = array();
+					$arrData["body_id"] = $cId;
+					$arrData["edited_qty"] = floatval($cQty);
+					$arrData["current_qty"] = floatval($currentQty);
+					$arrData["requested_qty"] = floatval($requestedQty);
+					$arrData["update_code"] = $updateCode;
+					
+					$insertedQty = $this->updatePrQty($mrsBody, $arrData);
+					if($insertedQty){
+						if($_ItemStatus == "Recanvass Item"){
+							$updateRecanvass = $this->updateRecanvassPrItems($cId, $cQty);
+							if($updateRecanvass){ $editedPr = true; }
+						}else if($_ItemStatus == "Cancelled Item"){
+							$updateCancelled = $this->updateCancelledPrItems($cId);	
+							if($updateCancelled){ $editedPr = true; $cancelCount++; }
+						}						
 					}
 					
-					$this->updatePrRemarks($cId, $_ItemRemarks, $_ItemStatus);
+					$this->updatePrRemarks($cId, $_ItemRemarks, $_ItemStatus, $updateCode);
 					$countUpdates++;
 				}
 			}
@@ -342,8 +370,8 @@ class Pr_body_m extends CI_Model {
 				$disapproved = $this->updateDisapprovedPr($id);
 			}
 			
-			if($countUpdates > 0 && $editedPr && $editedContent){
-				$emailSent = $this->sendEditedPrEmailTemplate($id);
+			if($countUpdates > 0 && ($editedPr || $editedContent)){
+				/* $emailSent = $this->sendEditedPrEmailTemplate($id, $updateCode); */
 				$resultset["response"] = true;
 			}else{				
 				$resultset["response"] = false;
@@ -355,6 +383,21 @@ class Pr_body_m extends CI_Model {
 		}
 		
 		return $resultset;
+	}
+	
+	function updatePrQty($mrsBody=null, $arrData = array()){
+		if($mrsBody && $arrData){
+			$userLogged = $this->core_layout->getUserLoggedIn();
+			$arrData["user_id"] = $userLogged["employee_id"];
+			
+			$editedQty = (isset($arrData["edited_qty"]) && $arrData["edited_qty"])? $arrData["edited_qty"]: 0;
+			$updateItem = $this->db->update("gccmrs.mrsdetails", array("edited_qty"=>$editedQty), array("id"=>$mrsBody));
+			if($updateItem){
+				$added = $this->db->insert("gccmrs.pr_updated_qty", $arrData);
+				if($added){ return true; }
+				else{ return false; }		
+			}else{ return false; }
+		}else{ return false; }
 	}
 	
 	function updateDisapprovedPr($prId=null){
@@ -371,7 +414,7 @@ class Pr_body_m extends CI_Model {
 		}else{ return false; }
 	}
 	
-	function updatePrRemarks($bodyId=null, $remarks=null, $itemStatus="Pending Item"){
+	function updatePrRemarks($bodyId=null, $remarks=null, $itemStatus="Pending Item", $updateCode=null){
 		if($bodyId && $remarks){
 			$user = $this->core_layout->getUserLoggedIn();
 			$data = array();
@@ -379,6 +422,7 @@ class Pr_body_m extends CI_Model {
 			$data["remarks"] = $remarks;
 			$data["item_status"] = $itemStatus;
 			$data["user_id"] = (isset($user["employee_id"]) && $user["employee_id"])? $user["employee_id"]: 0;
+			if($updateCode){ $data["update_code"] = $updateCode; }
 			
 			$added = $this->db->insert("gccmrs.pr_item_remarks", $data);
 			if($added){ return true; }
@@ -417,13 +461,15 @@ class Pr_body_m extends CI_Model {
 			$prBody = $this->db->get_where("gccmrs.pr_body2", array("id"=>$id));
 			if($prBody->num_rows() > 0){
 				$row = $prBody->row();
-				
 				if($row){
+					$itemData = array();
+					$itemData["itemStatus"] = "PENDING";
+					
 					$itemSupplierUpdate = $this->db->update("gccmrs.itemsupplier", array("status"=>"PENDING"), array("id"=>$row->itemsupplier_id));
 					if($itemSupplierUpdate){
 						$updateCount++;
 					}
-					$mrsBodyUpdate = $this->db->update("gccmrs.mrsdetails", array("itemStatus"=>"PENDING"), array("id"=>$row->mrsbody_id));
+					$mrsBodyUpdate = $this->db->update("gccmrs.mrsdetails", $itemData, array("id"=>$row->mrsbody_id));
 					if($mrsBodyUpdate){ $updateCount++; }
 				}
 				if($updateCount > 0){
@@ -439,7 +485,7 @@ class Pr_body_m extends CI_Model {
 		}
 	}
 	
-	public function sendEditedPrEmailTemplate($id = null){
+	public function sendEditedPrEmailTemplate($id = null, $updateCode = null){
 		if($id){
 			$getMrsDet = $this->prheadtbl->get_by_id($id); 
 			$getMrsDetails = $this->prbodytbl->get_approved_pr($id);
@@ -452,23 +498,17 @@ class Pr_body_m extends CI_Model {
                 $ndata['item_detail'] = $getMrsDetails;
                 $ndata['mrs_detail'] = $getMrsDet;
 				$ndata["mrs_data"] = $this->mrs_model;
+				$ndata["update_code"] = $updateCode;
 				
 				$module = "mrs_pr_process";
 				
 				$email_title = "Procurement System - {$prno}";
-				
 				$tempSubject = "Changes has been made - {$prno}";
-				/*** switch($itemStatus){
-					case "Approved Item": $tempSubject .= " has been Approved"; break;					
-					case "Disapproved Item": $tempSubject .= " has been Disapproved"; break;					
-					case "Recanvass Item": $tempSubject .= ", Items has been Recanvassed"; break;					
-					case "Cancelled Item": $tempSubject .= ", Items has been Cancelled"; break;
-				} ***/
-				
                 $subject = $tempSubject;
 				
 				$content = "";
                 $content .= $this->load->view("templates/email-edited_pr_template", $ndata, true);
+				var_dump($content); die;
 				
 				$overrideMailer = array();
                 $overrideMailer["email_user"] = "procureaide@gmail.com";

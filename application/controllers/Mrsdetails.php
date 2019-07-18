@@ -226,7 +226,10 @@ class Mrsdetails extends CI_Controller
 				$dt[] = $st;                    
 			}
 			
-            $row[]    = $Mrslist->requested_qty;
+			$requestedQty = ($Mrslist->edited_qty)? $Mrslist->edited_qty: $Mrslist->requested_qty;
+			
+            /*** $row[]    = $Mrslist->requested_qty; ***/
+            $row[]    = $requestedQty;
             $row[]    = $Mrslist->uom;
             $row[]    = $Mrslist->brand;
             $row[]    = $Mrslist->description;

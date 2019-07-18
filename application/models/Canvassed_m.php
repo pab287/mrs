@@ -52,7 +52,8 @@ class Canvassed_m extends CI_Model {
 		$resultset = array();
 		$arrData = array();
 		
-		$sqlQuery = "select h.created_by, b.served_qty, h.cancelled_reason, b.date_needed, b.rr, h.purpose, h.purpose_reason, b.description, x.inventorycode, b.update_po_dt, b.requested_qty, b.uom, 
+		$sqlQuery = "select h.created_by, b.served_qty, h.cancelled_reason, b.date_needed, b.rr, h.purpose, h.purpose_reason, b.description, x.inventorycode, b.update_po_dt, 
+			FORMAT(IF(b.edited_qty = 0, b.requested_qty, b.edited_qty), 2) as requested_qty, b.uom, 
 			b.itemStatus as status, b.itempr, b.itempo, b.category, b.id as body_id, b.specs, h.project, h.section, h.domain_code, h.pono, h.prno, h.mrsnumber, 
 			h.prepared_by, h.id, h.date_requested, h.mrscontrolno, i.s1name, i.s2name, i.s3name, i.s4name, i.s5name, format(i.s1amount, 2) as s1amount, format(i.s2amount, 2) as s2amount, format(i.s3amount, 2) as s3amount, 
 			format(i.s4amount, 2) as s4amount, format(i.s5amount, 2) as s5amount, i.s1isawarded, i.s2isawarded, i.s3isawarded, i.s4isawarded, i.s5isawarded, i.id as itemid, i.s1comment, i.s2comment, 
