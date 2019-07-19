@@ -139,6 +139,8 @@ class Suppliers_m extends CI_Model {
 		$arrMessage = array();
 		
 		if(isset($post["selected_items"], $post["form_content"]) && ($post["selected_items"] && $post["form_content"])){
+			echo "<pre>";
+			var_dump($post); die;
 			$this->session_data = $this->session->userdata("logged_in");
 			$arrData = array();
 			$supplierName = (isset($post["form_content"]["supplier_name"]) && $post["form_content"]["supplier_name"])? $post["form_content"]["supplier_name"]:"";
@@ -164,6 +166,16 @@ class Suppliers_m extends CI_Model {
 					foreach($post["selected_items"] as $item){
 						$ndata = array();
 						$ck = $item["ck"];
+						$mrsbody_id = (isset($item["mid"]) && $item["mid"])? $item["mid"]: 0;
+						
+						$prbody = $this->db->get_where("gccmrs.pr_body2", array("mrsbody_id"=>$mrsbody_id));
+						if($prbody->num_rows() == 1){
+							$rowPrId = $prbody->row()->pr_id;
+							$rowPrBodyId = $prbody->row()->id;
+							
+							<?php /***** continue coding here *****/ ?>
+						}
+						
 						$awardedItem = explode("#", $ck);
 						if($awardedItem){
 							$itemSupplierId = $awardedItem[0];
@@ -266,48 +278,7 @@ class Suppliers_m extends CI_Model {
 							}else{
 								$arrMessage["error"][] = "Failed to Add New PR";
 							}
-							/*foreach($arrData["pr_head"] as $key => $data){
-								if($insert){
-									$prno = "PR".date("y-").str_pad($insert, 5, "0", STR_PAD_LEFT);
-									$cMrsData = $arrData["mrs_data"][$key];
-									$cItemData = $arrData["supplier_item"][$key];
-									
-									$prBody = array();
-									$prBody["pr_id"] = $insert;
-									$prBody["mrsno"] = (isset($cMrsData["mrsnumber"]) && $cMrsData["mrsnumber"])? $cMrsData["mrsnumber"]: "";
-									$prBody["rsno"] = (isset($cMrsData["mrscontrolno"]) && $cMrsData["mrscontrolno"])? $cMrsData["mrscontrolno"]: "";
-									$prBody["code"] = (isset($cItemData["code"]) && $cItemData["code"])? $cItemData["code"]: "No Stock Code";
-									$prBody["item"] =(isset($cItemData["item"]) && $cItemData["item"])? $cItemData["item"]: "";
-									$prBody["price"] = (isset($cItemData["price"]) && $cItemData["price"])? floatval($cItemData["price"]): "0.00";
-									$prBody["uom"] = (isset($cItemData["uom"]) && $cItemData["uom"])? $cItemData["uom"]: "";
-									$prBody["qty"] = (isset($cItemData["qty"]) && $cItemData["qty"])? intval($cItemData["qty"]): 0;
-									$prBody["mrsbody_id"] = (isset($cItemData["mrsdetailid"]) && $cItemData["mrsdetailid"])? intval($cItemData["mrsdetailid"]): 0;
-									$prBody["itemstatus"] = "Pending PR";
-									$prBody["pr_status"] = "";
-									$prBody["itempr"] = $prno;
-									$prBody["itemsupplier_id"] = (isset($cItemData["id"]) && $cItemData["id"])? intval($cItemData["id"]): 0;
-									
-									$this->pr_body->save2($prBody);
-									
-									$mrsWhere = array();
-									$mrsWhere["id"] = $cItemData["mrsdetailid"];
-									
-									$ssItemWhere = array();
-									$ssItemWhere["id"] = $cItemData["id"];
-									
-									$mrsData = array();
-									$mrsData["itempr"] = $prno;
-									$mrsData["itemStatus"] = "Pending PR";
-									
-									$ssItemData = array();
-									$ssItemData["prno"] = $prno;
-									$ssItemData["status"] = "Pending PR";
-									
-									$updateMrs = $this->mrs_details->update($mrsWhere, $mrsData); 
-									$updateSsItem = $this->item_supplier->update($ssItemWhere, $ssItemData);
-									$updatePrHead = $this->pr_head->update(array("id"=>$insert), array('prno'=>$prno));
-								}
-							} */
+							
 							$resultset["data"] = $arrData;
 							$resultset["response"] = true;
 						}else{

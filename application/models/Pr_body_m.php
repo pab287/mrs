@@ -366,12 +366,15 @@ class Pr_body_m extends CI_Model {
 				}
 			}
 			
+			/***
 			if($cancelCount > 0 && $cancelCount == count($ids)){
 				$disapproved = $this->updateDisapprovedPr($id);
 			}
+			***/
 			
 			if($countUpdates > 0 && ($editedPr || $editedContent)){
-				/* $emailSent = $this->sendEditedPrEmailTemplate($id, $updateCode); */
+				$this->updatePrStatus($id);
+				$this->sendEditedPrEmailTemplate($id, $updateCode);
 				$resultset["response"] = true;
 			}else{				
 				$resultset["response"] = false;
@@ -383,6 +386,35 @@ class Pr_body_m extends CI_Model {
 		}
 		
 		return $resultset;
+	}
+	
+	function updatePrStatus($id=null){
+		$query = $this->db->get_where("gccmrs.pr_body2", array("pr_id"=>$id));
+		if($query->num_rows() > 0){
+			$pendingCount = 0;
+			$recanvassCount = 0;
+			$cancelledCount = 0;
+			
+			foreach($query->result() as $rs){
+				if($rs->itemstatus == "PR PENDING"){ $pendingCount++; }
+				if($rs->itemstatus == "Recanvass Item"){ $recanvassCount++; }
+				if($rs->itemstatus == "Cancelled Item"){ $cancelledCount++; }
+			}
+			
+			if($recanvassCount > 0){
+				$itemCount = $query->num_rows();
+				if($itemCount == $recanvassCount || $pendingCount == 0){
+					$this->db->update("gccmrs.pr_head", array("pr_status"=>"Recanvassed PR"), array("id"=>$id));
+				}
+			}
+			
+			if($cancelledCount > 0){
+				$itemCount = $query->num_rows();
+				if($itemCount == $cancelledCount){
+					$this->db->update("gccmrs.pr_head", array("pr_status"=>"Cancelled PR"), array("id"=>$id));
+				}
+			}
+		}
 	}
 	
 	function updatePrQty($mrsBody=null, $arrData = array()){
@@ -508,7 +540,6 @@ class Pr_body_m extends CI_Model {
 				
 				$content = "";
                 $content .= $this->load->view("templates/email-edited_pr_template", $ndata, true);
-				var_dump($content); die;
 				
 				$overrideMailer = array();
                 $overrideMailer["email_user"] = "procureaide@gmail.com";

@@ -310,6 +310,13 @@ $updatedQtyItems = array();
             <td height="40" style="font-size: 40px; line-height: 40px;">&nbsp;</td>
         </tr>
 		<?php if(isset($updatedQtyItems) && $updatedQtyItems): ?>
+		<?php
+			$countUpdated = 0;
+			foreach($updatedQtyItems as $item){
+				if($item["previous_qty"] !== $item["current_qty"]){ $countUpdated++; }
+			}
+		?>
+		<?php if($countUpdated > 0): ?>
 		<tr>
             <td align="center">
 				<p>Here are the items with updated <strong>Quantity</strong>.</p>
@@ -331,17 +338,20 @@ $updatedQtyItems = array();
 					</thead>
 					<tbody>
 						<?php foreach($updatedQtyItems as $items): ?>
+						<?php if($item["previous_qty"] !== $item["current_qty"]): ?>
 						<tr>
 							<td style="border: 1px solid #CCCCCC; padding: 8px;" align="left"><?php echo $items["stockcode"]; ?></td>
 							<td style="border: 1px solid #CCCCCC; padding: 8px;" align="left"><?php echo $items["item_description"]; ?></td>
 							<td style="border: 1px solid #CCCCCC; padding: 8px;" align="center"><?php echo $items["previous_qty"]; ?></td>
 							<td style="border: 1px solid #CCCCCC; padding: 8px;" align="center"><?php echo $items["current_qty"]; ?></td>
 						</tr>
+						<?php endif; ?>
 						<?php endforeach; ?>
 					</tbody>
 				</table>
 			</td>
         </tr>
+		<?php endif; ?>
 		<?php endif; ?>
 		</tbody>
 		<tfoot>

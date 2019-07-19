@@ -123,10 +123,15 @@ class Canvassed_m extends CI_Model {
 	}
 	
 	private function getPrDetails($data=array(), $index=1){
+		
 		$where = array();
-		$where["a.pr_status"] = "PR PENDING";
-		$where["a.prno"] = $data["item_pr"];
 		$where["a.supplier"] = $data["s{$index}name"];
+		
+		if(isset($data["item_pr"]) && $data["item_pr"]){
+			$where["a.prno"] = $data["item_pr"];			
+		}else{
+			$where["a.prno"] = $data["prno"];
+		}
 		$where["b.itemsupplier_id"] = $data["itemid"];
 		$where["b.mrsbody_id"] = $data["body_id"];
 		
@@ -134,6 +139,12 @@ class Canvassed_m extends CI_Model {
 		$this->db->from("gccmrs.pr_head as a");
 		$this->db->join("gccmrs.pr_body2 as b", "b.pr_id = a.id");
 		$this->db->where($where);
+		
+		$this->db->group_start();
+		$this->db->where("a.pr_status", "PR PENDING");
+		$this->db->or_where("a.pr_status", "Recanvassed PR");
+		$this->db->group_end();
+		
 		$query = $this->db->get();
 		
 		if($query->num_rows() == 1){
@@ -186,9 +197,12 @@ class Canvassed_m extends CI_Model {
 				$data3 = array();
 				$data3["itemStatus"] = "Pending Item";
 				
-				$this->db->update("gccmrs.mrsdetails", $data3, $where3);
-				$this->setSupplierMetaSelectedBrand($post["mrsdetails_id"], $price, $currency, $ssIndex, $selectedIndex);
-				$resultset["response"] = true;				
+				$updateMrsDetails = $this->db->update("gccmrs.mrsdetails", $data3, $where3);
+				if($updateMrsDetails){
+					$this->updateRecanvassedPR($post["prbody_id"]);
+					$this->setSupplierMetaSelectedBrand($post["mrsdetails_id"], $price, $currency, $ssIndex, $selectedIndex);
+				}
+				$resultset["response"] = true;			
 			}else{
 				$resultset["response"] = false;				
 			}
@@ -197,6 +211,29 @@ class Canvassed_m extends CI_Model {
 		}
 		$resultset["data"] = $post;
 		return $resultset;
+	}
+	
+	function updateRecanvassedPR($prbody_id=null){
+		$query = $this->db->get_where("gccmrs.pr_body2", array("id"=>$prbody_id));
+		if($query->num_rows() == 1){
+			$row = $query->row();
+			
+			$queryBody = $this->db->get_where("gccmrs.pr_body2", array("pr_id"=>$row->pr_id, "itemstatus"=>"Pending Item"));
+			if($queryBody->num_rows() > 0){
+				$prId = $queryBody->row()->pr_id;
+				
+				$prHead = $this->db->get_where("gccmrs.pr_head", array("id"=>$prId, "pr_status"=>"Recanvassed PR"));
+				if($prHead->num_rows() == 1){
+					$data = array();
+					$data["pr_status"] = "PR PENDING";
+					
+					$where = array();
+					$where["id"] = $prId;
+					
+					$this->db->update("gccmrs.pr_head", $data, $where);					
+				}
+			}
+		}
 	}
 	
 	private function setSupplierMetaSelectedBrand($id=null, $sAmount=1200.50, $currency="php", $sIndex="s1", $index=0){

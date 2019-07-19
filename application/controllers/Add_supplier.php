@@ -282,12 +282,6 @@ class Add_supplier extends CI_Controller
 			if(isset($post["supplier"], $post["project"]) && ($post["supplier"] && $post["project"])){
 				$list = $this->getSupplierAndProject($post["supplier"], $post["project"]);
 			}
-			/*** if(isset($post["supplier"], $post["project"]) && ($post["supplier"] && empty($post["project"]))){
-				$list = $this->getSupplierList($post["supplier"]);
-			}
-			if(isset($post["supplier"], $post["project"]) && ($post["project"] && empty($post["supplier"]))){
-				$list = $this->getProjectList($post["project"]);
-			} ***/
 			
 			if($list){
 				$resultset["data"] = $list;
