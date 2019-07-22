@@ -118,7 +118,7 @@ function detailFormatter(index, row) {
 	html.push("<td>"+row.prepared_by+"</td>");
 	html.push("<td>"+row.created_by+"</td>");
 	html.push("<td>"+moment(row.date_needed).format('MMM DD, YYYY')+"</td>");
-	html.push("<td>"+row.prno+"</td>");
+	html.push("<td>"+row.itempr+"</td>");
 	
 	var rowPO = (typeof row.pono !== "undefined" && row.pono)? row.pono: "---";
 	
