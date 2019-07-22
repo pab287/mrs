@@ -120,6 +120,7 @@ class Request_item_m extends CI_Model {
 	
 	function get_all_searched_post($limit=10, $offset=0, $filter = array()){
 		$searchFilterIds = $this->search_filter($filter);
+		
 		if($searchFilterIds){		
 			$sqlSelect = "b.served_qty, b.rr, h.cancelled_reason, b.date_needed, b.description, b.update_po_dt, IF(b.edited_qty = 0, b.requested_qty, b.edited_qty) as requested_qty, b.uom, b.itemStatus as status, ";
 			$sqlSelect .= "b.itempr, b.itempo, b.category, b.id as body_id, CONCAT(prep1.lastname, ', ',prep1.firstname, ' ', prep1.middlename) AS created_by, ";
@@ -131,12 +132,12 @@ class Request_item_m extends CI_Model {
 			
 			$this->db->select($sqlSelect);
 			$this->db->from('mrsdetails b');
-			$this->db->join('mrshead h', 'b.mrshead_id = h.id');	
-			$this->db->join('itemsupplier i', 'b.id = i.mrsdetailid');
-			$this->db->join('project x', 'x.code = h.project');
-			$this->db->join('gccmaster.tblemployees prep0', 'prep0.id = h.prepared_by');
-			$this->db->join('gccmaster.tblusers user1', 'user1.id = h.created_by');
-			$this->db->join('gccmaster.tblemployees prep1', 'prep1.id = user1.emp_id');
+			$this->db->join('mrshead h', 'b.mrshead_id = h.id', 'left');	
+			$this->db->join('itemsupplier i', 'b.id = i.mrsdetailid', 'left');
+			$this->db->join('project x', 'x.code = h.project', 'left');
+			$this->db->join('gccmaster.tblemployees prep0', 'prep0.id = h.prepared_by', 'left');
+			$this->db->join('gccmaster.tblusers user1', 'user1.id = h.created_by', 'left');
+			$this->db->join('gccmaster.tblemployees prep1', 'prep1.id = user1.emp_id', 'left');
 			$this->db->where_in("b.id", $searchFilterIds);			
 			
 			if(in_array("view_own_request", $this->privilegeNames)){
@@ -177,12 +178,14 @@ class Request_item_m extends CI_Model {
 				
 				$this->db->select("b.id");
 				$this->db->from('mrsdetails b');
-				$this->db->join('mrshead h', 'b.mrshead_id = h.id');	
-				$this->db->join('itemsupplier i', 'b.id = i.mrsdetailid');
-				$this->db->join('project x', 'x.code = h.project');
+				$this->db->join('mrshead h', 'b.mrshead_id = h.id', 'left');	
+				$this->db->join('itemsupplier i', 'b.id = i.mrsdetailid', 'left');
+				$this->db->join('project x', 'x.code = h.project', 'left');
+				
 				if(in_array("view_own_request", $this->privilegeNames)){
 					$this->db->where("h.created_by", $this->sessionId);
 				}
+				
 				$this->db->where($arrFields);
 				if($arrLikeDescription){ $this->db->like("b.description", $arrLikeDescription); }
 				$query = $this->db->get();
