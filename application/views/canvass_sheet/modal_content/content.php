@@ -36,6 +36,7 @@ $currencyData = array();
 $currencyData["php"] = "&#8369; PHP";
 $currencyData["usd"] = "&#36; USD";
 
+$isBackToPr = false;
 ?>
 <div class="modal-header">
 <button type="button" class="close" data-dismiss="modal" aria-label="Close">
@@ -301,12 +302,13 @@ $currencyData["usd"] = "&#36; USD";
 <div class="modal-footer">
 <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
 <?php if(($backToPr && $backToPrCanvassed) && $prbody_id): ?>
+<?php $isBackToPr = true; ?>
 <button type="button" class="btn btn-warning btnPR">Back to PR</button>
 <?php endif; ?>
 <?php if($isPage == "pending"): ?>
 <button type="button" class="btn btn-primary btnSave">Save</button>
 <?php endif; ?>
-<?php if($isPage == "canvassed" && $awardAction): ?>
+<?php if($isPage == "canvassed" && $awardAction && $isBackToPr == false): ?>
 <button type="button" class="btn btn-danger btnAwardSupplier">Award</button>
 <?php endif; ?>
 </div>

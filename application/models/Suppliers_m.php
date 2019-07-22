@@ -139,8 +139,6 @@ class Suppliers_m extends CI_Model {
 		$arrMessage = array();
 		
 		if(isset($post["selected_items"], $post["form_content"]) && ($post["selected_items"] && $post["form_content"])){
-			echo "<pre>";
-			var_dump($post); die;
 			$this->session_data = $this->session->userdata("logged_in");
 			$arrData = array();
 			$supplierName = (isset($post["form_content"]["supplier_name"]) && $post["form_content"]["supplier_name"])? $post["form_content"]["supplier_name"]:"";
@@ -168,14 +166,6 @@ class Suppliers_m extends CI_Model {
 						$ck = $item["ck"];
 						$mrsbody_id = (isset($item["mid"]) && $item["mid"])? $item["mid"]: 0;
 						
-						$prbody = $this->db->get_where("gccmrs.pr_body2", array("mrsbody_id"=>$mrsbody_id));
-						if($prbody->num_rows() == 1){
-							$rowPrId = $prbody->row()->pr_id;
-							$rowPrBodyId = $prbody->row()->id;
-							
-							<?php /***** continue coding here *****/ ?>
-						}
-						
 						$awardedItem = explode("#", $ck);
 						if($awardedItem){
 							$itemSupplierId = $awardedItem[0];
@@ -195,6 +185,14 @@ class Suppliers_m extends CI_Model {
 								
 								$itemDetail = $this->inventory_items->search_item2($ssRow["{$sIndex}item"]);
 								$ssItems["code"] = (isset($itemDetail->inventorycode) && $itemDetail->inventorycode)? $itemDetail->inventorycode: "No Stock Code";
+								
+								$prbody = $this->db->get_where("gccmrs.pr_body2", array("mrsbody_id"=>$mrsbody_id));
+								if($prbody->num_rows() == 1){
+									$rowPrId = $prbody->row()->pr_id;
+									$rowPrBodyId = $prbody->row()->id;
+									
+									$ssItems["pr_data"] = array("id"=>$rowPrBodyId, "pr_id"=>$rowPrId);
+								}
 								
 								$arrData["supplier_item"][] = $ssItems;
 								$rowData = $this->getMrsData($mrsChildId);
@@ -233,6 +231,19 @@ class Suppliers_m extends CI_Model {
 									$prBody["itemsupplier_id"] = (isset($data["id"]) && $data["id"])? intval($data["id"]): 0;
 									
 									$this->pr_body->save2($prBody);
+									
+									if(isset($data["pr_data"]) && $data["pr_data"]){
+										$wherePrBody = $data["pr_data"];
+										
+										$cancelledData = array();
+										$cancelledData["itemstatus"] = "Cancelled Item";
+										$cancelledData["remarks"] = "Item has been cancelled because the current item was awarded to a different supplier.";
+										
+										$updatePrBody = $this->db->update("gccmrs.pr_body2", $cancelledData, $wherePrBody);
+										if($updatePrBody){
+											$this->pr_body->updatePrStatus($wherePrBody["pr_id"]);
+										}
+									}
 									
 									$mrsWhere = array();
 									$mrsWhere["id"] = $cMrsData["id"];

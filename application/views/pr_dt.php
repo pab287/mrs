@@ -161,7 +161,11 @@
 						<button id="btnApproved" type="button" class="btn btn-sm btn-success ml-1 pull-right" onclick="save_status('approve','approved')">Approve</button> &#9;
 					<?php endif; ?>
 				<?php endif; ?>
-					<button id="btnDisApproved" type="button" class="btn btn-sm btn-danger pull-right" onclick="save_status('disapprove','disapproved')">Disapprove</button> &#9;
+				<?php if($_state["approved"] == false): ?>
+					<?php if($this->core_layout->getUserPrivilege("approved_by_purchaser") || $this->core_layout->getUserPrivilege("manage_pr")): ?>
+						<button id="btnDisApproved" type="button" class="btn btn-sm btn-danger pull-right" onclick="save_status('disapprove','disapproved')">Disapprove</button> &#9;
+					<?php endif; ?>
+				<?php endif; ?>
 				<?php endif; ?>
 				<?php /*** var_dump($_state); ***/ ?>
 				<?php /*** <button id="btnHold" type="button" class="btn btn-sm btn-warning pull-right" onclick="save_status('hold','hold')">Hold</button> ***/ ?>

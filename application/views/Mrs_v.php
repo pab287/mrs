@@ -187,6 +187,7 @@ function resetFilterRequestItem(){
 	offsetParams = Object.assign({ limit: 10, offset: 0 });
 	$('#table_request').bootstrapTable('refresh');
 	offsetParams = Object.assign({});
+	$('#table_request').bootstrapTable('refreshOptions', { pageNumber: 1, pageSize: 10 });
 }
 
 function advanceSearchRequestItem(){

@@ -170,6 +170,8 @@ class Pr_head extends CI_Controller
 		
 		$get = $this->input->get();
 		$prId = (isset($get["id"]) && $get["id"])? $get["id"]: 0;
+		
+		if($prId){ $this->prbodytbl->updatePrStatus($prId); }
 		/* $prActions = $this->prBodyPendingItems($prId);
 		$baseAction = $this->prHeadApproved($prId);
 		$actions = ($baseAction == false && $prActions == true)? true: false; */
