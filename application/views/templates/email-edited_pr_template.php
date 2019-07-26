@@ -246,6 +246,7 @@ $updatedQtyItems = array();
 					$nscurrency = $ci->canvassed->customCurrencies($xxcurr, false);
 					$nscurrency = ($nscurrency)? $nscurrency: "&#8369;";
 					$totalCurrency = $nscurrency;
+					$total = 0;
 					?>
 					<?php $rowRemarks = $mrs_data->getRemarksByBodyId($value->id, $update_code); ?>
 					<?php $rowUpdatedQty = $mrs_data->getUpdatedQuantityByBodyId($value->id, $update_code); ?>
@@ -260,11 +261,14 @@ $updatedQtyItems = array();
 					<?php $qty = (isset($value->qty) && $value->qty)? number_format($value->qty, 2, ".", ""): 0; ?>
 					<?php $price = (isset($value->price) && $value->price)? floatval($value->price): 0; ?>
 					<?php $total = $qty * $price; ?>
+					<?php if($value->itemstatus !== "Cancelled Item"): ?>
 					<?php $totalAmount = floatval($totalAmount) + floatval($total); ?>
+					<?php endif; ?>
 
 					<?php $color = "#333333"; ?>
 					<?php $borderColor = "#CCCCCC"; ?>
 					<?php $backgroundColor = "transparent"; ?>
+					<?php $lineThrough = ""; ?>
 				   
 					<?php if($value->itemstatus == "Recanvass Item"): ?>
 					<?php
@@ -275,7 +279,8 @@ $updatedQtyItems = array();
 					<?php if($value->itemstatus == "Cancelled Item"): ?>
 					<?php
 						$borderColor = "#CCCCCC";
-						$backgroundColor="#FFE5E5";
+						$backgroundColor = "#FFE5E5";
+						$lineThrough = " text-decoration: line-through;";
 					?>
 					<?php endif; ?>
 					<tr>
@@ -292,7 +297,7 @@ $updatedQtyItems = array();
 						<td width="70" align="center" style="color: <?php echo $color; ?>; font-size: 14px; font-family: 'Work Sans', Calibri, sans-serif; line-height: 18px; border: 1px solid <?php echo $borderColor; ?>; padding: 8px; vertical-align: top; background-color: <?php echo $backgroundColor; ?>;"><?php echo $qty; ?></td>
 						<td width="70" align="center" style="color: <?php echo $color; ?>; font-size: 14px; font-family: 'Work Sans', Calibri, sans-serif; line-height: 18px; border: 1px solid <?php echo $borderColor; ?>; padding: 8px; vertical-align: top; background-color: <?php echo $backgroundColor; ?>;"><?php echo (isset($value->item_unit) && $value->item_unit)? strtoupper($value->item_unit): "---"; ?></td>
 						<td width="140" align="right" style="color: <?php echo $color; ?>; font-size: 14px; font-family: 'Work Sans', Calibri, sans-serif; line-height: 18px; border: 1px solid <?php echo $borderColor; ?>; padding: 8px; text-align: right; vertical-align: top; background-color: <?php echo $backgroundColor; ?>;"><?php echo $nscurrency; ?><?php echo number_format($price, 2, ".", ","); ?></td>
-						<td width="140" align="right" style="color: <?php echo $color; ?>; font-size: 14px; font-family: 'Work Sans', Calibri, sans-serif; line-height: 18px; border: 1px solid <?php echo $borderColor; ?>; padding: 8px; text-align: right; vertical-align: top; background-color: <?php echo $backgroundColor; ?>;"><?php echo $nscurrency; ?><?php echo number_format($total, 2, ".",","); ?></td>
+						<td width="140" align="right" style="color: <?php echo $color; ?>; font-size: 14px; font-family: 'Work Sans', Calibri, sans-serif; line-height: 18px; border: 1px solid <?php echo $borderColor; ?>; padding: 8px; text-align: right; vertical-align: top; background-color: <?php echo $backgroundColor; ?>;<?php echo $lineThrough; ?>"><?php echo $nscurrency; ?><?php echo number_format($total, 2, ".",","); ?></td>
 					</tr>
 					<?php endforeach; ?>
 					<?php endif; ?>
@@ -338,7 +343,7 @@ $updatedQtyItems = array();
 					</thead>
 					<tbody>
 						<?php foreach($updatedQtyItems as $items): ?>
-						<?php if($item["previous_qty"] !== $item["current_qty"]): ?>
+						<?php if($items["previous_qty"] !== $items["current_qty"]): ?>
 						<tr>
 							<td style="border: 1px solid #CCCCCC; padding: 8px;" align="left"><?php echo $items["stockcode"]; ?></td>
 							<td style="border: 1px solid #CCCCCC; padding: 8px;" align="left"><?php echo $items["item_description"]; ?></td>

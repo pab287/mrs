@@ -669,13 +669,13 @@ class Pr_head extends CI_Controller
 				if($editable && $itemStatus && ($this->editPrList || $this->managePr)){
 					$prStatus = $statusHtml;
 					$remarksHtml .= "<input type='hidden' class='pr_id' name='pr_id[]' value='{$lst->id}' />";
+					$remarksHtml .= "<input type='hidden' id='pr_remarks-{$lst->id}' class='pr_remarks' name='remarks[]' />";
 					$qtyHtml .= "<input type='text' class='pr_qty numeric-qty form-control' name='qty[]' value='{$qty}' data-index='{$index}' style='width: 100%; text-align: right; padding-right: 5px !important;' />";
 				}else{
 					$prStatus = $lst->itemstatus;
 					$qtyHtml .= $qty;
 				}
 				
-				$remarksHtml .= "<input type='hidden' id='pr_remarks-{$lst->id}' class='pr_remarks' name='remarks[]' />";
 				$remarksHtml .= "<button id='remarks-{$lst->id}' type='button' class='btn btn-sm btnRemarks {$state}' data-id='pr_remarks-{$lst->id}' data-pr_id='{$lst->id}'><i class='fa fa-comments-o'></i></button>";
 				
 				$row = array();
@@ -2026,9 +2026,9 @@ $this->mrsdetails->update(array('id' => $get_mrs_body->id), $data2);
 	}
 	/*** new Code 090418 ***/
 	
-	function test_data(){
-		$updateCode = "60d3f0e2dd567df2982d37da14b4634e";
-		$id = "581";
+	function test_data($id=null, $code=null){
+		$updateCode = ($code)? $code: "60d3f0e2dd567df2982d37da14b4634e";
+		$id = ($id)? $id: "581";
 		
 		$this->prbodytbl->sendEditedPrEmailTemplate($id, $updateCode);
 	}

@@ -230,9 +230,20 @@ class Canvassed_m extends CI_Model {
 					$where = array();
 					$where["id"] = $prId;
 					
-					$this->db->update("gccmrs.pr_head", $data, $where);					
+					$updated = $this->db->update("gccmrs.pr_head", $data, $where);
+					if($updated){
+						return true;
+					}else{
+						return false;						
+					}
+				}else{
+					return false;
 				}
+			}else{
+				return false;
 			}
+		}else{
+			return false;
 		}
 	}
 	
