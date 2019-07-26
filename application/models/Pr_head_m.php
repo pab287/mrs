@@ -230,4 +230,34 @@ class Pr_head_m extends CI_Model {
 		$query = $this->db->get();
 		return $query->result();
 	}
+	
+	public function updatePrDonePoItems(){
+		$this->db->select("a.id, a.itemsupplier_id, a.mrsbody_id, a.itemstatus");
+		$this->db->from("gccmrs.pr_body2 a");
+		$this->db->join("gccmrs.pr_head b", "b.id = a.pr_id");
+		$this->db->where("b.pr_status", "DONE PO");
+		$this->db->where("a.itemstatus", "Pending Item");
+		$query = $this->db->get();
+		
+		$arrData = array();
+		
+		if($query->num_rows() > 0){
+			foreach($query->result() as $rs){
+				$row = array();
+				
+				$uPrBody = $this->db->update("gccmrs.pr_body2", array("itemstatus"=>"Approved Item"), array("id"=>$rs->id, "itemstatus"=>"Pending Item"));
+				if($uPrBody){ $row["pr_body"] = $rs->id; }
+				
+				$uMrsdetails = $this->db->update("gccmrs.mrsdetails", array("itemStatus"=>"DONE PO"), array("id"=>$rs->mrsbody_id, "itemStatus"=>"Pending Item"));
+				if($uMrsdetails){ $row["mrsdetails"] = $rs->mrsbody_id; }
+				
+				$uItemsupplier = $this->db->update("gccmrs.itemsupplier", array("status"=>"Approved Item"), array("id"=>$rs->itemsupplier_id, "status"=>"Pending Item"));
+				if($uItemsupplier){ $row["itemsupplier"] = $rs->itemsupplier_id; }
+				
+				if($row){ $arrData[] = $row; }
+			}
+		}
+		
+		var_dump($arrData);
+	}
 }

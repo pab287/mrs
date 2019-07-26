@@ -73,7 +73,7 @@
 									<div class="col-sm-9 col-md-10" id="address"></div>
 								</div>
 								<div class="form-group">
-									<label class="control-label col-sm-3 col-md-2">Created Date:</label>
+									<label class="control-label col-sm-3 col-md-2">PR Date:</label>
 									<div class="col-sm-9 col-md-10" id="created_dt"></div>
 								</div>
 							</div>
@@ -279,22 +279,25 @@ jQuery(document).on("change", "#item_status", function(){
 		_title = "Purchase Request - Cancelled Item";	
 	}
 	
-	var _htmlx = "<p>Leave your remarks?</p>";
-	_htmlx += "<textarea id='txtRemarks' class='form-control' rows='5' placeholder='Enter Remarks (Optional)'></textarea>";
-	swal({
-		title: _title,
-		text: _htmlx,
-		html: true,
-		showCancelButton: true,
-		confirmButtonClass: "btn-danger",
-		confirmButtonText: "Yes",
-		cancelButtonText: "No",
-		closeOnConfirm: true,
-	}, function(d){
-		var _remarks = document.getElementById("txtRemarks").value;
-		var rowRemarks = $("#pr_remarks-"+_dataId);
-		rowRemarks.val(_remarks);
-	});
+	if(typeof _value !== "undefined" && _value !== "Pending Item"){
+		var _htmlx = "<p>Leave your remarks?</p>";
+		_htmlx += "<textarea id='txtRemarks' class='form-control' rows='5' placeholder='Enter Remarks (Optional)'></textarea>";
+		swal({
+			title: _title,
+			text: _htmlx,
+			html: true,
+			showCancelButton: true,
+			confirmButtonClass: "btn-danger",
+			confirmButtonText: "Yes",
+			cancelButtonText: "No",
+			closeOnConfirm: true,
+		}, function(d){
+			var _remarks = document.getElementById("txtRemarks").value;
+			var rowRemarks = $("#pr_remarks-"+_dataId);
+			rowRemarks.addClass("edited-content");
+			rowRemarks.val(_remarks);
+		});		
+	}
 });
 
 jQuery(document).on("click", ".btnEditList", function(){
