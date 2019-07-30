@@ -647,8 +647,17 @@ function pr_details(){
 	}
 	
 	if(getUrlParameter('status')=="prDisapproved"){
-		toastr.danger("The status of this purchase request is `Disapproved`.", null, { timeOut: 7000 });
+		toastr.error("The status of this purchase request is `Disapproved`.", null, { timeOut: 7000 });
 	}
+	
+	if(getUrlParameter('status')=="prCancelled"){
+		toastr.error("The status of this purchase request is `Cancelled`.", null, { timeOut: 7000 });
+	}
+	
+	if(getUrlParameter('status')=="prRecanvassed"){
+		toastr.warning("The status of this purchase request is `Re-canvassed`.", null, { timeOut: 7000 });
+	}
+	
 	
 	$('#btnClose').prop('disabled', false);
 	$.ajax({
@@ -664,7 +673,7 @@ function pr_details(){
 			$('#term').append('<p style="padding: 7px 0px 0px 0px;"><b>'+data.data.term+'</b></p>');
 			$('#address').append('<p style="padding: 7px 0px 0px 0px;"><b>'+_prAddress+'</b></p>');
 			$('#cp').append('<p style="padding: 7px 0px 0px 0px;"><b>'+data.data.contact_person+'</b></p>');
-			$('#status').append('<p style="padding: 7px 0px 0px 0px;"><b><span class="label label-success">'+(data.data.pr_status=="PR PENDING"?"PENDING PR":data.data.pr_status)+'</span></b></p>');
+			$('#status').append('<p style="padding: 7px 0px 0px 0px;"><b><span class="label label-success">'+(data.data.pr_status=="Pending PR"?"PENDING PR":data.data.pr_status)+'</span></b></p>');
 			$('#approved_by').append('<p style="padding: 7px 0px 0px 0px;"><b>'+data.data.approved_by+'</b></p>');
 			$('#approved_dt').append('<p style="padding: 7px 0px 0px 0px;"><b>'+data.data.approved_dt+'</b></p>');
 			$('#company').append('<p style="padding: 7px 0px 0px 0px;"><b>'+data.data.project_desc+'</b></p>');
