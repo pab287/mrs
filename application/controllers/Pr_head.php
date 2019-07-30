@@ -170,6 +170,30 @@ class Pr_head extends CI_Controller
 		
 		$get = $this->input->get();
 		$prId = (isset($get["id"]) && $get["id"])? $get["id"]: 0;
+		$prStatusRenderer = (isset($get["status"]) && $get["status"])? $get["status"]: "undefined";
+		
+		if($prStatusRenderer == "ForApproved" && $prId){
+			$prQuery = $this->db->get_where("gccmrs.pr_head", array("id"=>$prId));
+			if($prQuery->num_rows() == 1){
+				$row = $prQuery->row();
+				
+				if($row->pr_status !== "Pending PR" && $row->pr_status == "DONE PO"){
+					redirect(site_url("pr_head/pr_dt?id={$prId}&status=prDonePO"), "refresh");
+				}
+				if($row->pr_status !== "Pending PR" && $row->pr_status == "Approved PR"){
+					redirect(site_url("pr_head/pr_dt?id={$prId}&status=prApproved"), "refresh");
+				}
+				if($row->pr_status !== "Pending PR" && $row->pr_status == "Disapproved PR"){
+					redirect(site_url("pr_head/pr_dt?id={$prId}&status=prDisapproved"), "refresh");
+				}
+				if($row->pr_status !== "Pending PR" && $row->pr_status == "Cancelled PR"){
+					redirect(site_url("pr_head/pr_dt?id={$prId}&status=prCancelled"), "refresh");
+				}
+				if($row->pr_status !== "Pending PR" && $row->pr_status == "Recanvassed PR"){
+					redirect(site_url("pr_head/pr_dt?id={$prId}&status=prRecanvassed"), "refresh");
+				}
+			}
+		}
 		
 		if($prId){ $this->prbodytbl->updatePrStatus($prId); }
 		/* $prActions = $this->prBodyPendingItems($prId);
@@ -268,7 +292,7 @@ class Pr_head extends CI_Controller
 	private function prHeadPending($prId=null){
 		if($prId){
 			$this->db->where("id", $prId);
-			$this->db->where("pr_status", "PR PENDING");
+			$this->db->where("pr_status", "Pending PR");
 			$this->db->from("gccmrs.pr_head");
 			$prHead = $this->db->get();
 			
@@ -280,7 +304,7 @@ class Pr_head extends CI_Controller
 	private function prHeadApproved($prId=null){
 		if($prId){
 			$this->db->where("id", $prId);
-			$this->db->where("pr_status !=", "PR PENDING");
+			$this->db->where("pr_status !=", "Pending PR");
 			$this->db->where("pr_status", "Approved PR");
 			$this->db->from("gccmrs.pr_head");
 			$prHead = $this->db->get();
@@ -293,7 +317,7 @@ class Pr_head extends CI_Controller
 	private function prHeadDonePo($prId=null){
 		if($prId){
 			$this->db->where("id", $prId);
-			$this->db->where("pr_status !=", "PR PENDING");
+			$this->db->where("pr_status !=", "Pending PR");
 			$this->db->where("pr_status", "DONE PO");
 			$this->db->from("gccmrs.pr_head");
 			$prHead = $this->db->get();
@@ -311,7 +335,27 @@ class Pr_head extends CI_Controller
 			);
 			
 			$prHead = $this->db->get_where("gccmrs.pr_head", $where);
-			if($prHead->num_rows() > 0){ return true; }
+			if($prHead->num_rows() > 0){
+				$updatedCount = 0;
+				$prBody = $this->db->get_where("gccmrs.pr_body2", array("pr_id"=>$prId));
+				if($prBody->num_rows() > 0){
+					foreach($prBody->result() as $rs){
+						$dataBody = array();
+						$dataBody["itemstatus"] = "Disapproved Item";
+						
+						$whereBody = array();
+						$whereBody["id"] = $rs->id;
+						
+						$updated = $this->db->update("gccmrs.pr_body2", $dataBody, $whereBody);
+						if($updated){
+							$updatedCount++;
+						}
+					}
+				}
+				
+				if($updatedCount == $prBody->num_rows()){ return true; }
+				else{ return false;	}
+			}
 			else{ return false; }
 		}else{ return false; }
 	}
@@ -495,7 +539,9 @@ class Pr_head extends CI_Controller
 				case "done po": $st = "prDonePO"; break;
 				case "approved pr": $st = "prApproved"; break;
 				case "disapproved pr": $st = "prDisapproved"; break;
-				case "pr pending": $st = "ForApproved"; break;
+				case "pending pr": $st = "ForApproved"; break;
+				case "cancelled pr": $st = "prCancelled"; break;
+				case "pending pr": $st = "prRecanvassed"; break;
 			}
 			
             /*** if($myList->pr_status=='PR CANCELLED'){ $st = 'cancelled'; } ***/
@@ -1156,7 +1202,7 @@ class Pr_head extends CI_Controller
             'req_date' => $formatted_date,
             'created_dt' => $currDate ,
             'created_by' => $session_data['id'],
-            'pr_status' => 'PR PENDING' ,
+            'pr_status' => 'Pending PR' ,
             'company' =>  $this->input->post('company') ,
         );        
         $insert = $this->prheadtbl->save($data);
@@ -1964,7 +2010,7 @@ $this->mrsdetails->update(array('id' => $get_mrs_body->id), $data2);
 		$resultset = array();
 		$post["id"] = 70;
 		$post["pr_no"] = "PR18-00070";
-		$post["status"] = "PR Pending";
+		$post["status"] = "Pending PR";
 		$post["remarks"] = "Resend PR Pending";
 		
 		if(isset($post['id'], $post['pr_no'], $post["status"]) && $post['id'] && $post['pr_no'] && $post["status"]){

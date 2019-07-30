@@ -401,19 +401,24 @@ class Pr_body_m extends CI_Model {
 				if($rs->itemstatus == "Cancelled Item"){ $cancelledCount++; }
 			}
 			
-			if($recanvassCount > 0){
-				$itemCount = $query->num_rows();
-				if($itemCount == $recanvassCount || $pendingCount == 0){
-					$this->db->update("gccmrs.pr_head", array("pr_status"=>"Recanvassed PR"), array("id"=>$id));
+			if($pendingCount > 0){
+				$this->db->update("gccmrs.pr_head", array("pr_status"=>"Pending PR"), array("id"=>$id));				
+			}else{
+				if($recanvassCount > 0){
+					$itemCount = $query->num_rows();
+					if($itemCount == $recanvassCount && $pendingCount == 0){
+						$this->db->update("gccmrs.pr_head", array("pr_status"=>"Recanvassed PR"), array("id"=>$id));
+					}
 				}
+				
+				if($cancelledCount > 0){
+					$itemCount = $query->num_rows();
+					if($itemCount == $cancelledCount && $pendingCount == 0){
+						$this->db->update("gccmrs.pr_head", array("pr_status"=>"Cancelled PR"), array("id"=>$id));
+					}
+				}				
 			}
 			
-			if($cancelledCount > 0){
-				$itemCount = $query->num_rows();
-				if($itemCount == $cancelledCount){
-					$this->db->update("gccmrs.pr_head", array("pr_status"=>"Cancelled PR"), array("id"=>$id));
-				}
-			}
 		}
 	}
 	
