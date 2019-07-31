@@ -103,11 +103,11 @@
 			<div class="form-group">
 			   <label class="control-label col-md-3">Purpose<font color="red">*</font></label>
 				<div class="col-md-6">
-				 <select name="purpose_item" class="form-control" id="purpose_item">
-				 <!-- <select name="purpose_item" class="form-control" id="purpose_item" onchange="purpose()"> -->
-											<option selected disabled>Select Purpose</option>
-											<?php foreach($purpose as $row) { echo '<option value="'.$row->purpose.'">'.$row->purpose.'</option>'; } ?>
-										</select>
+					<select name="purpose_item" class="form-control" id="purpose_item">
+						<!-- <select name="purpose_item" class="form-control" id="purpose_item" onchange="purpose()"> -->
+						<option selected disabled>Select Purpose</option>
+						<?php foreach($purpose as $row) { echo '<option value="'.$row->purpose.'">'.$row->purpose.'</option>'; } ?>
+					</select>
 				  <div id="requested_by_v"></div>
 					<textarea name="other_purpose" id="other_purpose" class="form-control" rows="10" style="resize: none;"></textarea>
 				</div>
@@ -664,14 +664,18 @@ function new_item(){
   $("#detailDiv :input").attr("disabled", false);
   $('#modal_form_item').modal('show');
   $("#supplierDiv").addClass("hidden");
-  $("#purpose_item").val("");
+  
+  /*** $("#purpose_item").val(""); ***/
+  
   $("#ponum").val("");
   $("#ponum").attr("readonly",true);
   $("#purpose2").val("");
   $('[name="uomitem"]').select2({width:'100%'}).val("").trigger("change");
   $('[name="item_cat"]').select2({width:'100%'}).val("").trigger("change");
   $('[name="urgent"]').select2({width:'100%'}).val("").trigger("change");
-  $('[name="purpose_item"]').select2({width:'100%'}).val("").trigger("change");
+  
+  /*** $('[name="purpose_item"]').select2({width:'100%'}).val("").trigger("change"); ***/
+  
   $('[name="urgency_f"]').select2({width:'100%'}).val("Regular").trigger("change");
   $('[name="urgency_type_f"]').select2({width:'100%'}).val("").trigger("change");
   $('[name="category_f"]').select2({width:'100%'}).val("").trigger("change");
