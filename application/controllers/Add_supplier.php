@@ -314,13 +314,17 @@ class Add_supplier extends CI_Controller
 					if(trim($ss1)==$supplier && $Mrslist->prno==null && $Mrslist->s1isawarded==1 && $project==$Mrslist->project){
 						$get_item_detail = $this->tblInventoryitems->search_item2($Mrslist->s1item);
 						$row["sc"]  = ($get_item_detail!=null?$get_item_detail->inventorycode:"No Stockcode");
-						$total = floatval($Mrslist->s1qty) * floatval($Mrslist->s1amount);
+						
+						/*** $total = floatval($Mrslist->s1qty) * floatval($Mrslist->s1amount); ***/
+						$total = floatval($Mrslist->requested_qty) * floatval($Mrslist->s1amount);
+						
 						$detail = $this->mrsdetails->get_by_id($Mrslist->mrsdetailid);
 						$head = $this->mrs->get_by_id($detail->mrshead_id);
 						/*** $row["desc"] = $Mrslist->s1item; ***/
 						$row["desc"] = $Mrslist->item_description;
 						$row["loc"] = $head->delivery_location;
 						/*** $row["qty"] = $Mrslist->s1qty; ***/
+
 						$row["qty"] = $Mrslist->requested_qty;
 						$row["qty"] = floatval($row["qty"]);
 						
@@ -348,7 +352,10 @@ class Add_supplier extends CI_Controller
 					if(trim($ss2)==$supplier && $Mrslist->prno==null && $Mrslist->s2isawarded==1 && $project==$Mrslist->project){
 						$get_item_detail = $this->tblInventoryitems->search_item2($Mrslist->s2item);
 						$row["sc"]  = ($get_item_detail!=null?$get_item_detail->inventorycode:"No Stockcode");
-						$total = floatval($Mrslist->s2qty) * floatval($Mrslist->s2amount);
+						
+						/* $total = floatval($Mrslist->s2qty) * floatval($Mrslist->s2amount); */
+						$total = floatval($Mrslist->requested_qty) * floatval($Mrslist->s2amount);
+						
 						$detail = $this->mrsdetails->get_by_id($Mrslist->mrsdetailid);
 						$head = $this->mrs->get_by_id($detail->mrshead_id);
 						/*** $row["desc"] = $Mrslist->s2item; ***/
@@ -383,7 +390,10 @@ class Add_supplier extends CI_Controller
 					if(trim($ss3)==$supplier && $Mrslist->prno==null && $Mrslist->s3isawarded==1 && $project==$Mrslist->project){
 						$get_item_detail = $this->tblInventoryitems->search_item2($Mrslist->s3item);
 						$row["sc"]  = ($get_item_detail!=null?$get_item_detail->inventorycode:"No Stockcode");
-						$total = floatval($Mrslist->s3qty) * floatval($Mrslist->s3amount);
+						
+						/* $total = floatval($Mrslist->s3qty) * floatval($Mrslist->s3amount); */
+						$total = floatval($Mrslist->requested_qty) * floatval($Mrslist->s3amount);
+						
 						$detail = $this->mrsdetails->get_by_id($Mrslist->mrsdetailid);
 						$head = $this->mrs->get_by_id($detail->mrshead_id);
 						/*** $row["desc"] = $Mrslist->s3item; ***/
@@ -418,7 +428,10 @@ class Add_supplier extends CI_Controller
 					if(trim($ss4)==$supplier && $Mrslist->prno==null && $Mrslist->s4isawarded==1 && $project==$Mrslist->project){
 						$get_item_detail = $this->tblInventoryitems->search_item2($Mrslist->s4item);
 						$row["sc"]  = ($get_item_detail!=null?$get_item_detail->inventorycode:"No Stockcode");
-						$total = floatval($Mrslist->s4qty) * floatval($Mrslist->s4amount);
+						
+						/*** $total = floatval($Mrslist->s4qty) * floatval($Mrslist->s4amount); ***/
+						$total = floatval($Mrslist->requested_qty) * floatval($Mrslist->s4amount);
+						
 						$detail = $this->mrsdetails->get_by_id($Mrslist->mrsdetailid);
 						$head = $this->mrs->get_by_id($detail->mrshead_id);
 						/*** $row["desc"] = $Mrslist->s4item; ***/
@@ -453,7 +466,10 @@ class Add_supplier extends CI_Controller
 					if(trim($ss5)==$supplier && $Mrslist->prno==null && $Mrslist->s5isawarded==1 && $project==$Mrslist->project){
 						$get_item_detail = $this->tblInventoryitems->search_item2($Mrslist->s5item);
 						$row["sc"]  = ($get_item_detail!=null?$get_item_detail->inventorycode:"No Stockcode");
-						$total = floatval($Mrslist->s5qty) * floatval($Mrslist->s5amount);
+						
+						/*** $total = floatval($Mrslist->s5qty) * floatval($Mrslist->s5amount); ***/
+						$total = floatval($Mrslist->requested_qty) * floatval($Mrslist->s5amount);
+						
 						$detail = $this->mrsdetails->get_by_id($Mrslist->mrsdetailid);
 						$head = $this->mrs->get_by_id($detail->mrshead_id);
 						/*** $row["desc"] = $Mrslist->s5item; ***/
