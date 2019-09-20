@@ -66,10 +66,8 @@
 							  <table id="table1" class="table table-striped table-bordered table-hover" 
 								data-toolbar="#tool-bar" 
 								data-search="true" 
-								data-pagination="true"
 								data-mobile-responsive="true"
 								data-check-on-init="true"
-								data-page-list="[10, 25, 50, 100, ALL]"
 								data-row-style="rowStyle">
 							  <thead>
 								<tr>

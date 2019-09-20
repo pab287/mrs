@@ -141,6 +141,7 @@ class Add_supplier extends CI_Controller
 		   's4isawarded' => 0, 
 		   's5isawarded' => 0,          
 		);
+		
 		$update_awarded = $this->tblItemSupplier->update(array('mrsdetailid' => $this->input->post('id')), $data_awarded);  
 
 		$data = array(
@@ -170,6 +171,78 @@ class Add_supplier extends CI_Controller
 		));
     }
 	
+	private function updateAwardedAmount($id=null, $sAmount=0, $sIndex="s1", $selectedIndex=0){
+		if($id){
+			$this->db->from("gccmrs.itemsupplier a");
+			$this->db->join("gccmrs.itemsupplier_meta b", "b.meta_id = a.id");
+			$this->db->where("a.mrsdetailid", $id);
+			$this->db->where("b.meta_field", "{$sIndex}amount");
+			$query = $this->db->get();
+			
+			if($query->num_rows() == 1){
+				$row = $query->row();
+				$metaValue = unserialize($row->meta_value);
+				$newMetaValue = array();
+				if(isset($metaValue[$selectedIndex], $sAmount) && ($metaValue[$selectedIndex] !== $sAmount)){
+					$metaValue[$selectedIndex] = $sAmount;
+					$newMetaValue = $metaValue;
+				}
+				
+				if(count($newMetaValue) > 0 && $newMetaValue){
+					$newMetaData = serialize($newMetaValue);
+					$updated = $this->db->update("gccmrs.itemsupplier_meta", array("meta_value"=>$newMetaData), array("id"=>$row->id));
+					if($updated){
+						return true;
+					}else{
+						return false;
+					}
+				}else{
+					return false;
+				}
+			}else{
+				return false;
+			}
+		}else{
+			return false;
+		}
+	}
+	
+	private function updateAwardedCurrency($id=null, $currency="php", $sIndex="s1", $selectedIndex=0){
+		if($id){
+			$this->db->from("gccmrs.itemsupplier a");
+			$this->db->join("gccmrs.itemsupplier_meta b", "b.meta_id = a.id");
+			$this->db->where("a.mrsdetailid", $id);
+			$this->db->where("b.meta_field", "{$sIndex}currency");
+			$query = $this->db->get();
+			
+			if($query->num_rows() == 1){
+				$row = $query->row();
+				$metaValue = unserialize($row->meta_value);
+				$newMetaValue = array();
+				if(isset($metaValue[$selectedIndex], $currency) && ($metaValue[$selectedIndex] !== $currency)){
+					$metaValue[$selectedIndex] = $currency;
+					$newMetaValue = $metaValue;
+				}
+				
+				if(count($newMetaValue) > 0 && $newMetaValue){
+					$newMetaData = serialize($newMetaValue);
+					$updated = $this->db->update("gccmrs.itemsupplier_meta", array("meta_value"=>$newMetaData), array("id"=>$row->id));
+					if($updated){
+						return true;
+					}else{
+						return false;
+					}
+				}else{
+					return false;
+				}
+			}else{
+				return false;
+			}
+		}else{
+			return false;
+		}
+	}
+	
 	private function setSupplierMetaSelectedBrand($id=null, $sAmount=1200.50, $currency="php", $sIndex="s1", $index=0){
 		$selectedBrand = array();
 		$querySupplier = $this->db->get_where("gccmrs.itemsupplier", array("mrsdetailid"=>$id, "status"=>"AWARDED"));
@@ -189,7 +262,7 @@ class Add_supplier extends CI_Controller
 					}
 					if($rs["meta_field"] == "{$sIndex}currency"){
 						$arrCurrency = unserialize($rs["meta_value"]);
-						$selectedBrand["awarded"]["currency"] = $arrCurrency[$index];
+						$selectedBrand["awarded"]["currency"] = ($arrCurrency[$index] !== $currency)? $currency: $arrCurrency[$index];
 						unset($arrCurrency[$index]);
 						$selectedBrand["list"]["currency"] = $arrCurrency;
 					}
@@ -234,6 +307,8 @@ class Add_supplier extends CI_Controller
 				$data = array("meta_value"=>serialize($selectedBrand));
 				$updated = $this->db->update("gccmrs.itemsupplier_meta", $data, $where);
 				if($updated){
+					$this->updateAwardedAmount($id, $sAmount, $sIndex, $index);
+					$this->updateAwardedCurrency($id, $currency, $sIndex, $index);
 					return true;
 				}else{
 					return false;

@@ -176,6 +176,10 @@ var _executeCanvassTable = function(){
 	});
 }
 
+jQuery(document).on("click","#tbl_canvassed_toolbar .btnAddPr", function(){
+	window.location.href = "<?php echo site_url("pr_head"); ?>";
+});
+
 var _clearBindings = function(milliseconds){
 	ko.cleanNode(document.getElementById('vue_datatable'));
 	$.ajax({
