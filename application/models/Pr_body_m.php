@@ -127,7 +127,7 @@ class Pr_body_m extends CI_Model {
 	public function get_by_pr_head_id($id)
 	{
 		/*** $this->db->from($this->table); ***/
-		$this->db->select("a.*, b.description as item_description, b.uom as item_unit");
+		$this->db->select("a.*, b.description as item_description, b.uom as item_unit, IF(b.edited_qty > 0, b.edited_qty, requested_qty) as item_qty");
 		$this->db->from("pr_body2 a");
 		$this->db->join("mrsdetails b", "b.id = a.mrsbody_id");
 		/*** $this->db->where('pr_status','PENDING PR'); ***/

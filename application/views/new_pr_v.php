@@ -85,6 +85,11 @@
 								</tr>
 							  </thead>
 								<tbody></tbody>
+								<tfoot>
+									<tr>
+										<td colspan="8">Row Count: [ <span id="total_records">0</span> ]</td>
+									</tr>
+								</tfoot>
 							</table>
 						</div>
 						</div>
@@ -143,13 +148,18 @@
 						},
 						success: function(json){
 							if(json.response){
-								$('#table1').bootstrapTable({ data: json.data });
-								$('#table1').bootstrapTable('load', json.data);
+								var jsonData = json.data;
+								
+								$('#table1').bootstrapTable({ data: jsonData });
+								$('#table1').bootstrapTable('load', jsonData);
 								$('#table1').bootstrapTable('hideColumn', 'ck');
 								$("#btnSendEmail").attr("disabled", false);
 								
 								var btTable = $(".bootstrap-table");
 								var btToolbar = btTable.find(".fixed-table-toolbar .bars.pull-left");
+								
+								var footerRecords = btTable.find("table#table1 tfoot span#total_records");
+								footerRecords.empty().text(jsonData.length);
 								
 								var _htmlButton = '<button type="button" id="btnSendEmail"  class="btn btn-primary" onclick="addmultiple()"><i class="fa fa-save"></i> CREATE PR</button>';
 								btToolbar.empty().append(_htmlButton);
@@ -161,6 +171,8 @@
 								var btTable = $(".bootstrap-table");
 								var btToolbar = btTable.find(".fixed-table-toolbar .bars.pull-left");
 								btToolbar.empty();
+								var footerRecords = btTable.find("table#table1 tfoot span#total_records");
+								footerRecords.empty().text("0");
 								
 								toastr.warning('No Search Data Found!','Search');
 							}

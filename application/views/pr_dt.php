@@ -128,6 +128,11 @@
 			</tr>
 		</thead>
 		<tbody></tbody>
+		<tfoot>
+			<tr>
+				<td colspan="9">Row Count: [ <span id="total_records">0</span> ]</td>
+			</tr>
+		</tfoot>
 		</table>
 		</div>
 		<table id="table3" class="table table-striped table-bordered table-hover hidden" >
@@ -218,10 +223,11 @@ $(document).ready(function() {
 	$("#table_pr").bootstrapTable({
 		onLoadSuccess: function (result) {
 			var _data = result.data;
-			
 			_modalRemarks();
 			returnNumeric();
 			doneTypingQty("pr_qty");
+			
+			$("#table_pr tfoot span#total_records").empty().text(_data.length);
 			
 			setTimeout(function(){
 				_disableCancelledItems(_data);
@@ -319,6 +325,7 @@ jQuery(document).on("click", ".btnEditList", function(){
 						returnNumeric();
 						doneTypingQty("pr_qty");
 						_editableContent();
+						$("#table_pr tfoot span#total_records").empty().text(_data.length);
 					},
 				});
 			}else{

@@ -408,7 +408,9 @@ class Canvassed_m extends CI_Model {
 			$index = (isset($post["supplier_index"]) && $post["supplier_index"])? $post["supplier_index"]: 0;
 			
 			$description = (isset($post["description"]) && $post["description"])? $post["description"]: "";
-			$qty = (isset($post["qty"]) && $post["qty"])? $post["qty"]: 0;
+			$qty = (isset($post["qty"]) && $post["qty"])? str_replace(",","",$post["qty"]): 0;
+			$qty = number_format($qty, 2, ".", "");
+			
 			$uom = (isset($post["uom"]) && $post["uom"])? $post["uom"]: "";
 			$supplier = (isset($post["supplier"]) && $post["supplier"])? $post["supplier"]: "";
 			$remarks = (isset($post["remarks"]) && $post["remarks"])? $post["remarks"]: "";

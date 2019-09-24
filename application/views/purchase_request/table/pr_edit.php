@@ -36,6 +36,11 @@
 			</tr>
 			</thead>
 			<tbody></tbody>
+			<tfoot>
+			<tr>
+				<td colspan="9">Row Count: [ <span id="total_records">0</span> ]</td>
+			</tr>
+		</tfoot>
 			</table>
 		</form>
 	</div>

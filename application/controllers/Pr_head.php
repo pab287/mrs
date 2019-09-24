@@ -681,7 +681,8 @@ class Pr_head extends CI_Controller
 				$nscurrency = ($nscurrency)? $nscurrency: "&#8369;";
 				
 				$price = ($lst->price)? $lst->price: 0;
-				$qty = ($lst->qty)? $lst->qty: 0;
+				/*** $qty = ($lst->qty)? $lst->qty: 0; ***/
+				$qty = ($lst->item_qty)? $lst->item_qty: 0;
 				$total = floatval($qty) * floatval($price);
 				
 				$temp1 = number_format($price, 2, ".", ",");
