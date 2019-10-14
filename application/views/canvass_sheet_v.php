@@ -326,6 +326,9 @@ var _saveSupplierCanvass = function(){
 			if(json.response){
 				$("#modal-canvass").modal("hide");
 				_dtCanvassed.ajax.reload();
+				toastr.success(json.toastr_msg);
+			}else{
+				toastr.error(json.toastr_msg);
 			}
 		}
 	});

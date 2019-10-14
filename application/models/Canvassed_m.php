@@ -425,16 +425,16 @@ class Canvassed_m extends CI_Model {
 				$meta_currency = serialize($post["currency"]);
 			}
 			
-			$rowCount = count($post["price"]);
-			$updateRecord = false;
-			$metaId = 0;
-			
-			if($rowCount > 0){
-				for($xi=0; $xi < $rowCount; $xi++){
-					$price = (isset($post["price"][$xi]) && $post["price"][$xi])? str_replace(",","",$post["price"][$xi]): 0;
-					$brand = (isset($post["brand"][$xi]) && $post["brand"][$xi])? $post["brand"][$xi]: NULL;
-					$currency = (isset($post["currency"][$xi]) && $post["currency"][$xi])? $post["currency"][$xi]: "php";
-
+			if($supplier){
+				$rowCount = count($post["price"]);
+				$updateRecord = false;
+				$metaId = 0;
+				
+				if($rowCount > 0){
+					$price = (isset($post["price"][0]) && $post["price"][0])? str_replace(",","",$post["price"][0]): 0;
+					$brand = (isset($post["brand"][0]) && $post["brand"][0])? $post["brand"][0]: NULL;
+					$currency = (isset($post["currency"][0]) && $post["currency"][0])? $post["currency"][0]: "php";
+	
 					$itemData = $this->supplier_item->get_by_id($itemId);
 					$itemData = (array)$itemData;
 					if($itemData){
@@ -470,83 +470,36 @@ class Canvassed_m extends CI_Model {
 							$updateRecord = true;
 						}
 					}
-				}				
-			}
-			
-			if($metaId !== 0 && $updateRecord == true){
-				$this->saveMetaBrand($meta_brand, $index, $metaId);
-				$this->saveMetaPrice($meta_price, $index, $metaId);
-				$this->saveMetaCurrency($meta_currency, $index, $metaId);
-				
-				$resultset["response"] = true;
-			}else if($metaId == 0 && $updateRecord == true){
-				$this->saveMetaBrand($meta_brand, $index, $itemId);
-				$this->saveMetaPrice($meta_price, $index, $itemId);
-				$this->saveMetaCurrency($meta_currency, $index, $itemId);
-				
-				$resultset["response"] = true;
-			}else{
-				$resultset["response"] = false;
-			}
-			
-			/*** $meta_price = serialize(array());
-			$meta_brand = serialize(array());
-			$meta_currency = serialize(array());
-			
-			if(isset($post["brand"], $post["price"], $post["currency"])){
-				$meta_price = serialize($post["price"]);
-				$meta_brand = serialize($post["brand"]);
-				$meta_currency = serialize($post["currency"]);
-			}
-			
-			$itemData = $this->supplier_item->get_by_id($itemId);
-			$itemData = (array)$itemData;
-			if($itemData){
-				$ndata = array();
-				$ndata["s{$index}name"] = $supplier;
-				$ndata["s{$index}amount"] = $price;
-				$ndata["s{$index}brand"] = $brand;
-				$ndata["s{$index}currency"] = $currency;
-				$ndata["s{$index}comment"] = $remarks;
-				
-				$where = array();
-				$where["id"] = $itemId;
-				$updated = $this->supplier_item->update($where, $ndata);
-				if($updated){
-					$this->saveMetaBrand($meta_brand, $index, $itemId);
-					$this->saveMetaPrice($meta_price, $index, $itemId);
-					$this->saveMetaCurrency($meta_currency, $index, $itemId);
-					$resultset["response"] = true;
 				}
-			}else{
-				$ndata = array();
-				$ndata["mrsdetailid"] = $mrsdetails_id;
-				for($i=1; $i<6; $i++):
-					$ndata["s{$i}item"] = $description;
-					$ndata["s{$i}qty"] = $qty;
-					$ndata["s{$i}uom"] = $uom;
-					
-					$ndata["s{$i}name"] = ($i == $index)? $supplier: "";
-					$ndata["s{$i}amount"] = ($i == $index)? $price: 0;
-					$ndata["s{$i}brand"] = ($i == $index)? $brand: NULL;
-					$ndata["s{$i}currency"] = ($i == $index)? $currency: "php";
-					$ndata["s{$i}comment"] = ($i == $index)? $remarks: "";
-				endfor;
 				
-				$saved = $this->supplier_item->save($ndata);
-				if($saved){
-					$metaId = $saved;
+				if($metaId !== 0 && $updateRecord == true){
 					$this->saveMetaBrand($meta_brand, $index, $metaId);
 					$this->saveMetaPrice($meta_price, $index, $metaId);
 					$this->saveMetaCurrency($meta_currency, $index, $metaId);
 					
 					$resultset["response"] = true;
+					$resultset["toastr_msg"] = "canvassed item has been saved!";
+				}else if($metaId == 0 && $updateRecord == true){
+					$this->saveMetaBrand($meta_brand, $index, $itemId);
+					$this->saveMetaPrice($meta_price, $index, $itemId);
+					$this->saveMetaCurrency($meta_currency, $index, $itemId);
+					
+					$resultset["response"] = true;
+					$resultset["toastr_msg"] = "canvassed item has been updated!";
+				}else{
+					$resultset["response"] = false;
+					$resultset["toastr_msg"] = "failed to save canvassed item!";
 				}
-				else{ $resultset["response"] = false; }
-			} ***/
+			}else{
+				$resultset["response"] = false;
+				$resultset["toastr_msg"] = "failed to save canvassed item, no supplier found!";
+			}
+			
 		}else{
 			$resultset["response"] = false;
+			$resultset["toastr_msg"] = "no post found!";
 		}
+
 		return $resultset;
 	}
 	
