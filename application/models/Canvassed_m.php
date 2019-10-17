@@ -420,6 +420,12 @@ class Canvassed_m extends CI_Model {
 			$meta_currency = serialize(array());
 			
 			if(isset($post["brand"], $post["price"], $post["currency"])){
+				foreach($post["price"] as $key => $item){
+					$ccPrice = str_replace(",", "", $item);
+					$ccPrice = number_format($ccPrice, 2, ".", ",");
+					$post["price"][$key] = $ccPrice;
+				}
+				
 				$meta_price = serialize($post["price"]);
 				$meta_brand = serialize($post["brand"]);
 				$meta_currency = serialize($post["currency"]);
@@ -428,7 +434,7 @@ class Canvassed_m extends CI_Model {
 			if($supplier){
 				$rowCount = count($post["price"]);
 				$updateRecord = false;
-				$metaId = 0;
+				$metaId = $itemId;
 				
 				if($rowCount > 0){
 					$price = (isset($post["price"][0]) && $post["price"][0])? str_replace(",","",$post["price"][0]): 0;
@@ -479,16 +485,10 @@ class Canvassed_m extends CI_Model {
 					
 					$resultset["response"] = true;
 					$resultset["toastr_msg"] = "canvassed item has been saved!";
-				}else if($metaId == 0 && $updateRecord == true){
-					$this->saveMetaBrand($meta_brand, $index, $itemId);
-					$this->saveMetaPrice($meta_price, $index, $itemId);
-					$this->saveMetaCurrency($meta_currency, $index, $itemId);
-					
-					$resultset["response"] = true;
-					$resultset["toastr_msg"] = "canvassed item has been updated!";
 				}else{
 					$resultset["response"] = false;
 					$resultset["toastr_msg"] = "failed to save canvassed item!";
+					$resultset["temp_error"] = array($metaId, $updateRecord);
 				}
 			}else{
 				$resultset["response"] = false;
