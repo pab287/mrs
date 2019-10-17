@@ -50,8 +50,8 @@ class itemsupplier_m extends CI_Model {
 
 	public function update($where, $data)
 	{
-		$this->db->update($this->table, $data, $where);
-		return $this->db->affected_rows();
+		$updated = $this->db->update($this->table, $data, $where);
+		return ($updated || $this->db->affected_rows())? true: false;
 	}
 
 	public function delete_by_id($id)
