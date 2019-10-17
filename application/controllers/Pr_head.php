@@ -10,7 +10,7 @@ class Pr_head extends CI_Controller
         $this->load->model('Mrs_detail_m', 'mrsdetails');
         $this->load->model('Pr_head_m', 'prheadtbl');
         $this->load->model('Pr_body_m', 'prbodytbl');
-        $this->load->model('CanvasedSuppliers_m', 'canvas_model');
+        $this->load->model('Canvasedsuppliers_m', 'canvas_model');
         $this->load->model('Suppliers_m', 'tblSuppliers');
         $this->load->model('Users_m', 'tblusers');
         $this->load->model('Project_m', 'tblProject');

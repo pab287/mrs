@@ -9,7 +9,7 @@ class Mrsdetails_Email extends CI_Controller
         $this->load->model('Mrs_m', 'test');
         $this->load->model('Mrs_detail_m', 'mrsdetails');
         $this->load->model('referencenumber_m', 'refno');
-        $this->load->model('CanvasedSuppliers_m', 'canvas_model');
+        $this->load->model('Canvasedsuppliers_m', 'canvas_model');
         $this->load->model('Inventoryitems_m', 'InventoryitemsTbl');
         $this->load->model('Project_m', 'tblProject'); 
         $this->load->model('Section_m', 'tblSection');

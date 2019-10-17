@@ -7,7 +7,7 @@ class Mrs extends CI_Controller{
         $this->load->model('Mrs_m','test');
         $this->load->model('Employees_m', 'emp');
         $this->load->model('Uom_m','uom');
-        $this->load->model('CanvasedSuppliers_m', 'canvas_model');
+        $this->load->model('Canvasedsuppliers_m', 'canvas_model');
         $this->load->model('Inventoryitems_m', 'items');
         $this->load->model('Mrs_detail_m', 'mrsdetails');
         $this->load->model('Section_m', 'tblSection');
