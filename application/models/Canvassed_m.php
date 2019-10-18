@@ -401,6 +401,7 @@ class Canvassed_m extends CI_Model {
 		$post = $this->input->post();
 		$resultset = array();
 		if(isset($post) && $post){
+			$session = $this->session->userdata("logged_in");
 			$itemId = (isset($post["itemsupplier_id"]) && $post["itemsupplier_id"])? $post["itemsupplier_id"]: 0;
 			$mrshead_id = (isset($post["mrshead_id"]) && $post["mrshead_id"])? $post["mrshead_id"]: 0;
 			$mrsdetails_id = (isset($post["mrsdetails_id"]) && $post["mrsdetails_id"])? $post["mrsdetails_id"]: 0;
@@ -450,7 +451,9 @@ class Canvassed_m extends CI_Model {
 						$ndata["s{$index}brand"] = $brand;
 						$ndata["s{$index}currency"] = $currency;
 						$ndata["s{$index}comment"] = $remarks;
-						
+						$ndata["updated_by"] = $session["id"];
+						$ndata["updated_at"] = date("Y-m-d H:i:s");
+
 						$where = array();
 						$where["id"] = $itemId;
 						$updated = $this->supplier_item->update($where, $ndata);
@@ -469,7 +472,8 @@ class Canvassed_m extends CI_Model {
 							$ndata["s{$i}currency"] = ($i == $index)? $currency: "php";
 							$ndata["s{$i}comment"] = ($i == $index)? $remarks: "";
 						endfor;
-						
+						$ndata["created_by"] = $session["id"];
+
 						$saved = $this->supplier_item->save($ndata);
 						if($saved){
 							$metaId = $saved;
