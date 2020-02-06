@@ -348,7 +348,7 @@ class Suppliers_m extends CI_Model {
                 $overrideMailer["email_user"] = "procureaide@gmail.com";
                 $overrideMailer["email_pass"] = "user!234";
 				
-				$overrideMailer["send_bcc"] = array("jonalieemaquilan@gmail.com");
+				/*** $overrideMailer["send_bcc"] = array("jonalieemaquilan@gmail.com"); ***/
 				
                 $sent = $this->core_layout->send_email($module, $email_title, $content_title, $content, $overrideMailer);
 
