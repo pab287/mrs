@@ -496,7 +496,7 @@ class Pr_body_m extends CI_Model {
 		if($id){
 			$updateCount = 0;
 			$prBody = $this->db->get_where("gccmrs.pr_body2", array("id"=>$id));
-			if($prBody->num_rows() > 0){
+			if($prBody->num_rows() == 1){
 				$row = $prBody->row();
 				if($row){
 					$itemData = array();

@@ -176,6 +176,7 @@ var _executeCanvassTable = function(){
 			_html += "<button type='button' class='btn btn-primary btn-sm btnAdvancedSearch'><i class='fa fa-search'></i> ADVANCE SEARCH</button>";
 			_html += " <button type='button' class='btn btn-danger btn-sm btnResetFilter'><i class='fa fa-refresh'></i>  RESET FILTER</button>";
 			$("#tbl_canvassed_toolbar").empty().append(_html);
+			bindOneClickEvent();
 		}
 	});
 }
@@ -243,9 +244,11 @@ $(document).on('click', '#tbl_canvassed td.details-control', function () {
 	}
 } );
 
-jQuery(document).on("click","#modal-canvass .btnSave", function(){
-	_saveSupplierCanvass();
-});
+var bindOneClickEvent = function(){
+	jQuery(document).one("click","#modal-canvass .btnSave", function(){
+		_saveSupplierCanvass();
+	});
+}
 
 jQuery(document).on("click", ".btnAddBrand", function(){
 	var _self = $(this);
@@ -330,6 +333,7 @@ var _saveSupplierCanvass = function(){
 			}else{
 				toastr.error(json.toastr_msg);
 			}
+			bindOneClickEvent();
 		}
 	});
 }

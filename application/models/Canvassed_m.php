@@ -85,7 +85,7 @@ class Canvassed_m extends CI_Model {
 		$query = $this->db->query($sqlQuery);
 		if($query->num_rows() > 0){
 			$row = $query->row_array();
-			
+
 			$sIndex = (isset($post["supplier_index"]) && $post["supplier_index"])? $post["supplier_index"]: 0;
 			$itemId = (isset($post["item_id"]) && $post["item_id"])? $post["item_id"]: 0;
 			
@@ -401,8 +401,10 @@ class Canvassed_m extends CI_Model {
 		$post = $this->input->post();
 		$resultset = array();
 		if(isset($post) && $post){
+			$updateRecord = false;
 			$session = $this->session->userdata("logged_in");
 			$itemId = (isset($post["itemsupplier_id"]) && $post["itemsupplier_id"])? $post["itemsupplier_id"]: 0;
+
 			$mrshead_id = (isset($post["mrshead_id"]) && $post["mrshead_id"])? $post["mrshead_id"]: 0;
 			$mrsdetails_id = (isset($post["mrsdetails_id"]) && $post["mrsdetails_id"])? $post["mrsdetails_id"]: 0;
 			
@@ -415,84 +417,90 @@ class Canvassed_m extends CI_Model {
 			$uom = (isset($post["uom"]) && $post["uom"])? $post["uom"]: "";
 			$supplier = (isset($post["supplier"]) && $post["supplier"])? $post["supplier"]: "";
 			$remarks = (isset($post["remarks"]) && $post["remarks"])? $post["remarks"]: "";
-			
-			$meta_price = serialize(array());
-			$meta_brand = serialize(array());
-			$meta_currency = serialize(array());
-			
-			if(isset($post["brand"], $post["price"], $post["currency"])){
-				foreach($post["price"] as $key => $item){
-					$ccPrice = str_replace(",", "", $item);
-					$ccPrice = number_format($ccPrice, 2, ".", ",");
-					$post["price"][$key] = $ccPrice;
-				}
-				
-				$meta_price = serialize($post["price"]);
-				$meta_brand = serialize($post["brand"]);
-				$meta_currency = serialize($post["currency"]);
-			}
-			
+						
 			if($supplier){
-				$rowCount = count($post["price"]);
-				$updateRecord = false;
-				$metaId = $itemId;
-				
-				if($rowCount > 0){
-					$price = (isset($post["price"][0]) && $post["price"][0])? str_replace(",","",$post["price"][0]): 0;
-					$brand = (isset($post["brand"][0]) && $post["brand"][0])? $post["brand"][0]: NULL;
-					$currency = (isset($post["currency"][0]) && $post["currency"][0])? $post["currency"][0]: "php";
-	
-					$itemData = $this->supplier_item->get_by_id($itemId);
-					$itemData = (array)$itemData;
-					if($itemData){
-						$ndata = array();
-						$ndata["s{$index}name"] = $supplier;
-						$ndata["s{$index}amount"] = $price;
-						$ndata["s{$index}brand"] = $brand;
-						$ndata["s{$index}currency"] = $currency;
-						$ndata["s{$index}comment"] = $remarks;
-						$ndata["updated_by"] = $session["id"];
-						$ndata["updated_at"] = date("Y-m-d H:i:s");
+				$price = (isset($post["price"][0]) && $post["price"][0])? str_replace(",","",$post["price"][0]): 0;
+				$brand = (isset($post["brand"][0]) && $post["brand"][0])? $post["brand"][0]: NULL;
+				$currency = (isset($post["currency"][0]) && $post["currency"][0])? $post["currency"][0]: "php";
 
-						$where = array();
-						$where["id"] = $itemId;
-						$updated = $this->supplier_item->update($where, $ndata);
-						if($updated){ $updateRecord = true; }
-					}else{
-						$ndata = array();
-						$ndata["mrsdetailid"] = $mrsdetails_id;
-						for($i=1; $i<6; $i++):
-							$ndata["s{$i}item"] = $description;
-							$ndata["s{$i}qty"] = $qty;
-							$ndata["s{$i}uom"] = $uom;
-							
-							$ndata["s{$i}name"] = ($i == $index)? $supplier: "";
-							$ndata["s{$i}amount"] = ($i == $index)? $price: 0;
-							$ndata["s{$i}brand"] = ($i == $index)? $brand: NULL;
-							$ndata["s{$i}currency"] = ($i == $index)? $currency: "php";
-							$ndata["s{$i}comment"] = ($i == $index)? $remarks: "";
-						endfor;
-						$ndata["created_by"] = $session["id"];
+				if($itemId == 0){
+					$ndata = array();
+					$ndata["mrsdetailid"] = $mrsdetails_id;
+					for($i=1; $i<6; $i++):
+						$ndata["s{$i}item"] = $description;
+						$ndata["s{$i}qty"] = $qty;
+						$ndata["s{$i}uom"] = $uom;
+						
+						$ndata["s{$i}name"] = ($i == $index)? $supplier: "";
+						$ndata["s{$i}amount"] = ($i == $index)? $price: 0;
+						$ndata["s{$i}brand"] = ($i == $index)? $brand: NULL;
+						$ndata["s{$i}currency"] = ($i == $index)? $currency: "php";
+						$ndata["s{$i}comment"] = ($i == $index)? $remarks: "";
+					endfor;
+					$ndata["created_by"] = $session["id"];
 
-						$saved = $this->supplier_item->save($ndata);
-						if($saved){
-							$metaId = $saved;
-							$updateRecord = true;
-						}
+					$saved = $this->supplier_item->save($ndata);
+					if($saved){
+						$itemId = $saved;
+						$updateRecord = true;
 					}
+				}else{
+					$updateRecord = true;
 				}
-				
-				if($metaId !== 0 && $updateRecord == true){
-					$this->saveMetaBrand($meta_brand, $index, $metaId);
-					$this->saveMetaPrice($meta_price, $index, $metaId);
-					$this->saveMetaCurrency($meta_currency, $index, $metaId);
+
+				if($itemId !== 0 && $updateRecord == true){
+					$meta_price = serialize(array());
+					$meta_brand = serialize(array());
+					$meta_currency = serialize(array());
 					
+					if(isset($post["brand"], $post["price"], $post["currency"])){
+						foreach($post["price"] as $key => $item){
+							$ccPrice = 0;
+							if($item){
+								$ccPrice = str_replace(",", "", $item);
+								$ccPrice = number_format($ccPrice, 2, ".", ",");
+							}
+							$post["price"][$key] = $ccPrice;
+						}
+						
+						$meta_price = serialize($post["price"]);
+						$meta_brand = serialize($post["brand"]);
+						$meta_currency = serialize($post["currency"]);
+					}
+
+					$rowCount = count($post["price"]);
+					
+					if($rowCount > 0){
+						$itemData = $this->supplier_item->get_by_id($itemId);
+						$itemData = (array)$itemData;
+
+						if($itemData){
+							$ndata = array();
+							$ndata["s{$index}name"] = $supplier;
+							$ndata["s{$index}amount"] = $price;
+							$ndata["s{$index}brand"] = $brand;
+							$ndata["s{$index}currency"] = $currency;
+							$ndata["s{$index}comment"] = $remarks;
+							$ndata["updated_by"] = $session["id"];
+							$ndata["updated_at"] = date("Y-m-d H:i:s");
+
+							$where = array();
+							$where["id"] = $itemId;
+							$updated = $this->supplier_item->update($where, $ndata);
+							if($updated){ $updateRecord = true; }
+						}
+
+						$this->saveMetaBrand($meta_brand, $index, $itemId);
+						$this->saveMetaPrice($meta_price, $index, $itemId);
+						$this->saveMetaCurrency($meta_currency, $index, $itemId);
+					}
+
 					$resultset["response"] = true;
 					$resultset["toastr_msg"] = "canvassed item has been saved!";
 				}else{
 					$resultset["response"] = false;
 					$resultset["toastr_msg"] = "failed to save canvassed item!";
-					$resultset["temp_error"] = array($metaId, $updateRecord);
+					$resultset["temp_error"] = array($itemId, $updateRecord);
 				}
 			}else{
 				$resultset["response"] = false;
