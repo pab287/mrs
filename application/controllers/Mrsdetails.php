@@ -1,10 +1,6 @@
-<?php
-defined('BASEPATH') OR exit('No direct script access allowed');
-
-class Mrsdetails extends CI_Controller
-{
-    public function __construct()
-    {
+<?php defined('BASEPATH') OR exit('No direct script access allowed');
+class Mrsdetails extends CI_Controller{
+    public function __construct(){
         parent::__construct();
         $this->load->model('Mrs_m', 'mrs_m');
         $this->load->model('Mrs_detail_m', 'mrsdetails');
@@ -28,8 +24,7 @@ class Mrsdetails extends CI_Controller
         $this->load->library('session');
     }
     
-    public function index()
-    {
+    public function index(){
         if($this->session->userdata('logged_in'))
         {
             $session_data = $this->session->userdata('logged_in');            
@@ -76,7 +71,76 @@ class Mrsdetails extends CI_Controller
           //current_url
         }       
     }
+
+    public function rework(){
+        if($this->session->userdata('logged_in')){
+            $session_data = $this->session->userdata('logged_in');
+            $data = array();
+            $data['id'] = $session_data['id'];
+            $data['username'] = $session_data['firstname'].' '.$session_data['lastname'];
+            $data['privileges'] = $session_data['privileges'];
+            $data['group_id'] = $session_data['group_id'];
+            $data['emp_id'] = $session_data['emp_id'];
+
+            $privileges = array();
+            $privileges = $session_data['privileges'];
+            $viewpage = false;
+
+            for ($i=0; $i<sizeof($privileges); $i++) {
+                if ($privileges[$i]->privilege_name == "MrsDetail_view") {
+                    $viewpage = TRUE;
+                }
+            }
+
+            if ($viewpage == true) {
+                $this->load->view('templates/header');
+                $this->load->view('templates/nav',$data);
+                $this->load->view('add_request_item');
+                $this->load->view('templates/footer');
+            } else {
+                redirect('dashboard', 'refresh');   
+            }
+        }
+        else{
+         redirect(uri_string(), 'refresh');
+        }       
+    }
     
+    function get_select2_employee(){
+        $data = $this->emp->getSelect2Employee();
+		$this->output
+        ->set_content_type('json')
+        ->set_output(json_encode($data));
+    }
+
+    function get_select2_purpose(){
+        $data = $this->tblPurpose->getSelect2Purpose();
+		$this->output
+        ->set_content_type('json')
+        ->set_output(json_encode($data));
+    }
+
+    function get_select2_project(){
+        $data = $this->tblProject->getSelect2Project();
+		$this->output
+        ->set_content_type('json')
+        ->set_output(json_encode($data));
+    }
+
+    function get_select2_section(){
+        $data = $this->tblSection->getSelect2Section();
+		$this->output
+        ->set_content_type('json')
+        ->set_output(json_encode($data));
+    }
+
+    function get_select2_delivery(){
+        $data = $this->tblLocation->getSelect2DeliveryLocation();
+		$this->output
+        ->set_content_type('json')
+        ->set_output(json_encode($data));
+    }
+
 	public function get_modal_search_content(){
 		$resultset = array();
 		$data = array();

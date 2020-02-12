@@ -51,6 +51,32 @@ class Delivery_location_m extends CI_Model {
 		return $query->result();
 	}
 
+	function getSelect2DeliveryLocation(){
+		$arrData = array();
+		$data = array();
+		$get = $this->input->get();
+		
+		$this->db->from($this->table);
+		if(isset($get["term"]) && $get["term"]){
+			$this->db->like("location", $get["term"], "both");
+		}
+		$this->db->order_by("id", "ASC");
+		$query = $this->db->get();
+
+		if($query->num_rows() > 0){
+			foreach($query->result() as $rs){
+				$row = array();
+				$row["id"] = $rs->location;
+				$row["text"] = $rs->location;
+				$data[] = $row;
+			}
+		}
+		$data[] = array("id"=>"other", "text"=>"other");
+		
+		$arrData["results"] = $data;
+		return $arrData;
+	}
+
 	function count_filtered()
 	{
 		$this->_get_datatables_query();

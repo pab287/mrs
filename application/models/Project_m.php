@@ -46,6 +46,33 @@ class Project_m extends CI_Model {
 		return $query->result();
 	}
 
+	function getSelect2Project(){
+		$arrData = array();
+		$data = array();
+		$get = $this->input->get();
+
+		$this->db->select("*");
+		$this->db->from($this->table." as a");
+		if(isset($get["term"]) && $get["term"]){
+			$this->db->like("a.desc", $get["term"], "both");
+		}
+		$this->db->order_by("a.id", "ASC");
+		$query = $this->db->get();
+
+		if($query->num_rows() > 0){
+			foreach($query->result() as $rs){
+				$row = array();
+				$row["id"] = $rs->code;
+				$row["text"] = $rs->desc;
+				$data[] = $row;
+			}
+		}
+		$data[] = array("id"=>"other", "text"=>"other");
+		
+		$arrData["results"] = $data;
+		return $arrData;
+	}
+
 	function count_filtered()
 	{
 		$this->_get_datatables_query();

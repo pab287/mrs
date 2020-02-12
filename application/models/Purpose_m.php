@@ -44,6 +44,31 @@ class Purpose_m extends CI_Model {
 		return $query->result();
 	}
 
+	function getSelect2Purpose(){
+		$arrData = array();
+		$data = array();
+		$get = $this->input->get();
+		$this->db->select("id, purpose");
+		$this->db->from($this->table);
+		if(isset($get["term"]) && $get["term"]){
+			$this->db->like("purpose", $get["term"], "both");
+		}
+		$this->db->order_by("id", "ASC");
+		$query = $this->db->get();
+
+		if($query->num_rows() > 0){
+			foreach($query->result() as $rs){
+				$row = array();
+				$row["id"] = $rs->purpose;
+				$row["text"] = $rs->purpose;
+				$data[] = $row;
+			}
+		}
+
+		$arrData["results"] = $data;
+		return $arrData;
+	}
+
 	function count_filtered()
 	{
 		$this->_get_datatables_query();

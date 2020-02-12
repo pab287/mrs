@@ -2,10 +2,19 @@
 class Core_model extends CI_Model{
 	private $jsList = array(), $cssList = array();
 	private $title, $headerTitle, $bodyClass, $pageIdentifier;
+
+	private $userdata = array();
+	private $current_data_time = null;
+
 	function __construct(){
 		parent::__construct();
-		$this->load->library('email');
+		if ($this->session->userdata("logged_in")) {
+			$this->userdata = $this->session->userdata("logged_in");
+		}
+
+		$this->current_data_time = new DateTime(null, new DateTimeZone('Asia/Manila'));
 	}
+
 	function addJs($path=null){
 		if($path){
 			$this->jsList[] = $path;
@@ -25,7 +34,7 @@ class Core_model extends CI_Model{
 				$filePath = realpath("./assets/{$list}");
 				if(file_exists($filePath)){
 					$currentUrl = base_url("assets/{$list}");
-					$html .= "<script src='{$currentUrl}'></script>";
+					$html .= "<script src='{$currentUrl}'></script>\n\t";
 				}
 			}
 		}
@@ -38,7 +47,7 @@ class Core_model extends CI_Model{
 				$filePath = realpath("./assets/{$list}");
 				if(file_exists($filePath)){
 					$currentUrl = base_url("assets/{$list}");
-					$html .= "<link href='{$currentUrl}' rel='stylesheet' type='text/css' />";
+					$html .= "<link href='{$currentUrl}' rel='stylesheet' type='text/css' />\n\t";
 				}
 			}
 		}
@@ -94,15 +103,7 @@ class Core_model extends CI_Model{
 	function hasPageIdentifier(){
 		return ($this->pageIdentifier)? true: false;
 	}
-	/*** function getSidebarNavigation($includes=array(), $isActive=0){
-		$menuItems = array();
-		$arrData = $this->acl_model->getAccessControlMenu($includes, $isActive);
-		$menuItems["aclMenu"] = $arrData;
-		$menuItems["roleResource"] = $this->authenticate->getRoleResource();
-		
-		$html = $this->load->view("access_control/html/side_nav", $menuItems, true);
-		return $html;
-	} ***/
+
 	function generateCode($length = 13){
 		$str = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
 		$genCode = substr(str_shuffle($str), 0, $length);
@@ -165,33 +166,185 @@ class Core_model extends CI_Model{
 	    $query = $this->db->get();
 	    return $query->result();
     }
-	
-	function getUserLoggedIn(){
-		if($this->session->userdata('logged_in')){
-			$loggedIn = $this->session->userdata('logged_in');
-			if($loggedIn){
-				$lastname = (isset($loggedIn["lastname"]) && $loggedIn["lastname"])? $loggedIn["lastname"]: "";
-				$firstname = (isset($loggedIn["firstname"]) && $loggedIn["firstname"])? $loggedIn["firstname"]: "";
-				$middlename = (isset($loggedIn["middlename"]) && $loggedIn["middlename"])? $loggedIn["middlename"]: "";
-				
-				$arrData = array();
-				$arrData["id"] = $loggedIn["id"];
-				$arrData["employee_id"] = $loggedIn["emp_id"];
-				$arrData["username"] = $loggedIn["username"];
-				$arrData["display_name"] = "{$firstname} {$lastname}";
-				$arrData["email"] = $loggedIn["email"];
-				$arrData["company"] = $loggedIn["company"];
-				$arrData["department"] = $loggedIn["department"];
-				$arrData["group_id"] = $loggedIn["group_id"];
-				
-				return $arrData;
-			}else{
-				return false;
-			}
-		}else{
+
+	function getCurrentSession()
+	{
+		if (!$this->userdata) return false;
+		return $this->userdata;
+	}
+
+	function getUserLoggedIn()
+	{
+		if (!$this->userdata) return false;
+
+		$loggedIn = $this->userdata;
+		if ($loggedIn) {
+
+			$lastname = (isset($loggedIn["lastname"]) && $loggedIn["lastname"]) ? $loggedIn["lastname"] : "";
+			$firstname = (isset($loggedIn["firstname"]) && $loggedIn["firstname"]) ? $loggedIn["firstname"] : "";
+			$middlename = (isset($loggedIn["middlename"]) && $loggedIn["middlename"]) ? $loggedIn["middlename"] : "";
+
+			$currentUserData = (object)$this->getUserData($loggedIn["id"]);
+			$currentRoleId = (isset($currentUserData->role_id) && $currentUserData->role_id) ? $currentUserData->role_id : 0;
+			$currentDisplayName = (isset($currentUserData->display_name_1) && $currentUserData->display_name_1) ? $currentUserData->display_name_1 : "{$firstname} {$lastname}";
+
+			$roleId = (isset($loggedIn["role_id"]) && $loggedIn["role_id"]) ? $loggedIn["role_id"] : $currentRoleId;
+			$groupId = (isset($loggedIn["group_id"]) && $loggedIn["group_id"]) ? $loggedIn["group_id"] : 0;
+
+			$arrData = array();
+			$arrData["id"] = $loggedIn["id"];
+			$arrData["employee_id"] = $loggedIn["emp_id"];
+			$arrData["username"] = $loggedIn["username"];
+			$arrData["display_name"] = $currentDisplayName;
+			$arrData["email"] = $loggedIn["email"];
+			$arrData["company"] = $loggedIn["company"];
+			$arrData["department"] = $loggedIn["department"];
+			$arrData["group_id"] = $groupId;
+			$arrData["role_id"] = $roleId;
+
+			return $arrData;
+		}
+	}
+
+	public function getUserId()
+	{
+		$userData = $this->userdata;
+		if (isset($userData["id"]) && $userData["id"]) {
+			return $userData["id"];
+		} else {
 			return false;
 		}
 	}
+
+	public function getCurrentEmployeeId()
+	{
+		$userData = $this->userdata;
+		if (isset($userData["emp_id"]) && $userData["emp_id"]) {
+			return $userData["emp_id"];
+		} else {
+			return false;
+		}
+	}
+
+	/*** new function User Data ***/
+	public function getUserData($id = null){
+		if (!$this->userdata) return false;
+
+		$session = $this->userdata;
+		$userId = ($id) ? $id : $session["id"];
+		if ($userId) {
+			$arrData = array();
+			$tableEmployees = "gccmaster.tblemployees a";
+			$tableUsers = "gccmaster.tblusers b";
+
+			$this->db->select("a.id, a.biometricno, a.idno, a.lastname, a.firstname, a.middlename, a.suffix, a.employee_status, b.role_id, b.group_id, b.email, b.username, b.reset_pin, b.is_suspended");
+			$this->db->from($tableEmployees);
+			$this->db->join($tableUsers, "b.emp_id = a.id", "left");
+			$this->db->where("b.id", $userId);
+			$query = $this->db->get();
+			if ($query->num_rows() == 1) {
+				$row = $query->row_array();
+				$data = $this->getDisplayName($row);
+				if ($data) {
+					foreach ($data as $key => $value) {
+						$row[$key] = $value;
+					}
+				}
+
+				return $row;
+			} else {
+				return false;
+			}
+		} else {
+			return false;
+		}
+	}
+
+	public function getEmployeeData($id = null)
+	{
+		if (!$this->userdata) return false;
+
+		$session = $this->userdata;
+		$employeeId = ($id) ? $id : $session["emp_id"];
+		if ($employeeId) {
+			$arrData = array();
+			$tableEmployees = "gccmaster.tblemployees a";
+			$tableUsers = "gccmaster.tblusers b";
+
+			$this->db->select("a.id, a.biometricno, a.idno, a.lastname, a.firstname, a.middlename, a.suffix, a.employee_status, b.role_id, b.group_id, b.email, b.username, b.reset_pin, b.is_suspended");
+			$this->db->from($tableEmployees);
+			$this->db->join($tableUsers, "b.emp_id = a.id", "left");
+			$this->db->where("a.id", $employeeId);
+			$query = $this->db->get();
+			if ($query->num_rows() == 1) {
+				$row = $query->row_array();
+				$data = $this->getDisplayName($row);
+				if ($data) {
+					foreach ($data as $key => $value) {
+						$row[$key] = $value;
+					}
+				}
+
+				return $row;
+			} else {
+				return false;
+			}
+		} else {
+			return false;
+		}
+	}
+
+	public function getDisplayName($arrData = array())
+	{
+		if ($arrData) {
+			$lastname = $arrData["lastname"];
+			$firstname = $arrData["firstname"];
+			$middlename = strtoupper($arrData["middlename"]);
+			$suffix = strtoupper($arrData["suffix"]);
+
+			$nSuffix = "";
+			$nMiddleName = "";
+
+			if ($suffix !== "" && ($suffix !== "N/A" && $suffix !== "NONE")) {
+				$nSuffix = $suffix;
+			}
+			if ($middlename !== "" && ($middlename !== "N/A" && $middlename !== "NONE")) {
+				$nMiddleName = $middlename;
+			}
+
+			$displayName1 = "";
+			$displayName2 = "";
+
+			$nMiddleName = trim($nMiddleName);
+			$nMiddleName = substr($nMiddleName, 0, 1);
+			$nMiddleName = ($nMiddleName) ? "{$nMiddleName}." : "";
+			if ($nMiddleName && $nSuffix) {
+				$displayName1 = "{$lastname}, {$firstname} {$nMiddleName} {$nSuffix}";
+				$displayName2 = "{$firstname} {$nMiddleName} {$lastname} {$nSuffix}";
+			} else if ($nSuffix) {
+				$displayName1 = "{$lastname}, {$firstname} {$nSuffix}";
+				$displayName2 = "{$firstname} {$lastname} {$nSuffix}";
+			} else if ($nMiddleName) {
+				$displayName1 = "{$lastname}, {$firstname} {$nMiddleName}";
+				$displayName2 = "{$firstname} {$nMiddleName} {$lastname}";
+			} else {
+				$displayName1 = "{$lastname}, {$firstname}";
+				$displayName2 = "{$firstname} {$lastname}";
+			}
+
+			$displayName1 = strtoupper($displayName1);
+			$displayName2 = strtoupper($displayName2);
+
+			$data = array();
+			$data["display_name_0"] = $displayName1;
+			$data["display_name_1"] = $displayName2;
+
+			return $data;
+		} else {
+			return false;
+		}
+	}
+
 	/*** new 102518 ***/
 	
 	public function send_email($module, $email_title, $content_title, $content, $overrideMailer = array()){

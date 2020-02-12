@@ -66,6 +66,13 @@ tr.row-disabled td.qty { text-align: right; }
 }
 /*** prview 083118 ***/
 
+.portlet.light.portlet-fit>.portlet-footer{
+  padding: 15px 20px;
+}
+.portlet-footer {
+  border-top: 1px solid #eef1f5;
+}
+
 @media (min-width: 992px){
 	.page-sidebar-menu.page-sidebar-menu-closed>li:hover {
 		/*** box-shadow: 5px 0px rgba(44,53,66,.2); ***/

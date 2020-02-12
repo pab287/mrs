@@ -65,6 +65,45 @@ class Employees_m extends CI_Model {
 		
 	}
 
+	public function getSelect2Employee(){
+		$arrData = array();
+		$data = array();
+		$get = $this->input->get();
+
+		$this->db->select("id, lastname, firstname, middlename, suffix");
+		$this->db->from($this->table);
+		$this->db->where("employee_status", "Active");
+		if(isset($get["term"]) && $get["term"]){
+			$this->db->group_start();
+			$this->db->like("lastname", $get["term"], "both");
+			$this->db->or_like("firstname", $get["term"], "both");
+			$this->db->or_like("middlename", $get["term"], "both");
+			$this->db->or_like("suffix", $get["term"], "both");
+			$this->db->group_end();
+		}
+		$query = $this->db->get();
+		if($query->num_rows() > 0){
+			$arrNames = array();
+			foreach ($query->result() as $key => $value) {
+				$tempRs = (array) $value;
+				$fullname = $this->core_layout->getDisplayName($tempRs);
+				$tempFullname = (object) $fullname;
+				$employeeName = ($tempFullname->display_name_1)? $tempFullname->display_name_1: "No Assigned Name";
+
+				$row = array();
+				$row["id"] = $value->id;
+				$row["text"] = $employeeName;
+				if(!in_array($employeeName, $arrNames)){
+					$data[] = $row;
+				}
+			}
+		}
+		$data[] = array("id"=>"other", "text"=>"other");
+
+		$arrData["results"] = $data;
+		return $arrData;
+	}
+
 	function count_filtered()
 	{
 		$this->_get_datatables_query();
