@@ -5,4 +5,4 @@ $autoload['drivers'] = array();
 $autoload['helper'] = array('url');
 $autoload['config'] = array();
 $autoload['language'] = array();
-$autoload['model'] = array('core_model'=>'core_layout');
+$autoload['model'] = array('core_model'=>'core_layout', 'datatable_model'=>'dt_model');

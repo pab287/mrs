@@ -2,8 +2,9 @@
 defined('BASEPATH') OR exit('No direct script access allowed');
 
 class Mrs_detail_m extends CI_Model {
- 
 	var $table = 'mrsdetails';
+	var $tempTable = 'request_item_temp';
+
 	var $column = array('mrshead_id',  
 						  'itemcode',  
 						  'uom',  
@@ -16,14 +17,133 @@ class Mrs_detail_m extends CI_Model {
 						  'description');
 
 	var $order = array('id' => 'id');
-
-
-	public function __construct()
-	{
+	public function __construct(){
 		parent::__construct();
 		$this->load->database();
 	}
 
+	function resetTempRequestItem(){
+		$employeeId = $this->core_layout->getCurrentEmployeeId();
+		if($employeeId){
+			$removed = $this->db->delete($this->tempTable, array("user_id"=>$employeeId));
+			if($removed){
+				return true;
+			}else{
+				return false;
+			}
+		}else{
+			return false;
+		}
+	}
+
+	function tempRequestItemListing(){
+		$post = $this->input->post();
+		$employeeId = $this->core_layout->getCurrentEmployeeId();
+		if($post){
+			$orderx = (isset($post["order"]) && $post["order"])? $post["order"]: false;
+			$columns = array("item_name, qty, id, user_id");
+			$dir = "DESC";
+			$order = "id";
+			if($orderx){
+				$dir = $orderx[0]["dir"];
+				$order = $columns[$orderx[0]["column"]];
+			}
+				
+			$draw = (isset($post['draw']) && $post['draw'])? $post['draw']: 0;
+			$start = (isset($post["start"]) && $post["start"])? $post["start"]: 0;
+			$limit = (isset($post["length"]) && $post["length"])? $post["length"]: 0;
+			$searchValue = (isset($post["search"]["value"]) && $post["search"]["value"])? $post["search"]["value"]: "";
+			$dtTemp = $this->dt_model->dataTable();
+			$dtTemp->setTable($this->tempTable);
+			$dtTemp->setParameterFields($columns);
+			
+			$parameters = array();
+            $parameters["user_id"] = $employeeId;
+			$dtTemp->setWhereParameters($parameters);
+			
+			$totalData = $dtTemp->dtAllPostsCount();
+			$totalFiltered = $totalData;
+			
+			if(empty($searchValue)){            
+				$posts = $dtTemp->dtAllPosts($limit, $start, $order, $dir);
+			}else {
+				$posts = $dtTemp->dtSearch($limit, $start, $searchValue, $order, $dir);
+				$totalFiltered = $dtTemp->dtPostSearchCount($searchValue);
+			}
+			
+			$data = array();
+			if(!empty($posts)){
+				foreach ($posts as $pst){
+					$nestedData['id'] = $pst->id;
+					$nestedData['item_name'] = $pst->item_name;
+					$nestedData['qty'] = $pst->qty;
+					$data[] = $nestedData;
+				}
+			}
+			$json_data = array(
+                    "draw" => intval($draw),  
+                    "recordsTotal" => intval($totalData),  
+                    "recordsFiltered" => intval($totalFiltered), 
+					"data"            => $data,
+					"user_id"=>$employeeId,
+                    );
+            
+			return $json_data;
+		}else{
+			return array(
+				"draw"=>1,
+				"recordsTotal"=>0,
+				"recordsFiltered"=>0,
+				"data"=>array(),
+				"user_id"=>$employeeId,
+				);
+		}
+	}
+
+	function tempAddRequestItem(){
+		$resultset = array();
+
+		$post = $this->input->post();
+		if(isset($post) && $post){
+			$employeeId = $this->core_layout->getCurrentEmployeeId();
+			$post["requested_date"] = date("Y-m-d", strtotime($post["requested_date"]));
+			$post["user_id"] = $employeeId;
+			
+			$inserted = $this->db->insert($this->tempTable, $post);
+			if($inserted){
+				$resultset["response"] = true;
+				$resultset["toastr_msg"] = "Request item has been added.";
+			}else{
+				$resultset["response"] = false;
+				$resultset["toastr_msg"] = "Failed to add request item!";
+			}
+		}else{
+			$resultset["response"] = false;
+			$resultset["toastr_msg"] = "No post data found!";
+		}
+
+		return $resultset;
+	}
+
+	function setNewRequestForm(){
+		$resultset = array();
+
+		$post = $this->input->post();
+		if(isset($post) && $post){
+
+		}
+
+		return $resultset;
+	}
+
+	function getModalRequest(){
+		$resultset = array();
+		$html = $this->load->view("request_item/modal/add_request_item", null, true);
+
+		$resultset["response"] = true;
+		$resultset["html"] = $html;
+		return $resultset;
+	}
 
 	function get_datatables()
 	{

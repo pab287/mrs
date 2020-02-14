@@ -3,24 +3,28 @@
     <div class="page-bar"></div>
     <div class="clearfix"></div>
     <section class="content-header">
-        <h3>Purchase Request - <small>Add New</small></h3>
+        <h3>Request Item - <small>New</small></h3>
         <ol class="breadcrumb">
             <li><a href="<?php echo site_url("dashboard"); ?>"><i class="fa fa-dashboard"></i> Dashboard</a></li>
-            <li class="active">Purchase Request - Add New</li>
+            <li><a href="<?php echo site_url("request"); ?>">Request Item - Listing</a></li>
+            <li class="active">Request Item - New</li>
         </ol>
         <div class="content-notification"></div>
         </section>
         <section class="content">
             <div class="row">
-                <div class="col-9 col-md-9">
+                <div id="col-left_pane" class="col-9 col-md-9">
                     <div class="portlet light portlet-fit bordered">
                         <div class="portlet-title">
                             <div class="caption">
                                 <span class="caption-subject bold font-dark uppercase"> Request Form</span>
                             </div>
+                            <div class="tools">
+                                <a href="javascript:;" class="collapse" data-original-title="" title=""></a>
+                            </div>
                         </div>
                         <div class="portlet-body">
-                            <form role="form">
+                            <form id="form-request_item_form" method="post" role="form" action="<?php echo site_url("mrsdetails/set_new_request_form"); ?>">
                                 <div class="form-body">
                                     <div class="row">
                                         <div class="col-4 col-md-4">
@@ -93,19 +97,51 @@
                             </div>
                         </div>
                         <div class="portlet-body">
-                            <table class="table">
+                            <table id="table-request_item" class="table table-bordered table-striped" style="width: 100%;">
                                 <thead>
-                                    <th>Description</th>
-                                    <th>Quantity</th>
-                                    <th>Served</th>
-                                    <th>Status</th>
-                                    <th>Action</th>
+                                    <tr>
+                                        <th>Description</th>
+                                        <th>Quantity</th>
+                                        <th>Action</th>
+                                    </tr>
                                 </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>1</td>
+                                        <td>1</td>
+                                        <td>1</td>
+                                    </tr>
+                                    <tr>
+                                        <td>1</td>
+                                        <td>1</td>
+                                        <td>1</td>
+                                    </tr>
+                                    <tr>
+                                        <td>1</td>
+                                        <td>1</td>
+                                        <td>1</td>
+                                    </tr>
+                                    <tr>
+                                        <td>1</td>
+                                        <td>1</td>
+                                        <td>1</td>
+                                    </tr>
+                                    <tr>
+                                        <td>1</td>
+                                        <td>1</td>
+                                        <td>1</td>
+                                    </tr>
+                                    <tr>
+                                        <td>1</td>
+                                        <td>1</td>
+                                        <td>1</td>
+                                    </tr>
+                                </tbody>
                             </table>
                         </div>
                     </div>
                 </div>
-                <div class="col-3 col-md-3">
+                <div id="col-right_pane" class="col-3 col-md-3">
                 <div class="portlet light portlet-fit bordered">
                         <div class="portlet-title">
                             <div class="caption">
@@ -113,18 +149,20 @@
                             </div>
                         </div>
                         <div class="portlet-body">
-                            <div class="form-group row">
-                                <label class="col-md-6 control-label"><strong>MRS No :</strong></label>
-                                <div class="col-md-6 text-right">---</div>
-                            </div>
+                            <template v-if="right_pane.employee_name">
                             <div class="form-group row">
                                 <label class="col-md-6 control-label"><strong>Created By :</strong></label>
-                                <div class="col-md-6 text-right">---</div>
+                                <div class="col-md-6 text-right"><p style="margin: 0;">{{right_pane.employee_name}}</p></div>
                             </div>
+                            <div class="form-group row">
+                                <label class="col-md-6 control-label"><strong>Created Date :</strong></label>
+                                <div class="col-md-6 text-right"><p style="margin: 0;"><?php echo date("F d, Y"); ?></p></div>
+                            </div>
+                            </template>
                         </div>
                         <div class="portlet-footer">
                             <div class="form-actions text-right">
-                                <button type="submit" class="btn btn-lg btn-success">Save</button>
+                                <button type="button" class="btn btn-lg btn-success" onclick="requestItemSubmit()">Save</button>
                                 <button type="button" class="btn btn-lg btn-danger">Close</button>
                             </div>
                         </div>
@@ -133,8 +171,59 @@
             </div>
         </section>
     </div>
+    <div class="modal fade" id="modalTempContent" tabindex="-1" role="dialog">
+        <div class="modal-dialog" role="document">
+            <div id="modalTempContainer" class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="exampleModalLabel">Temp Title</h5>
+                    <button type="button" class="close modalClose" aria-label="Close" data-dismiss="modal">
+                        <span aria-hidden="true">×</span>
+                    </button>
+                </div>
+                <div class="modal-body">test</div>
+            </div>
+        </div>
+    </div>
 <script>
-    var tempProject;
+    var tempModalWindow = $("#modalTempContent");
+    var tempProject, tempTable;
+    var _tempData = {};
+    <?php if(isset($_data) && $_data): ?>
+        _tempData = <?php echo json_encode($_data); ?>;
+    <?php endif; ?>
+
+    var dtTable = function(){
+        tempTable = $("#table-request_item").DataTable({
+            dom: '<"#toolbar-request_item.dt_request-item toolbar">frtlip',
+            serverSide: true,
+            processing: true,
+            ajax: {
+                url: "<?php echo site_url("mrsdetails/temp_request_item_listing"); ?>",
+                type: "post",
+            },
+            columns: [
+                { data: "item_name", width: "80%" },
+                { data: "qty", width: "15%", orderable: false },
+                { data: null, width: "5%", className: "text-center" },
+            ],
+            columnDefs: [{
+                defaultContent: "",
+                targets: -1,
+                orderable: false,
+                render: function(){
+                    var html = "";
+                    html += "<button class='btn btn-success btn-sm'><i class='fa fa-trash'></i></button>";
+                    return html;
+                }
+            }],
+            drawCallback: function(){
+                var toolbar = jQuery("#toolbar-request_item");
+                console.log(toolbar);
+                toolbar.empty().append("<div class='toolbar-actions'><button type='button' class='btn btn-primary' onClick='modalAdditem()'><i class='fa fa-plus'></i> Add Item</button></div>");
+            }
+        });
+    }
+
     jQuery(document).ready(function(){
         setTimeout(function(){
             var select2RequestedBy = $("select#requested_by").select2({
@@ -178,6 +267,13 @@
                 var data = e.params.data;
                 if(typeof data.id !== "undefined"){
                     tempProject = data.id;
+                    var parentDiv = $(e.target).parent("div");
+                    var tempTextArea = parentDiv.find("textarea#other_project");
+                    if(tempProject == "other" && tempTextArea.length == 0){
+                        parentDiv.append("<textarea id='other_project' class='form-control temp-other_control' style='resize: vertical;' rows='5' data-validation='required'></textarea>");
+                    }else{
+                        tempTextArea.remove();
+                    }
                 }
             });
 
@@ -198,6 +294,18 @@
                         return data;
                     }
                 }
+            }).on('select2:select', function (e) {
+                var data = e.params.data;
+                if(typeof data.id !== "undefined"){
+                    var tempSection = data.id;
+                    var parentDiv = $(e.target).parent("div");
+                    var tempTextArea = parentDiv.find("textarea#other_section");
+                    if(tempSection == "other" && tempTextArea.length == 0){
+                        parentDiv.append("<textarea id='other_section' class='form-control temp-other_control' style='resize: vertical;' rows='5' data-validation='required'></textarea>");
+                    }else{
+                        tempTextArea.remove();
+                    }
+                }
             });
 
             var select2Delivery = $("select#delivery_location").select2({
@@ -211,6 +319,18 @@
                         return data;
                     }
                 }
+            }).on('select2:select', function (e) {
+                var data = e.params.data;
+                if(typeof data.id !== "undefined"){
+                    var tempSection = data.id;
+                    var parentDiv = $(e.target).parent("div");
+                    var tempTextArea = parentDiv.find("textarea#other_section");
+                    if(tempSection == "other" && tempTextArea.length == 0){
+                        parentDiv.append("<textarea id='other_delivery' class='form-control temp-other_control' style='resize: vertical;' rows='5' data-validation='required'></textarea>");
+                    }else{
+                        tempTextArea.remove();
+                    }
+                }
             });
 
         }, 200);
@@ -220,10 +340,237 @@
             locale: "en",
             allowInputToggle: true,
         });
+
         var new_date1 = moment(moment(), "MMM DD, YYYY").add('days', 7);
         var new_date2 = moment(moment(), "MMM DD, YYYY");
 
         $("#date_needed").val( new_date2.format("MMM DD, YYYY"));
+        dtTable();
+        validateAddRequestForm();
     });
+
+    var modalAdditem = function(){
+        $.ajax({
+            url: "<?php echo site_url('mrsdetails/get_modal_request'); ?>",
+            dataType: "json",
+            success: function(json){
+                if(json.response){
+                    var modalContent = tempModalWindow.find(".modal-content");
+                    modalContent.empty().html(json.html);
+                    tempModalWindow.modal("show");
+                    search_item();
+                    validateAddRequestItem();
+                    addItemModalDate();
+
+                    var tempSelect2 = modalContent.find(".form-control.select2");
+                    if(typeof tempSelect2 !== "undefined"){
+                        var temp_select = tempSelect2.select2({ width: "100%", dropdownParent: tempModalWindow, placeholder: "Select an option" });
+                    }
+                    var urgency = modalContent.find("#urgency");
+                    var urgencyType = modalContent.find("#urgency_type");
+                    if(typeof urgency !== "undefined"){
+                        urgency.on('select2:select', function (e) {
+                            var data = e.params.data;
+                            if(typeof data.id !== "undefined"){
+                                var tempUrgency = data.id;
+                                var tempUrgencyType = modalContent.find("#urgency_type");
+                                if(tempUrgency == "Urgent"){
+                                    if(typeof tempUrgencyType !== "undefined"){
+                                        tempUrgencyType.prop("disabled", false);
+                                    }
+                                }else{
+                                    if(typeof tempUrgencyType !== "undefined"){
+                                        tempUrgencyType.val("").trigger("change");
+                                        tempUrgencyType.prop("disabled", true);
+                                    }
+                                }
+                                $(e.target).valid();
+                            }
+                        });
+                    }
+                    if(typeof urgencyType !== "undefined"){
+                        urgencyType.on('select2:select', function (e) {
+                            $(e.target).valid();
+                        });
+                    }
+                }
+            }
+        });
+    }
+
+var search_item = function(){
+	$("#item_name").autocomplete({
+        source: function(request, response) {
+            console.log(request);
+		 $.ajax({
+			 url: "<?php echo site_url('Inventoryitems/searchitem'); ?>",
+			 type: "POST",
+			 data: request,
+			 global: false,
+			 dataType: "json",
+			 success: function(data) {
+				 var resp = $.map(data, function(obj) {
+                     return {
+                         label: obj.item_description,
+                         value: obj.item_description,
+                         unit: obj.uom,
+                         item_code: obj.inventorycode,
+                     }
+				 });
+				 response(resp.slice(0, 100));
+			 }
+		 });
+        }, select: function (event, ui) {
+            var uom = ui.item.unit;
+            var itemCode = ui.item.item_code;
+            itemCode = (itemCode)? itemCode: "";
+            
+            var tempUom = tempModalWindow.find("#unit");
+            var tempItemCode = tempModalWindow.find("#itemcode");
+
+            if(typeof tempItemCode !== "undefined"){
+                tempUom.val(itemCode);
+            }
+            if(typeof tempUom !== "undefined"){
+                tempUom.val(uom);
+                tempUom.valid();
+            }
+        },
+        appendTo: "#tempSearchList",
+        minLength: 2,
+        scroll:true
+	});
+}
+
+var validateAddRequestItem = function(){
+    $.validate({
+        form: "#form-add_request_item",
+        lang: "en",
+        scrollToTopOnError : false,
+        onSuccess: function (form) {
+        var currentForm = form[0];
+        var formUrl = currentForm.action;
+        var formData = $(currentForm).serialize();
+
+        $.ajax({
+            url: formUrl,
+            type: "post",
+            dataType: "json",
+            data: formData,
+            beforeSend: function () {
+            $(currentForm)
+                .find(".btn-submit")
+                .addClass("m-btn--custom m-loader m-loader--light m-loader--right");
+            },
+            success: function (json) {
+            if (json.response) {
+                toastr.success(
+                json.toastr_msg,
+                "New Request Item",
+                5000
+                );
+                currentForm.reset();
+                tempModalWindow.modal("hide");
+                tempTable.ajax.reload();
+            } else {
+                toastr.error(
+                json.toastr_msg,
+                "New Request Item",
+                5000
+                );
+            }
+
+            $(currentForm)
+                .find(".btn-submit")
+                .removeClass(
+                "m-btn--custom m-loader m-loader--light m-loader--right"
+                );
+            }
+        });
+        return false;
+        }
+    });
+}
+
+var validateAddRequestForm = function(){
+    $.validate({
+        form: "#form-request_item_form",
+        lang: "en",
+        scrollToTopOnError : false,
+        onSuccess: function (form) {
+        var currentForm = form[0];
+        var formUrl = currentForm.action;
+        var formData = $(currentForm).serialize();
+
+        $.ajax({
+            url: formUrl,
+            type: "post",
+            dataType: "json",
+            data: formData,
+            beforeSend: function () {
+            $(currentForm)
+                .find(".btn-submit")
+                .addClass("m-btn--custom m-loader m-loader--light m-loader--right");
+            },
+            success: function (json) {
+            if (json.response) {
+                toastr.success(
+                json.toastr_msg,
+                "New Request Item Form",
+                5000
+                );
+                currentForm.reset();
+                tempModalWindow.modal("hide");
+                dtDependents.ajax.reload();
+            } else {
+                toastr.error(
+                json.toastr_msg,
+                "New Request Item Form",
+                5000
+                );
+            }
+
+            $(currentForm)
+                .find(".btn-submit")
+                .removeClass(
+                "m-btn--custom m-loader m-loader--light m-loader--right"
+                );
+            }
+        });
+        return false;
+        }
+    });
+}
+
+var addItemModalDate = function(){
+    var d = new Date();
+	var y = d.getFullYear();
+	var m = d.getMonth()+1;
+	var t = d.getDate();
+	$(".dt_ndd").datetimepicker({
+		   format: "MMM DD, YYYY",
+		   locale: "en",
+		   minDate : moment(),
+		   allowInputToggle: true,
+		   disabledDates: [
+			  new Date(y, m - 1, t),
+			  new Date(y, m - 1, t+1),
+			  new Date(y, m - 1, t+2),
+			  new Date(y, m - 1, t+3),
+			  new Date(y, m - 1, t+4),
+			  new Date(y, m - 1, t+5),
+			  new Date(y, m - 1, t+6),
+		  ]
+	});
+}
+var requestItemSubmit = function(){
+    $("#form-request_item_form").submit();
+}
+
+var vmRightPane = new Vue({
+    el: "#col-right_pane",
+    data: { right_pane: _tempData },
+});
+
 </script>
 </div>

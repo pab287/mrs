@@ -74,6 +74,7 @@ class Mrsdetails extends CI_Controller{
 
     public function rework(){
         if($this->session->userdata('logged_in')){
+            $this->mrsdetails->resetTempRequestItem();
             $session_data = $this->session->userdata('logged_in');
             $data = array();
             $data['id'] = $session_data['id'];
@@ -81,6 +82,13 @@ class Mrsdetails extends CI_Controller{
             $data['privileges'] = $session_data['privileges'];
             $data['group_id'] = $session_data['group_id'];
             $data['emp_id'] = $session_data['emp_id'];
+
+            $arrData = array();
+            $employeeData = $this->core_layout->getEmployeeData();
+            $tempData["employee_name"] = (isset($employeeData["display_name_1"]) && $employeeData["display_name_1"])? $employeeData["display_name_1"]: "No Assigned Name";
+            if($tempData){
+                $arrData["_data"] = $tempData;
+            }
 
             $privileges = array();
             $privileges = $session_data['privileges'];
@@ -94,8 +102,8 @@ class Mrsdetails extends CI_Controller{
 
             if ($viewpage == true) {
                 $this->load->view('templates/header');
-                $this->load->view('templates/nav',$data);
-                $this->load->view('add_request_item');
+                $this->load->view('templates/nav', $data);
+                $this->load->view('add_request_item', $arrData);
                 $this->load->view('templates/footer');
             } else {
                 redirect('dashboard', 'refresh');   
@@ -106,6 +114,41 @@ class Mrsdetails extends CI_Controller{
         }       
     }
     
+    function temp_request_item_listing(){
+        $data = $this->mrsdetails->tempRequestItemListing();
+		$this->output
+        ->set_content_type('json')
+        ->set_output(json_encode($data));
+    }
+
+    function temp_add_request_item(){
+        $data = $this->mrsdetails->tempAddRequestItem();
+		$this->output
+        ->set_content_type('json')
+        ->set_output(json_encode($data));
+    }
+
+    function set_new_request_form(){
+        $data = $this->mrsdetails->setNewRequestForm();
+		$this->output
+        ->set_content_type('json')
+        ->set_output(json_encode($data));
+    }
+
+    function get_modal_request(){
+        $data = $this->mrsdetails->getModalRequest();
+		$this->output
+        ->set_content_type('json')
+        ->set_output(json_encode($data));
+    }
+
+    function add_modal_request(){
+        $data = $this->mrsdetails->addModalRequest();
+		$this->output
+        ->set_content_type('json')
+        ->set_output(json_encode($data));
+    }
+
     function get_select2_employee(){
         $data = $this->emp->getSelect2Employee();
 		$this->output

@@ -30,7 +30,6 @@ if($loggedIn){
 						<i class="fa fa-angle-down"></i>
 					</a>
 					<ul class="dropdown-menu dropdown-menu-default">
-						<li><!-- <a href="<?php echo site_url(); ?>Creditors/creditors_creditors_add?id=<?php echo $emp_code; ?>"><i class="icon-user"></i> My Profile </a> --></li>
 						<li><a href="<?php echo site_url(); ?>Dashboard/logout"><i class="icon-key"></i>Log Out</a></li>
 					</ul>
 				</li>

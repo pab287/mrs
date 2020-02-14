@@ -98,7 +98,6 @@ class Employees_m extends CI_Model {
 				}
 			}
 		}
-		$data[] = array("id"=>"other", "text"=>"other");
 
 		$arrData["results"] = $data;
 		return $arrData;

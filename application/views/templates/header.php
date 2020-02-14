@@ -55,12 +55,14 @@
 		<!-- page loader -->
 		<link href="<?php echo base_url("assets/pageloader/css/pageloader.css"); ?>" rel="stylesheet" type="text/css" />
 		<!-- page loader -->
-        <script src="<?php echo base_url();?>assets/global/plugins/jquery.min.js" type="text/javascript"></script>
-        <script src="<?php echo base_url();?>assets/global/plugins/bootstrap-switch/js/bootstrap-switch.min.js" type="text/javascript"></script>
-        <script src="<?php echo base_url();?>assets/global/plugins/autocomplete/jquery-ui.min.js"></script>
+        <script src="<?php echo base_url("assets/global/plugins/jquery.min.js"); ?>" type="text/javascript"></script>
+        <script src="<?php echo base_url("assets/global/plugins/bootstrap-switch/js/bootstrap-switch.min.js"); ?>" type="text/javascript"></script>
+        <script src="<?php echo base_url("assets/global/plugins/autocomplete/jquery-ui.min.js");?>"></script>
+        <script src="<?php echo base_url("assets/js/jquery.form-validator.min.js"); ?>"></script>
+        <script src="<?php echo base_url("assets/js/vue.min.js"); ?>"></script>
 		<?php echo $this->core_layout->getStoredJs(); ?>
 		
-        <script src="<?php echo base_url();?>assets/js/custom.js"></script>
+        <script src="<?php echo base_url("assets/js/custom.js"); ?>"></script>
 		<!-- page loader -->
 		<script src="<?php echo base_url("assets/pageloader/js/pageloader.js");?>" type="text/javascript"></script>
 		<!-- page loader -->
