@@ -551,8 +551,9 @@ class Pr_body_m extends CI_Model {
                 $overrideMailer["email_pass"] = "user!234";
 				
 				if(isset($getMrsDet->company) && strtoupper($getMrsDet->company) == "HWC"){
-					$overrideMailer["send_to"] = array("julie.tolosa516@gmail.com");
+					$overrideMailer["send_to"] = array("cmdumancas@gmail.com");
 					$overrideMailer["send_bcc"] = array("busysanalyst@gccph.com");
+					
 					/*** $overrideMailer["send_to"] = array("june1987paul@gmail.com");
 					$overrideMailer["send_bcc"] = array("jp01@gccph.com"); ***/
 				}
@@ -759,7 +760,7 @@ class Pr_body_m extends CI_Model {
                 $overrideMailer["email_pass"] = "user!234";
 				
 				if(isset($getMrsDet->company) && strtoupper($getMrsDet->company) == "HWC"){
-					$overrideMailer["send_to"] = array("julie.tolosa516@gmail.com");
+					$overrideMailer["send_to"] = array("cmdumancas@gmail.com");
 					$overrideMailer["send_bcc"] = array("busysanalyst@gccph.com");
 					/*** $overrideMailer["send_to"] = array("june1987paul@gmail.com");
 					$overrideMailer["send_bcc"] = array("jp01@gccph.com"); ***/
