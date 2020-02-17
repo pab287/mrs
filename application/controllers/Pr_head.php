@@ -723,7 +723,7 @@ class Pr_head extends CI_Controller
 					$qtyHtml .= $qty;
 				}
 				
-				$remarksHtml .= "<button id='remarks-{$lst->id}' type='button' class='btn btn-sm btnRemarks {$state}' data-id='pr_remarks-{$lst->id}' data-pr_id='{$lst->id}'><i class='fa fa-comments-o'></i></button>";
+				$remarksHtml .= "<button id='remarks-{$lst->id}' type='button' class='btn btn-sm btnRemarks {$state}' data-id='pr_remarks-{$lst->id}' data-pr_id='{$lst->id}' data-toggle='tooltip' data-placement='left' title='Edit / View Remarks'><i class='fa fa-comments-o'></i></button>";
 				
 				$row = array();
 				$row["id"] = $lst->id;
