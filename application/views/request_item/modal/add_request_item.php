@@ -8,6 +8,7 @@
             <div class="form-group">
                 <label>Item *</label>
                 <input type="text" name="item_name" id="item_name" class="form-control ui-autocomplete-input" autocomplete="off" data-validation="required" />
+                <input type="hidden" name="itemcode" id="itemcode" />
                 <div id="tempSearchList"></div>
             </div>
         </div>
@@ -76,10 +77,10 @@
         </div>
         <div class="col-3 col-md-4">
             <div class="form-group">
-                <label for="requested_date">Date *</label>
+                <label for="needed_date">Date Needed *</label>
                 <div class="input-group date dt_ndd">
                     <span class="input-group-addon"><i class="fa fa-calendar"></i></span>
-                    <input id="requested_date" type="text" class="form-control" name="requested_date" data-validation="required" />
+                    <input id="needed_date" type="text" class="form-control" name="needed_date" data-validation="required" />
                 </div>
             </div>
         </div>

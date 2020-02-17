@@ -134,7 +134,7 @@ class Pr_head_m extends CI_Model {
 
 		$this->db->select('h.id as head_id,h.*,s.supplier_name,h.company, x.desc as project_desc');
 		$this->db->from('pr_head h');
-		$this->db->join('gccmaster.suppliers s', 'h.supplier = s.supplier_name');
+		$this->db->join('gccmaster.suppliers s', 'h.supplier = s.supplier_name', 'left');
 		$this->db->join('gccmrs.project x', 'x.code = h.company', "left");
 		$this->db->where('h.id',$id);
 		$query = $this->db->get();

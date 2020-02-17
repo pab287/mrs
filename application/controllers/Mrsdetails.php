@@ -114,6 +114,13 @@ class Mrsdetails extends CI_Controller{
         }       
     }
     
+    function confirm_temp_item_removal($id=null, $isTemp=false){
+        $data = $this->mrsdetails->confirmTempItemRemoval($id, $isTemp);
+		$this->output
+        ->set_content_type('json')
+        ->set_output(json_encode($data));
+    }
+
     function temp_request_item_listing(){
         $data = $this->mrsdetails->tempRequestItemListing();
 		$this->output
