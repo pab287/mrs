@@ -4,7 +4,7 @@
 $ci =&get_instance();
 $ci->load->model('mrs_detail_m');
 $ci->load->model('users_m');
-$ci->load->model('Mrs_m');
+$ci->load->model('mrs_m');
 $ci->load->model('canvasedsuppliers_m');
 $ci->load->model('suppliers_m');
 $ci->load->model('section_m');
@@ -13,7 +13,7 @@ $ci->load->model('itemsupplier_m');
 $ci->load->model('pr_head_m');
 $ci->load->model('canvassed_m', 'ccc');
 
-$get_pr_head = $ci->Pr_head_m->get_by_id($id);  
+$get_pr_head = $ci->pr_head_m->get_by_id($id);  
 $get_total = 0;
 
 $directAccess = "e61a999de57725d7ce368a91ed87a7bd";
@@ -168,7 +168,7 @@ tr.odd-row { background-color: #E7E7E7; }
 			</thead>
 			<tbody>
 			<?php foreach ($item_Detail as $index => $key){ ?> 
-			<?php $get_purpose = $ci->Mrs_m->get_by_mrsno($key->mrsno); ?>
+			<?php $get_purpose = $ci->mrs_m->get_by_mrsno($key->mrsno); ?>
 			<?php $getmrsbody = $ci->mrsdetails->get_by_id($key->mrsbody_id); ?>
 			<?php $getMrsAwardedSuppliers= $ci->itemsupplier_m->get_by_id($key->itemsupplier_id); ?>
 			<?php $getSupplierMeta = $ci->ccc->getItemSupplierMeta($key->itemsupplier_id); ?>
