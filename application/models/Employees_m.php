@@ -81,6 +81,11 @@ class Employees_m extends CI_Model {
 			$this->db->or_like("suffix", $get["term"], "both");
 			$this->db->group_end();
 		}
+		$this->db->order_by("firstname", "ASC");
+		$this->db->order_by("middlename", "ASC");
+		$this->db->order_by("lastname", "ASC");
+		$this->db->order_by("suffix", "ASC");
+		
 		$query = $this->db->get();
 		if($query->num_rows() > 0){
 			$arrNames = array();

@@ -30,13 +30,13 @@
                                         <div class="col-4 col-md-4">
                                             <div class="form-group">
                                                 <label>Requested By *</label>
-                                                <select id="requested_by" name="employee" class="form-control select2" data-validation="required"></select>
+                                                <select id="requested_by" name="prepared_by" class="form-control select2" data-validation="required"></select>
                                             </div>
                                         </div>
                                         <div class="col-2 col-md-2">
                                             <div class="form-group">
                                                 <label>RS Number *</label>
-                                                <input type="text" class="form-control" />
+                                                <input type="text" name="mrscontrolno" class="form-control" autocomplete="off" />
                                             </div>
                                         </div>
                                         <div class="col-2 col-md-2">
@@ -46,14 +46,14 @@
                                                     <span class="input-group-addon">
                                                         <i class="fa fa-calendar"></i>
                                                     </span>
-                                                    <input id="date_needed" type="text" class="form-control" data-validation="required" />
+                                                    <input id="date_needed" type="text" class="form-control" data-validation="required" autocomplete="off" />
                                                 </div>
                                             </div>
                                         </div>
                                         <div class="col-4 col-md-4">
                                             <div class="form-group">
                                                 <label>Purpose *</label>
-                                                <select id="purpose_item" class="form-control select2" name="purpose_item" data-validation="required"></select>
+                                                <select id="purpose_item" class="form-control select2" name="purpose" data-validation="required"></select>
                                             </div>
                                         </div>
                                     </div>
@@ -62,7 +62,7 @@
                                         <div class="col-12 col-md-12">
                                             <div class="form-group">
                                                 <label>Purpose Remarks *</label>
-                                                <input id="other_purpose" name="other_purpose"  type="text" class="form-control" data-validation="required" />
+                                                <input id="other_purpose" name="purpose_reason"  type="text" class="form-control" autocomplete="off" data-validation="required" />
                                             </div>
                                         </div>
                                     </div>
@@ -245,7 +245,7 @@
                     var parentDiv = $(e.target).parent("div");
                     var tempTextArea = parentDiv.find("textarea#other_project");
                     if(tempProject == "other" && tempTextArea.length == 0){
-                        parentDiv.append("<textarea id='other_project' class='form-control temp-other_control' style='resize: vertical;' rows='5' data-validation='required'></textarea>");
+                        parentDiv.append("<textarea id='other_project' name='other_project' class='form-control temp-other_control' style='resize: vertical;' rows='5' data-validation='required'></textarea>");
                     }else{
                         tempTextArea.remove();
                     }
@@ -276,7 +276,7 @@
                     var parentDiv = $(e.target).parent("div");
                     var tempTextArea = parentDiv.find("textarea#other_section");
                     if(tempSection == "other" && tempTextArea.length == 0){
-                        parentDiv.append("<textarea id='other_section' class='form-control temp-other_control' style='resize: vertical;' rows='5' data-validation='required'></textarea>");
+                        parentDiv.append("<textarea id='other_section' name-'other_section' class='form-control temp-other_control' style='resize: vertical;' rows='5' data-validation='required'></textarea>");
                     }else{
                         tempTextArea.remove();
                     }
@@ -301,7 +301,7 @@
                     var parentDiv = $(e.target).parent("div");
                     var tempTextArea = parentDiv.find("textarea#other_section");
                     if(tempSection == "other" && tempTextArea.length == 0){
-                        parentDiv.append("<textarea id='other_delivery' class='form-control temp-other_control' style='resize: vertical;' rows='5' data-validation='required'></textarea>");
+                        parentDiv.append("<textarea id='other_location' name='other_location' class='form-control temp-other_control' style='resize: vertical;' rows='5' data-validation='required'></textarea>");
                     }else{
                         tempTextArea.remove();
                     }
@@ -496,14 +496,7 @@ var validateAddRequestForm = function(){
             },
             success: function (json) {
             if (json.response) {
-                toastr.success(
-                json.toastr_msg,
-                "New Request Item Form",
-                5000
-                );
-                currentForm.reset();
-                tempModalWindow.modal("hide");
-                dtDependents.ajax.reload();
+                window.location.href = "<?php echo site_url("mrsdetails/request_item"); ?>"+"/"+json.id;
             } else {
                 toastr.error(
                 json.toastr_msg,
@@ -557,14 +550,41 @@ var vmRightPane = new Vue({
 var confirmRemoveItem = function(id){
     if(id){
         $.ajax({
-            url: "<?php echo site_url('mrsdetails/confirm_temp_item_removal'); ?>"+"/"+id,
+            url: "<?php echo site_url('mrsdetails/confirm_temp_item_removal'); ?>"+"/"+id+"/true",
             dataType: "json",
             success: function(json){
                 if(json.response){
-                    
+                    var modalTempContent = tempModalWindow.find(".modal-content");
+                    if(typeof modalTempContent !== "undefined"){
+                        modalTempContent.empty().append(json.html);
+                        tempModalWindow.modal("show");
+                    }
                 }
             }
         });
+    }
+}
+var removeRequestFormItem = function(){
+    var removeForm = $("#formRemoveRequestItem");
+    if(typeof removeForm !== "undefined"){
+        var actionUrl = removeForm.attr("action");
+        var formData = removeForm.serialize();
+
+        $.ajax({
+            url: actionUrl,
+            type: "post",
+            dataType: "json",
+            data: formData,
+            success: function(json){
+                if(json.response){
+                    toastr.info(json.toastr_msg, "Remove Request Item", 5000);
+                    tempModalWindow.modal("hide");
+                    tempTable.ajax.reload();
+                }else{
+                    toastr.error(json.toastr_msg, "Remove Request Item", 5000);
+                }
+            }
+        })
     }
 }
 </script>

@@ -244,11 +244,18 @@ class Core_model extends CI_Model{
 			$query = $this->db->get();
 			if ($query->num_rows() == 1) {
 				$row = $query->row_array();
+				$tempData = $this->getEmployeeCompanyData($row["id"]);
 				$data = $this->getDisplayName($row);
 				if ($data) {
 					foreach ($data as $key => $value) {
 						$row[$key] = $value;
 					}
+				}
+
+				if($tempData){
+					$row["company_id"] = $tempData->company_id;
+					$row["department_id"] = $tempData->department_id;
+					$row["position"] = $tempData->position;
 				}
 
 				return $row;
@@ -278,11 +285,18 @@ class Core_model extends CI_Model{
 			$query = $this->db->get();
 			if ($query->num_rows() == 1) {
 				$row = $query->row_array();
+				$tempData = $this->getEmployeeCompanyData($employeeId);
 				$data = $this->getDisplayName($row);
 				if ($data) {
 					foreach ($data as $key => $value) {
 						$row[$key] = $value;
 					}
+				}
+
+				if($tempData){
+					$row["company_id"] = $tempData->company_id;
+					$row["department_id"] = $tempData->department_id;
+					$row["position"] = $tempData->position;
 				}
 
 				return $row;
@@ -292,6 +306,38 @@ class Core_model extends CI_Model{
 		} else {
 			return false;
 		}
+	}
+
+	public function getEmployeeCompanyData($employee_id=null){
+		$arrData = array();
+		if($employee_id){
+			$sqlSelect = "a.*, IFNULL(b.id, 0) as temp_company_id, b.code as company_code, b.description as company_description, ";
+			$sqlSelect .= "IFNULL(c.id, 0) as temp_department_id, c.code as department_code, c.description department_description, ";
+			$sqlSelect .= "IFNULL(d.id, 0) as temp_position_id, d.name as position_name";
+			$this->db->select($sqlSelect);
+			$this->db->from("gccmaster.tblemployees a");
+			$this->db->join("gcchris.tblcompanies b", "b.id = a.company_id", "LEFT");
+			$this->db->join("gcchris.tbldepartments c", "c.id = a.department_id", "LEFT");
+			$this->db->join("gcchris.tblposition d", "d.id = a.position", "LEFT");
+			$this->db->where("a.id", $employee_id);
+			$query = $this->db->get();
+
+			if($query->num_rows() == 1){
+				$row = $query->row();
+				if($row->temp_company_id){
+					$row->company_id = $row->company_code;
+				}
+				if($row->temp_department_id){
+					$row->department_id = $row->department_code;
+				}
+				if($row->temp_position_id){
+					$row->position = $row->position_name;
+				}
+				$arrData = $row;
+			}
+		}
+
+		return $arrData;
 	}
 
 	public function getDisplayName($arrData = array())
