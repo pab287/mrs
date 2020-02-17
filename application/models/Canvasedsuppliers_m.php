@@ -1,7 +1,7 @@
 <?php
 defined('BASEPATH') OR exit('No direct script access allowed');
 
-class CanvasedSuppliers_m extends CI_Model {
+class Canvasedsuppliers_m extends CI_Model {
 
 	var $table = 'canvasedsuppliers';
 	var $column = array('id','supplierid','itemcode','crhead_id','crbody_id','specification','terms','delivery');

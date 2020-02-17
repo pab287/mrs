@@ -101,42 +101,13 @@
                                 <thead>
                                     <tr>
                                         <th>Description</th>
+                                        <th>Category</th>
+                                        <th>Urgency</th>
+                                        <th>Date Needed</th>
                                         <th>Quantity</th>
                                         <th>Action</th>
                                     </tr>
                                 </thead>
-                                <tbody>
-                                    <tr>
-                                        <td>1</td>
-                                        <td>1</td>
-                                        <td>1</td>
-                                    </tr>
-                                    <tr>
-                                        <td>1</td>
-                                        <td>1</td>
-                                        <td>1</td>
-                                    </tr>
-                                    <tr>
-                                        <td>1</td>
-                                        <td>1</td>
-                                        <td>1</td>
-                                    </tr>
-                                    <tr>
-                                        <td>1</td>
-                                        <td>1</td>
-                                        <td>1</td>
-                                    </tr>
-                                    <tr>
-                                        <td>1</td>
-                                        <td>1</td>
-                                        <td>1</td>
-                                    </tr>
-                                    <tr>
-                                        <td>1</td>
-                                        <td>1</td>
-                                        <td>1</td>
-                                    </tr>
-                                </tbody>
                             </table>
                         </div>
                     </div>
@@ -202,17 +173,21 @@
                 type: "post",
             },
             columns: [
-                { data: "item_name", width: "80%" },
-                { data: "qty", width: "15%", orderable: false },
+                { data: "item_name", width: "48%" },
+                { data: "category", width: "15%" },
+                { data: "urgency", width: "10%" },
+                { data: "needed_date", width: "12%" },
+                { data: "qty", width: "10%", orderable: false },
                 { data: null, width: "5%", className: "text-center" },
             ],
             columnDefs: [{
                 defaultContent: "",
                 targets: -1,
                 orderable: false,
-                render: function(){
+                render: function(data, type, row){
+                    console.log(row);
                     var html = "";
-                    html += "<button class='btn btn-success btn-sm'><i class='fa fa-trash'></i></button>";
+                    html += "<button class='btn btn-success btn-sm' onclick='confirmRemoveItem("+row.id+")'><i class='fa fa-trash'></i></button>";
                     return html;
                 }
             }],
@@ -374,14 +349,22 @@
                             if(typeof data.id !== "undefined"){
                                 var tempUrgency = data.id;
                                 var tempUrgencyType = modalContent.find("#urgency_type");
+                                var neededDate = modalContent.find("#needed_date");
                                 if(tempUrgency == "Urgent"){
                                     if(typeof tempUrgencyType !== "undefined"){
                                         tempUrgencyType.prop("disabled", false);
+                                    }
+                                    if(typeof neededDate !== "undefined"){
+                                        neededDate.val("");
+                                        neededDate.prop("disabled", true);
                                     }
                                 }else{
                                     if(typeof tempUrgencyType !== "undefined"){
                                         tempUrgencyType.val("").trigger("change");
                                         tempUrgencyType.prop("disabled", true);
+                                    }
+                                    if(typeof neededDate !== "undefined"){
+                                        neededDate.prop("disabled", false);
                                     }
                                 }
                                 $(e.target).valid();
@@ -401,7 +384,6 @@
 var search_item = function(){
 	$("#item_name").autocomplete({
         source: function(request, response) {
-            console.log(request);
 		 $.ajax({
 			 url: "<?php echo site_url('Inventoryitems/searchitem'); ?>",
 			 type: "POST",
@@ -429,7 +411,7 @@ var search_item = function(){
             var tempItemCode = tempModalWindow.find("#itemcode");
 
             if(typeof tempItemCode !== "undefined"){
-                tempUom.val(itemCode);
+                tempItemCode.val(itemCode);
             }
             if(typeof tempUom !== "undefined"){
                 tempUom.val(uom);
@@ -546,22 +528,22 @@ var addItemModalDate = function(){
     var d = new Date();
 	var y = d.getFullYear();
 	var m = d.getMonth()+1;
-	var t = d.getDate();
+    var t = d.getDate();
+    
+    var datesArray = [];
+    for(var i=0; i<=6; i++){
+        var tempDate = new Date(y, m - 1, t+i);
+        datesArray.push(tempDate);
+    }
+    var tempMinDate = moment(new Date(y, m - 1, t+7));
+
 	$(".dt_ndd").datetimepicker({
 		   format: "MMM DD, YYYY",
 		   locale: "en",
-		   minDate : moment(),
+		   minDate : tempMinDate,
 		   allowInputToggle: true,
-		   disabledDates: [
-			  new Date(y, m - 1, t),
-			  new Date(y, m - 1, t+1),
-			  new Date(y, m - 1, t+2),
-			  new Date(y, m - 1, t+3),
-			  new Date(y, m - 1, t+4),
-			  new Date(y, m - 1, t+5),
-			  new Date(y, m - 1, t+6),
-		  ]
-	});
+		   disabledDates: datesArray
+    });
 }
 var requestItemSubmit = function(){
     $("#form-request_item_form").submit();
@@ -572,5 +554,18 @@ var vmRightPane = new Vue({
     data: { right_pane: _tempData },
 });
 
+var confirmRemoveItem = function(id){
+    if(id){
+        $.ajax({
+            url: "<?php echo site_url('mrsdetails/confirm_temp_item_removal'); ?>"+"/"+id,
+            dataType: "json",
+            success: function(json){
+                if(json.response){
+                    
+                }
+            }
+        });
+    }
+}
 </script>
 </div>

@@ -36,12 +36,25 @@ class Mrs_detail_m extends CI_Model {
 		}
 	}
 
+	function confirmTempItemRemoval($id=null, $isTemp=false){
+		$resultset = array();
+
+		if($id){
+			$html = $this->load->view("request_item/modal/confirmation_content", array("data_idd"=>$id, "is_temp"=>$isTemp), true);
+			$resultset["response"] = true;
+		}else{
+			$resultset["response"] = false;
+		}
+
+		return $resultset;
+	}
+
 	function tempRequestItemListing(){
 		$post = $this->input->post();
 		$employeeId = $this->core_layout->getCurrentEmployeeId();
 		if($post){
 			$orderx = (isset($post["order"]) && $post["order"])? $post["order"]: false;
-			$columns = array("item_name, qty, id, user_id");
+			$columns = array("item_name", "category", "urgency", "needed_date", "qty", "id", "user_id");
 			$dir = "DESC";
 			$order = "id";
 			if($orderx){
@@ -76,6 +89,9 @@ class Mrs_detail_m extends CI_Model {
 				foreach ($posts as $pst){
 					$nestedData['id'] = $pst->id;
 					$nestedData['item_name'] = $pst->item_name;
+					$nestedData['category'] = $pst->category;
+					$nestedData['urgency'] = $pst->urgency;
+					$nestedData['needed_date'] = Date("F d, Y", strtotime($pst->needed_date));
 					$nestedData['qty'] = $pst->qty;
 					$data[] = $nestedData;
 				}
@@ -106,7 +122,12 @@ class Mrs_detail_m extends CI_Model {
 		$post = $this->input->post();
 		if(isset($post) && $post){
 			$employeeId = $this->core_layout->getCurrentEmployeeId();
-			$post["requested_date"] = date("Y-m-d", strtotime($post["requested_date"]));
+			$neededDate = (isset($post["needed_date"]) && $post["needed_date"])? $post["needed_date"]: Date("Y-m-d");
+			if(isset($post["urgency"]) && $post["urgency"] == "Urgent"){
+				$neededDate = Date("Y-m-d");
+			}
+
+			$post["needed_date"] = date("Y-m-d", strtotime($neededDate));
 			$post["user_id"] = $employeeId;
 			
 			$inserted = $this->db->insert($this->tempTable, $post);
