@@ -40,8 +40,10 @@ class Mrs_detail_m extends CI_Model {
 		$resultset = array();
 
 		if($id){
-			$html = $this->load->view("request_item/modal/confirmation_content", array("data_idd"=>$id, "is_temp"=>$isTemp), true);
+			$tempUrl = (isset($isTemp) && $isTemp == true)? site_url("mrsdetails/remove_temp_request_item/{$id}"): site_url("mrsdetails/remove_request_item/{$id}");
+			$html = $this->load->view("request_item/modal/confirmation_content", array("data_id"=>$id, "form_url"=>$tempUrl), true);
 			$resultset["response"] = true;
+			$resultset["html"] = $html;
 		}else{
 			$resultset["response"] = false;
 		}
@@ -151,6 +153,13 @@ class Mrs_detail_m extends CI_Model {
 
 		$post = $this->input->post();
 		if(isset($post) && $post){
+			var_dump($post);
+			$post["date_needed"] = (isset($post["date_needed"]) && $post["date_needed"])? Date("M d, Y", strtotime($post["date_needed"])): Date("M d, Y");
+			$currentDate = date("Y-m-d H:i:s");
+			$post["date_encoded"] = $currentDate;
+			$post["date_requested"] = date("Y-m-d", strtotime($currentDate));
+			
+			
 
 		}
 

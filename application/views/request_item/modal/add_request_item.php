@@ -80,7 +80,7 @@
                 <label for="needed_date">Date Needed *</label>
                 <div class="input-group date dt_ndd">
                     <span class="input-group-addon"><i class="fa fa-calendar"></i></span>
-                    <input id="needed_date" type="text" class="form-control" name="needed_date" data-validation="required" />
+                    <input id="needed_date" type="text" class="form-control" name="needed_date" data-validation="required" autocomplete="off" />
                 </div>
             </div>
         </div>

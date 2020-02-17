@@ -2,16 +2,16 @@
 <html lang="en">
 <?php
 $ci =&get_instance();
-$ci->load->model('Mrs_detail_m');
-$ci->load->model('Users_m');
+$ci->load->model('mrs_detail_m');
+$ci->load->model('users_m');
 $ci->load->model('Mrs_m');
-$ci->load->model('CanvasedSuppliers_m');
-$ci->load->model('Suppliers_m');
-$ci->load->model('Section_m');
-$ci->load->model('Pr_body_m');
+$ci->load->model('canvasedsuppliers_m');
+$ci->load->model('suppliers_m');
+$ci->load->model('section_m');
+$ci->load->model('pr_body_m');
 $ci->load->model('itemsupplier_m');
-$ci->load->model('Pr_head_m');
-$ci->load->model('Canvassed_m', 'ccc');
+$ci->load->model('pr_head_m');
+$ci->load->model('canvassed_m', 'ccc');
 
 $get_pr_head = $ci->Pr_head_m->get_by_id($id);  
 $get_total = 0;

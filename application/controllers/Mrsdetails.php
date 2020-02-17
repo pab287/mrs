@@ -114,6 +114,52 @@ class Mrsdetails extends CI_Controller{
         }       
     }
     
+    function request_item($id=null){
+        if($this->session->userdata('logged_in')){
+            if($id){
+                $this->mrsdetails->resetTempRequestItem();
+                $session_data = $this->session->userdata('logged_in');
+                $data = array();
+                $data['id'] = $session_data['id'];
+                $data['username'] = $session_data['firstname'].' '.$session_data['lastname'];
+                $data['privileges'] = $session_data['privileges'];
+                $data['group_id'] = $session_data['group_id'];
+                $data['emp_id'] = $session_data['emp_id'];
+    
+                $privileges = array();
+                $privileges = $session_data['privileges'];
+                $viewpage = false;
+    
+                for ($i=0; $i<sizeof($privileges); $i++) {
+                    if ($privileges[$i]->privilege_name == "MrsDetail_view") {
+                        $viewpage = TRUE;
+                    }
+                }
+    
+                if ($viewpage == true) {
+                    $this->load->view('templates/header');
+                    $this->load->view('templates/nav', $data);
+                    $this->load->view('view_request_item', $arrData);
+                    $this->load->view('templates/footer');
+                } else {
+                    redirect(site_url('dashboard'), 'refresh');   
+                }
+            }else{
+                redirect(site_url("request"), 'refresh');
+            }
+
+        }
+        else{
+         redirect(uri_string(), 'refresh');
+        }  
+    }
+
+    function get_current_data($id=null){
+        $data = $this->core_layout->getEmployeeData($id);
+        echo "<pre>";
+        var_dump($data);
+    }
+
     function confirm_temp_item_removal($id=null, $isTemp=false){
         $data = $this->mrsdetails->confirmTempItemRemoval($id, $isTemp);
 		$this->output
