@@ -375,6 +375,7 @@ var _modalRemarks = function(){
 			}
 		});
 	});
+	$('[data-toggle="tooltip"]').tooltip();
 }
 
 jQuery(document).on("click", ".btnRecanvassItems", function(){
@@ -1192,7 +1193,6 @@ alert('Error get data from ajax');
 }
 });
 }
-
 </script>
 <div class="modal fade" id="modal-resend_pr" role="dialog">
 <div class="modal-dialog"> 
