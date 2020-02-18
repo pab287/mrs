@@ -276,7 +276,7 @@
                     var parentDiv = $(e.target).parent("div");
                     var tempTextArea = parentDiv.find("textarea#other_section");
                     if(tempSection == "other" && tempTextArea.length == 0){
-                        parentDiv.append("<textarea id='other_section' name-'other_section' class='form-control temp-other_control' style='resize: vertical;' rows='5' data-validation='required'></textarea>");
+                        parentDiv.append("<textarea id='other_section' name='other_section' class='form-control temp-other_control' style='resize: vertical;' rows='5' data-validation='required'></textarea>");
                     }else{
                         tempTextArea.remove();
                     }
@@ -483,35 +483,40 @@ var validateAddRequestForm = function(){
         var currentForm = form[0];
         var formUrl = currentForm.action;
         var formData = $(currentForm).serialize();
+        
+        var requestItemCount = tempTable.data().count();
+        if(requestItemCount > 0){
+            $.ajax({
+                url: formUrl,
+                type: "post",
+                dataType: "json",
+                data: formData,
+                beforeSend: function () {
+                $(currentForm)
+                    .find(".btn-submit")
+                    .addClass("m-btn--custom m-loader m-loader--light m-loader--right");
+                },
+                success: function (json) {
+                if (json.response) {
+                    window.location.href = "<?php echo site_url("mrsdetails/request_item"); ?>"+"/"+json.created_id;
+                } else {
+                    toastr.error(
+                    json.toastr_msg,
+                    "New Request Item Form",
+                    5000
+                    );
+                }
 
-        $.ajax({
-            url: formUrl,
-            type: "post",
-            dataType: "json",
-            data: formData,
-            beforeSend: function () {
-            $(currentForm)
-                .find(".btn-submit")
-                .addClass("m-btn--custom m-loader m-loader--light m-loader--right");
-            },
-            success: function (json) {
-            if (json.response) {
-                window.location.href = "<?php echo site_url("mrsdetails/request_item"); ?>"+"/"+json.id;
-            } else {
-                toastr.error(
-                json.toastr_msg,
-                "New Request Item Form",
-                5000
-                );
-            }
-
-            $(currentForm)
-                .find(".btn-submit")
-                .removeClass(
-                "m-btn--custom m-loader m-loader--light m-loader--right"
-                );
-            }
-        });
+                $(currentForm)
+                    .find(".btn-submit")
+                    .removeClass(
+                    "m-btn--custom m-loader m-loader--light m-loader--right"
+                    );
+                }
+            });
+        }else{
+            toastr.warning("Please add some item(s) on the request item section!", "New Request Item Form", 5000);
+        }
         return false;
         }
     });

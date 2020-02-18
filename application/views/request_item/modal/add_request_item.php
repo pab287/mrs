@@ -17,7 +17,7 @@
         <div class="col-3 col-md-3">
             <div class="form-group">
                 <label for="qty">Quantity *</label>
-                <input id="qty" type="text" class="form-control" name="qty" data-validation="required" autocomplete="off" />
+                <input id="qty" type="text" class="form-control" name="qty" data-validation="number" data-validation-allowing="range[0.01;100000],float" autocomplete="off" />
             </div>
         </div>
         <div class="col-3 col-md-3">

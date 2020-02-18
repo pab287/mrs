@@ -325,9 +325,22 @@ class Suppliers_m extends CI_Model {
 			$id = $post["id"];
 			$prno = $post["pr_no"];
 			
-			$getMrsDet = $this->pr_head->get_by_id($id); 
+			$getMrsDet = $this->pr_head->get_by_id($id);
 			$getMrsDetails = $this->pr_body->get_approved_pr($id);
 			
+			$sections = array();
+			$projectData = $this->getPurchaseRequestProjectSection($id);
+			if($projectData){
+				foreach ($projectData as $key => $value) {
+					if(isset($value->section) && $value->section){
+						$sections[] = strtoupper($value->section);
+					}
+				}
+			}
+
+			$hasSection = false;
+			if(in_array("DPWH", $sections) || in_array("ASPHALT PLANT", $sections)){ $hasSection = true; }
+
             if($getMrsDetails){
                 $ndata = array();
                 $ndata['id'] = $id;
@@ -343,12 +356,11 @@ class Suppliers_m extends CI_Model {
                 $content_title = "{$prno} for Approval";
                 $content = $message;
 
-
                 $overrideMailer = array();
                 $overrideMailer["email_user"] = "procureaide@gmail.com";
                 $overrideMailer["email_pass"] = "user!234";
 				
-				if(isset($getMrsDet->company) && strtoupper($getMrsDet->company) == "HWC"){
+				if(isset($getMrsDet->company) && strtoupper($getMrsDet->company) == "HWC" && $hasSection == true){
 					$overrideMailer["send_to"] = array("cmdumancas@gmail.com");
 					$overrideMailer["send_bcc"] = array("busysanalyst@gccph.com");
 
@@ -373,7 +385,30 @@ class Suppliers_m extends CI_Model {
 		}
 		
 		return $resultset;
-    }
+	}
+	
+	function getPurchaseRequestProjectSection($prid=null){
+		$arrData = array();
+		if($prid){
+			$sqlSelect = "a.id as pr_id, IFNULL(IF(d.project = 'other', d.other_project, d.project), d.project) as project, ";
+			$sqlSelect .= "IFNULL(IF(d.section = 'other section', IFNULL(d.section, d.other_section), IF(d.section > 0, e.desc, d.section)), e.desc) as section, ";
+			$sqlSelect .= "IFNULL(IF(d.delivery_location = 'other', d.other_location, d.delivery_location), d.delivery_location) as delivery_location";
+
+			$this->db->select($sqlSelect);
+			$this->db->from("gccmrs.pr_head a");
+			$this->db->join("gccmrs.pr_body2 b", "b.pr_id = a.id");
+			$this->db->join("gccmrs.mrsdetails c", "c.id = b.mrsbody_id");
+			$this->db->join("gccmrs.mrshead d", "d.id = c.mrshead_id");
+			$this->db->join("gccmrs.section e", "e.id = d.section", "LEFT");
+			$this->db->where("a.id", $prid);
+			$query = $this->db->get();
+
+			if($query->num_rows() > 0){
+				$arrData = $query->result();
+			}
+		}
+		return $arrData;
+	}
 	
 	function sendEmailPendingPr_old121818($arrData = array()){
 		$resultset = array();

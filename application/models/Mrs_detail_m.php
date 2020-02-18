@@ -2,8 +2,9 @@
 defined('BASEPATH') OR exit('No direct script access allowed');
 
 class Mrs_detail_m extends CI_Model {
-	var $table = 'mrsdetails';
-	var $tempTable = 'request_item_temp';
+	var $table = 'gccmrs.mrsdetails';
+	var $tempTable = 'gccmrs.request_item_temp';
+	var $mrsHeadTable = 'gccmrs.mrshead';
 
 	var $column = array('mrshead_id',  
 						  'itemcode',  
@@ -17,9 +18,30 @@ class Mrs_detail_m extends CI_Model {
 						  'description');
 
 	var $order = array('id' => 'id');
+
 	public function __construct(){
 		parent::__construct();
+		$this->load->model('referencenumber_m', 'refno');
 		$this->load->database();
+	}
+
+	function removeTempRequestItem(){
+		$resultset = array();
+		$post = $this->input->post();
+		if(isset($post["id"]) && $post["id"]){
+			$temp = $this->db->delete($this->tempTable, $post);
+			if($temp){
+				$resultset["response"] = true;
+				$resultset["toastr_msg"] = "Request item has been removed.";
+			}else{
+				$resultset["response"] = false;
+				$resultset["toastr_msg"] = "Failed to remove request item!";
+			}
+		}else{
+			$resultset["response"] = false;
+			$resultset["toastr_msg"] = "No post data!";
+		}
+		return $resultset;
 	}
 
 	function resetTempRequestItem(){
@@ -153,17 +175,90 @@ class Mrs_detail_m extends CI_Model {
 
 		$post = $this->input->post();
 		if(isset($post) && $post){
-			var_dump($post);
-			$post["date_needed"] = (isset($post["date_needed"]) && $post["date_needed"])? Date("M d, Y", strtotime($post["date_needed"])): Date("M d, Y");
-			$currentDate = date("Y-m-d H:i:s");
-			$post["date_encoded"] = $currentDate;
-			$post["date_requested"] = date("Y-m-d", strtotime($currentDate));
-			
-			
+			$rsNumber = (isset($post["mrscontrolno"]) && $post["mrscontrolno"])? $post["mrscontrolno"]: 0;
 
+			$mrsNoExist = $this->checkMrsControlNoExist($rsNumber);
+			if($mrsNoExist == false){
+				$loggedId = $this->core_layout->getCurrentEmployeeId();
+				$mrsno = $this->generateReferenceNumber();
+				$currentDate = date("Y-m-d H:i:s");
+
+				$post["mrsnumber"] = "MRS".$mrsno;
+				$post["created_by"] = ($loggedId)? $loggedId: 0;
+				$post["date_encoded"] = $currentDate;
+				$post["date_requested"] = date("Y-m-d", strtotime($currentDate));
+				$post["created_dt"] = date("Y-m-d", strtotime($currentDate));
+				$post["date_needed"] = (isset($post["date_needed"]) && $post["date_needed"])? Date("M d, Y", strtotime($post["date_needed"])): Date("M d, Y");
+				$post["section"] = (isset($post["section"]) && $post["section"] !== "other")? $post["section"]: "other section";
+				$post["urgent_type"] = "Not Urgent";
+				$post["status"] = "PENDING";
+	
+				$employeeData = $this->core_layout->getEmployeeData($post["prepared_by"]);
+				if(isset($employeeData["company_id"]) && $employeeData["company_id"]){
+					$post["domain_code"] = $employeeData["company_id"];
+					$post["email_of_log_user"] = (isset($employeeData["email"]) && $employeeData["email"])? $employeeData["email"]: "NO EMAIL ADDRESS";
+				}
+
+				$inserted = $this->db->insert($this->mrsHeadTable, $post);
+				if($inserted){
+					$tempId = $this->db->insert_id();
+					$this->insertTempRequestItems($tempId, $loggedId);
+
+					$resultset["response"] = true;
+					$resultset["created_id"] = $tempId;
+				}else{
+					$resultset["response"] = false;
+					$resultset["toastr_msg"] = "Failed to save request item";
+				}
+			}else{
+				$resultset["response"] = false;
+				$resultset["toastr_msg"] = "RS Number already in use!";
+			}
+		}else{
+			$resultset["response"] = false;
+			$resultset["toastr_msg"] = "No post data found!";
 		}
 
 		return $resultset;
+	}
+
+	function checkMrsControlNoExist($rsno=null){
+		if($rsno){
+			$query = $this->db->get_where($this->mrsHeadTable, array("mrscontrolno"=>$rsno));
+			if($query->num_rows() > 0){
+				return true;
+			}else{
+				return false;
+			}
+		}else{
+			return false;
+		}
+	}
+
+	function insertTempRequestItems($id=null, $loggedId=null){
+		if($id && $loggedId){
+			$query = $this->db->get_where($this->tempTable, array("user_id"=>$loggedId));
+			if($query->num_rows() > 0){
+				foreach ($query->result() as $key => $value) {
+					$rowData = array();
+					$rowData["mrshead_id"] = $id;
+					$rowData["description"] = $value->item_name;
+					$rowData["itemcode"] = $value->itemcode;
+					$rowData["requested_qty"] = $value->qty;
+					$rowData["uom"] = $value->unit;
+					$rowData["category"] = $value->category;
+					$rowData["urgent"] = $value->urgency;
+					if(isset($value->urgency_type) && $value->urgency_type){
+						$rowData["urgent_type"] = $value->urgency_type;
+					}
+					$rowData["date_needed"] = Date("Y-m-d", strtotime($value->needed_date));
+					$rowData["specs"] = $value->specification;
+					$rowData["itemStatus"] = "PENDING";
+
+					$data = $this->db->insert($this->table, $rowData);
+				}
+			}
+		}
 	}
 
 	function getModalRequest(){
@@ -479,4 +574,74 @@ class Mrs_detail_m extends CI_Model {
 	 return $res;
 		/*SELECT * FROM `itemsupplier` where s1item like "%BATTERY CHARGER%" or s2item like "%BATTERY CHARGER%"or s3item like "%BATTERY CHARGER%"or s4item like "%BATTERY CHARGER%"or s5item like "%BATTERY CHARGER%" order by id desc limit 1*/
 	}
+
+	function generateReferenceNumber(){
+        $refid = 1;
+        $data1 = $this->refno->get_values($refid);
+        $data  = array();
+        $nv;
+        $dr;
+        $getrefno = '';
+
+        if($data1==null){                    
+			$last_month_of_the_day = date('l jS F', strtotime("next month last day + 1 day"));
+			$newDateReset = date("Y-m-d", strtotime($last_month_of_the_day));
+			$today = date("Y-m-");
+			$newValue = str_pad(1, 4, "0", STR_PAD_LEFT);
+			$newunique =$newValue;
+			$data = array(
+				'NextValue' => 1,
+				'DateReset' => $newDateReset,
+				'CurrentValue' => $newunique
+			);
+			$insert = $this->refno->save($data);
+			return $newunique;
+        }else{
+            foreach ($data1 as $Item_list) {
+				$row    = array();
+				$row[]  = $Item_list->NextValue;
+				$row[]  = $Item_list->DateReset;
+				$nv     = $Item_list->NextValue;
+				$dr     = $Item_list->DateReset;
+				$data[] = $row;
+            }
+
+			date_default_timezone_set('Asia/Singapore');
+			
+            $today       = date("y-m-");
+            $currentDate = date("y-m-d");
+            $currentDate2 = date("Y-m-d");
+            $last_saturday_this_month = date('l jS F', strtotime("next month last day + 1 day"));
+            
+            $x = $nv;
+            $x++;
+
+            if ($currentDate2 == $dr){
+                $newCounter              = 1;
+                $newValue                = str_pad($newCounter, 4, "0", STR_PAD_LEFT);
+                $newunique               = $newValue;
+                $new_saturday_this_month = date('l jS F', strtotime("next month last day + 1 day"));
+                $newDateReset            = date("Y-m-d", strtotime($last_saturday_this_month));
+                $getrefno                = $newunique;
+                $NewEntry                = array(
+                    'NextValue' => $newCounter,
+                    'CurrentValue' => $newunique,
+                    'DateReset' => $newDateReset
+                );
+                $this->refno->update(array('id' => "1"), $NewEntry);
+            }
+            else{
+                    $v = str_pad($x, 4, "0", STR_PAD_LEFT);
+                    $unique = $v;
+                    $updateEntry = array(
+                            'NextValue' => $x,
+                            'CurrentValue' => $unique
+                    );
+                    $getrefno = $unique;
+                    $this->refno->update(array('id' => '1'), $updateEntry);
+            }
+            
+            return $getrefno;
+        }        
+    }   
 }
