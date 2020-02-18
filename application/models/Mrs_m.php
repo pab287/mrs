@@ -4,6 +4,8 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 class Mrs_m extends CI_Model {
 
 	var $table = 'mrshead';
+	var $sectionTable = 'gccmrs.section';
+
 	var $column = array('mrsnumber',  
 						  'mrscontrolno',  
 						  'date_requested',  
@@ -283,8 +285,11 @@ class Mrs_m extends CI_Model {
 
 	public function get_by_id($id)
 	{
-		$this->db->from($this->table);
-		$this->db->where('id',$id);
+		$sqlSelect = "a.*, IFNULL(IF(a.section = 'other section', IFNULL(a.section, a.other_section), IF(a.section > 0, b.desc, a.section)), b.desc) as section";
+		$this->db->select($sqlSelect);
+		$this->db->from("{$this->table} a");
+		$this->db->join("{$this->sectionTable} b", "b.id = a.section", "LEFT");
+		$this->db->where('a.id', $id);
 		$query = $this->db->get();
 		return $query->row();
 	}
