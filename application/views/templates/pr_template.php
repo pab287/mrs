@@ -15,7 +15,6 @@ $ci->load->model('canvassed_m', 'ccc');
 
 $get_pr_head = $ci->pr_head_m->get_by_id($id);  
 $get_total = 0;
-
 $directAccess = "e61a999de57725d7ce368a91ed87a7bd";
 ?>
 <head>
@@ -168,6 +167,7 @@ tr.odd-row { background-color: #E7E7E7; }
 			</thead>
 			<tbody>
 			<?php foreach ($item_Detail as $index => $key){ ?> 
+			<?php $get_section = $ci->mrs_m->get_by_mrsno($key->mrsno); ?>
 			<?php $get_purpose = $ci->mrs_m->get_by_mrsno($key->mrsno); ?>
 			<?php $getmrsbody = $ci->mrsdetails->get_by_id($key->mrsbody_id); ?>
 			<?php $getMrsAwardedSuppliers= $ci->itemsupplier_m->get_by_id($key->itemsupplier_id); ?>
@@ -177,6 +177,8 @@ tr.odd-row { background-color: #E7E7E7; }
 			<div class="custom-container" style="padding: 10px 5px;">
 				<p><strong><?php echo $key->code; ?></strong></p>
 				<p style="padding-bottom: 5px;"><?php echo strtoupper(wordwrap(htmlentities($key->item_description), 15, "\n")); ?></p>
+				<p style="padding-top: 5px;"><strong>SECTION</strong></p>
+				<p><?php echo ($get_section->section)? strtoupper($get_section->section): strtoupper("other section"); ?></p>
 				<p style="padding-top: 5px;"><strong>PURPOSE</strong></p>
 				<p><?php echo ($get_purpose->purpose)? strtoupper($get_purpose->purpose): ""; ?></p>
 				<p><?php echo ($get_purpose->purpose_reason)? strtoupper($get_purpose->purpose_reason): ""; ?></p>
@@ -1082,6 +1084,20 @@ tr.odd-row { background-color: #E7E7E7; }
 				<tr>
 					<td height="25" style="font-size: 25px; line-height: 25px;">&nbsp;</td>
 				</tr>
+				<?php if(isset($getMrsDet->remarks) && $getMrsDet->remarks): ?>
+				<tr>
+					<td align="center">
+						<p style="font-family: 'Work Sans', Calibri, sans-serif; font-size:14px; text-transform: uppercase; font-weight: 600;">Note: </p>
+						<p style="font-family: 'Work Sans', Calibri, sans-serif; font-size:14px; text-transform: uppercase;"><?php echo $getMrsDet->remarks; ?></p>
+					</td>
+				</tr>
+				<tr>
+					<td align="center" height="25" style="font-size: 25px; line-height: 25px;">&nbsp;</td>
+				</tr>
+				<tr>
+					<td align="center" height="25" style="font-size: 12px; line-height: 25px; border-top: 1px dashed #2c2c2c;">&nbsp;</td>
+				</tr>
+				<?php endif; ?>
 				<tr>
 					<td align="center">
 						<table border="0" align="center" width="1280" cellpadding="0" cellspacing="0" class="container1280">
