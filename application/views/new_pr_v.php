@@ -74,8 +74,9 @@
 								 <!--  <th data-field="code">Stock Code</th> -->
 								 <th data-field="ck" class="hidden">itemsupplier id</th>
 								 <th data-field="state" data-checkbox="true"></th>
-								  <th data-field="sc">Stock Code</th>
-								  <th data-field="desc">Description</th>
+								  <th data-field="sc" data-width="140px">Stock Code</th>
+								  <th data-field="desc" data-width="420px">Description</th>
+								  <th data-field="section">Section</th>
 								  <th data-field="loc">Location</th>
 								  <th data-field="qty">QTY</th>
 								  <th data-field="uom">UOM</th>
@@ -199,14 +200,15 @@
                         a[x] = {
                           "sc": data.data[x][0],
                           "desc": data.data[x][1],
-                          "loc": data.data[x][2],
-                          "qty": data.data[x][3],
-                          "uom": data.data[x][4],
-                          "pr": data.data[x][5],
-                          "tt": data.data[x][6],
-                          "action": data.data[x][7],
-                          "ck": data.data[x][8],
-                          "mid": data.data[x][9],
+                          "section": data.data[x][2],
+                          "loc": data.data[x][3],
+                          "qty": data.data[x][4],
+                          "uom": data.data[x][5],
+                          "pr": data.data[x][6],
+                          "tt": data.data[x][7],
+                          "action": data.data[x][8],
+                          "ck": data.data[x][9],
+                          "mid": data.data[x][10],
                         };
                       }
                       
@@ -247,14 +249,15 @@
                         a[x] = {
                           "sc": data.data[x][0],
                           "desc": data.data[x][1],
-                          "loc": data.data[x][2],
-                          "qty": data.data[x][3],
-                          "uom": data.data[x][4],
-                          "pr": data.data[x][5],
-                          "tt": data.data[x][6],
-                          "action": data.data[x][7],
-                          "ck": data.data[x][8],
-                          "mid": data.data[x][9],
+                          "section": data.data[x][2],
+                          "loc": data.data[x][3],
+                          "qty": data.data[x][4],
+                          "uom": data.data[x][5],
+                          "pr": data.data[x][6],
+                          "tt": data.data[x][7],
+                          "action": data.data[x][8],
+                          "ck": data.data[x][9],
+                          "mid": data.data[x][10],
                         };
                       }
                       
@@ -295,14 +298,15 @@
                         a[x] = {
                           "sc": data.data[x][0],
                           "desc": data.data[x][1],
-                          "loc": data.data[x][2],
-                          "qty": data.data[x][3],
-                          "uom": data.data[x][4],
-                          "pr": data.data[x][5],
-                          "tt": data.data[x][6],
-                          "action": data.data[x][7],
-                          "ck": data.data[x][8],
-                          "mid": data.data[x][9],
+                          "section": data.data[x][2],
+                          "loc": data.data[x][3],
+                          "qty": data.data[x][4],
+                          "uom": data.data[x][5],
+                          "pr": data.data[x][6],
+                          "tt": data.data[x][7],
+                          "action": data.data[x][8],
+                          "ck": data.data[x][9],
+                          "mid": data.data[x][10],
                         };
                       }
                       

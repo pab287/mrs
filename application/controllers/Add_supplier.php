@@ -397,6 +397,7 @@ class Add_supplier extends CI_Controller
 						$head = $this->mrs->get_by_id($detail->mrshead_id);
 						/*** $row["desc"] = $Mrslist->s1item; ***/
 						$row["desc"] = $Mrslist->item_description;
+						$row["section"] = $head->section;
 						$row["loc"] = $head->delivery_location;
 						/*** $row["qty"] = $Mrslist->s1qty; ***/
 
@@ -434,7 +435,8 @@ class Add_supplier extends CI_Controller
 						$detail = $this->mrsdetails->get_by_id($Mrslist->mrsdetailid);
 						$head = $this->mrs->get_by_id($detail->mrshead_id);
 						/*** $row["desc"] = $Mrslist->s2item; ***/
-						$row["desc"] = $Mrslist->item_description;
+                        $row["desc"] = $Mrslist->item_description;
+                        $row["section"] = $head->section;
 						$row["loc"] = $head->delivery_location;
 						/*** $row["qty"] = $Mrslist->s2qty; ***/
 						
@@ -472,7 +474,8 @@ class Add_supplier extends CI_Controller
 						$detail = $this->mrsdetails->get_by_id($Mrslist->mrsdetailid);
 						$head = $this->mrs->get_by_id($detail->mrshead_id);
 						/*** $row["desc"] = $Mrslist->s3item; ***/
-						$row["desc"] = $Mrslist->item_description;
+                        $row["desc"] = $Mrslist->item_description;
+                        $row["section"] = $head->section;
 						$row["loc"] = $head->delivery_location;
 						/*** $row["qty"] = $Mrslist->s3qty; ***/
 						
@@ -510,7 +513,8 @@ class Add_supplier extends CI_Controller
 						$detail = $this->mrsdetails->get_by_id($Mrslist->mrsdetailid);
 						$head = $this->mrs->get_by_id($detail->mrshead_id);
 						/*** $row["desc"] = $Mrslist->s4item; ***/
-						$row["desc"] = $Mrslist->item_description;
+                        $row["desc"] = $Mrslist->item_description;
+                        $row["section"] = $head->section;
 						$row["loc"] = $head->delivery_location;
 						/*** $row["qty"] = $Mrslist->s4qty; ***/
 						
@@ -548,7 +552,8 @@ class Add_supplier extends CI_Controller
 						$detail = $this->mrsdetails->get_by_id($Mrslist->mrsdetailid);
 						$head = $this->mrs->get_by_id($detail->mrshead_id);
 						/*** $row["desc"] = $Mrslist->s5item; ***/
-						$row["desc"] = $Mrslist->item_description;
+                        $row["desc"] = $Mrslist->item_description;
+                        $row["section"] = $head->section;
 						$row["loc"] = $head->delivery_location;
 						/*** $row["qty"] = $Mrslist->s5qty; ***/
 						
@@ -1854,5 +1859,12 @@ class Add_supplier extends CI_Controller
 
    function testnow(){
    	$this->load->view("templates/pr_template");
+   }
+
+   function test_pr($id=null){
+       $data = $this->tblSuppliers->getPurchaseRequestProjectSection($id);
+       echo "<pre>";
+       var_dump($data);
+       echo "</pre>";
    }
 }

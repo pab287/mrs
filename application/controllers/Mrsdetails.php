@@ -139,7 +139,7 @@ class Mrsdetails extends CI_Controller{
                 if ($viewpage == true) {
                     $this->load->view('templates/header');
                     $this->load->view('templates/nav', $data);
-                    $this->load->view('view_request_item', $arrData);
+                    $this->load->view('view_request_item');
                     $this->load->view('templates/footer');
                 } else {
                     redirect(site_url('dashboard'), 'refresh');   
@@ -154,10 +154,11 @@ class Mrsdetails extends CI_Controller{
         }  
     }
 
-    function get_current_data($id=null){
-        $data = $this->core_layout->getEmployeeData($id);
-        echo "<pre>";
-        var_dump($data);
+    function remove_temp_request_item(){
+        $data = $this->mrsdetails->removeTempRequestItem();
+		$this->output
+        ->set_content_type('json')
+        ->set_output(json_encode($data));
     }
 
     function confirm_temp_item_removal($id=null, $isTemp=false){
