@@ -162,7 +162,7 @@
 								var footerRecords = btTable.find("table#table1 tfoot span#total_records");
 								footerRecords.empty().text(jsonData.length);
 								
-								var _htmlButton = '<button type="button" id="btnSendEmail"  class="btn btn-primary" onclick="addmultiple()"><i class="fa fa-save"></i> CREATE PR</button>';
+								var _htmlButton = '<button type="button" id="btnCreateNewPR" class="btn btn-primary" onclick="triggerModalConfirmation()"><i class="fa fa-save"></i> CREATE PR</button>';
 								btToolbar.empty().append(_htmlButton);
 							}else{
 								$('#table1').bootstrapTable({ data: json.data });
@@ -580,6 +580,16 @@
  }
 
 function addmultiple(){
+  var pr_note = "";
+  var modalConfirm = $("#modalConfimation");
+  if(typeof modalConfirm !== "undefined"){
+    var _tempText = modalConfirm.find("textarea#pr_note");
+    if(typeof _tempText !== "undefined"){
+      pr_note = _tempText.val();
+      modalConfirm.modal("hide");
+    }
+  }
+
 	if(returnthisitems()==true){
 		var tableSelected = $('#table1').bootstrapTable('getSelections');
 		var _formData = $("#frmSearch").serializeArray();
@@ -588,7 +598,8 @@ function addmultiple(){
 		for(var $i=0; $i<_formData.length; $i++){
 			_ndata[_formData[$i].name] = _formData[$i].value;
 		}
-		
+    if(pr_note){ _ndata.remarks = pr_note; }
+
 		$.ajax({
 			url: "<?php echo site_url('add_supplier/ajax_add'); ?>",
 			type: "post",
@@ -796,6 +807,23 @@ function returnthisitems(){
 	if(counter==0){ return true; }
 	else{ return  false; }
 }
+
+var triggerModalConfirmation = function(){
+  if(returnthisitems()==true){
+    var modalConfirm = $("#modalConfimation");
+
+    if(typeof modalConfirm !== "undefined"){
+      var _tempText = modalConfirm.find("textarea#pr_note");
+      if(typeof _tempText !== "undefined"){
+        _tempText.val('');
+      }
+      modalConfirm.modal("show");
+    }
+  }else{
+    toastr.error("Please check the item(s) for creating new purchase request", "New Purchase Request", 5000);
+  }
+}
+
 </script>
 <div class="modal fade" id="modal_form_loading" role="dialog">
   <div class="modal-dialog" style="margin-top:15%;"> 
@@ -811,6 +839,30 @@ function returnthisitems(){
 		  </div>
 		</div>
 	  </div>
+	</div><!-- /.modal-content -->
+  </div><!-- /.modal-dialog -->
+</div><!-- /.modal -->
+
+<div class="modal fade" id="modalConfimation" role="dialog" data-backdrop="static" data-keyboard="false">
+  <div class="modal-dialog"> 
+	<div class="modal-content">
+	  <div class="modal-header">
+		<h3 class="modal-title">New Purchase Request - <small>Confirmation</small></h3>
+	  </div>
+	  <div class="modal-body">
+      <div class="row">
+        <div class="col-12 col-md-12">
+            <div class="form-group">
+                <label>Note :</label>
+                <textarea id="pr_note" class="form-control" rows="5" style="resize: vertical; min-height: 110px;" placeholder="Optional"></textarea>
+            </div>
+        </div>
+    </div>
+	  </div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-primary btn-submit btnSubmitNewPurchaseRequest" onclick="addmultiple()">Yes</button>
+      <button type="button" class="btn btn-danger" data-dismiss="modal">No</button>
+  </div>
 	</div><!-- /.modal-content -->
   </div><!-- /.modal-dialog -->
 </div><!-- /.modal -->

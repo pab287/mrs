@@ -137,13 +137,14 @@ class Suppliers_m extends CI_Model {
 	public function addSupplierPr(){
 		$post = $this->input->post();
 		$arrMessage = array();
-		
+
 		if(isset($post["selected_items"], $post["form_content"]) && ($post["selected_items"] && $post["form_content"])){
 			$this->session_data = $this->session->userdata("logged_in");
 			$arrData = array();
 			$supplierName = (isset($post["form_content"]["supplier_name"]) && $post["form_content"]["supplier_name"])? $post["form_content"]["supplier_name"]:"";
 			$projectName = (isset($post["form_content"]["company"]) && $post["form_content"]["company"])? $post["form_content"]["company"]:"No Company";
-			
+			$prRemarks = (isset($post["form_content"]["remarks"]) && $post["form_content"]["remarks"])? $post["form_content"]["remarks"]:"";
+
 			$sData = $this->db->get_where($this->table, array("supplier_name"=>$supplierName));
 			if($sData->num_rows() > 0){
 				$rowSupplier = $sData->row_array();
@@ -156,6 +157,7 @@ class Suppliers_m extends CI_Model {
 				$ndata["created_dt"] = date("Y-m-d H:i:s");
 				$ndata["created_by"] = $this->session_data['id'];
 				$ndata['pr_status'] = "PR PENDING";
+				$ndata['remarks'] = $prRemarks;
 				
 				$arrData["pr_head"] = $ndata;
 				
@@ -349,8 +351,8 @@ class Suppliers_m extends CI_Model {
                 $ndata['getMrsDet'] = $getMrsDet;
 
                 $message = "";
-                $message .= $this->load->view("templates/pr_template", $ndata, true);
-
+				$message .= $this->load->view("templates/pr_template", $ndata, true);
+				
                 $module = "mrs_pr_new_resend";
                 $email_title = "Procurement System - {$prno}";
                 $content_title = "{$prno} for Approval";
@@ -392,7 +394,8 @@ class Suppliers_m extends CI_Model {
 		if($prid){
 			$sqlSelect = "a.id as pr_id, IFNULL(IF(d.project = 'other', d.other_project, d.project), d.project) as project, ";
 			$sqlSelect .= "IFNULL(IF(d.section = 'other section', IFNULL(d.section, d.other_section), IF(d.section > 0, e.desc, d.section)), e.desc) as section, ";
-			$sqlSelect .= "IFNULL(IF(d.delivery_location = 'other', d.other_location, d.delivery_location), d.delivery_location) as delivery_location";
+			$sqlSelect .= "IFNULL(IF(d.delivery_location = 'other', d.other_location, d.delivery_location), d.delivery_location) as delivery_location, ";
+			$sqlSelect .= "d.purpose, d.purpose_reason";
 
 			$this->db->select($sqlSelect);
 			$this->db->from("gccmrs.pr_head a");
