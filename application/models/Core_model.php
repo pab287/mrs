@@ -206,8 +206,7 @@ class Core_model extends CI_Model{
 		}
 	}
 
-	public function getUserId()
-	{
+	public function getUserId(){
 		$userData = $this->userdata;
 		if (isset($userData["id"]) && $userData["id"]) {
 			return $userData["id"];
@@ -216,8 +215,7 @@ class Core_model extends CI_Model{
 		}
 	}
 
-	public function getCurrentEmployeeId()
-	{
+	public function getCurrentEmployeeId(){
 		$userData = $this->userdata;
 		if (isset($userData["emp_id"]) && $userData["emp_id"]) {
 			return $userData["emp_id"];
@@ -267,8 +265,7 @@ class Core_model extends CI_Model{
 		}
 	}
 
-	public function getEmployeeData($id = null)
-	{
+	public function getEmployeeData($id = null){
 		if (!$this->userdata) return false;
 
 		$session = $this->userdata;

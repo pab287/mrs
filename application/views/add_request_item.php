@@ -116,18 +116,17 @@
                 <div class="portlet light portlet-fit bordered">
                         <div class="portlet-title">
                             <div class="caption">
-                                <span class="caption-subject bold font-dark uppercase"> Action</span>
+                                <span class="caption-subject bold font-dark uppercase">Other Information</span>
                             </div>
                         </div>
                         <div class="portlet-body">
                             <template v-if="right_pane.employee_name">
                             <div class="form-group row">
                                 <label class="col-md-6 control-label"><strong>Created By :</strong></label>
-                                <div class="col-md-6 text-right"><p style="margin: 0;">{{right_pane.employee_name}}</p></div>
-                            </div>
-                            <div class="form-group row">
-                                <label class="col-md-6 control-label"><strong>Created Date :</strong></label>
-                                <div class="col-md-6 text-right"><p style="margin: 0;"><?php echo date("F d, Y"); ?></p></div>
+                                <div class="col-md-6 text-right">
+                                    <p style="margin: 0;"><strong>{{right_pane.employee_name}}</strong></p>
+                                    <p style="margin: 0;"><small><?php echo date("F d, Y"); ?></small></p>
+                                </div>
                             </div>
                             </template>
                         </div>

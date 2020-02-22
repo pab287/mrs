@@ -1,7 +1,10 @@
 <div class="modal-header">
-<h4 class="modal-title">Add Item</h4>
+<h4 class="modal-title">Add Request Item</h4>
 </div>
-<form id="form-add_request_item" method="post" action="<?php echo site_url("mrsdetails/temp_add_request_item"); ?>">
+<form id="form-add_request_item" method="post" action="<?php echo $form_url; ?>">
+<?php if(isset($id) && $id): ?>
+    <input type="hidden" name="mrshead_id" value="<?php echo $id; ?>" />
+<?php endif; ?>
 <div class="modal-body">
     <div class="row">
         <div class="col-12 col-md-12">

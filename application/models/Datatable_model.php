@@ -163,19 +163,21 @@ class Datatable_model extends CI_Model{
 				}
 			}
 			
+			if(isset($this->whereParameters) && $this->whereParameters){
+				$this->db->where($this->whereParameters);
+			}
+
+			$this->db->group_start();
 			foreach($fields as $index => $value){
 				$tempField = explode(" as ", $value);
 				if(count($tempField) == 2){
 					$value = trim($tempField[0]);
 				}
 				
-				if($index == 0){ $this->db->like($value, $search); }
-				else{ $this->db->or_like($value, $search); }
+				if($index == 0){ $this->db->like($value, $search, "both"); }
+				else{ $this->db->or_like($value, $search, "both"); }
 			}
-			
-			if(isset($this->whereParameters) && $this->whereParameters){
-				$this->db->where($this->whereParameters);
-			}
+			$this->db->group_end();
 			
 			$query = $this->db->get($this->table);
 			if($query->num_rows() > 0){	return $query->result_array(); }
@@ -197,6 +199,7 @@ class Datatable_model extends CI_Model{
 				else{ $this->db->join($joined["table"], $joined["field"]); }
 			}
 		}
+
 		if(isset($this->whereParameters) && $this->whereParameters){
 			$this->db->where($this->whereParameters);
 		}
@@ -218,6 +221,7 @@ class Datatable_model extends CI_Model{
 				else{ $this->db->join($joined["table"], $joined["field"]); }
 			}
 		}
+
 		if(isset($this->whereParameters) && $this->whereParameters){
 			$this->db->where($this->whereParameters);
 		}
@@ -252,13 +256,14 @@ class Datatable_model extends CI_Model{
 				else{ $this->db->join($joined["table"], $joined["field"]); }
 				}
 			}
-			
-			if($limit && $limit !== "-1"){ $this->db->limit($limit, $start); }
-			if($col && $dir){ $this->db->order_by($col,$dir); }
-			
+
 			if(isset($this->whereParameters) && $this->whereParameters){
 				$this->db->where($this->whereParameters);
 			}
+
+			if($limit && $limit !== "-1"){ $this->db->limit($limit, $start); }
+			if($col && $dir){ $this->db->order_by($col,$dir); }
+			
 			
 			$query = $this->db->get($this->table);			
 			if($query->num_rows() > 0){
