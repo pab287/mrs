@@ -1719,6 +1719,19 @@ class Add_supplier extends CI_Controller
                 $this->mrs->update(array('mrsnumber' => $key->mrsno), $data);
             }
 
+            $sections = array();
+			$projectData = $this->tblSuppliers->getPurchaseRequestProjectSection($id);
+			if($projectData){
+				foreach ($projectData as $key => $value) {
+					if(isset($value->section) && $value->section){
+						$sections[] = strtoupper($value->section);
+					}
+				}
+			}
+
+			$hasSection = false;
+            if(in_array("DPWH", $sections) || in_array("ASPHALT PLANT", $sections)){ $hasSection = true; }
+            
             $module = "mrs_pr_new_resend";
 			
 			$email_title = "RE: Procurement System - {$prno}";
