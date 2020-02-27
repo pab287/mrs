@@ -568,6 +568,7 @@ var confirmRemoveItem = function(id){
         });
     }
 }
+
 var removeRequestFormItem = function(){
     var removeForm = $("#formRemoveRequestItem");
     if(typeof removeForm !== "undefined"){

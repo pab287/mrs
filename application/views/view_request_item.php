@@ -257,8 +257,18 @@
             </div>
         </div>
     </div>
+    <div class="modal fade" id="modalUpdateRequestItem" tabindex="-1" role="dialog">
+        <div class="modal-dialog" role="document">
+            <div id="modalUpdateRequestItemContainer" class="modal-content">
+                <?php echo $this->load->view("request_item/modal/update_request_item", null, true); ?>
+            </div>
+        </div>
+    </div>
 <script>
+var editRequestItemModalWindow = $("#modalUpdateRequestItem");
 var tempModalWindow = $("#modalTempContent");
+var _tempRegular = "";
+
 var _tempData = {};
 var tempTable, tempLogTable, tempProject;
 
@@ -388,12 +398,13 @@ var dtTable = function(){
                 if(typeof tempStatus !== "undefined" && tempStatus !== "PENDING"){
                     html += "<li><a href='javascript:void(0);'><i class='fa fa-thumbs-o-up'></i> On-hand <small>Item</small></a></li>";
                     html += "<li><a href='javascript:void(0);' onclick='updateModalTrigger("+row.id+")'><i class='fa fa-edit'></i> Update <small>Item</small></a></li>";
-                    html += "<li><a href='javascript:void(0);'><i class='fa fa-ban'></i> Cancel <small>Item</small></a></li>";
+                    html += "<li><a href='javascript:void(0);' onclick='confirmRemoveItem("+row.id+")'><i class='fa fa-ban'></i> Cancel <small>Item</small></a></li>";
                 }
                 if(typeof tempStatus !== "undefined" && tempStatus == "PENDING"){
                     html += "<li><a href='javascript:void(0);'><i class='fa fa-thumbs-o-up'></i> On-hand <small>Item</small></a></li>";
                     html += "<li><a href='javascript:void(0);' onclick='updateModalTrigger("+row.id+")'><i class='fa fa-edit'></i> Update <small>Item</small></a></li>";
-                    html += "<li><a href='javascript:void(0);'><i class='fa fa-trash'></i> Remove <small>Item</small></a></li>";
+                    html += "<li><a href='javascript:void(0);' onclick='attachmentImageTrigger("+row.id+")'><i class='fa fa-trash'></i> Attachment <small>Image</small></a></li>";
+                    html += "<li><a href='javascript:void(0);' onclick='confirmRemoveItem("+row.id+")'><i class='fa fa-trash'></i> Remove <small>Item</small></a></li>";
                 }
                 html += "</ul>";
                 html += "</div>";
@@ -486,73 +497,136 @@ function format ( d ) {
     return _html;
 }
 
+var attachmentImageTrigger = function(id){
+    if(id){
+        $.ajax({
+            url: "<?php echo site_url('mrsdetails/modal_attachment_image'); ?>"+"/"+id,
+            dataType: "json",
+            success: function(json){
+                if(json.response){
+                    var modalTempContent = tempModalWindow.find(".modal-content");
+                    if(typeof modalTempContent !== "undefined"){
+                        fileUploadAttachmentImage(json.id, json.url);
+                        modalTempContent.empty().append(json.html);
+                        tempModalWindow.modal("show");
+                    }
+                }
+            }
+        });
+    }
+}
+
+var confirmRemoveItem = function(id){
+    if(id){
+        $.ajax({
+            url: "<?php echo site_url('mrsdetails/confirm_temp_item_removal'); ?>"+"/"+id,
+            dataType: "json",
+            success: function(json){
+                if(json.response){
+                    var modalTempContent = tempModalWindow.find(".modal-content");
+                    if(typeof modalTempContent !== "undefined"){
+                        modalTempContent.empty().append(json.html);
+                        tempModalWindow.modal("show");
+                    }
+                }
+            }
+        });
+    }
+}
+
 var updateModalTrigger = function(mrsid){
     $.ajax({
         url: "<?php echo site_url("mrsdetails/get_modal_request_update"); ?>"+"/"+mrsid,
         dataType: "json",
         success: function(json){
             if(json.response){
-               var modalContent = tempModalWindow.find(".modal-content");
-               if(typeof modalContent !== "undefined"){
-                   modalContent.empty().append(json.html);
-                   tempModalWindow.modal("show");
-
-                   var vmData = new Vue({
-                       el: "#form-update_request_item",
-                       data: { items: {}},
-                       mounted: function(){
-                            var item = this._data.item;
-                            update_search_item();
-                            addItemModalDate();
-
-                            var tempSelect2 = modalContent.find(".form-control.select2");
-                            if(typeof tempSelect2 !== "undefined"){
-                                var temp_select = tempSelect2.select2({ width: "100%", dropdownParent: tempModalWindow, placeholder: "Select an option" });
-                                var urgency = modalContent.find("#urgent");
-                                var urgencyType = modalContent.find("#urgent_type");
-                                if(typeof urgency !== "undefined"){
-                                    urgency.on('select2:select', function (e) {
-                                        var data = e.params.data;
-                                        if(typeof data.id !== "undefined"){
-                                            var tempUrgency = data.id;
-                                            var tempUrgencyType = modalContent.find("#urgent_type");
-                                            var neededDate = modalContent.find("#date_needed");
-                                            if(tempUrgency == "Urgent"){
-                                                if(typeof tempUrgencyType !== "undefined"){
-                                                    tempUrgencyType.prop("disabled", false);
-                                                }
-                                                if(typeof neededDate !== "undefined"){
-                                                    neededDate.val("");
-                                                    neededDate.prop("disabled", true);
-                                                }
-                                            }else{
-                                                if(typeof tempUrgencyType !== "undefined"){
-                                                    tempUrgencyType.val("").trigger("change");
-                                                    tempUrgencyType.prop("disabled", true);
-                                                }
-                                                if(typeof neededDate !== "undefined"){
-                                                    neededDate.prop("disabled", false);
-                                                }
-                                            }
-                                            $(e.target).valid();
+                var tempJsonData = json.data;
+                _tempRegular = (tempJsonData.urgent == "Regular")? tempJsonData.date_needed: "";
+                
+                vmUpdateRequestItem.items = Object.assign({}, tempJsonData);
+                update_search_item(editRequestItemModalWindow);
+                addItemModalDate(tempJsonData.date_needed, editRequestItemModalWindow);
+                
+                var modalContent = editRequestItemModalWindow.find(".modal-content");
+                if(typeof modalContent !== "undefined" && typeof tempJsonData.date_needed !== "undefined"){
+                    var tempSelect2 = modalContent.find(".form-control.select2");
+                    if(typeof tempSelect2 !== "undefined"){
+                        var temp_select = tempSelect2.select2({ width: "100%", dropdownParent: editRequestItemModalWindow, placeholder: "Select an option" });
+                        var urgency = modalContent.find("#urgent");
+                        var urgencyType = modalContent.find("#urgent_type");
+                        var neededDate = modalContent.find("#date_needed");
+                        if(typeof urgency !== "undefined"){
+                            urgency.on('select2:select', function (e) {
+                                var data = e.params.data;
+                                if(typeof data.id !== "undefined"){
+                                    var tempUrgency = data.id;
+                                    var tempUrgencyType = modalContent.find("#urgent_type");
+                                    if(tempUrgency == "Urgent"){
+                                        if(typeof tempUrgencyType !== "undefined"){
+                                            tempUrgencyType.prop("disabled", false);
                                         }
-                                    });
+                                        if(typeof neededDate !== "undefined"){
+                                            vmUpdateRequestItem.items = Object.assign({}, vmUpdateRequestItem.items, { date_needed: "" });
+                                            neededDate.prop("disabled", true);
+                                        }
+                                    }else{
+                                        if(typeof tempUrgencyType !== "undefined"){
+                                            tempUrgencyType.val("").trigger("change");
+                                            tempUrgencyType.prop("disabled", true);
+                                        }
+                                        if(typeof neededDate !== "undefined"){
+                                            vmUpdateRequestItem.items = Object.assign({}, vmUpdateRequestItem.items, { date_needed: _tempRegular });
+                                            neededDate.prop("disabled", false);
+                                        }
+                                    }
+                                    $(e.target).valid();
                                 }
-                                if(typeof urgencyType !== "undefined"){
-                                    urgencyType.on('select2:select', function (e) {
-                                        $(e.target).valid();
-                                    });
-                                }
-                                
-                                setTimeout(function(){
-                                    temp_select.trigger("change");
-                                }, 500);
-                            }
-                       }
-                   });
 
-                   vmData.items = Object.assign({}, json.data);
-               }
+                                setTimeout(function(){
+                                    var tempDateNeeded = neededDate.val();
+                                    var xtemp = moment(tempDateNeeded).format("MMM DD, YYYY");
+                                    var xtempIsValid = moment(xtemp).isValid();
+                                    if(xtempIsValid){
+                                        neededDate.val(xtemp);
+                                    }
+                                }, 100);
+                            });
+                        }
+                        if(typeof urgencyType !== "undefined"){
+                            urgencyType.on('select2:select', function (e) {
+                                $(e.target).valid();
+                            });
+                        }
+
+                        temp_select.on('select2:select', function (e){
+                            var tempName = $(e.target).attr("name");
+                            var tempValue = $(e.target).val();
+
+                            if(typeof tempName !== "undefined" && typeof tempValue !== "undefined"){
+                                var tempDatax = { [tempName]: tempValue };
+                                vmUpdateRequestItem.items = Object.assign({}, vmUpdateRequestItem.items, tempDatax);
+                            }
+                        });
+
+                        setTimeout(function(){
+                            var _dateNeeded = modalContent.find("#date_needed");
+                            var isUrgent = tempJsonData.urgent;
+
+                            if(typeof _dateNeeded !=="undefined"){
+                                if(typeof isUrgent != "undefined" && isUrgent == "Urgent"){
+                                    _dateNeeded.val("");
+                                    _dateNeeded.prop("disabled", true);
+                                }else{
+                                    _dateNeeded.prop("disabled", false);
+                                }
+                            }
+                            temp_select.trigger("change");
+                        }, 200);
+                    }
+                }
+                inputFieldDoneTypingScript();
+                validateUpdateRequestItem();
+                editRequestItemModalWindow.modal("show");
             }
         }
     });
@@ -658,8 +732,9 @@ var search_item = function(){
 	});
 }
 
-var update_search_item = function(){
-    var tempSearchField = tempModalWindow.find("#description");
+var update_search_item = function(modalWindow=null){
+    var modalWindowObject = (modalWindow)? modalWindow: tempModalWindow;
+    var tempSearchField = (modalWindow)? modalWindow.find("#description"): tempModalWindow.find("#description");
     if(typeof tempSearchField !== "undefined"){
 	    tempSearchField.autocomplete({
             source: function(request, response) {
@@ -682,12 +757,13 @@ var update_search_item = function(){
                 }
             });
             }, select: function (event, ui) {
+                var description = ui.item.value;
                 var uom = ui.item.unit;
                 var itemCode = ui.item.item_code;
                 itemCode = (itemCode)? itemCode: "";
                 
-                var tempUom = tempModalWindow.find("#uom");
-                var tempItemCode = tempModalWindow.find("#itemcode");
+                var tempUom = modalWindowObject.find("#uom");
+                var tempItemCode = modalWindowObject.find("#itemcode");
 
                 if(typeof tempItemCode !== "undefined"){
                     tempItemCode.val(itemCode);
@@ -696,6 +772,8 @@ var update_search_item = function(){
                     tempUom.val(uom);
                     tempUom.valid();
                 }
+
+                vmUpdateRequestItem.items = Object.assign({}, vmUpdateRequestItem.items, { description: description, uom: uom, itemcode: itemCode });
             },
             appendTo: "#tempSearchList",
             minLength: 2,
@@ -756,6 +834,56 @@ var validateUpdateRequestForm = function(){
         }
     });
 }
+var validateUpdateRequestItem = function(){
+    $.validate({
+        form: "#form-update_request_item",
+        lang: "en",
+        scrollToTopOnError : false,
+        onSuccess: function (form) {
+        var currentForm = form[0];
+        var formUrl = currentForm.action;
+        var formData = $(currentForm).serialize();
+        
+            $.ajax({
+                url: formUrl,
+                type: "post",
+                dataType: "json",
+                data: formData,
+                beforeSend: function () {
+                $(currentForm)
+                    .find(".btn-submit")
+                    .addClass("m-btn--custom m-loader m-loader--light m-loader--right");
+                },
+                success: function (json) {
+                if (json.response) {
+                    tempTable.ajax.reload();
+                    tempLogTable.ajax.reload();
+                    editRequestItemModalWindow.modal("hide");
+                    toastr.success(
+                    json.toastr_msg,
+                    "Request Item - Update",
+                    5000
+                    );
+                } else {
+                    toastr.error(
+                    json.toastr_msg,
+                    "Request Item - Update",
+                    5000
+                    );
+                }
+
+                $(currentForm)
+                    .find(".btn-submit")
+                    .removeClass(
+                    "m-btn--custom m-loader m-loader--light m-loader--right"
+                    );
+                }
+            });
+
+            return false;
+        }
+    });
+}
 
 var validateAddRequestItem = function(){
     $.validate({
@@ -807,27 +935,54 @@ var validateAddRequestItem = function(){
     });
 }
 
-var addItemModalDate = function(){
-    var tempDatePicker = tempModalWindow.find(".dt_ndd");
+var addItemModalDate = function(currentDate=null, modalWindow=null){
+    var tempDatePicker = (modalWindow)? modalWindow.find(".dt_ndd"): tempModalWindow.find(".dt_ndd");
     if(typeof tempDatePicker !== "undefined"){
         var d = new Date();
         var y = d.getFullYear();
         var m = d.getMonth()+1;
         var t = d.getDate();
-        
         var datesArray = [];
         for(var i=0; i<=6; i++){
-            var tempDate = new Date(y, m - 1, t+i);
+            var nDate = new Date(y, m - 1, t+i);
+            var tempDate = moment(nDate).format("YYYY-MM-DD");
             datesArray.push(tempDate);
         }
+
         var tempMinDate = moment(new Date(y, m - 1, t+7));
+        if(currentDate && currentDate !== "0000-00-00"){
+            var _tempMinDatex = moment(currentDate);
+            if(_tempMinDatex.isValid()){
+                tempMinDate = _tempMinDatex;
+                var nDatex = new Date();
+                var _tempMinDate = moment(nDatex);
+                var _currentDate = moment(currentDate);
+                
+                var _diffDays = _tempMinDate.diff(_currentDate, "days");
+                for(x=0; x<=_diffDays; x++){
+                    var nDate = moment(currentDate).add(x, "days");
+                    var tempDate = moment(nDate).format("YYYY-MM-DD");
+                    datesArray.push(tempDate);
+                }
+            }
+        }
 
         tempDatePicker.datetimepicker({
             format: "MMM DD, YYYY",
             locale: "en",
-            minDate : tempMinDate,
+            minDate: tempMinDate,
             allowInputToggle: true,
             disabledDates: datesArray
+        }).on("dp.change", function(e){
+	        var tempDatez = e.date._d;
+            if(typeof tempDatez !== "undefined" && (tempDatez && tempDatez !== "0000-00-00")){
+                tempDatez = moment(tempDatez).format("MMM DD, YYYY");
+                var tempDateValid = moment(tempDatez).isValid();
+                if(typeof tempDatez !== "undefined" && tempDateValid == true){
+                    vmUpdateRequestItem.items = Object.assign({}, vmUpdateRequestItem.items, { date_needed: tempDatez } );
+                }
+            }
+
         });
     }
 }
@@ -947,6 +1102,120 @@ var triggerSelect2Dropdown = function(){
 var requestItemSubmit = function(){
     $("#form-request_item_form").submit();
 }
+
+var vmUpdateRequestItem = new Vue({
+    el: "#form-update_request_item",
+    data: { items: {}}
+});
+
+
+var inputFieldDoneTypingScript = function(){
+    if(typeof editRequestItemModalWindow !== "undefined"){
+        var typingTimer;                //timer identifier
+        var doneTypingInterval = 500;  //time in ms, 5 second for example
+        var $input = editRequestItemModalWindow.find("input, textarea");
+
+        //on keyup, start the countdown
+        $input.on('keyup', function () {
+            var _self = $(this);
+            clearTimeout(typingTimer);
+            typingTimer = setTimeout(function(){
+                var _fieldName = _self.attr("name"); 
+                var _fieldValue = _self.val();
+                vmUpdateRequestItem.items = Object.assign({}, vmUpdateRequestItem.items, { [_fieldName]: _fieldValue });
+            }, doneTypingInterval);
+        });
+
+        //on keydown, clear the countdown 
+        $input.on('keydown', function () {
+            clearTimeout(typingTimer);
+        });
+    }
+}
+
+var removeRequestFormItem = function(){
+    var removeForm = $("#formRemoveRequestItem");
+    if(typeof removeForm !== "undefined"){
+        var actionUrl = removeForm.attr("action");
+        var formData = removeForm.serialize();
+
+        $.ajax({
+            url: actionUrl,
+            type: "post",
+            dataType: "json",
+            data: formData,
+            success: function(json){
+                if(json.response){
+                    toastr.info(json.toastr_msg, "Remove Request Item", 5000);
+                    tempModalWindow.modal("hide");
+                    tempTable.ajax.reload();
+                }else{
+                    toastr.error(json.toastr_msg, "Remove Request Item", 5000);
+                }
+            }
+        })
+    }
+}
+
+var fileUploadAttachmentImage = function (id, tempUrl) {
+    if(id && tempUrl){
+        var url = tempUrl;
+        var modalContent = tempModalWindow.find(".modal-content");
+        if(typeof modalContent !== "undefined"){
+            modalContent.find("#fileupload")
+                .fileupload({
+                    url: url,
+                    dataType: "json",
+                    formData: { id: id },
+                    done: function (e, data) {
+                        var result = data.result;
+                        if (result.response) {
+                            var avatarImage = result.added_image;
+                            var tempImage = result.temp_image;
+
+                            uploadVM.left_pane = Object.assign({}, { display_avatar: avatarImage });
+                            vmTab1.vm_tab1 = Object.assign({}, { pic_filename: tempImage });
+
+                            toastr.success(result.toastr_msg, "Upload Image", 5000);
+                            tempModalWindow.modal("hide");
+                        } else {
+                            toastr.error(result.toastr_msg, "Upload Image", 5000);
+                        }
+                    },
+                    progressall: function (e, data) {
+                        modalContent.find("#progress").show();
+                        var progress = parseInt((data.loaded / data.total) * 100, 10);
+                        var progressTotal = 0;
+
+                        var steps = setInterval(function () {
+                            progressTotal += 10;
+                            modalContent.find("#progress .progress-bar").css("width", progressTotal + "%");
+                            if (progressTotal == 100) {
+                                clearInterval(steps);
+                                progressTotal = 0;
+                                setTimeout(function () {
+                                    modalContent.find("#progress .progress-bar").css("width", progressTotal + "%");
+                                }, 1500);
+                            }
+                        }, 10);
+
+                        if (progress == 100) {
+                            setTimeout(function () {
+                                $("#progress").hide();
+                            }, 1000);
+                        }
+                    }
+                })
+                .prop("disabled", !$.support.fileInput)
+                .parent()
+                .addClass($.support.fileInput ? undefined : "disabled");
+
+        }
+
+    }else{
+        return false;
+    }
+};
 
 jQuery(document).ready(function(){
     $(".dt_ndd_rsd").datetimepicker({

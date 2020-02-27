@@ -1721,11 +1721,11 @@ class Add_supplier extends CI_Controller
 
             $module = "mrs_pr_new_resend";
 			
-			$email_title = "Procurement System - {$prno}";
+			$email_title = "RE: Procurement System - {$prno}";
 			$content_title = "{$prno} for Approval";
 			
             /*** $email_title = "Procurement System";
-            $content_title = "RE: PR No: {$prno}"; ***/
+            $content_title = "RE: PR No: {$prno}"; ***/ 
 
             $content = "";
             $content.= $this->load->view('templates/pr_template', $datas, TRUE);
@@ -1733,6 +1733,14 @@ class Add_supplier extends CI_Controller
             $overrideMailer = array();
             $overrideMailer["email_user"] = "procureaide@gmail.com";
             $overrideMailer["email_pass"] = "user!234";
+
+            if(isset($getMrsDet->company) && strtoupper($getMrsDet->company) == "HWC" && $hasSection == true){
+                $overrideMailer["send_to"] = array("cmdumancas@gmail.com");
+                $overrideMailer["send_bcc"] = array("busysanalyst@gccph.com");
+
+                /*** $overrideMailer["send_to"] = array("june1987paul@gmail.com");
+                $overrideMailer["send_bcc"] = array("jp01@gccph.com"); ***/
+            }
 
             $sent_mail = $this->core_layout->send_email($module, $email_title, $content_title, $content, $overrideMailer);
             if($sent_mail){

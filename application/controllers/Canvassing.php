@@ -12,6 +12,7 @@ class Canvassing extends CI_Controller {
 	}
 	
 	function item_list(){
+		$this->core_layout->setPageIdentifier("pending_items");
 		$session_data = $this->sessionData;
 			
 		$data['id'] = $session_data['id'];
@@ -26,6 +27,7 @@ class Canvassing extends CI_Controller {
 	}
 	
 	function canvassed_items(){
+		$this->core_layout->setPageIdentifier("canvassed_items");
 		$session_data = $this->sessionData;
 			
 		$data['id'] = $session_data['id'];
@@ -40,6 +42,7 @@ class Canvassing extends CI_Controller {
 	}
 	
 	function awarded_items(){
+		$this->core_layout->setPageIdentifier("awarded_items");
 		$session_data = $this->sessionData;
 			
 		$data['id'] = $session_data['id'];

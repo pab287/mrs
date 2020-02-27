@@ -117,6 +117,11 @@ class Mrsdetails extends CI_Controller{
     function request_item($id=null){
         if($this->session->userdata('logged_in')){
             if($id){
+                $this->core_layout->addCss("plugins/jQueryFileUpload/css/jquery.fileupload.css");
+                $this->core_layout->addJs("plugins/jQueryFileUpload/js/vendor/jquery.ui.widget.js");
+                $this->core_layout->addJs("plugins/jQueryFileUpload/js/jquery.iframe-transport.js");
+                $this->core_layout->addJs("plugins/jQueryFileUpload/js/jquery.fileupload.js");
+
                 $ndata = $this->mrsdetails->getCurrentRequestFormData($id);
                 $session_data = $this->session->userdata('logged_in');
                 $data = array();
@@ -154,6 +159,27 @@ class Mrsdetails extends CI_Controller{
         }  
     }
 
+    function upload_request_item_attachments(){
+        $data = $this->mrsdetails->uploadRequestItemAttachments();
+		$this->output
+        ->set_content_type('json')
+        ->set_output(json_encode($data));
+    }
+
+    function modal_attachment_image($id=null){
+        $data = $this->mrsdetails->modalAttachmentImage($id);
+		$this->output
+        ->set_content_type('json')
+        ->set_output(json_encode($data));
+    }
+
+    function modal_update_request_item(){
+        $data = $this->mrsdetails->modalUpdateRequestItem();
+		$this->output
+        ->set_content_type('json')
+        ->set_output(json_encode($data));
+    }
+
     function get_modal_request_update($mrsid=null){
         $data = $this->mrsdetails->getModalRequestUpdate($mrsid);
 		$this->output
@@ -184,6 +210,13 @@ class Mrsdetails extends CI_Controller{
 
     function remove_temp_request_item(){
         $data = $this->mrsdetails->removeTempRequestItem();
+		$this->output
+        ->set_content_type('json')
+        ->set_output(json_encode($data));
+    }
+
+    function remove_request_item(){
+        $data = $this->mrsdetails->removeRequestItem();
 		$this->output
         ->set_content_type('json')
         ->set_output(json_encode($data));

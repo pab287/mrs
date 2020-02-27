@@ -1,17 +1,15 @@
 <div class="modal-header">
 <h4 class="modal-title">Update Request Item</h4>
 </div>
-<form id="form-update_request_item" method="post" action="<?php echo $form_url; ?>">
-<?php if(isset($id) && $id): ?>
-    <input type="hidden" name="id" value="<?php echo $id; ?>" />
-<?php endif; ?>
+<form id="form-update_request_item" method="post" action="<?php echo site_url("mrsdetails/modal_update_request_item"); ?>">
+    <input type="hidden" name="id" v-model="items.id" />
 <div class="modal-body">
     <div class="row">
         <div class="col-12 col-md-12">
             <div class="form-group">
                 <label>Item *</label>
                 <input type="text" name="description" id="description" class="form-control ui-autocomplete-input" autocomplete="off" data-validation="required" v-model="items.description" />
-                <input type="hidden" name="itemcode" id="itemcode" v-model="items.description" />
+                <input type="hidden" name="itemcode" id="itemcode" v-model="items.itemcode" />
                 <div id="tempSearchList"></div>
             </div>
         </div>
