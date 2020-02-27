@@ -74,8 +74,8 @@ class Section_m extends CI_Model {
 					$data[] = $row;
 				}
 			}
-			$data[] = array("id"=>"other", "text"=>"other section");
 		}
+		$data[] = array("id"=>"other section", "text"=>"other section");
 		
 		$arrData["results"] = $data;
 		return $arrData;

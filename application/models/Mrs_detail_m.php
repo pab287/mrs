@@ -1,28 +1,158 @@
-<?php
-defined('BASEPATH') OR exit('No direct script access allowed');
-
+<?php defined('BASEPATH') OR exit('No direct script access allowed');
 class Mrs_detail_m extends CI_Model {
 	var $table = 'gccmrs.mrsdetails';
 	var $tempTable = 'gccmrs.request_item_temp';
+	var $requestLogTable = 'gccmrs.request_item_log';
 	var $mrsHeadTable = 'gccmrs.mrshead';
+	var $mrsSectionTable = 'gccmrs.section';
+	var $mrsProjectTable = 'gccmrs.project';
+	var $attachmentTable = 'gccmrs.tblattachments';
 
-	var $column = array('mrshead_id',  
-						  'itemcode',  
-						  'uom',  
-						  'requested_qty',  
-						  'served_qty',  
-						  'budgeted',  
-						  'rfqnumber',  
-						  'mrs_number',  
-						  'canvas_number', 
-						  'description');
+	var $column = array('mrshead_id', 'itemcode', 'uom', 'requested_qty',  
+		'served_qty', 'budgeted', 'rfqnumber', 'mrs_number',  
+		'canvas_number', 'description');
 
 	var $order = array('id' => 'id');
 
 	public function __construct(){
 		parent::__construct();
 		$this->load->model('referencenumber_m', 'refno');
+		$this->load->model('upload_model', 'file_upload');
 		$this->load->database();
+	}
+
+	function updateRequestFormData(){
+		$resultset = array();
+		$post = $this->input->post();
+		if(isset($post) && $post){
+			$id = $post["id"];
+			unset($post["id"]);
+			$employeeId = $this->core_layout->getCurrentEmployeeId();
+
+			$update = $this->db->update($this->mrsHeadTable, $post, array("id"=>$id));
+			$affectedRows = $this->db->affected_rows();
+			if($affectedRows == 1){
+				$ndata = array();
+				$ndata["mrshead_id"] = $id;
+				$ndata["notification"] = "Request form data has been updated.";
+				$ndata["type"] = "update";
+				$ndata["employee_id"] = $employeeId;
+				$this->db->insert($this->requestLogTable, $ndata);
+				
+				$resultset["response"] = true;
+				$resultset["toastr_msg"] = "Request form data has been updated.";
+			}else{
+				$resultset["response"] = false;
+				$resultset["toastr_msg"] = "Failed to update request form data, nothing to update!";
+			}
+		}else{
+			$resultset["response"] = false;
+			$resultset["toastr_msg"] = "No data found!";
+		}
+		return $resultset;
+	}
+
+	function modalUpdateRequestItem(){
+		$resultset = array();
+		$post = $this->input->post();
+		if(isset($post) && $post){
+			$row = array();
+			$where = array();
+			$where["id"] = $post["id"];
+			unset($post["id"]);
+			$employeeId = $this->core_layout->getCurrentEmployeeId();
+
+			$dateNeeded = (isset($post["date_needed"]) && $post["date_needed"])? date("Y-m-d", strtotime($post["date_needed"])): date("Y-m-d");
+			if(isset($post["urgent"]) && $post["urgent"] == "Urgent"){
+				$dateNeeded = date("Y-m-d");
+			}
+			if(isset($post["urgent"]) && $post["urgent"] == "Regular"){
+				$post["urgent_type"] = "Not Urgent";
+			}
+			$post["date_needed"] = $dateNeeded;
+
+			$query = $this->db->get_where($this->table, $where);
+			if($query->num_rows() == 1){
+				$row = $query->row();
+			}
+
+			$update = $this->db->update($this->table, $post, $where);
+			$affectedRows = $this->db->affected_rows();
+			if($update && $affectedRows == 1){
+				if(isset($row) && count($row) > 0){
+					$ndata = array();
+					$ndata["mrshead_id"] = $row->mrshead_id;
+					$ndata["mrsdetail_id"] = $row->id;
+					$ndata["notification"] = "Request item `{$post["description"]}` has been updated.";
+					$ndata["current_qty"] = $row->requested_qty;
+					$ndata["updated_qty"] = $post["requested_qty"];
+					$ndata["unit"] = $post["uom"];
+					$ndata["type"] = "update";
+					$ndata["employee_id"] = $employeeId;
+					$this->db->insert($this->requestLogTable, $ndata);
+				}
+
+				$resultset["response"] = true;
+				$resultset["toastr_msg"] = "Request item data has been updated.";
+			}else{
+				$resultset["response"] = false;
+				$resultset["toastr_msg"] = "No changes has been made!";
+			}
+		}else{
+			$resultset["response"] = false;
+			$resultset["toastr_msg"] = "No post data found!";
+		}
+
+		return $resultset;
+	}
+
+	function getModalRequestUpdate($mrsid=null){
+		$resultset = array();
+		if($mrsid){
+			$query = $this->db->get_where($this->table, array("id"=>$mrsid));
+			if($query->num_rows() == 1){
+				$row = $query->row();
+				$row->date_needed = ($row->date_needed && $row->date_needed !== "0000-00-00")? date("M d, Y", strtotime($row->date_needed)): "";
+				$resultset["response"] = true;
+				$resultset["data"] = $row;
+			}else{
+				$resultset["response"] = false;
+			}
+
+		}else{
+			$resultset["response"] = false;
+		}
+
+		return $resultset;
+	}
+
+	function getCurrentRequestFormData($id=null){
+		$arrData = array();
+		if($id){
+			$currentId = $this->core_layout->getCurrentEmployeeId();
+			$this->db->select("a.*, b.desc as section_description, c.desc as project_description");
+			$this->db->from("{$this->mrsHeadTable} a");
+			$this->db->join("{$this->mrsSectionTable} b", "b.id = a.section", "LEFT");
+			$this->db->join("{$this->mrsProjectTable} c", "c.code = a.project", "LEFT");
+			$this->db->where("a.id", $id);
+			$query = $this->db->get();
+			if($query->num_rows() == 1){
+				$rowData = $query->row();
+				$tempPreparedName = $this->core_layout->getEmployeeData($rowData->prepared_by);
+				$tempCreatedName = $this->core_layout->getEmployeeData($rowData->created_by);
+				$rowData->prepared_by_name = (isset($tempPreparedName["display_name_1"]) && $tempPreparedName["display_name_1"])? $tempPreparedName["display_name_1"]: "No Assigned Name";
+				$rowData->created_by_name = (isset($tempCreatedName["display_name_1"]) && $tempCreatedName["display_name_1"])? $tempCreatedName["display_name_1"]: "No Assigned Name";
+				$rowData->is_editable = false;
+				if($rowData->prepared_by == $currentId || $rowData->created_by == $currentId || $currentId == 1){
+					$rowData->is_editable = true;
+				}
+				$rowData->section = strtolower($rowData->section);
+				$rowData->created_dt = Date("F d, Y", strtotime($rowData->created_dt));
+				$arrData = $rowData;
+			}
+		}
+
+		return $arrData;
 	}
 
 	function removeTempRequestItem(){
@@ -30,6 +160,25 @@ class Mrs_detail_m extends CI_Model {
 		$post = $this->input->post();
 		if(isset($post["id"]) && $post["id"]){
 			$temp = $this->db->delete($this->tempTable, $post);
+			if($temp){
+				$resultset["response"] = true;
+				$resultset["toastr_msg"] = "Request item has been removed.";
+			}else{
+				$resultset["response"] = false;
+				$resultset["toastr_msg"] = "Failed to remove request item!";
+			}
+		}else{
+			$resultset["response"] = false;
+			$resultset["toastr_msg"] = "No post data!";
+		}
+		return $resultset;
+	}
+
+	function removeRequestItem(){
+		$resultset = array();
+		$post = $this->input->post();
+		if(isset($post["id"]) && $post["id"]){
+			$temp = $this->db->delete($this->table, $post);
 			if($temp){
 				$resultset["response"] = true;
 				$resultset["toastr_msg"] = "Request item has been removed.";
@@ -58,6 +207,94 @@ class Mrs_detail_m extends CI_Model {
 		}
 	}
 
+	function modalAttachmentImage($id=null){
+		$resultset = array();
+		if($id){
+			$html = $this->load->view("request_item/modal/attachment_content", null, true);
+			$resultset["response"] = true;
+			$resultset["id"] = $id;
+			$resultset["url"] = site_url("mrsdetails/upload_request_item_attachments");
+			$resultset["html"] = $html;
+		}else{
+			$resultset["response"] = false;
+		}
+
+		return $resultset;
+	}
+
+	function uploadRequestItemAttachments(){
+		$resultset = array();
+		$post = $this->input->post();
+
+		if (isset($post["id"]) && $post["id"]) {
+			$imagesPath = "./uploads/files/images/attachments/request_item_{$post["id"]}";
+
+			$createFilePath = false;
+
+			if (!file_exists($imagesPath)) {
+				$mkdir = mkdir($imagesPath, 0777, true);
+				if ($mkdir) {
+					$createFilePath = true;
+				}
+			} else {
+				$createFilePath = true;
+			}
+
+			if ($createFilePath == false) {
+				$resultset["response"] = false;
+				$resultset["toastr_msg"] = "Failed to create directory folder for the uploaded file!";
+				$resultset["toastr_state"] = "warning";
+			} else {
+				$config = array();
+				$config['upload_path'] = $imagesPath;
+				$config['allowed_types'] = 'jpg|jpeg|png|PNG|JPG|JPEG';
+				$config['max_size'] = 100000;
+				$config['create_thumbnail'] = true;
+
+				$session = $this->core_layout->getCurrentSession();
+				$data = $this->file_upload->uploadFile($config);
+				if ($data["response"] == true) {
+					$files = $data["files"][0];
+					$filename = $files["file_name"];
+					if ($filename) {
+						$arrData = array();
+						$arrData["mrsdetail_id"] = $id;
+						$arrData["filename"] = "request_item_{$post["id"]}/{$filename}";
+						$arrData["created_by"] = $session["emp_id"];
+
+						$added = $this->db->insert($this->attachmentTable, $arrData);
+						if ($added) {
+							$resultset["response"] = true;
+							$resultset["added_image"] = base_url("uploads/files/images/attachments/request_item_{$post["id"]}/{$filename}");
+							$resultset["render_image"] = "request_item_{$post["id"]}/" . $filename;
+							$resultset["toastr_msg"] = "Upload image successful.";
+							$resultset["toastr_state"] = "success";
+						} else {
+							$resultset["response"] = false;
+							$resultset["toastr_msg"] = "Error adding request item attachment image!";
+							$resultset["toastr_state"] = "error";
+						}
+					} else {
+						$resultset["response"] = false;
+						$resultset["toastr_msg"] = "Image upload to specific path failed!";
+						$resultset["toastr_state"] = "error";
+					}
+				} else {
+					$resultset["response"] = false;
+					$resultset["toastr_msg"] = "Image upload failed!";
+					$resultset["toastr_state"] = "error";
+				}
+			}
+
+		} else {
+			$resultset["response"] = false;
+			$resultset["toastr_msg"] = "Employee data not found!";
+			$resultset["toastr_state"] = "error";
+		}
+
+		return $resultset;
+	}
+
 	function confirmTempItemRemoval($id=null, $isTemp=false){
 		$resultset = array();
 
@@ -71,6 +308,151 @@ class Mrs_detail_m extends CI_Model {
 		}
 
 		return $resultset;
+	}
+
+	function requestItemlogs(){
+		$post = $this->input->post();
+		$employeeId = $this->core_layout->getCurrentEmployeeId();
+		if($post){
+			$id = (isset($post["id"]) && $post["id"])? $post["id"]: 0;
+			$orderx = (isset($post["order"]) && $post["order"])? $post["order"]: false;
+			$columns = array("notification", "created_at", "type", "employee_id", "id", "mrshead_id");
+			$dir = "DESC";
+			$order = "id";
+			if($orderx){
+				$dir = $orderx[0]["dir"];
+				$order = $columns[$orderx[0]["column"]];
+			}
+				
+			$draw = (isset($post['draw']) && $post['draw'])? $post['draw']: 0;
+			$start = (isset($post["start"]) && $post["start"])? $post["start"]: 0;
+			$limit = (isset($post["length"]) && $post["length"])? $post["length"]: 0;
+			$searchValue = (isset($post["search"]["value"]) && $post["search"]["value"])? $post["search"]["value"]: "";
+			$dtTemp = $this->dt_model->dataTable();
+			$dtTemp->setTable($this->requestLogTable);
+			$dtTemp->setParameterFields($columns);
+			
+			$parameters = array();
+            $parameters["mrshead_id"] = $id;
+			$dtTemp->setWhereParameters($parameters);
+			
+			$totalData = $dtTemp->dtAllPostsCount();
+			$totalFiltered = $totalData;
+			
+			if(empty($searchValue)){
+				$posts = $dtTemp->dtAllPosts($limit, $start, $order, $dir);
+			}else {
+				$posts = $dtTemp->dtSearch($limit, $start, $searchValue, $order, $dir);
+				$totalFiltered = $dtTemp->dtPostSearchCount($searchValue);
+			}
+			
+			$data = array();
+			if(!empty($posts)){
+				foreach ($posts as $pst){
+					$empData = $this->core_layout->getEmployeeData($pst->employee_id);
+					$displayName = (isset($empData["display_name_1"]) && $empData["display_name_1"])? $empData["display_name_1"]: "No Assigned Name";
+					$nestedData = array();
+					$nestedData['id'] = $pst->id;
+					$nestedData['notification'] = $pst->notification;
+					$nestedData['employee_name'] = $displayName;
+					$nestedData['created_at'] = Date("F d, Y H:i:s", strtotime($pst->created_at));
+					$nestedData['type'] = $pst->type;
+					$data[] = $nestedData;
+				}
+			}
+
+			$json_data = array(
+                    "draw" => intval($draw),  
+                    "recordsTotal" => intval($totalData),  
+                    "recordsFiltered" => intval($totalFiltered), 
+					"data"            => $data,
+					"user_id"=>$employeeId,
+                    );
+            
+			return $json_data;
+		}else{
+			return array(
+				"draw"=>1,
+				"recordsTotal"=>0,
+				"recordsFiltered"=>0,
+				"data"=>array(),
+				"user_id"=>$employeeId,
+				);
+		}
+	}
+
+	function requestItemListing(){
+		$post = $this->input->post();
+		$employeeId = $this->core_layout->getCurrentEmployeeId();
+		if($post){
+			$id = (isset($post["id"]) && $post["id"])? $post["id"]: 0;
+			$orderx = (isset($post["order"]) && $post["order"])? $post["order"]: false;
+			$columns = array("description", "category", "urgent", "urgent_type", "date_needed", "requested_qty", "id", "itemcode", "itemStatus", "uom", "specs");
+			$dir = "DESC";
+			$order = "id";
+			if($orderx){
+				$dir = $orderx[0]["dir"];
+				$order = $columns[$orderx[0]["column"]];
+			}
+				
+			$draw = (isset($post['draw']) && $post['draw'])? $post['draw']: 0;
+			$start = (isset($post["start"]) && $post["start"])? $post["start"]: 0;
+			$limit = (isset($post["length"]) && $post["length"])? $post["length"]: 0;
+			$searchValue = (isset($post["search"]["value"]) && $post["search"]["value"])? $post["search"]["value"]: "";
+			$dtTemp = $this->dt_model->dataTable();
+			$dtTemp->setTable($this->table);
+			$dtTemp->setParameterFields($columns);
+			
+			$parameters = array();
+            $parameters["mrshead_id"] = $id;
+			$dtTemp->setWhereParameters($parameters);
+			
+			$totalData = $dtTemp->dtAllPostsCount();
+			$totalFiltered = $totalData;
+			
+			if(empty($searchValue)){    
+				$posts = $dtTemp->dtAllPosts($limit, $start, $order, $dir);
+			}else {
+				$posts = $dtTemp->dtSearch($limit, $start, $searchValue, $order, $dir);
+				$totalFiltered = $dtTemp->dtPostSearchCount($searchValue);
+			}
+			
+			$data = array();
+			if(!empty($posts)){
+				foreach ($posts as $pst){
+					$nestedData['id'] = $pst->id;
+					$nestedData['item_name'] = $pst->description;
+					$nestedData['category'] = $pst->category;
+					$nestedData['urgency'] = $pst->urgent;
+					$nestedData['needed_date'] = Date("F d, Y", strtotime($pst->date_needed));
+					$nestedData['qty'] = $pst->requested_qty;
+					$nestedData['item_status'] = $pst->itemStatus;
+					$nestedData['unit'] = $pst->uom;
+					$nestedData['specs'] = $pst->specs;
+					$nestedData['urgency_type'] = $pst->urgent_type;
+					$nestedData['itemcode'] = $pst->itemcode;
+					$data[] = $nestedData;
+				}
+			}
+
+			$json_data = array(
+                    "draw" => intval($draw),  
+                    "recordsTotal" => intval($totalData),  
+                    "recordsFiltered" => intval($totalFiltered), 
+					"data"            => $data,
+					"user_id"=>$employeeId,
+                    );
+            
+			return $json_data;
+		}else{
+			return array(
+				"draw"=>1,
+				"recordsTotal"=>0,
+				"recordsFiltered"=>0,
+				"data"=>array(),
+				"user_id"=>$employeeId,
+				);
+		}
 	}
 
 	function tempRequestItemListing(){
@@ -156,6 +538,60 @@ class Mrs_detail_m extends CI_Model {
 			
 			$inserted = $this->db->insert($this->tempTable, $post);
 			if($inserted){
+				$resultset["response"] = true;
+				$resultset["toastr_msg"] = "Request item has been added.";
+			}else{
+				$resultset["response"] = false;
+				$resultset["toastr_msg"] = "Failed to add request item!";
+			}
+		}else{
+			$resultset["response"] = false;
+			$resultset["toastr_msg"] = "No post data found!";
+		}
+
+		return $resultset;
+	}
+
+	function addRequestItem(){
+		$resultset = array();
+
+		$post = $this->input->post();
+		if(isset($post) && $post){
+			$employeeId = $this->core_layout->getCurrentEmployeeId();
+			$neededDate = (isset($post["needed_date"]) && $post["needed_date"])? $post["needed_date"]: Date("Y-m-d");
+			if(isset($post["urgency"]) && $post["urgency"] == "Urgent"){
+				$neededDate = Date("Y-m-d");
+			}
+
+			$arrData = array();
+			$arrData["mrshead_id"] = $post["mrshead_id"];
+			$arrData["description"] = $post["item_name"];
+			$arrData["requested_qty"] = $post["qty"];
+			$arrData["uom"] = $post["unit"];
+			$arrData["itemcode"] = $post["itemcode"];
+			$arrData["category"] = $post["category"];
+			$arrData["urgent"] = $post["urgency"];
+			if(isset($post["urgency"]) && $post["urgency"] == "Urgent"){
+				$arrData["urgent_type"] = $post["urgency_type"];
+			}
+			$arrData["itemStatus"] = "PENDING";
+			$arrData["date_needed"] = $neededDate;
+			$arrData["specs"] = $post["specification"];
+			
+			$inserted = $this->db->insert($this->table, $arrData);
+			if($inserted){
+				$lastId = $this->db->insert_id();
+				$ndata = array();
+				$ndata["mrshead_id"] = $post["mrshead_id"];
+				$ndata["mrsdetail_id"] = $lastId;
+				$ndata["notification"] = "Request item `{$post["item_name"]}` has been added.";
+				$ndata["current_qty"] = $post["qty"];
+				$ndata["unit"] = $post["unit"];
+				$ndata["type"] = "added";
+				$ndata["employee_id"] = $employeeId;
+
+				$this->db->insert($this->requestLogTable, $ndata);
+
 				$resultset["response"] = true;
 				$resultset["toastr_msg"] = "Request item has been added.";
 			}else{
@@ -261,9 +697,10 @@ class Mrs_detail_m extends CI_Model {
 		}
 	}
 
-	function getModalRequest(){
+	function getModalRequest($id=null){
 		$resultset = array();
-		$html = $this->load->view("request_item/modal/add_request_item", null, true);
+		$url = ($id && $id !== 0)? site_url("mrsdetails/add_request_item"): site_url("mrsdetails/temp_add_request_item");
+		$html = $this->load->view("request_item/modal/add_request_item", array("form_url"=>$url, "id"=>$id), true);
 
 		$resultset["response"] = true;
 		$resultset["html"] = $html;

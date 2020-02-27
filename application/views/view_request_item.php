@@ -24,36 +24,62 @@
                             </div>
                         </div>
                         <div class="portlet-body">
-                            <form id="form-request_item_form" method="post" role="form" action="<?php echo site_url("mrsdetails/set_new_request_form"); ?>">
+                            <form id="form-request_item_form" method="post" role="form" action="<?php echo site_url("mrsdetails/update_request_form_data"); ?>">
+                                <input type="hidden" v-if="item.is_editable == true" name="id" v-model="item.id" />
                                 <div class="form-body">
                                     <div class="row">
                                         <div class="col-4 col-md-4">
                                             <div class="form-group">
                                                 <label>Requested By *</label>
-                                                <select id="requested_by" name="prepared_by" class="form-control select2" data-validation="required"></select>
+                                                <template v-if="item.is_editable == true">
+                                                    <select id="requested_by" name="prepared_by" class="form-control select2" data-validation="required"></select>
+                                                </template>
+                                                <template v-else>
+                                                   <p class="form-control" disabled>{{item.prepared_by_name}}</p>
+                                                </template>
                                             </div>
                                         </div>
                                         <div class="col-2 col-md-2">
                                             <div class="form-group">
                                                 <label>RS Number *</label>
-                                                <input type="text" name="mrscontrolno" class="form-control" autocomplete="off" />
+                                                <template v-if="item.is_editable == true">
+                                                <input type="text" name="mrscontrolno" class="form-control" autocomplete="off" v-model="item.mrscontrolno" />
+                                                </template>
+                                                <template v-else>
+                                                <p class="form-control" disabled>{{item.mrscontrolno}}</p>
+                                                </template>
                                             </div>
                                         </div>
                                         <div class="col-2 col-md-2">
                                             <div class="form-group">
                                                 <label>RS Date *</label>
+                                                <template v-if="item.is_editable == true">
                                                 <div class="input-group date dt_ndd_rsd">
                                                     <span class="input-group-addon">
                                                         <i class="fa fa-calendar"></i>
                                                     </span>
-                                                    <input id="date_needed" type="text" class="form-control" data-validation="required" autocomplete="off" />
+                                                    <input id="date_needed" type="text" class="form-control" data-validation="required" autocomplete="off" v-model="item.date_needed" />
                                                 </div>
+                                                </template>
+                                                <template v-else>
+                                                <div class="input-group">
+                                                    <span class="input-group-addon">
+                                                        <i class="fa fa-calendar"></i>
+                                                    </span>
+                                                    <p class="form-control" disabled>{{item.date_needed}}</p>
+                                                </div>
+                                                </template>
                                             </div>
                                         </div>
                                         <div class="col-4 col-md-4">
                                             <div class="form-group">
                                                 <label>Purpose *</label>
+                                                <template v-if="item.is_editable == true">
                                                 <select id="purpose_item" class="form-control select2" name="purpose" data-validation="required"></select>
+                                                </template>
+                                                <template v-else>
+                                                <p class="form-control" disabled>{{item.purpose}}</p>
+                                                </template>
                                             </div>
                                         </div>
                                     </div>
@@ -62,7 +88,12 @@
                                         <div class="col-12 col-md-12">
                                             <div class="form-group">
                                                 <label>Purpose Remarks *</label>
-                                                <input id="other_purpose" name="purpose_reason"  type="text" class="form-control" autocomplete="off" data-validation="required" />
+                                                <template v-if="item.is_editable == true">
+                                                <input id="other_purpose" name="purpose_reason"  type="text" class="form-control" autocomplete="off" v-model="item.purpose_reason" data-validation="required" />
+                                                </template>
+                                                <template v-else>
+                                                <p class="form-control" disabled>{{item.purpose_reason}}</p>
+                                                </template>
                                             </div>
                                         </div>
                                     </div>
@@ -70,19 +101,39 @@
                                         <div class="col-4 col-md-4">
                                             <div class="form-group">
                                                 <label>Project *</label>
+                                                <template v-if="item.is_editable == true">
                                                 <select id="project" name="project" class="form-control select2" data-validation="required"></select>
+                                                </template>
+                                                <template v-else>
+                                                <p class="form-control" disabled>{{item.project_description}}</p>
+                                                </template>
                                             </div>
                                         </div>
                                         <div class="col-4 col-md-4">
                                             <div class="form-group">
                                                 <label>Section *</label>
+                                                <template v-if="item.is_editable == true">
                                                 <select id="section" name="section" class="form-control select2" data-validation="required"></select>
+                                                </template>
+                                                <template v-else>
+                                                <p class="form-control" v-if="item.section > 0" disabled>{{item.section_description}}</p>
+                                                <p class="form-control" v-else-if="item.section == 'other section'" disabled>{{item.section}}</p>
+                                                <p class="form-control" v-else disabled>{{item.section}}</p>
+                                                <template v-if="item.section == 'other section' && item.other_section !== ''">
+                                                <p class="form-control" disabled>{{item.other_section}}</p>
+                                                </template>
+                                                </template>
                                             </div>
                                         </div>
                                         <div class="col-4 col-md-4">
                                             <div class="form-group">
                                                 <label>Delivery Location *</label>
+                                                <template v-if="item.is_editable == true">
                                                 <select id="delivery_location" name="delivery_location" class="form-control select2" data-validation="required"></select>
+                                                </template>
+                                                <template v-else>
+                                                <p class="form-control" disabled>{{item.delivery_location}}</p>
+                                                </template>
                                             </div>
                                         </div>
                                     </div>
@@ -91,53 +142,104 @@
                         </div>
                     </div>
                     <div class="portlet light portlet-fit bordered">
-                        <div class="portlet-title">
+                        <div class="portlet-title tabbable-line">
                             <div class="caption">
                                 <span class="caption-subject bold font-dark uppercase"> Request Items</span>
                             </div>
+                            <ul class="nav nav-tabs">
+                                <li class="active">
+                                    <a href="#tab_item-list" class="active" data-toggle="tab">Item List</a>
+                                </li>
+                                <li>
+                                    <a href="#tab_activity-log" data-toggle="tab">Activity Log</a>
+                                </li>
+                            </ul>
                         </div>
                         <div class="portlet-body">
-                            <table id="table-request_item" class="table table-bordered table-striped" style="width: 100%;">
-                                <thead>
-                                    <tr>
-                                        <th>Description</th>
-                                        <th>Category</th>
-                                        <th>Urgency</th>
-                                        <th>Date Needed</th>
-                                        <th>Quantity</th>
-                                        <th>Action</th>
-                                    </tr>
-                                </thead>
-                            </table>
+                            <div class="tab-content">
+                            <div class="tab-pane active" id="tab_item-list">
+                                <table id="table-request_item" class="table table-bordered table-striped" style="width: 100%;">
+                                    <thead>
+                                        <tr>
+                                            <th></th>
+                                            <th>Description</th>
+                                            <th>Status</th>
+                                            <th>Date Needed</th>
+                                            <th>Quantity</th>
+                                            <th>Unit</th>
+                                            <th>Action</th>
+                                        </tr>
+                                    </thead>
+                                </table>
+                            </div>
+                            <div class="tab-pane" id="tab_activity-log">
+                                <table id="table-request_item_log" class="table table-bordered table-striped" style="width: 100%;">
+                                    <thead>
+                                        <tr>
+                                            <th>Log Notification</th>
+                                            <th>User</th>
+                                            <th>Date</th>
+                                        </tr>
+                                    </thead>
+                                </table>
+                            </div>
+                            </div>
                         </div>
                     </div>
                 </div>
                 <div id="col-right_pane" class="col-3 col-md-3">
-                <div class="portlet light portlet-fit bordered">
+                    <div class="portlet light portlet-fit bordered">
                         <div class="portlet-title">
                             <div class="caption">
-                                <span class="caption-subject bold font-dark uppercase"> Action</span>
+                                <span class="caption-subject bold font-dark uppercase">Other Information</span>
                             </div>
                         </div>
                         <div class="portlet-body">
-                            <template v-if="right_pane.employee_name">
-                            <div class="form-group row">
-                                <label class="col-md-6 control-label"><strong>Created By :</strong></label>
-                                <div class="col-md-6 text-right"><p style="margin: 0;">{{right_pane.employee_name}}</p></div>
+                            <template v-if="right_pane.mrsnumber">
+                            <div class="form-group row" style="margin-bottom: 0px;">
+                                <label class="col-md-6 control-label"><strong>MRS No</strong></label>
+                                <div class="col-md-6 text-right"><p style="margin: 0; font-weight: bold; font-size: 20px; color: #364150;">{{right_pane.mrsnumber}}</p></div>
                             </div>
                             <div class="form-group row">
-                                <label class="col-md-6 control-label"><strong>Created Date :</strong></label>
-                                <div class="col-md-6 text-right"><p style="margin: 0;"><?php echo date("F d, Y"); ?></p></div>
+                                <label class="col-md-6 control-label"><strong>Requisition Slip No</strong></label>
+                                <div class="col-md-6 text-right"><p style="margin: 0; font-weight: bold; font-size: 20px; color: #364150;">{{right_pane.mrscontrolno}}</p></div>
+                            </div>
+                            <div class="form-group row">
+                                <label class="col-md-6 control-label"><strong>Status</strong></label>
+                                <div class="col-md-6 text-right">
+                                <p style="margin: 0;"><span style="margin: 0px; font-weight: bold; font-size: 20px; color: rgb(54, 65, 80);">{{right_pane.status}}</span></p>
+                                </div>
+                            </div>
+                            </template>
+                            <template v-if="right_pane.created_by_name">
+                            <div class="form-group row">
+                                <label class="col-md-6 control-label"><strong>Created By</strong></label>
+                                <div class="col-md-6 text-right">
+                                <p style="margin: 0;"><strong>{{right_pane.created_by_name}}</strong></p>
+                                <p v-if="right_pane.created_dt" style="margin: 0;"><small>{{right_pane.created_dt}}</small></p>
+                                </div>
                             </div>
                             </template>
                         </div>
                         <div class="portlet-footer">
                             <div class="form-actions text-right">
+                                <template v-if="right_pane.is_editable == true">
                                 <button type="button" class="btn btn-lg btn-success" onclick="requestItemSubmit()">Save</button>
-                                <button type="button" class="btn btn-lg btn-danger">Close</button>
+                                </template>
+                                <button type="button" class="btn btn-lg btn-danger" onclick="backToRequestListing()">Back</button>
                             </div>
                         </div>
                     </div>
+                    <div class="portlet light portlet-fit bordered">
+                        <div class="portlet-title">
+                            <div class="caption">
+                                <span class="caption-subject bold font-dark uppercase">Attachments</span>
+                            </div>
+                        </div>
+                        <div class="portlet-body">
+                        </div>
+                    </div>
+
                 </div>
             </div>
         </section>
@@ -155,4 +257,977 @@
             </div>
         </div>
     </div>
+    <div class="modal fade" id="modalUpdateRequestItem" tabindex="-1" role="dialog">
+        <div class="modal-dialog" role="document">
+            <div id="modalUpdateRequestItemContainer" class="modal-content">
+                <?php echo $this->load->view("request_item/modal/update_request_item", null, true); ?>
+            </div>
+        </div>
+    </div>
+<script>
+var editRequestItemModalWindow = $("#modalUpdateRequestItem");
+var tempModalWindow = $("#modalTempContent");
+var _tempRegular = "";
+
+var _tempData = {};
+var tempTable, tempLogTable, tempProject;
+
+<?php if(isset($data) && $data): ?>
+_tempData = <?php echo json_encode($data); ?>;
+<?php endif; ?>
+
+var leftColumnPane = $("#col-left_pane");
+
+var vmData = new Vue({
+    el: "#form-request_item_form",
+    data: { item: _tempData },
+    mounted: function(){
+        var item = this._data.item;
+        tempProject = item.project;
+        tempDeliveryLocation = item.delivery_location;
+
+        var sectionId = item.section;
+        var sectionDescription = item.section;
+        var otherSection;
+        var otherProject = item.other_project;
+        var otherLocation = item.other_location;
+
+        if(typeof item.section !== "undefined" && item.section == "other section" && (typeof item.other_section !== "undefined" && item.other_section)){
+            sectionDescription = "other section";
+            otherSection = item.other_section;
+        }else if(typeof item.section !== "undefined" && item.section == "other section" && (typeof item.other_section !== "undefined" && item.other_section == null)){
+            sectionDescription = "other section";
+            otherSection = "other section";
+        }else if(typeof item.section !== "undefined" && ($.isNumeric(item.section) == true && item.section > 0)){
+            sectionDescription = item.section_description;
+        }else if(typeof item.section !== "undefined" && ($.isNumeric(item.section) == false && item.section !== "other section")){
+            sectionId = "other section";
+            sectionDescription = "other section";
+            otherSection = item.other_section;
+        }
+
+        var requestedByOption = new Option(item.prepared_by_name, item.prepared_by, true, true);
+        var purposeOption = new Option(item.purpose, item.purpose, true, true);
+        var projectOption = new Option(item.project, item.project_description, true, true);
+        var sectionOption = new Option(sectionId, sectionDescription, true, true);
+        var deliveryOption = new Option(item.delivery_location, item.delivery_location, true, true);
+
+        var _tempRequest = leftColumnPane.find("select#requested_by").empty().html(requestedByOption);
+        var _tempPurpose = leftColumnPane.find("select#purpose_item").empty().html(purposeOption);
+        var _tempProject = leftColumnPane.find("select#project").empty().html(projectOption);
+        var _tempSection = leftColumnPane.find("select#section").empty().html(sectionOption);
+        var _tempLocation = leftColumnPane.find("select#delivery_location").empty().html(deliveryOption);
+
+        var parentDivSection = $(_tempSection).parent("div");
+        var tempTextAreaSection = parentDivSection.find("textarea#other_section");
+        if(sectionId == "other section" && tempTextAreaSection.length == 0){
+            parentDivSection.append("<textarea id='other_section' name='other_section' class='form-control temp-other_control' style='resize: vertical; min-height: 120px;' rows='5' data-validation='required'>"+otherSection+"</textarea>");
+        }else{
+            tempTextAreaSection.remove();
+        }
+
+        var parentDivProject = $(_tempProject).parent("div");
+        var tempTextAreaProject = parentDivProject.find("textarea#other_project");
+        if(tempProject == "other" && tempTextAreaProject.length == 0){
+            parentDivProject.append("<textarea id='other_project' name='other_project' class='form-control temp-other_control' style='resize: vertical; min-height: 120px;' rows='5' data-validation='required'>"+otherProject+"</textarea>");
+        }else{
+            tempTextAreaProject.remove();
+        }
+
+        var parentDivLocation = $(_tempLocation).parent("div");
+        var tempTextAreaLocation = parentDivLocation.find("textarea#other_location");
+        if(tempDeliveryLocation == "other" && tempTextAreaLocation.length == 0){
+            parentDivLocation.append("<textarea id='other_location' name='other_location' class='form-control temp-other_control' style='resize: vertical; min-height: 120px;' rows='5' data-validation='required'>"+otherLocation+"</textarea>");
+        }else{
+            tempTextAreaLocation.remove();
+        }
+    }
+});
+var vmRightPane = new Vue({
+    el: "#col-right_pane",
+    data: { right_pane: _tempData },
+});
+
+var backToRequestListing = function(){
+    window.location.href = "<?php echo site_url('request/index'); ?>";
+}
+
+var dtTable = function(){
+    tempTable = $("#table-request_item").DataTable({
+        dom: '<"#toolbar-request_item.dt_request-item toolbar">frtlip',
+        serverSide: true,
+        processing: true,
+        ordering: false,
+        ajax: {
+            url: "<?php echo site_url("mrsdetails/request_item_listing"); ?>",
+            type: "post",
+            data: function(d){
+                d.id = _tempData.id;
+                return d;
+            }
+        },
+        columns: [
+            { data: null, className : "details-control", width: "5%" },
+            { data: "item_name", width: "50%" },
+            { data: "item_status", width: "10%", className: "text-center" },
+            { data: "needed_date", width: "15%", className: "text-center" },
+            { data: "qty", width: "10%", className: "text-center", orderable: false },
+            { data: "unit", width: "5%", className: "text-center" },
+            { data: null, width: "5%", className: "text-center" },
+        ],
+        columnDefs: [
+            {
+                data: null,
+                targets: 0,
+                orderable: false, 
+                defaultContent: "",
+            },{
+            defaultContent: "",
+            targets: -1,
+            orderable: false,
+            render: function(data, type, row){
+                var tempStatus = _tempData.status;
+                var tempId = _tempData.id;
+                tempId = (typeof _tempData.id !== "undefined" && _tempData.id)? _tempData.id: 0;
+                var html = "";
+                html += "<div class='btn-group'>";
+                html += "<a class='btn btn-success btn-sm dropdown-toggle' data-toggle='dropdown' href='javascript:void(0);'>";
+                html += "<span class='drop-text'>Action</span>";
+                html += "<i class='fa fa-angle-down'></i></a>";
+                html += "<ul class='dropdown-menu'>";
+                if(typeof tempStatus !== "undefined" && tempStatus !== "PENDING"){
+                    html += "<li><a href='javascript:void(0);'><i class='fa fa-thumbs-o-up'></i> On-hand <small>Item</small></a></li>";
+                    html += "<li><a href='javascript:void(0);' onclick='updateModalTrigger("+row.id+")'><i class='fa fa-edit'></i> Update <small>Item</small></a></li>";
+                    html += "<li><a href='javascript:void(0);' onclick='confirmRemoveItem("+row.id+")'><i class='fa fa-ban'></i> Cancel <small>Item</small></a></li>";
+                }
+                if(typeof tempStatus !== "undefined" && tempStatus == "PENDING"){
+                    html += "<li><a href='javascript:void(0);'><i class='fa fa-thumbs-o-up'></i> On-hand <small>Item</small></a></li>";
+                    html += "<li><a href='javascript:void(0);' onclick='updateModalTrigger("+row.id+")'><i class='fa fa-edit'></i> Update <small>Item</small></a></li>";
+                    html += "<li><a href='javascript:void(0);' onclick='attachmentImageTrigger("+row.id+")'><i class='fa fa-trash'></i> Attachment <small>Image</small></a></li>";
+                    html += "<li><a href='javascript:void(0);' onclick='confirmRemoveItem("+row.id+")'><i class='fa fa-trash'></i> Remove <small>Item</small></a></li>";
+                }
+                html += "</ul>";
+                html += "</div>";
+
+                return html;
+            }
+        }],
+        drawCallback: function(){
+            var isEditable = _tempData.is_editable;
+            var tempStatus = _tempData.status;
+            if((typeof isEditable !== "undefined" && isEditable == true) && (typeof tempStatus !== "undefined" && tempStatus == "PENDING")){
+                var tempId = (typeof _tempData.id !== "undefined")? _tempData.id: 0;
+                var toolbar = jQuery("#toolbar-request_item");
+                toolbar.empty().append("<div class='toolbar-actions'><button type='button' class='btn btn-primary' onClick='modalAdditem("+tempId+")'><i class='fa fa-plus'></i> Add Item</button></div>");
+            }
+        }
+    });
+
+    var detailRows = [];
+ 
+    $('#table-request_item tbody').on( 'click', 'tr td.details-control', function () {
+        var tr = $(this).closest('tr');
+        var row = tempTable.row( tr );
+        var idx = $.inArray( tr.attr('id'), detailRows );
+ 
+        if ( row.child.isShown() ) {
+            tr.removeClass( 'details' );
+            row.child.hide();
+ 
+            // Remove from the 'open' array
+            detailRows.splice( idx, 1 );
+        }
+        else {
+            tr.addClass( 'details' );
+            row.child( format( row.data() ) ).show();
+ 
+            // Add to the 'open' array
+            if ( idx === -1 ) {
+                detailRows.push( tr.attr('id') );
+            }
+        }
+    } );
+ 
+    // On each draw, loop over the `detailRows` array and show any child rows
+    tempTable.on( 'draw', function () {
+        $.each( detailRows, function ( i, id ) {
+            $('#'+id+' td.details-control').trigger( 'click' );
+        } );
+    } );
+
+}
+
+var dtLogTable = function(){
+    tempLogTable = $("#table-request_item_log").DataTable({
+        dom: 'frtlip',
+        serverSide: true,
+        processing: true,
+        ordering: false,
+        ajax: {
+            url: "<?php echo site_url("mrsdetails/request_item_log"); ?>",
+            type: "post",
+            data: function(d){
+                d.id = _tempData.id;
+                return d;
+            }
+        },
+        columns: [
+            { data: "notification", width: "60%" },
+            { data: "employee_name", width: "25%" },
+            { data: "created_at", width: "15%", className: "text-center" },
+        ],
+        columnDefs: [
+          { defaultContent: "", orderable: false }  
+        ]
+    });
+}
+
+function format ( d ) {
+    var _html = "";
+    _html += "<div class='row'>";
+    _html += "<div class='col-2 col-md-2'><div class='form-group'><label><strong>Category</strong></label><p><small>"+d.category+"</small></p></div></div>";
+    _html += "<div class='col-2 col-md-2'><div class='form-group'><label><strong>Urgency</strong></label><p><small>"+d.urgency+"</small></p></div></div>";
+    if(typeof d.urgency !== "undefined" && d.urgency == "Urgent"){
+    _html += "<div class='col-2 col-md-2'><div class='form-group'><label><strong>Urgency Type</strong></label><p><small>"+d.urgency_type+"</small></p></div></div>";
+    _html += "<div class='col-8 col-md-6'><div class='form-group'><label><strong>Specification</strong></label><p><small>"+d.specs+"</small></p></div></div>";
+    }else{
+    _html += "<div class='col-8 col-md-8'><div class='form-group'><label><strong>Specification</strong></label><p><small>"+d.specs+"</small></p></div></div>";
+    }
+    _html += "</div>";
+    return _html;
+}
+
+var attachmentImageTrigger = function(id){
+    if(id){
+        $.ajax({
+            url: "<?php echo site_url('mrsdetails/modal_attachment_image'); ?>"+"/"+id,
+            dataType: "json",
+            success: function(json){
+                if(json.response){
+                    var modalTempContent = tempModalWindow.find(".modal-content");
+                    if(typeof modalTempContent !== "undefined"){
+                        fileUploadAttachmentImage(json.id, json.url);
+                        modalTempContent.empty().append(json.html);
+                        tempModalWindow.modal("show");
+                    }
+                }
+            }
+        });
+    }
+}
+
+var confirmRemoveItem = function(id){
+    if(id){
+        $.ajax({
+            url: "<?php echo site_url('mrsdetails/confirm_temp_item_removal'); ?>"+"/"+id,
+            dataType: "json",
+            success: function(json){
+                if(json.response){
+                    var modalTempContent = tempModalWindow.find(".modal-content");
+                    if(typeof modalTempContent !== "undefined"){
+                        modalTempContent.empty().append(json.html);
+                        tempModalWindow.modal("show");
+                    }
+                }
+            }
+        });
+    }
+}
+
+var updateModalTrigger = function(mrsid){
+    $.ajax({
+        url: "<?php echo site_url("mrsdetails/get_modal_request_update"); ?>"+"/"+mrsid,
+        dataType: "json",
+        success: function(json){
+            if(json.response){
+                var tempJsonData = json.data;
+                _tempRegular = (tempJsonData.urgent == "Regular")? tempJsonData.date_needed: "";
+                
+                vmUpdateRequestItem.items = Object.assign({}, tempJsonData);
+                update_search_item(editRequestItemModalWindow);
+                addItemModalDate(tempJsonData.date_needed, editRequestItemModalWindow);
+                
+                var modalContent = editRequestItemModalWindow.find(".modal-content");
+                if(typeof modalContent !== "undefined" && typeof tempJsonData.date_needed !== "undefined"){
+                    var tempSelect2 = modalContent.find(".form-control.select2");
+                    if(typeof tempSelect2 !== "undefined"){
+                        var temp_select = tempSelect2.select2({ width: "100%", dropdownParent: editRequestItemModalWindow, placeholder: "Select an option" });
+                        var urgency = modalContent.find("#urgent");
+                        var urgencyType = modalContent.find("#urgent_type");
+                        var neededDate = modalContent.find("#date_needed");
+                        if(typeof urgency !== "undefined"){
+                            urgency.on('select2:select', function (e) {
+                                var data = e.params.data;
+                                if(typeof data.id !== "undefined"){
+                                    var tempUrgency = data.id;
+                                    var tempUrgencyType = modalContent.find("#urgent_type");
+                                    if(tempUrgency == "Urgent"){
+                                        if(typeof tempUrgencyType !== "undefined"){
+                                            tempUrgencyType.prop("disabled", false);
+                                        }
+                                        if(typeof neededDate !== "undefined"){
+                                            vmUpdateRequestItem.items = Object.assign({}, vmUpdateRequestItem.items, { date_needed: "" });
+                                            neededDate.prop("disabled", true);
+                                        }
+                                    }else{
+                                        if(typeof tempUrgencyType !== "undefined"){
+                                            tempUrgencyType.val("").trigger("change");
+                                            tempUrgencyType.prop("disabled", true);
+                                        }
+                                        if(typeof neededDate !== "undefined"){
+                                            vmUpdateRequestItem.items = Object.assign({}, vmUpdateRequestItem.items, { date_needed: _tempRegular });
+                                            neededDate.prop("disabled", false);
+                                        }
+                                    }
+                                    $(e.target).valid();
+                                }
+
+                                setTimeout(function(){
+                                    var tempDateNeeded = neededDate.val();
+                                    var xtemp = moment(tempDateNeeded).format("MMM DD, YYYY");
+                                    var xtempIsValid = moment(xtemp).isValid();
+                                    if(xtempIsValid){
+                                        neededDate.val(xtemp);
+                                    }
+                                }, 100);
+                            });
+                        }
+                        if(typeof urgencyType !== "undefined"){
+                            urgencyType.on('select2:select', function (e) {
+                                $(e.target).valid();
+                            });
+                        }
+
+                        temp_select.on('select2:select', function (e){
+                            var tempName = $(e.target).attr("name");
+                            var tempValue = $(e.target).val();
+
+                            if(typeof tempName !== "undefined" && typeof tempValue !== "undefined"){
+                                var tempDatax = { [tempName]: tempValue };
+                                vmUpdateRequestItem.items = Object.assign({}, vmUpdateRequestItem.items, tempDatax);
+                            }
+                        });
+
+                        setTimeout(function(){
+                            var _dateNeeded = modalContent.find("#date_needed");
+                            var isUrgent = tempJsonData.urgent;
+
+                            if(typeof _dateNeeded !=="undefined"){
+                                if(typeof isUrgent != "undefined" && isUrgent == "Urgent"){
+                                    _dateNeeded.val("");
+                                    _dateNeeded.prop("disabled", true);
+                                }else{
+                                    _dateNeeded.prop("disabled", false);
+                                }
+                            }
+                            temp_select.trigger("change");
+                        }, 200);
+                    }
+                }
+                inputFieldDoneTypingScript();
+                validateUpdateRequestItem();
+                editRequestItemModalWindow.modal("show");
+            }
+        }
+    });
+}
+
+var modalAdditem = function($id=null){
+    $.ajax({
+        url: "<?php echo site_url('mrsdetails/get_modal_request'); ?>"+"/"+$id,
+        dataType: "json",
+        success: function(json){
+            if(json.response){
+                var modalContent = tempModalWindow.find(".modal-content");
+                modalContent.empty().html(json.html);
+                tempModalWindow.modal("show");
+                search_item();
+                validateAddRequestItem();
+                addItemModalDate();
+
+                var tempSelect2 = modalContent.find(".form-control.select2");
+                if(typeof tempSelect2 !== "undefined"){
+                    var temp_select = tempSelect2.select2({ width: "100%", dropdownParent: tempModalWindow, placeholder: "Select an option" });
+                }
+                var urgency = modalContent.find("#urgency");
+                var urgencyType = modalContent.find("#urgency_type");
+                if(typeof urgency !== "undefined"){
+                    urgency.on('select2:select', function (e) {
+                        var data = e.params.data;
+                        if(typeof data.id !== "undefined"){
+                            var tempUrgency = data.id;
+                            var tempUrgencyType = modalContent.find("#urgency_type");
+                            var neededDate = modalContent.find("#needed_date");
+                            if(tempUrgency == "Urgent"){
+                                if(typeof tempUrgencyType !== "undefined"){
+                                    tempUrgencyType.prop("disabled", false);
+                                }
+                                if(typeof neededDate !== "undefined"){
+                                    neededDate.val("");
+                                    neededDate.prop("disabled", true);
+                                }
+                            }else{
+                                if(typeof tempUrgencyType !== "undefined"){
+                                    tempUrgencyType.val("").trigger("change");
+                                    tempUrgencyType.prop("disabled", true);
+                                }
+                                if(typeof neededDate !== "undefined"){
+                                    neededDate.prop("disabled", false);
+                                }
+                            }
+                            $(e.target).valid();
+                        }
+                    });
+                }
+                if(typeof urgencyType !== "undefined"){
+                    urgencyType.on('select2:select', function (e) {
+                        $(e.target).valid();
+                    });
+                }
+            }
+        }
+    });
+}
+
+var search_item = function(){
+	$("#item_name").autocomplete({
+        source: function(request, response) {
+		 $.ajax({
+			 url: "<?php echo site_url('Inventoryitems/searchitem'); ?>",
+			 type: "POST",
+			 data: request,
+			 global: false,
+			 dataType: "json",
+			 success: function(data) {
+				 var resp = $.map(data, function(obj) {
+                     return {
+                         label: obj.item_description,
+                         value: obj.item_description,
+                         unit: obj.uom,
+                         item_code: obj.inventorycode,
+                     }
+				 });
+				 response(resp.slice(0, 100));
+			 }
+		 });
+        }, select: function (event, ui) {
+            var uom = ui.item.unit;
+            var itemCode = ui.item.item_code;
+            itemCode = (itemCode)? itemCode: "";
+            
+            var tempUom = tempModalWindow.find("#unit");
+            var tempItemCode = tempModalWindow.find("#itemcode");
+
+            if(typeof tempItemCode !== "undefined"){
+                tempItemCode.val(itemCode);
+            }
+            if(typeof tempUom !== "undefined"){
+                tempUom.val(uom);
+                tempUom.valid();
+            }
+        },
+        appendTo: "#tempSearchList",
+        minLength: 2,
+        scroll:true
+	});
+}
+
+var update_search_item = function(modalWindow=null){
+    var modalWindowObject = (modalWindow)? modalWindow: tempModalWindow;
+    var tempSearchField = (modalWindow)? modalWindow.find("#description"): tempModalWindow.find("#description");
+    if(typeof tempSearchField !== "undefined"){
+	    tempSearchField.autocomplete({
+            source: function(request, response) {
+            $.ajax({
+                url: "<?php echo site_url('Inventoryitems/searchitem'); ?>",
+                type: "POST",
+                data: request,
+                global: false,
+                dataType: "json",
+                success: function(data) {
+                    var resp = $.map(data, function(obj) {
+                        return {
+                            label: obj.item_description,
+                            value: obj.item_description,
+                            unit: obj.uom,
+                            item_code: obj.inventorycode,
+                        }
+                    });
+                    response(resp.slice(0, 100));
+                }
+            });
+            }, select: function (event, ui) {
+                var description = ui.item.value;
+                var uom = ui.item.unit;
+                var itemCode = ui.item.item_code;
+                itemCode = (itemCode)? itemCode: "";
+                
+                var tempUom = modalWindowObject.find("#uom");
+                var tempItemCode = modalWindowObject.find("#itemcode");
+
+                if(typeof tempItemCode !== "undefined"){
+                    tempItemCode.val(itemCode);
+                }
+                if(typeof tempUom !== "undefined"){
+                    tempUom.val(uom);
+                    tempUom.valid();
+                }
+
+                vmUpdateRequestItem.items = Object.assign({}, vmUpdateRequestItem.items, { description: description, uom: uom, itemcode: itemCode });
+            },
+            appendTo: "#tempSearchList",
+            minLength: 2,
+            scroll:true
+        });
+    }
+}
+
+var validateUpdateRequestForm = function(){
+    $.validate({
+        form: "#form-request_item_form",
+        lang: "en",
+        scrollToTopOnError : false,
+        onSuccess: function (form) {
+        var currentForm = form[0];
+        var formUrl = currentForm.action;
+        var formData = $(currentForm).serialize();
+        
+        var requestItemCount = tempTable.data().count();
+        if(requestItemCount > 0){
+            $.ajax({
+                url: formUrl,
+                type: "post",
+                dataType: "json",
+                data: formData,
+                beforeSend: function () {
+                $(currentForm)
+                    .find(".btn-submit")
+                    .addClass("m-btn--custom m-loader m-loader--light m-loader--right");
+                },
+                success: function (json) {
+                if (json.response) {
+                    tempLogTable.ajax.reload();
+                    toastr.success(
+                    json.toastr_msg,
+                    "Request Item Form - Update",
+                    5000
+                    );
+                } else {
+                    toastr.error(
+                    json.toastr_msg,
+                    "Request Item Form - Update",
+                    5000
+                    );
+                }
+
+                $(currentForm)
+                    .find(".btn-submit")
+                    .removeClass(
+                    "m-btn--custom m-loader m-loader--light m-loader--right"
+                    );
+                }
+            });
+        }else{
+            toastr.warning("Please add some item(s) on the request item section!", "New Request Item Form", 5000);
+        }
+        return false;
+        }
+    });
+}
+var validateUpdateRequestItem = function(){
+    $.validate({
+        form: "#form-update_request_item",
+        lang: "en",
+        scrollToTopOnError : false,
+        onSuccess: function (form) {
+        var currentForm = form[0];
+        var formUrl = currentForm.action;
+        var formData = $(currentForm).serialize();
+        
+            $.ajax({
+                url: formUrl,
+                type: "post",
+                dataType: "json",
+                data: formData,
+                beforeSend: function () {
+                $(currentForm)
+                    .find(".btn-submit")
+                    .addClass("m-btn--custom m-loader m-loader--light m-loader--right");
+                },
+                success: function (json) {
+                if (json.response) {
+                    tempTable.ajax.reload();
+                    tempLogTable.ajax.reload();
+                    editRequestItemModalWindow.modal("hide");
+                    toastr.success(
+                    json.toastr_msg,
+                    "Request Item - Update",
+                    5000
+                    );
+                } else {
+                    toastr.error(
+                    json.toastr_msg,
+                    "Request Item - Update",
+                    5000
+                    );
+                }
+
+                $(currentForm)
+                    .find(".btn-submit")
+                    .removeClass(
+                    "m-btn--custom m-loader m-loader--light m-loader--right"
+                    );
+                }
+            });
+
+            return false;
+        }
+    });
+}
+
+var validateAddRequestItem = function(){
+    $.validate({
+        form: "#form-add_request_item",
+        lang: "en",
+        scrollToTopOnError : false,
+        onSuccess: function (form) {
+        var currentForm = form[0];
+        var formUrl = currentForm.action;
+        var formData = $(currentForm).serialize();
+
+        $.ajax({
+            url: formUrl,
+            type: "post",
+            dataType: "json",
+            data: formData,
+            beforeSend: function () {
+            $(currentForm)
+                .find(".btn-submit")
+                .addClass("m-btn--custom m-loader m-loader--light m-loader--right");
+            },
+            success: function (json) {
+            if (json.response) {
+                toastr.success(
+                json.toastr_msg,
+                "New Request Item",
+                5000
+                );
+                currentForm.reset();
+                tempModalWindow.modal("hide");
+                tempTable.ajax.reload();
+            } else {
+                toastr.error(
+                json.toastr_msg,
+                "New Request Item",
+                5000
+                );
+            }
+
+            $(currentForm)
+                .find(".btn-submit")
+                .removeClass(
+                "m-btn--custom m-loader m-loader--light m-loader--right"
+                );
+            }
+        });
+        return false;
+        }
+    });
+}
+
+var addItemModalDate = function(currentDate=null, modalWindow=null){
+    var tempDatePicker = (modalWindow)? modalWindow.find(".dt_ndd"): tempModalWindow.find(".dt_ndd");
+    if(typeof tempDatePicker !== "undefined"){
+        var d = new Date();
+        var y = d.getFullYear();
+        var m = d.getMonth()+1;
+        var t = d.getDate();
+        var datesArray = [];
+        for(var i=0; i<=6; i++){
+            var nDate = new Date(y, m - 1, t+i);
+            var tempDate = moment(nDate).format("YYYY-MM-DD");
+            datesArray.push(tempDate);
+        }
+
+        var tempMinDate = moment(new Date(y, m - 1, t+7));
+        if(currentDate && currentDate !== "0000-00-00"){
+            var _tempMinDatex = moment(currentDate);
+            if(_tempMinDatex.isValid()){
+                tempMinDate = _tempMinDatex;
+                var nDatex = new Date();
+                var _tempMinDate = moment(nDatex);
+                var _currentDate = moment(currentDate);
+                
+                var _diffDays = _tempMinDate.diff(_currentDate, "days");
+                for(x=0; x<=_diffDays; x++){
+                    var nDate = moment(currentDate).add(x, "days");
+                    var tempDate = moment(nDate).format("YYYY-MM-DD");
+                    datesArray.push(tempDate);
+                }
+            }
+        }
+
+        tempDatePicker.datetimepicker({
+            format: "MMM DD, YYYY",
+            locale: "en",
+            minDate: tempMinDate,
+            allowInputToggle: true,
+            disabledDates: datesArray
+        }).on("dp.change", function(e){
+	        var tempDatez = e.date._d;
+            if(typeof tempDatez !== "undefined" && (tempDatez && tempDatez !== "0000-00-00")){
+                tempDatez = moment(tempDatez).format("MMM DD, YYYY");
+                var tempDateValid = moment(tempDatez).isValid();
+                if(typeof tempDatez !== "undefined" && tempDateValid == true){
+                    vmUpdateRequestItem.items = Object.assign({}, vmUpdateRequestItem.items, { date_needed: tempDatez } );
+                }
+            }
+
+        });
+    }
+}
+
+var triggerSelect2Dropdown = function(){
+    setTimeout(function(){
+            var select2RequestedBy = $("select#requested_by").select2({
+                width: "100%",
+                placeholder: "Select an option",
+                ajax: {
+                    url: "<?php echo site_url('mrsdetails/get_select2_employee'); ?>",
+                    dataType: "json",
+                    delay: 250,
+                    processResults: function (data) {
+                        return data;
+                    }
+                }
+            });
+
+            var select2Purpose = $("select#purpose_item").select2({
+                width: "100%",
+                placeholder: "Select an option",
+                ajax: {
+                    url: "<?php echo site_url('mrsdetails/get_select2_purpose'); ?>",
+                    dataType: "json",
+                    delay: 250,
+                    processResults: function (data) {
+                        return data;
+                    }
+                }
+            });
+
+            var select2Project = $("select#project").select2({
+                width: "100%",
+                placeholder: "Select an option",
+                ajax: {
+                    url: "<?php echo site_url('mrsdetails/get_select2_project'); ?>",
+                    dataType: "json",
+                    delay: 250,
+                    processResults: function (data) {
+                        return data;
+                    }
+                }
+            }).on('select2:select', function (e) {
+                var data = e.params.data;
+                if(typeof data.id !== "undefined"){
+                    tempProject = data.id;
+                    var parentDiv = $(e.target).parent("div");
+                    var tempTextArea = parentDiv.find("textarea#other_project");
+                    if(tempProject == "other" && tempTextArea.length == 0){
+                        parentDiv.append("<textarea id='other_project' name='other_project' class='form-control temp-other_control' style='resize: vertical; min-height: 120px;' rows='5' data-validation='required'></textarea>");
+                    }else{
+                        tempTextArea.remove();
+                    }
+                }
+            });
+
+            var select2Section = $("select#section").select2({
+                width: "100%",
+                placeholder: "Select an option",
+                ajax: {
+                    url: "<?php echo site_url('mrsdetails/get_select2_section'); ?>",
+                    dataType: "json",
+                    delay: 250,
+                    data: function (params) {
+                        var query = Object.assign({}, params);
+                        if(typeof tempProject !== "undefined"){
+                            query = Object.assign({}, params, { project: tempProject });
+                        }
+                        return query;
+                    }, processResults: function (data) {
+                        return data;
+                    }
+                }
+            }).on('select2:select', function (e) {
+                var data = e.params.data;
+                if(typeof data.id !== "undefined"){
+                    var tempSection = data.id;
+                    var parentDiv = $(e.target).parent("div");
+                    var tempTextArea = parentDiv.find("textarea#other_section");
+                    if(tempSection == "other section" && tempTextArea.length == 0){
+                        parentDiv.append("<textarea id='other_section' name='other_section' class='form-control temp-other_control' style='resize: vertical; min-height: 120px;' rows='5' data-validation='required'></textarea>");
+                    }else{
+                        tempTextArea.remove();
+                    }
+                }
+            });
+
+            var select2Delivery = $("select#delivery_location").select2({
+                width: "100%",
+                placeholder: "Select an option",
+                ajax: {
+                    url: "<?php echo site_url('mrsdetails/get_select2_delivery'); ?>",
+                    dataType: "json",
+                    delay: 250,
+                    processResults: function (data) {
+                        return data;
+                    }
+                }
+            }).on('select2:select', function (e) {
+                var data = e.params.data;
+                if(typeof data.id !== "undefined"){
+                    var tempSection = data.id;
+                    var parentDiv = $(e.target).parent("div");
+                    var tempTextArea = parentDiv.find("textarea#other_section");
+                    if(tempSection == "other" && tempTextArea.length == 0){
+                        parentDiv.append("<textarea id='other_location' name='other_location' class='form-control temp-other_control' style='resize: vertical; min-height: 120px;' rows='5' data-validation='required'></textarea>");
+                    }else{
+                        tempTextArea.remove();
+                    }
+                }
+            });
+
+        }, 200);
+}
+
+var requestItemSubmit = function(){
+    $("#form-request_item_form").submit();
+}
+
+var vmUpdateRequestItem = new Vue({
+    el: "#form-update_request_item",
+    data: { items: {}}
+});
+
+
+var inputFieldDoneTypingScript = function(){
+    if(typeof editRequestItemModalWindow !== "undefined"){
+        var typingTimer;                //timer identifier
+        var doneTypingInterval = 500;  //time in ms, 5 second for example
+        var $input = editRequestItemModalWindow.find("input, textarea");
+
+        //on keyup, start the countdown
+        $input.on('keyup', function () {
+            var _self = $(this);
+            clearTimeout(typingTimer);
+            typingTimer = setTimeout(function(){
+                var _fieldName = _self.attr("name"); 
+                var _fieldValue = _self.val();
+                vmUpdateRequestItem.items = Object.assign({}, vmUpdateRequestItem.items, { [_fieldName]: _fieldValue });
+            }, doneTypingInterval);
+        });
+
+        //on keydown, clear the countdown 
+        $input.on('keydown', function () {
+            clearTimeout(typingTimer);
+        });
+    }
+}
+
+var removeRequestFormItem = function(){
+    var removeForm = $("#formRemoveRequestItem");
+    if(typeof removeForm !== "undefined"){
+        var actionUrl = removeForm.attr("action");
+        var formData = removeForm.serialize();
+
+        $.ajax({
+            url: actionUrl,
+            type: "post",
+            dataType: "json",
+            data: formData,
+            success: function(json){
+                if(json.response){
+                    toastr.info(json.toastr_msg, "Remove Request Item", 5000);
+                    tempModalWindow.modal("hide");
+                    tempTable.ajax.reload();
+                }else{
+                    toastr.error(json.toastr_msg, "Remove Request Item", 5000);
+                }
+            }
+        })
+    }
+}
+
+var fileUploadAttachmentImage = function (id, tempUrl) {
+    if(id && tempUrl){
+        var url = tempUrl;
+        var modalContent = tempModalWindow.find(".modal-content");
+        if(typeof modalContent !== "undefined"){
+            modalContent.find("#fileupload")
+                .fileupload({
+                    url: url,
+                    dataType: "json",
+                    formData: { id: id },
+                    done: function (e, data) {
+                        var result = data.result;
+                        if (result.response) {
+                            var avatarImage = result.added_image;
+                            var tempImage = result.temp_image;
+
+                            uploadVM.left_pane = Object.assign({}, { display_avatar: avatarImage });
+                            vmTab1.vm_tab1 = Object.assign({}, { pic_filename: tempImage });
+
+                            toastr.success(result.toastr_msg, "Upload Image", 5000);
+                            tempModalWindow.modal("hide");
+                        } else {
+                            toastr.error(result.toastr_msg, "Upload Image", 5000);
+                        }
+                    },
+                    progressall: function (e, data) {
+                        modalContent.find("#progress").show();
+                        var progress = parseInt((data.loaded / data.total) * 100, 10);
+                        var progressTotal = 0;
+
+                        var steps = setInterval(function () {
+                            progressTotal += 10;
+                            modalContent.find("#progress .progress-bar").css("width", progressTotal + "%");
+                            if (progressTotal == 100) {
+                                clearInterval(steps);
+                                progressTotal = 0;
+                                setTimeout(function () {
+                                    modalContent.find("#progress .progress-bar").css("width", progressTotal + "%");
+                                }, 1500);
+                            }
+                        }, 10);
+
+                        if (progress == 100) {
+                            setTimeout(function () {
+                                $("#progress").hide();
+                            }, 1000);
+                        }
+                    }
+                })
+                .prop("disabled", !$.support.fileInput)
+                .parent()
+                .addClass($.support.fileInput ? undefined : "disabled");
+
+        }
+
+    }else{
+        return false;
+    }
+};
+
+jQuery(document).ready(function(){
+    $(".dt_ndd_rsd").datetimepicker({
+        format: "MMM DD, YYYY",
+        locale: "en",
+        allowInputToggle: true,
+    });
+
+    dtTable();
+    dtLogTable();
+    triggerSelect2Dropdown();
+    validateUpdateRequestForm();
+});
+</script>
 </div>

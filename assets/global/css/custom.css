@@ -124,6 +124,34 @@ tr.row-disabled td.qty { text-align: right; }
   text-align: right;
 }
 
+.portlet.light.portlet-fit>.portlet-title{
+  margin-bottom: 0px;
+}
+
+.portlet.portlet-fit>.portlet-title.tabbable-line>.nav-tabs>li{
+  padding-bottom: 10px;
+}
+
+.portlet.portlet-fit>.portlet-title.tabbable-line{
+  padding: 15px 20px 0px;
+}
+
+.dataTables_wrapper table.dataTable tbody td.details-control {
+  background: url('../../images/datatables/resources/details_open.png') no-repeat center center !important;
+  cursor: pointer;
+}
+.dataTables_wrapper table.dataTable tbody tr.details td.details-control {
+  background: url('../../images/datatables/resources/details_close.png') no-repeat center center !important;
+}
+
+span.drop-text {
+  margin-right: 10px;
+}
+
+p.form-control.custom-p {
+  margin: 0;
+}
+
 @media (min-width: 992px){
 	.page-sidebar-menu.page-sidebar-menu-closed>li:hover {
 		/*** box-shadow: 5px 0px rgba(44,53,66,.2); ***/

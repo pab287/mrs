@@ -117,7 +117,12 @@ class Mrsdetails extends CI_Controller{
     function request_item($id=null){
         if($this->session->userdata('logged_in')){
             if($id){
-                $this->mrsdetails->resetTempRequestItem();
+                $this->core_layout->addCss("plugins/jQueryFileUpload/css/jquery.fileupload.css");
+                $this->core_layout->addJs("plugins/jQueryFileUpload/js/vendor/jquery.ui.widget.js");
+                $this->core_layout->addJs("plugins/jQueryFileUpload/js/jquery.iframe-transport.js");
+                $this->core_layout->addJs("plugins/jQueryFileUpload/js/jquery.fileupload.js");
+
+                $ndata = $this->mrsdetails->getCurrentRequestFormData($id);
                 $session_data = $this->session->userdata('logged_in');
                 $data = array();
                 $data['id'] = $session_data['id'];
@@ -139,7 +144,7 @@ class Mrsdetails extends CI_Controller{
                 if ($viewpage == true) {
                     $this->load->view('templates/header');
                     $this->load->view('templates/nav', $data);
-                    $this->load->view('view_request_item');
+                    $this->load->view('view_request_item', array("data"=>$ndata));
                     $this->load->view('templates/footer');
                 } else {
                     redirect(site_url('dashboard'), 'refresh');   
@@ -154,6 +159,55 @@ class Mrsdetails extends CI_Controller{
         }  
     }
 
+    function upload_request_item_attachments(){
+        $data = $this->mrsdetails->uploadRequestItemAttachments();
+		$this->output
+        ->set_content_type('json')
+        ->set_output(json_encode($data));
+    }
+
+    function modal_attachment_image($id=null){
+        $data = $this->mrsdetails->modalAttachmentImage($id);
+		$this->output
+        ->set_content_type('json')
+        ->set_output(json_encode($data));
+    }
+
+    function modal_update_request_item(){
+        $data = $this->mrsdetails->modalUpdateRequestItem();
+		$this->output
+        ->set_content_type('json')
+        ->set_output(json_encode($data));
+    }
+
+    function get_modal_request_update($mrsid=null){
+        $data = $this->mrsdetails->getModalRequestUpdate($mrsid);
+		$this->output
+        ->set_content_type('json')
+        ->set_output(json_encode($data));
+    }
+
+    function update_request_form_data(){
+        $data = $this->mrsdetails->updateRequestFormData();
+		$this->output
+        ->set_content_type('json')
+        ->set_output(json_encode($data));
+    }
+
+    function update_request_item_data(){
+        $data = $this->mrsdetails->updateRequestItemData();
+		$this->output
+        ->set_content_type('json')
+        ->set_output(json_encode($data));
+    }
+
+    function update_request_item_qty(){
+        $data = $this->mrsdetails->updateRequestItemQty();
+		$this->output
+        ->set_content_type('json')
+        ->set_output(json_encode($data));
+    }
+
     function remove_temp_request_item(){
         $data = $this->mrsdetails->removeTempRequestItem();
 		$this->output
@@ -161,8 +215,29 @@ class Mrsdetails extends CI_Controller{
         ->set_output(json_encode($data));
     }
 
+    function remove_request_item(){
+        $data = $this->mrsdetails->removeRequestItem();
+		$this->output
+        ->set_content_type('json')
+        ->set_output(json_encode($data));
+    }
+
     function confirm_temp_item_removal($id=null, $isTemp=false){
         $data = $this->mrsdetails->confirmTempItemRemoval($id, $isTemp);
+		$this->output
+        ->set_content_type('json')
+        ->set_output(json_encode($data));
+    }
+
+    function request_item_log(){
+        $data = $this->mrsdetails->requestItemlogs();
+		$this->output
+        ->set_content_type('json')
+        ->set_output(json_encode($data));
+    }
+
+    function request_item_listing(){
+        $data = $this->mrsdetails->requestItemListing();
 		$this->output
         ->set_content_type('json')
         ->set_output(json_encode($data));
@@ -182,6 +257,13 @@ class Mrsdetails extends CI_Controller{
         ->set_output(json_encode($data));
     }
 
+    function add_request_item(){
+        $data = $this->mrsdetails->addRequestItem();
+		$this->output
+        ->set_content_type('json')
+        ->set_output(json_encode($data));
+    }
+
     function set_new_request_form(){
         $data = $this->mrsdetails->setNewRequestForm();
 		$this->output
@@ -189,8 +271,8 @@ class Mrsdetails extends CI_Controller{
         ->set_output(json_encode($data));
     }
 
-    function get_modal_request(){
-        $data = $this->mrsdetails->getModalRequest();
+    function get_modal_request($id=null){
+        $data = $this->mrsdetails->getModalRequest($id);
 		$this->output
         ->set_content_type('json')
         ->set_output(json_encode($data));
