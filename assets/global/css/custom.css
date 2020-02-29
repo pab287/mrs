@@ -152,6 +152,16 @@ p.form-control.custom-p {
   margin: 0;
 }
 
+a.canvassing-company_list {
+  text-decoration: none;
+}
+
+h4.widget-thumb-heading > span {
+  font-size: 25px;
+  font-weight: bold;
+  color: #2b3643;
+}
+
 @media (min-width: 992px){
 	.page-sidebar-menu.page-sidebar-menu-closed>li:hover {
 		/*** box-shadow: 5px 0px rgba(44,53,66,.2); ***/

@@ -5,12 +5,34 @@ class Canvassing extends CI_Controller {
 	function __construct(){
 		parent::__construct();
 		$this->load->model("canvassed_m", "canvassed");
+		$this->load->model("project_m", "adm_project");
 		
 		$this->sessionData = $this->session->userdata('logged_in');
 		$this->core_layout->addJs("js/vue.min.js");
 		$this->core_layout->addJs("js/knockout.js");
 	}
 	
+	function company_list(){
+		$this->core_layout->setPageIdentifier("canvassing-company_list");
+		$session_data = $this->sessionData;
+			
+		$data['id'] = $session_data['id'];
+		$data['username'] = $session_data['firstname'].' '.$session_data['lastname'];
+		$data['privileges'] = $session_data['privileges'];
+		$data['group_id'] = $session_data['group_id'];
+		
+		$ndata = array();
+		$projects = $this->adm_project->get_all_project();
+		if($projects){
+			$ndata["projects"] = $projects;
+		}
+
+		$this->load->view('templates/header');
+		$this->load->view('templates/nav',$data);
+		$this->load->view('company_list_v', $ndata);
+		$this->load->view('templates/footer');
+	}
+
 	function item_list(){
 		$this->core_layout->setPageIdentifier("pending_items");
 		$session_data = $this->sessionData;
