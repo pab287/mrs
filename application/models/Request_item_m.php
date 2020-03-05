@@ -258,11 +258,16 @@ class Request_item_m extends CI_Model {
 		$this->db->from("{$this->mrsdetailsTable} a");
 		$this->db->join("{$this->mrsheadTable} b", "b.id = a.mrshead_id");
 		if($section){
-			$this->db->join("{$this->sectionTable} c", "c.id = b.section", "LEFT");
+			$this->db->join("{$this->sectionTable} c", "c.id = b.section OR c.code LIKE CONCAT('%', b.section, '%')", "LEFT");
 		}
 		$this->db->where("a.itemStatus", $status);
 		if($project){ $this->db->where("b.project", $project); }
-		if($section){ $this->db->like("c.code", $section); }
+		if($section){
+			$this->db->group_start();
+			$this->db->where("c.id", $section);
+			$this->db->or_like("c.code", $section, "both");
+			$this->db->group_end();
+		}
 		$this->db->group_by("b.project");
 
 		$query = $this->db->get();
