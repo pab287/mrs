@@ -18,7 +18,7 @@
 		?>
 		<div class="row">
 			<div class="col-lg-3   col-md-4 col-sm-6 col-xs-12">
-				<a class="dashboard-stat dashboard-stat-v2 purple" href="<?php echo site_url("canvassing/item_list"); ?>">
+				<a class="dashboard-stat dashboard-stat-v2 purple" href="<?php echo site_url("canvassing/company_list/pending"); ?>">
 				<div class="visual">
 				<i class="fa fa-bar-chart-o"></i>
 				</div>
@@ -30,7 +30,7 @@
 				</a>
 			</div>
 			<div class="col-lg-3 col-md-4 col-sm-6 col-xs-12">
-				<a class="dashboard-stat dashboard-stat-v2 yellow-crusta" href="<?php echo site_url("canvassing/canvassed_items"); ?>">
+				<a class="dashboard-stat dashboard-stat-v2 yellow-crusta" href="<?php echo site_url("canvassing/company_list/canvassed"); ?>">
 				<div class="visual">
 				<i class="fa fa-comments"></i>
 				</div>
@@ -43,7 +43,7 @@
 				</a>
 			</div>
 			<div class="col-lg-3 col-md-4 col-sm-6 col-xs-12">
-				<a class="dashboard-stat dashboard-stat-v2 blue" href="<?php echo site_url("canvassing/awarded_items"); ?>">
+				<a class="dashboard-stat dashboard-stat-v2 blue" href="<?php echo site_url("canvassing/company_list/awarded"); ?>">
 				<div class="visual">
 				<i class="fa fa-shopping-cart"></i>
 				</div>

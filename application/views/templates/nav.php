@@ -99,7 +99,7 @@ if($loggedIn){
 					</a>
 					<ul class="sub-menu">
 						<li class="nav-item pending_items">
-							<a href="<?php echo site_url('canvassing/item_list'); ?>" class="nav-link ">
+							<a href="<?php echo site_url('canvassing/company_list/pending'); ?>" class="nav-link ">
 								<i class="fa fa-file-text"></i>
 								<span class="title">Canvassing Items</span>
 								<span class="selected"></span>
@@ -107,7 +107,7 @@ if($loggedIn){
 						</li>
 						<?php if($this->core_layout->getUserPrivilege("view_awarding_items")): ?>
 						<li class="nav-item canvassed_items">
-							<a href="<?php echo site_url('canvassing/canvassed_items'); ?>" class="nav-link ">
+							<a href="<?php echo site_url('canvassing/company_list/canvassed'); ?>" class="nav-link ">
 								<i class="fa fa-file-text"></i>
 								<span class="title">Awarding Items</span>
 								<span class="selected"></span>
@@ -115,7 +115,7 @@ if($loggedIn){
 						</li>
 						<?php endif; ?>
 						<li class="nav-item awarded_items">
-							<a href="<?php echo site_url('canvassing/awarded_items'); ?>" class="nav-link ">
+							<a href="<?php echo site_url('canvassing/company_list/awarded'); ?>" class="nav-link ">
 								<i class="fa fa-file-text"></i>
 								<span class="title">Awarded Item List</span>
 								<span class="selected"></span>

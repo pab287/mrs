@@ -2,6 +2,10 @@
 class Request_item_m extends CI_Model {
 	private $privilegeNames = array();
 	private $sessionId = 0;
+	private $mrsdetailsTable = "gccmrs.mrsdetails";
+	private $mrsheadTable = "gccmrs.mrshead";
+	private $sectionTable = "gccmrs.section";
+
 	function __construct(){
 		parent::__construct();
 		
@@ -239,5 +243,33 @@ class Request_item_m extends CI_Model {
 		$resultset["item_status"] = $itemStatus;
 		
 		return $resultset;
+	}
+
+	function requestItemCount($status="pending"){
+		$this->db->from("{$this->mrsdetailsTable} a");
+		$this->db->where("a.itemStatus", $status);
+		$query = $this->db->get();
+
+		return $query->num_rows();
+	}
+
+	function requestItemPerProject($status="pending", $project=null, $section=null){
+		$this->db->select("b.project, COUNT(*) as records");
+		$this->db->from("{$this->mrsdetailsTable} a");
+		$this->db->join("{$this->mrsheadTable} b", "b.id = a.mrshead_id");
+		if($section){
+			$this->db->join("{$this->sectionTable} c", "c.id = b.section", "LEFT");
+		}
+		$this->db->where("a.itemStatus", $status);
+		if($project){ $this->db->where("b.project", $project); }
+		if($section){ $this->db->like("c.code", $section); }
+		$this->db->group_by("b.project");
+
+		$query = $this->db->get();
+		if($query->num_rows() > 0){
+			return $query;
+		}else{
+			return false;
+		}
 	}
 }

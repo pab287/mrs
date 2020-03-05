@@ -136,4 +136,16 @@ class Project_m extends CI_Model {
 		$this->db->where($qry);
 		return $this->db->count_all_results();
 	}
+
+	public function get_all_project(){
+		$this->db->from($this->table);
+		$this->db->order_by("desc", "ASC");
+		$query = $this->db->get();
+		
+		if($query->num_rows() > 0){
+			return $query->result();
+		}else{
+			return false;
+		}
+	}
 }

@@ -75,5 +75,5 @@
     <!-- <body class="page-header-fixed page-sidebar-closed-hide-logo page-content-white"> -->
 	<?php $hasPageIdentifier = $this->core_layout->hasPageIdentifier(); ?>
 	<?php $pageIdentifier = ($hasPageIdentifier == true)? $this->core_layout->getPageIdentifier(): "empty"; ?>
-    <body class="page-header-fixed page-sidebar-closed-hide-logo page-container-bg-solid page-content-white " style="text-transform: uppercase;color:black" data-identifier="<?php echo $pageIdentifier; ?>">
+    <body class="page-header-fixed page-sidebar-closed-hide-logo page-container-bg-solid page-content-white page-sidebar-closed" style="text-transform: uppercase;color:black" data-identifier="<?php echo $pageIdentifier; ?>">
 

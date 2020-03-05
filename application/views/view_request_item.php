@@ -237,9 +237,9 @@
                             </div>
                         </div>
                         <div class="portlet-body">
+                            <table id="table-request_item_attachment" class="table table-bordered" width="100%"></table>
                         </div>
                     </div>
-
                 </div>
             </div>
         </section>
@@ -264,9 +264,19 @@
             </div>
         </div>
     </div>
+    <div class="modal fade" id="modalVerifyRequestItem" tabindex="-1" role="dialog">
+        <div class="modal-dialog" role="document">
+            <div id="modalVerifyRequestItemContainer" class="modal-content">
+                <?php echo $this->load->view("request_item/modal/verify_request_item", null, true); ?>
+            </div>
+        </div>
+    </div>
 <script>
+var verifyRequestItemModalWindow = $("#modalVerifyRequestItem");
 var editRequestItemModalWindow = $("#modalUpdateRequestItem");
+
 var tempModalWindow = $("#modalTempContent");
+var _requestItemVerification = false;
 var _tempRegular = "";
 
 var _tempData = {};
@@ -274,6 +284,7 @@ var tempTable, tempLogTable, tempProject;
 
 <?php if(isset($data) && $data): ?>
 _tempData = <?php echo json_encode($data); ?>;
+_requestItemVerification = (_tempData.allow_verification == true)? true: false;
 <?php endif; ?>
 
 var leftColumnPane = $("#col-left_pane");
@@ -386,8 +397,11 @@ var dtTable = function(){
             targets: -1,
             orderable: false,
             render: function(data, type, row){
+                var rowStatus = row.item_status;
+                var isEditable = _tempData.is_editable;
                 var tempStatus = _tempData.status;
                 var tempId = _tempData.id;
+
                 tempId = (typeof _tempData.id !== "undefined" && _tempData.id)? _tempData.id: 0;
                 var html = "";
                 html += "<div class='btn-group'>";
@@ -396,14 +410,19 @@ var dtTable = function(){
                 html += "<i class='fa fa-angle-down'></i></a>";
                 html += "<ul class='dropdown-menu'>";
                 if(typeof tempStatus !== "undefined" && tempStatus !== "PENDING"){
-                    html += "<li><a href='javascript:void(0);'><i class='fa fa-thumbs-o-up'></i> On-hand <small>Item</small></a></li>";
                     html += "<li><a href='javascript:void(0);' onclick='updateModalTrigger("+row.id+")'><i class='fa fa-edit'></i> Update <small>Item</small></a></li>";
-                    html += "<li><a href='javascript:void(0);' onclick='confirmRemoveItem("+row.id+")'><i class='fa fa-ban'></i> Cancel <small>Item</small></a></li>";
                 }
                 if(typeof tempStatus !== "undefined" && tempStatus == "PENDING"){
-                    html += "<li><a href='javascript:void(0);'><i class='fa fa-thumbs-o-up'></i> On-hand <small>Item</small></a></li>";
-                    html += "<li><a href='javascript:void(0);' onclick='updateModalTrigger("+row.id+")'><i class='fa fa-edit'></i> Update <small>Item</small></a></li>";
-                    html += "<li><a href='javascript:void(0);' onclick='attachmentImageTrigger("+row.id+")'><i class='fa fa-trash'></i> Attachment <small>Image</small></a></li>";
+                    if(typeof isEditable !== "undefined" && isEditable == true){
+                        /* user and requestor section */
+                        html += "<li><a href='javascript:void(0);' onclick='attachmentImageTrigger("+row.id+")'><i class='fa fa-file-image-o'></i> Attachment <small>Image</small></a></li>";
+                        html += "<li><a href='javascript:void(0);' onclick='updateModalTrigger("+row.id+")'><i class='fa fa-edit'></i> Update <small>Item</small></a></li>";
+                    }else if(_requestItemVerification && (typeof rowStatus !== "undefined" && rowStatus == "PENDING")){
+                        /* validator section */
+                        html += "<li><a href='javascript:void(0);' onclick='onHandModalTrigger("+row.id+")'><i class='fa fa-thumbs-o-up'></i> On-hand <small>Item</small></a></li>";
+                        html += "<li><a href='javascript:void(0);' onclick='verifyModalTrigger("+row.id+")'><i class='fa fa-edit'></i> Update <small>Item</small></a></li>";
+                    }
+
                     html += "<li><a href='javascript:void(0);' onclick='confirmRemoveItem("+row.id+")'><i class='fa fa-trash'></i> Remove <small>Item</small></a></li>";
                 }
                 html += "</ul>";
@@ -424,37 +443,81 @@ var dtTable = function(){
     });
 
     var detailRows = [];
- 
     $('#table-request_item tbody').on( 'click', 'tr td.details-control', function () {
         var tr = $(this).closest('tr');
         var row = tempTable.row( tr );
         var idx = $.inArray( tr.attr('id'), detailRows );
- 
         if ( row.child.isShown() ) {
             tr.removeClass( 'details' );
             row.child.hide();
- 
-            // Remove from the 'open' array
             detailRows.splice( idx, 1 );
-        }
-        else {
+        }else{
             tr.addClass( 'details' );
             row.child( format( row.data() ) ).show();
- 
-            // Add to the 'open' array
             if ( idx === -1 ) {
                 detailRows.push( tr.attr('id') );
             }
         }
-    } );
- 
-    // On each draw, loop over the `detailRows` array and show any child rows
+    });
     tempTable.on( 'draw', function () {
         $.each( detailRows, function ( i, id ) {
-            $('#'+id+' td.details-control').trigger( 'click' );
+            $('#'+id+' td.details-control').trigger('click');
         } );
-    } );
+    });
+}
 
+var dtAttachmentTable = function(){
+    var _tempColumns = [
+        { data: "filename", width: "95%", title: "Filename" },
+        { data: null, width: "5%", title: "Action", className: "text-center" }
+    ];
+    var _tempColumnDefs = [
+        { defaultContent: "", orderable: false },
+        { targets: -1, defaultContent: "", orderable: false, 
+        render: function(data, type, row){
+                return "<button type='button' class='btn btn-sm btn-danger'><i class='fa fa-trash'></i></button>";
+            }
+        }  
+    ];
+
+    var tempStatus = _tempData.status;
+    var isEditable = _tempData.is_editable;
+
+    if((_requestItemVerification == true && isEditable == false) && (typeof tempStatus !== "undefined" && tempStatus == "PENDING")){
+        _tempColumns = [
+            { data: "filename", width: "100%", title: "Filename" }
+        ];
+        _tempColumnDefs = [
+          { defaultContent: "", orderable: false }  
+        ];
+    }else if(typeof tempStatus !== "undefined" && tempStatus !== "PENDING"){
+        _tempColumns = [
+            { data: "filename", width: "100%", title: "Filename" }
+        ];
+        _tempColumnDefs = [
+          { defaultContent: "", orderable: false }  
+        ];
+    }
+
+    attachmentTable = $("#table-request_item_attachment").DataTable({
+        dom: "ftp",
+        serverSide: true,
+        processing: true,
+        ordering: false,
+        ajax: {
+            url: "<?php echo site_url("mrsdetails/request_item_attachments"); ?>",
+            type: "post",
+            data: function(d){
+                d.id = _tempData.id;
+                return d;
+            }
+        },
+        columns: _tempColumns,
+        columnDefs: _tempColumnDefs,
+        scrollY: '20vh',
+        scrollCollapse: true,
+        paging: false
+    });
 }
 
 var dtLogTable = function(){
@@ -506,8 +569,8 @@ var attachmentImageTrigger = function(id){
                 if(json.response){
                     var modalTempContent = tempModalWindow.find(".modal-content");
                     if(typeof modalTempContent !== "undefined"){
-                        fileUploadAttachmentImage(json.id, json.url);
                         modalTempContent.empty().append(json.html);
+                        fileUploadAttachmentImage(json.id, json.url);
                         tempModalWindow.modal("show");
                     }
                 }
@@ -532,6 +595,38 @@ var confirmRemoveItem = function(id){
             }
         });
     }
+}
+
+var onHandModalTrigger = function(id){
+    if(id){
+        $.ajax({
+            url: "<?php echo site_url('mrsdetails/get_modal_onhand_request'); ?>"+"/"+id,
+            dataType: "json",
+            success: function(json){
+                if(json.response){
+                    var modalTempContent = tempModalWindow.find(".modal-content");
+                    if(typeof modalTempContent !== "undefined"){
+                        modalTempContent.empty().append(json.html);
+                        tempModalWindow.modal("show");
+                    }
+                }
+            }
+        });
+    }
+}
+
+var verifyModalTrigger = function(mrsid){
+    $.ajax({
+        url: "<?php echo site_url("mrsdetails/get_modal_request_verification"); ?>"+"/"+mrsid,
+        dataType: "json",
+        success: function(json){
+            if(json.response){
+                var tempJsonData = json.data;
+                vmVerifyRequestItem.items = Object.assign({}, tempJsonData);
+                verifyRequestItemModalWindow.modal("show");
+            }
+        }
+    });
 }
 
 var updateModalTrigger = function(mrsid){
@@ -935,6 +1030,57 @@ var validateAddRequestItem = function(){
     });
 }
 
+var validateVerifyRequestItem = function(){
+    $.validate({
+        form: "#form-verify_request_item",
+        lang: "en",
+        scrollToTopOnError : false,
+        onSuccess: function (form) {
+        var currentForm = form[0];
+        var formUrl = currentForm.action;
+        var formData = $(currentForm).serialize();
+
+        $.ajax({
+            url: formUrl,
+            type: "post",
+            dataType: "json",
+            data: formData,
+            beforeSend: function () {
+            $(currentForm)
+                .find(".btn-submit")
+                .addClass("m-btn--custom m-loader m-loader--light m-loader--right");
+            },
+            success: function (json) {
+                if (json.response) {
+                    toastr.success(
+                    json.toastr_msg,
+                    "Update Request Item",
+                    5000
+                    );
+                    currentForm.reset();
+                    tempModalWindow.modal("hide");
+                    tempTable.ajax.reload();
+                    tempLogTable.ajax.reload();
+                } else {
+                    toastr.error(
+                    json.toastr_msg,
+                    "Update Request Item",
+                    5000
+                    );
+                }
+
+                $(currentForm)
+                    .find(".btn-submit")
+                    .removeClass(
+                    "m-btn--custom m-loader m-loader--light m-loader--right"
+                    );
+            }
+        });
+        return false;
+        }
+    });
+}
+
 var addItemModalDate = function(currentDate=null, modalWindow=null){
     var tempDatePicker = (modalWindow)? modalWindow.find(".dt_ndd"): tempModalWindow.find(".dt_ndd");
     if(typeof tempDatePicker !== "undefined"){
@@ -1108,6 +1254,11 @@ var vmUpdateRequestItem = new Vue({
     data: { items: {}}
 });
 
+var vmVerifyRequestItem = new Vue({
+    el: "#form-verify_request_item",
+    data: { items: {}}
+});
+
 
 var inputFieldDoneTypingScript = function(){
     if(typeof editRequestItemModalWindow !== "undefined"){
@@ -1157,6 +1308,30 @@ var removeRequestFormItem = function(){
     }
 }
 
+var onHandRequestItem = function(){
+    var onHandForm = $("#formOnhandRequestItem");
+    if(typeof onHandForm !== "undefined"){
+        var actionUrl = onHandForm.attr("action");
+        var formData = onHandForm.serialize();
+
+        $.ajax({
+            url: actionUrl,
+            type: "post",
+            dataType: "json",
+            data: formData,
+            success: function(json){
+                if(json.response){
+                    toastr.info(json.toastr_msg, "On-hand Request Item", 5000);
+                    tempModalWindow.modal("hide");
+                    tempTable.ajax.reload();
+                }else{
+                    toastr.error(json.toastr_msg, "On-hand Request Item", 5000);
+                }
+            }
+        })
+    }
+}
+
 var fileUploadAttachmentImage = function (id, tempUrl) {
     if(id && tempUrl){
         var url = tempUrl;
@@ -1172,10 +1347,7 @@ var fileUploadAttachmentImage = function (id, tempUrl) {
                         if (result.response) {
                             var avatarImage = result.added_image;
                             var tempImage = result.temp_image;
-
-                            uploadVM.left_pane = Object.assign({}, { display_avatar: avatarImage });
-                            vmTab1.vm_tab1 = Object.assign({}, { pic_filename: tempImage });
-
+                            tempLogTable.ajax.reload();
                             toastr.success(result.toastr_msg, "Upload Image", 5000);
                             tempModalWindow.modal("hide");
                         } else {
@@ -1226,8 +1398,10 @@ jQuery(document).ready(function(){
 
     dtTable();
     dtLogTable();
+    dtAttachmentTable();
     triggerSelect2Dropdown();
     validateUpdateRequestForm();
+    validateVerifyRequestItem();
 });
 </script>
 </div>

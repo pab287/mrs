@@ -124,6 +124,19 @@ class Mrsdetails extends CI_Controller{
 
                 $ndata = $this->mrsdetails->getCurrentRequestFormData($id);
                 $session_data = $this->session->userdata('logged_in');
+
+                $privileges = $session_data['privileges'];
+                $privNames = array();
+                foreach ($privileges as $key => $value) {
+                    $privNames[] = $value->privilege_name;
+                }
+                
+                if(in_array("request_item_verification", $privNames)){
+                    $ndata->allow_verification = true;
+                }else{
+                    $ndata->allow_verification = false;
+                }
+
                 $data = array();
                 $data['id'] = $session_data['id'];
                 $data['username'] = $session_data['firstname'].' '.$session_data['lastname'];
@@ -159,6 +172,27 @@ class Mrsdetails extends CI_Controller{
         }  
     }
 
+    function set_verified_request_item(){
+        $data = $this->mrsdetails->setVerifiedRequestItem();
+		$this->output
+        ->set_content_type('json')
+        ->set_output(json_encode($data));
+    }
+
+    function get_modal_request_verification($id=null){
+        $data = $this->mrsdetails->getModalRequestVerification($id);
+		$this->output
+        ->set_content_type('json')
+        ->set_output(json_encode($data));
+    }
+
+    function request_item_attachments(){
+        $data = $this->mrsdetails->requestItemAttachments();
+		$this->output
+        ->set_content_type('json')
+        ->set_output(json_encode($data));
+    }
+
     function upload_request_item_attachments(){
         $data = $this->mrsdetails->uploadRequestItemAttachments();
 		$this->output
@@ -168,6 +202,20 @@ class Mrsdetails extends CI_Controller{
 
     function modal_attachment_image($id=null){
         $data = $this->mrsdetails->modalAttachmentImage($id);
+		$this->output
+        ->set_content_type('json')
+        ->set_output(json_encode($data));
+    }
+
+    function get_modal_onhand_request($id=null){
+        $data = $this->mrsdetails->getModalOnhandRequest($id);
+		$this->output
+        ->set_content_type('json')
+        ->set_output(json_encode($data));
+    }
+
+    function set_onhand_request_item(){
+        $data = $this->mrsdetails->setOnhandRequestItem();
 		$this->output
         ->set_content_type('json')
         ->set_output(json_encode($data));
@@ -321,9 +369,24 @@ class Mrsdetails extends CI_Controller{
     }
 
 	public function get_modal_search_content(){
-		$resultset = array();
+        $resultset = array();
+        $post = $this->input->post();
+        
 		$data = array();
-		$data["company"] = $this->tblProject->get_datatables();
+        $data["company"] = $this->tblProject->get_datatables();
+        $data["post"] = $post;
+
+        if(isset($post["project"]) && $post["project"]){
+            $arrSections = array();
+            $tempSections = $this->db->get_where("section", array("company"=>$post["project"]));
+            if($tempSections->num_rows() > 0){
+                $data["section"] = $tempSections->result();
+            }
+        }
+
+        $supplier = $this->Suppliers->get_datatables();
+        $data["suppliers"] = (isset($supplier) && $supplier)? $supplier: array();
+
 		$html = $this->load->view("canvass_sheet/modal_content/advance_search/content", $data, true);
 		$resultset["html"] = $html;
 		

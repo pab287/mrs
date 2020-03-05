@@ -227,6 +227,12 @@ class Mrs_detail_m extends CI_Model {
 		$post = $this->input->post();
 
 		if (isset($post["id"]) && $post["id"]) {
+			$row = array();
+			$query = $this->db->get_where($this->table, $post);
+			if($query->num_rows() == 1){
+				$row = $query->row();
+			}
+
 			$imagesPath = "./uploads/files/images/attachments/request_item_{$post["id"]}";
 
 			$createFilePath = false;
@@ -258,12 +264,22 @@ class Mrs_detail_m extends CI_Model {
 					$filename = $files["file_name"];
 					if ($filename) {
 						$arrData = array();
-						$arrData["mrsdetail_id"] = $id;
+						$arrData["mrsdetail_id"] = $post["id"];
 						$arrData["filename"] = "request_item_{$post["id"]}/{$filename}";
-						$arrData["created_by"] = $session["emp_id"];
+						$arrData["uploaded_by"] = $session["emp_id"];
 
 						$added = $this->db->insert($this->attachmentTable, $arrData);
 						if ($added) {
+							if(isset($row) && $row){
+								$ndata = array();
+								$ndata["mrshead_id"] = $row->mrshead_id;
+								$ndata["mrsdetail_id"] = $row->id;
+								$ndata["notification"] = "Attachment filename `{$filename}` has been added.";
+								$ndata["type"] = "added";
+								$ndata["employee_id"] = $session["emp_id"];
+
+								$this->db->insert($this->requestLogTable, $ndata);
+							}
 							$resultset["response"] = true;
 							$resultset["added_image"] = base_url("uploads/files/images/attachments/request_item_{$post["id"]}/{$filename}");
 							$resultset["render_image"] = "request_item_{$post["id"]}/" . $filename;
@@ -357,6 +373,97 @@ class Mrs_detail_m extends CI_Model {
 					$nestedData['employee_name'] = $displayName;
 					$nestedData['created_at'] = Date("F d, Y H:i:s", strtotime($pst->created_at));
 					$nestedData['type'] = $pst->type;
+					$data[] = $nestedData;
+				}
+			}
+
+			$json_data = array(
+                    "draw" => intval($draw),  
+                    "recordsTotal" => intval($totalData),  
+                    "recordsFiltered" => intval($totalFiltered), 
+					"data"            => $data,
+					"user_id"=>$employeeId,
+                    );
+            
+			return $json_data;
+		}else{
+			return array(
+				"draw"=>1,
+				"recordsTotal"=>0,
+				"recordsFiltered"=>0,
+				"data"=>array(),
+				"user_id"=>$employeeId,
+				);
+		}
+	}
+
+	function requestItemAttachments(){
+		$post = $this->input->post();
+		$employeeId = $this->core_layout->getCurrentEmployeeId();
+		if($post){
+			$id = (isset($post["id"]) && $post["id"])? $post["id"]: 0;
+			$orderx = (isset($post["order"]) && $post["order"])? $post["order"]: false;
+			$columns = array("a.filename", "a.id", "a.uploaded_by", "a.uploaded_at");
+			$dir = "DESC";
+			$order = "id";
+			if($orderx){
+				$dir = $orderx[0]["dir"];
+				$order = $columns[$orderx[0]["column"]];
+			}
+				
+			$draw = (isset($post['draw']) && $post['draw'])? $post['draw']: 0;
+			$start = (isset($post["start"]) && $post["start"])? $post["start"]: 0;
+			$limit = (isset($post["length"]) && $post["length"])? $post["length"]: 0;
+			$searchValue = (isset($post["search"]["value"]) && $post["search"]["value"])? $post["search"]["value"]: "";
+			$dtTemp = $this->dt_model->dataTable();
+			$dtTemp->setTable($this->attachmentTable);
+			$dtTemp->setTableAlias("a");
+			$dtTemp->setParameterFields($columns);
+			
+			$joinTable = array();
+			$joinTable["table"][$this->table] = "b";
+			$joinTable["fields"][] = "b.id=a.mrsdetail_id";
+			$joinTable["field_loc"][] = "LEFT";
+			
+			$dtTemp->setJoinTable($joinTable);
+			$dtTemp->setWhereInField("a.id");
+
+			$parameters = array();
+            $parameters["b.mrshead_id"] = $id;
+			$dtTemp->setWhereParameters($parameters);
+			
+			$totalData = $dtTemp->dtAllPostsCount();
+			$totalFiltered = $totalData;
+			
+			if(empty($searchValue)){
+				$posts = $dtTemp->dtAllPosts($limit, $start, $order, $dir);
+			}else {
+				$posts = $dtTemp->dtSearch($limit, $start, $searchValue, $order, $dir);
+				$totalFiltered = $dtTemp->dtPostSearchCount($searchValue);
+			}
+			
+			$data = array();
+			if(!empty($posts)){
+				foreach ($posts as $pst){
+					$empData = $this->core_layout->getEmployeeData($pst->uploaded_by);
+					$displayName = (isset($empData["display_name_1"]) && $empData["display_name_1"])? $empData["display_name_1"]: "No Assigned Name";
+					$tempfileName = explode("/", $pst->filename);
+					$filename = "No upload uploaded file";
+					if(isset($pst->filename) && $pst->filename && count($tempfileName) == 2){
+						$tempImage = realpath("./uploads/files/images/attachments/{$tempfileName[0]}/thumbnails/{$tempfileName[1]}");
+						$tempUrlImage = base_url("assets/images/no-image.jpg");
+						if(file_exists($tempImage)){
+							$tempUrlImage = base_url("uploads/files/images/attachments/{$tempfileName[0]}/thumbnails/{$tempfileName[1]}");
+						}
+						$filename = $tempfileName[1];
+					}
+
+					$nestedData = array();
+					$nestedData['id'] = $pst->id;
+					$nestedData['filename'] = $filename;
+					$nestedData['thumbnail_image'] = $tempUrlImage;
+					$nestedData['uploaded_by'] = $displayName;
+					$nestedData['uploaded_at'] = Date("F d, Y H:i:s", strtotime($pst->uploaded_at));
 					$data[] = $nestedData;
 				}
 			}
@@ -520,6 +627,91 @@ class Mrs_detail_m extends CI_Model {
 				"user_id"=>$employeeId,
 				);
 		}
+	}
+
+	function getModalOnhandRequest($id=null){
+		$resultset = array();
+		if($id){
+			$query = $this->db->get_where($this->table, array("id"=>$id));
+			if($query->num_rows() == 1){
+				$row = $query->row();
+				$url = site_url("mrsdetails/set_onhand_request_item");
+				$html = $this->load->view("request_item/modal/onhand_request_item", array("form_url"=>$url, "id"=>$id, "data"=>$row), true);
+		
+				$resultset["response"] = true;
+				$resultset["html"] = $html;
+			}else{
+				$resultset["response"] = false;
+			}
+		}else{
+			$resultset["response"] = false;
+		}
+		return $resultset;
+	}
+
+	function getModalRequestVerification($id=null){
+		$resultset = array();
+		if($id){
+			$query = $this->db->get_where($this->table, array("id"=>$id));
+			if($query->num_rows() == 1){
+				$row = $query->row();
+				$row->date_needed = ($row->date_needed && $row->date_needed !== "0000-00-00")? date("M d, Y", strtotime($row->date_needed)): "";
+				$resultset["response"] = true;
+				$resultset["data"] = $row;
+			}else{
+				$resultset["response"] = false;
+			}
+		}else{
+			$resultset["response"] = false;
+		}
+		return $resultset;
+	}
+
+	function setVerifiedRequestItem(){
+		$resultset = array();
+		$post = $this->input->post();
+		if(isset($post) && $post){
+			$where = array();
+			$where["id"] = $post["id"];
+
+			$currentQty = $post["current_qty"];
+			unset($post["id"], $post["current_qty"]);
+			
+			$updated = $this->db->update($this->table, $post, $where);
+			$affectedRow = $this->db->affected_rows();
+			if($updated && count($affectedRow) == 1){
+				
+			}else{
+
+			}
+		}
+
+		return $resultset;
+	}
+
+	function setOnhandRequestItem(){
+		$resultset = array();
+
+		$post = $this->input->post();
+		if(isset($post) && $post){
+			$data = array();
+			$data["itemStatus"] = "ONHAND";
+
+			$updated = $this->db->update($this->table, $data, $post);
+			$affectedRow = $this->db->affected_rows();
+			if($updated && $affectedRow == 1){
+				$resultset["response"] = true;
+				$resultset["toastr_msg"] = "Request item has been set to Onhand.";
+			}else{
+				$resultset["response"] = false;
+				$resultset["toastr_msg"] = "Failed to update the status of request item!";
+			}
+		}else{
+			$resultset["response"] = false;
+			$resultset["toastr_msg"] = "No post data found!";
+		}
+
+		return $resultset;
 	}
 
 	function tempAddRequestItem(){
@@ -883,23 +1075,33 @@ class Mrs_detail_m extends CI_Model {
 	{
 		$this->db->from('mrsdetails b');		
 		$this->db->join('mrshead h', 'b.mrshead_id = h.id');	
-		$this->db->join('itemsupplier i', 'b.id = i.mrsdetailid', 'left');	
-		$this->db->where('itemStatus','PENDING');		
-		return $this->db->count_all_results();
+		$this->db->join('itemsupplier i', 'b.id = i.mrsdetailid', 'left');
+		$this->db->where('itemStatus','PENDING');
+		$this->db->group_by("b.id, h.id");
+		$query = $this->db->get();
+		return $query->num_rows();
 	}
 
 	public function get_canvassed_items()
 	{
-		$this->db->from($this->table);
-		$this->db->where('itemStatus','CANVASSED');		
-		return $this->db->count_all_results();
+		$this->db->from('mrsdetails b');		
+		$this->db->join('mrshead h', 'b.mrshead_id = h.id');	
+		$this->db->join('itemsupplier i', 'b.id = i.mrsdetailid', 'left');
+		$this->db->where('itemStatus','CANVASSED');
+		$this->db->group_by("b.id, h.id");
+		$query = $this->db->get();
+		return $query->num_rows();
 	}
 
 	public function get_awarded_items()
 	{
-		$this->db->from($this->table);
-		$this->db->where('itemStatus','AWARDED');		
-		return $this->db->count_all_results();
+		$this->db->from('mrsdetails b');		
+		$this->db->join('mrshead h', 'b.mrshead_id = h.id');	
+		$this->db->join('itemsupplier i', 'b.id = i.mrsdetailid', 'left');
+		$this->db->where('itemStatus','AWARDED');
+		$this->db->group_by("b.id, h.id");
+		$query = $this->db->get();
+		return $query->num_rows();
 	}
 
 	public function get_cancelled_items()

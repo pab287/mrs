@@ -5,12 +5,58 @@ class Canvassing extends CI_Controller {
 	function __construct(){
 		parent::__construct();
 		$this->load->model("canvassed_m", "canvassed");
+		$this->load->model("request_item_m", "adm_request");
+		$this->load->model("project_m", "adm_project");
 		
 		$this->sessionData = $this->session->userdata('logged_in');
 		$this->core_layout->addJs("js/vue.min.js");
 		$this->core_layout->addJs("js/knockout.js");
+
+		$this->output->delete_cache();
 	}
 	
+	function company_list($state="pending"){
+		$session_data = $this->sessionData;
+		$tempIdentifier = "pending_items";
+		if($state == "pending"){
+			$tempIdentifier = "pending_items";
+		}else if($state == "canvassed"){
+			$tempIdentifier = "canvassed_items";
+		}else if($state == "awarded"){
+			$tempIdentifier = "awarded_items";
+		}
+		
+		$this->core_layout->setPageIdentifier($tempIdentifier);
+			
+		$data['id'] = $session_data['id'];
+		$data['username'] = $session_data['firstname'].' '.$session_data['lastname'];
+		$data['privileges'] = $session_data['privileges'];
+		$data['group_id'] = $session_data['group_id'];
+		
+		$ndata = array();
+		$projects = $this->adm_project->get_all_project();
+		if($projects){
+			$ndata["projects"] = $projects;
+		}
+
+		$hwcAsphalt = $this->adm_request->requestItemPerProject($state, "hwc", "asphalt");
+		$companyData = $this->adm_request->requestItemPerProject($state);
+		$allCompanyCount = $this->adm_request->requestItemCount($state);
+
+
+		$hwcDpwh = $this->adm_request->requestItemPerProject($state, "hwc", "dpwh");
+		$ndata["hwc_asphalt"] = ($hwcAsphalt && $hwcAsphalt->num_rows() == 1)? intval($hwcAsphalt->row()->records): 0; 
+		$ndata["hwc_dpwh"] = ($hwcDpwh && $hwcDpwh->num_rows() == 1)? intval($hwcDpwh->row()->records): 0;
+		$ndata["all_company"] = (isset($allCompanyCount) && $allCompanyCount)? intval($allCompanyCount): 0;
+		$ndata["company_data"] = ($companyData && $companyData->num_rows() > 0)? $companyData->result(): array();
+		$ndata["state"] = $state;
+
+		$this->load->view('templates/header');
+		$this->load->view('templates/nav',$data);
+		$this->load->view('company_list_v', $ndata);
+		$this->load->view('templates/footer');
+	}
+
 	function item_list(){
 		$this->core_layout->setPageIdentifier("pending_items");
 		$session_data = $this->sessionData;
@@ -20,9 +66,11 @@ class Canvassing extends CI_Controller {
 		$data['privileges'] = $session_data['privileges'];
 		$data['group_id'] = $session_data['group_id'];
 		
+		$getData = $this->input->get();
+
 		$this->load->view('templates/header');
 		$this->load->view('templates/nav',$data);
-		$this->load->view('canvass_sheet_v');
+		$this->load->view('canvass_sheet_v', $getData);
 		$this->load->view('templates/footer');
 	}
 	
@@ -35,9 +83,11 @@ class Canvassing extends CI_Controller {
 		$data['privileges'] = $session_data['privileges'];
 		$data['group_id'] = $session_data['group_id'];
 		
+		$getData = $this->input->get();
+
 		$this->load->view('templates/header');
 		$this->load->view('templates/nav',$data);
-		$this->load->view('canvassed_items_v');
+		$this->load->view('canvassed_items_v', $getData);
 		$this->load->view('templates/footer');
 	}
 	
@@ -50,43 +100,83 @@ class Canvassing extends CI_Controller {
 		$data['privileges'] = $session_data['privileges'];
 		$data['group_id'] = $session_data['group_id'];
 		
+		$getData = $this->input->get();
+
 		$this->load->view('templates/header');
 		$this->load->view('templates/nav',$data);
-		$this->load->view('awarded_items_v');
+		$this->load->view('awarded_items_v', $getData);
 		$this->load->view('templates/footer');
 	}
 	
 	function get_canvassing_data(){
 		$post = $this->input->post();
 		$state = (isset($post["status"]) && $post["status"])? $post["status"]: "pending";
-		$rsno = (isset($post["adv_rs"]) && $post["adv_rs"])? $post["adv_rs"]: "";
 		$project = (isset($post["adv_company"]) && $post["adv_company"])? $post["adv_company"]: "";
+		$section = (isset($post["adv_section"]) && $post["adv_section"])? $post["adv_section"]: "";
+		$sort = (isset($post["adv_sort"]) && $post["adv_sort"])? $post["adv_sort"]: "DESC";
+		$tempFilter = (isset($post["filter"]) && $post["filter"])? $post["filter"]: array();
 		
+		$project = (isset($tempFilter["company"]) && $tempFilter["company"])? $tempFilter["company"]: $project;
+		$section = (isset($tempFilter["section"]) && $tempFilter["section"])? $tempFilter["section"]: $section;
+		$rsno = (isset($tempFilter["rs_number"]) && $tempFilter["rs_number"])? $tempFilter["rs_number"]: "";
+		$stock_code = (isset($tempFilter["stock_code"]) && $tempFilter["stock_code"])? $tempFilter["stock_code"]: "";
+		$description = (isset($tempFilter["description"]) && $tempFilter["description"])? $tempFilter["description"]: "";
+		$category = (isset($tempFilter["category"]) && $tempFilter["category"])? $tempFilter["category"]: "";
+		$supplier = (isset($tempFilter["supplier"]) && $tempFilter["supplier"])? $tempFilter["supplier"]: "";
+		$purpose_reason = (isset($tempFilter["purpose_reason"]) && $tempFilter["purpose_reason"])? $tempFilter["purpose_reason"]: "";
+
 		$resultset = array();
-		$sqlSelect = "a.description, FORMAT(IF(a.edited_qty = 0, a.requested_qty, a.edited_qty), 2) as requested_qty, a.uom, a.id as body_id, b.mrscontrolno, b.id, b.project, b.purpose, b.purpose_reason, c.id as itemid, ";
+		$sqlSelect = "a.description, FORMAT(IF(a.edited_qty = 0, a.requested_qty, a.edited_qty), 2) as requested_qty, a.uom, ";
+		$sqlSelect .= "a.id as body_id, b.mrscontrolno, b.id, b.project, b.purpose, b.purpose_reason, b.date_encoded, c.id as itemid, a.category, ";
 		$sqlSelect .= "c.s1name, c.s2name, c.s3name, c.s4name, c.s5name, ";
 		$sqlSelect .= "c.s1comment, c.s2comment, c.s3comment, c.s4comment, c.s5comment, ";
 		$sqlSelect .= "c.s1remarks, c.s2remarks, c.s3remarks, c.s4remarks, c.s5remarks, ";
 		$sqlSelect .= "c.s1isawarded, c.s2isawarded, c.s3isawarded, c.s4isawarded, c.s5isawarded, ";
-		$sqlSelect .= "d.inventorycode";
+		$sqlSelect .= "d.inventorycode, e.desc as section_description, b.section, f.desc as project_description";
 		$this->db
 			->select($sqlSelect)
 			->from("mrsdetails a")
-			->join("mrshead b", "b.id = a.mrshead_id", "left")
+			->join("mrshead b", "b.id = a.mrshead_id")
 			->join("itemsupplier c", "c.mrsdetailid = a.id", "left")
-			->join("inventoryitems d", "d.item_description LIKE CONCAT('%', a.description, '%')", "left")
-			->where("a.itemStatus", $state)
-			->group_by("a.id, b.id, c.id")
-			->order_by("b.date_encoded", "DESC");
-		
+			/*** ->join("inventoryitems d", "d.item_description LIKE CONCAT('%', a.description, '%')", "left") ***/
+			->join("inventoryitems d", "d.item_description = a.description", "left")
+			->join("section e", "e.id = b.section", "left")
+			->join("project f", "f.code = b.project", "left");
+		$this->db->where("a.itemStatus", $state);
+		if(is_numeric($section) == false){
+			if($project && $section){
+				$this->db->where("e.code", $section);
+			}
+		}else{
+			if($project && $section){
+				$this->db->where("e.id", $section);
+			}
+		}
+
 		if($rsno && $project){
 			$this->db->where("b.mrscontrolno", $rsno);
 			$this->db->like("b.project", $project, "both");
-		}else if($rsno){
-			$this->db->where("b.mrscontrolno", $rsno);
-		}else if($project){
-			$this->db->like("b.project", $project, "both");
 		}
+		else if($rsno){ $this->db->where("b.mrscontrolno", $rsno); }
+		else if($project){ $this->db->like("b.project", $project, "both"); }
+
+		if($stock_code){ $this->db->like("d.inventorycode", $stock_code, "both"); }
+		if($description){ $this->db->like("a.description", $description, "both"); }
+		if($category){ $this->db->where("a.category", $category); }
+		if($purpose_reason){ $this->db->like("b.purpose_reason", $purpose_reason, "both"); }
+
+		if($supplier){
+			$this->db->group_start();
+			$this->db->like("c.s1name", $supplier, "both");
+			$this->db->or_like("c.s2name", $supplier, "both");
+			$this->db->or_like("c.s3name", $supplier, "both");
+			$this->db->or_like("c.s4name", $supplier, "both");
+			$this->db->or_like("c.s5name", $supplier, "both");
+			$this->db->group_end();
+		}
+		/*** $this->db->group_by("a.id, b.id, c.id"); ***/
+		$this->db->group_by("a.id, b.id");
+		$this->db->order_by("a.id, b.date_encoded", $sort);
 		
 		$query = $this->db->get();
 		if($query->num_rows() > 0){
@@ -150,6 +240,17 @@ class Canvassing extends CI_Controller {
 				->set_output(json_encode($ndata));
 		}else{
 			return $ndata;			
+		}
+	}
+
+	function get_pending_items(){
+		$project = "hwc";
+		$section = "asphalt";
+		$data = $this->adm_request->pendingRequestItemPerProject($project, $section);
+		if($data){
+			echo "<pre>";
+			var_dump($data);
+			echo "</pre>";
 		}
 	}
 }
