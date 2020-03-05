@@ -915,7 +915,7 @@ class Pr_head extends CI_Controller
             $row[] = ($getmrs_details!=null?$getmrs_details->purpose:'').'<br>'.($getmrs_details!=null?$getmrs_details->itempurpose:'');
             $row[] = '<input type="checkbox" name="cb_id_'.$Mrslist->id.'" />';
             $row[] = '<input type="text" name="ip_id_'.$Mrslist->id.'" value="'.$Mrslist->remarks.'" id="ip_id_'.$Mrslist->id.'" class="form-control"/> ';
-            $row[] = $Mrslist->itemstatus;//($Mrslist->itemstatus=="Pending PR"?"PR PENDING":$Mrslist->itemstatus);
+            $row[] = $Mrslist->itemstatus;//($Mrslist->itemstatus=="Pending PR"?"Pending PR":$Mrslist->itemstatus);
             $row[] = "ip_id_".$Mrslist->id;
             $btn2 = '';
             /*for ($i=0; $i<sizeof($privileges); $i++) {
@@ -2012,7 +2012,7 @@ $this->mrsdetails->update(array('id' => $get_mrs_body->id), $data2);
 		$post["id"] = 70;
 		$post["pr_no"] = "PR18-00070";
 		$post["status"] = "Pending PR";
-		$post["remarks"] = "Resend PR Pending";
+		$post["remarks"] = "Resend Pending PR";
 		
 		if(isset($post['id'], $post['pr_no'], $post["status"]) && $post['id'] && $post['pr_no'] && $post["status"]){
 			$id = $post["id"];

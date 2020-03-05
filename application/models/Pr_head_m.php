@@ -83,7 +83,7 @@ class Pr_head_m extends CI_Model {
 	function get_pr_pending()
 	{
 		/*$this->db->from($this->table);
-		$this->db->or_where('pr_status','PR PENDING');	
+		$this->db->or_where('pr_status','Pending PR');	
 		$this->db->order_by('id','desc');
 		$query = $this->db->get(); 
 		return $query->result();*/
@@ -91,7 +91,7 @@ class Pr_head_m extends CI_Model {
 		$this->db->select('b.*,b.id as body_id,h.*,h.id as head_id');
 		$this->db->from('pr_body b');
 		$this->db->join('pr_head h', 'b.pr_id = h.id');
-		$this->db->where('h.pr_status','PR PENDING');
+		$this->db->where('h.pr_status','Pending PR');
 		$query = $this->db->get();
 		return $query->result();
 	}
@@ -194,7 +194,7 @@ class Pr_head_m extends CI_Model {
 	public function get_pending_pr()
 	{
 		$this->db->from('pr_head');
-		$this->db->or_where('pr_status','PR PENDING');	
+		$this->db->or_where('pr_status','Pending PR');	
 		$query = $this->db->get();
 		return $query->result();
 	}
@@ -210,7 +210,7 @@ class Pr_head_m extends CI_Model {
 	public function get_pr_pending2()
 	{
 		$this->db->from('pr_head');
-		$this->db->or_where('pr_status','PR PENDING');	
+		$this->db->or_where('pr_status','Pending PR');	
 		$query = $this->db->get();
 		return $query->result();
 	}

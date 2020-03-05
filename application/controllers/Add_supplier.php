@@ -1188,7 +1188,7 @@ class Add_supplier extends CI_Controller
             //'contact_person' => $sup->contact_person,
             'created_dt' => $currDate ,
             'created_by' => $session_data['id'],
-            'pr_status' => 'PR PENDING' ,
+            'pr_status' => 'Pending PR' ,
         );        
         $insert = $this->pr_head->save($data);
         $prno = "PR".date("y-").str_pad($insert, 5, "0", STR_PAD_LEFT);
@@ -1402,7 +1402,7 @@ class Add_supplier extends CI_Controller
        // $message.="<b>Term: </b>".$getMrsDet->term."<br>";
         //$message.="<b>Request Date: </b>".$getMrsDet->req_date."<br>";
         //$message.="<b>Company: </b>".$getMrsDet->company."<br>";
-       // $message.="<b>PR Status: </b>".($getMrsDet->pr_status=="PR PENDING"?"PENDING PR":$getMrsDet->pr_status)."<br>";
+       // $message.="<b>PR Status: </b>".($getMrsDet->pr_status=="Pending PR"?"PENDING PR":$getMrsDet->pr_status)."<br>";
 
        
         $this->email->subject("PR No:".$prno);

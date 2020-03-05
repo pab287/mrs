@@ -1116,13 +1116,13 @@ class Mrs_detail_m extends CI_Model {
 		/*$this->db->from($this->table);
 		$this->db->where('itemStatus','PENDING PR');*/
 		/*$this->db->from('pr_head');
-		$this->db->where('pr_status','PR PENDING');		
+		$this->db->where('pr_status','Pending PR');		
 		return $this->db->count_all_results();*/
 
 		$this->db->select('b.*,b.id as body_id,h.*,h.id as head_id');
 		$this->db->from('pr_body b');
 		$this->db->join('pr_head h', 'b.pr_id = h.id');
-		$this->db->where('h.pr_status','PR PENDING');
+		$this->db->where('h.pr_status','Pending PR');
 		$query = $this->db->get();
 		//return $query->result();
 		return $this->db->count_all_results();
@@ -1140,7 +1140,7 @@ class Mrs_detail_m extends CI_Model {
 	public function get_pending_pr2()
 	{
 		$this->db->from('pr_head');
-		$this->db->where('pr_status','PR PENDING');
+		$this->db->where('pr_status','Pending PR');
 		return $this->db->count_all_results();
 	}
 

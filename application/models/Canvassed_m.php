@@ -141,7 +141,7 @@ class Canvassed_m extends CI_Model {
 		$this->db->where($where);
 		
 		$this->db->group_start();
-		$this->db->where("a.pr_status", "PR PENDING");
+		$this->db->where("a.pr_status", "Pending PR");
 		$this->db->or_where("a.pr_status", "Recanvassed PR");
 		$this->db->group_end();
 		
@@ -225,7 +225,7 @@ class Canvassed_m extends CI_Model {
 				$prHead = $this->db->get_where("gccmrs.pr_head", array("id"=>$prId, "pr_status"=>"Recanvassed PR"));
 				if($prHead->num_rows() == 1){
 					$data = array();
-					$data["pr_status"] = "PR PENDING";
+					$data["pr_status"] = "Pending PR";
 					
 					$where = array();
 					$where["id"] = $prId;
