@@ -139,7 +139,11 @@ class Canvassing extends CI_Controller {
 		$this->db->join("itemsupplier c", "c.mrsdetailid = a.id", "left");
 		/*** $this->db->join("inventoryitems d", "d.item_description LIKE CONCAT('%', a.description, '%')", "left") ***/
 		$this->db->join("inventoryitems d", "d.item_description = a.description", "left");
-		$this->db->join("section e", "e.id = b.section OR e.code = b.section", "left");
+		if(is_numeric($section) == false){
+			$this->db->join("section e", "e.code LIKE CONCAT('%', b.section, '%')", "left");
+		}else{
+			$this->db->join("section e", "e.id = b.section", "left");
+		}
 		$this->db->join("project f", "f.code = b.project", "left");
 		$this->db->where("a.itemStatus", $state);
 		if(is_numeric($section) == false){
