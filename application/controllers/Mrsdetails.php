@@ -369,9 +369,24 @@ class Mrsdetails extends CI_Controller{
     }
 
 	public function get_modal_search_content(){
-		$resultset = array();
+        $resultset = array();
+        $post = $this->input->post();
+        
 		$data = array();
-		$data["company"] = $this->tblProject->get_datatables();
+        $data["company"] = $this->tblProject->get_datatables();
+        $data["post"] = $post;
+
+        if(isset($post["project"]) && $post["project"]){
+            $arrSections = array();
+            $tempSections = $this->db->get_where("section", array("company"=>$post["project"]));
+            if($tempSections->num_rows() > 0){
+                $data["section"] = $tempSections->result();
+            }
+        }
+
+        $supplier = $this->Suppliers->get_datatables();
+        $data["suppliers"] = (isset($supplier) && $supplier)? $supplier: array();
+
 		$html = $this->load->view("canvass_sheet/modal_content/advance_search/content", $data, true);
 		$resultset["html"] = $html;
 		

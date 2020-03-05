@@ -15,17 +15,19 @@
 		<section class="content">
 			<div class="row">
 				<div class="col-md-12">
-				<div class="box-header">
-				  <strong class="legends">Legends</strong>&nbsp;<i class='fa fa-trophy'></i> - <small>Awarded</small>&nbsp;|&nbsp;<i class='fa fa-comments-o'></i> - <small>Comments</small>&nbsp;|&nbsp;<i class='fa fa-comments-o text-danger'></i> - <small>PR Remarks</small>
-				</div>
 				<div class="portlet light bordered">
 					<div id="vue_datatable" class="portlet-body">
 						<table id="tbl_canvassed" class="display cell-border table-stripped" width="100%"></table>
-						<div class="text-right" style="font-weight: 700;">
-							<small>
-								<label>Record Total: </label>
-								<span id="records_total" style="margin-left: 10px;">0</span>
-							</small>
+						<div class="row">
+							<div class="col-8 col-md-8">
+								<strong class="legends">Legends</strong>&nbsp;<i class='fa fa-trophy'></i> - <small>Awarded</small>&nbsp;|&nbsp;<i class='fa fa-comments-o'></i> - <small>Comments</small>&nbsp;|&nbsp;<i class='fa fa-comments-o text-danger'></i> - <small>PR Remarks</small>
+							</div>
+							<div class="col-4 col-md-4 text-right" style="font-weight: 700;">
+								<small>
+									<label>Record Total: </label>
+									<span id="records_total" style="margin-left: 10px;">0</span>
+								</small>
+							</div>
 						</div>
 					</div>
 				</div>
@@ -45,11 +47,27 @@
 	</div>
 </div>
 <script>
+var _globalSearchForm;
 var _xdata = {};
-
 var _state = "canvassed";
+var _tempCompany = "";
+var _tempSection = "";
 var _company = "";
-var _rsno = "";
+var _section = "";
+var _sort;
+
+var _globalSearchParameter = {};
+
+<?php if(isset($project) && $project): ?>
+	_tempCompany = "<?php echo $project; ?>";
+	_company = _tempCompany;
+	_globalSearchParameter = Object.assign({}, _globalSearchParameter, { project: _tempCompany });
+<?php endif; ?>
+<?php if(isset($section) && $section): ?>
+	_tempSection = "<?php echo $section; ?>";
+	_section = _tempSection;
+	_globalSearchParameter = Object.assign({}, _globalSearchParameter, { section: _tempSection });
+<?php endif; ?>
 
 var _dtCanvassed;
 var _tableCanvassed = $("#tbl_canvassed");
@@ -60,7 +78,7 @@ var _executeCanvassTable = function(){
 		dom: "<'#tbl_canvassed_toolbar.dataTables_toolbar'>t",
 		ordering: false,
 		deferRender: true,
-        scrollY: "60vh",
+        scrollY: "65vh",
         scrollCollapse: true,
         paging: false,
 		ajax: {
@@ -72,13 +90,16 @@ var _executeCanvassTable = function(){
 			data: function(d){
 				d.status = _state;
 				d.adv_company = _company;
-				d.adv_rs = _rsno;
+				d.adv_section = _section;
+				d.adv_sort = _sort;
+				d.filter = _globalSearchForm;
 			},
 		},
 		columns: [
             { data: null, className: "details-control", defaultContent: "", width: "2%" },
-			{ data: "mrscontrolno", className: "text-center", title: "RS #", width: "6%",},
-			{ data: "description", title: "Description", width: "15%", },
+			{ data: null, title: "Project", width: "15%", className: "vertical-top" },
+			{ data: "mrscontrolno", className: "text-center", title: "RS #", width: "6%" },
+			{ data: "description", title: "Description", width: "20%", },
 			{ data: "s1name", title: "Price A", className: "custom-clickable" },
 			{ data: "s2name", title: "Price B", className: "custom-clickable" },
 			{ data: "s3name", title: "Price C", className: "custom-clickable" },
@@ -87,7 +108,18 @@ var _executeCanvassTable = function(){
 			{ data: null, className: "dtCanvassed_action text-center", defaultContent: "", width: "3%" },
 		],
 		columnDefs: [{
-			targets: [ 1, 2 ],
+			targets: [ 1 ],
+			render: function( data, type, row, meta ){
+				var _tempProject = (row.project_description)? row.project_description: row.project;
+				var _tempSection = (row.section_description)? row.section_description: row.section;
+				var _html = "<div class='custom-content'>";
+				_html += "<p>"+_tempProject+"</p>";
+				_html += "<p style='margin-top: 10px; font-size: 16px; color: #364150;'><strong>"+_tempSection+"</strong></p>";
+				_html += "</div>";
+				return _html;
+			}
+		},{
+			targets: [ 2 ],
 			render: function( data, type, row, meta ){
 				var _html = "<div class='custom-content'>";
 				_html += "<p>"+data+"</p>";
@@ -95,15 +127,37 @@ var _executeCanvassTable = function(){
 				return _html;
 			}
 		},{
-			targets: [ 3, 4, 5, 6, 7 ],
+			targets: [ 3 ],
+			orderable: true,
+			render: function( data, type, row, meta ){
+				var _tempStockCode = (row.inventorycode)? row.inventorycode: "No stock code";
+				var _tempRequestedQty = (row.requested_qty)? row.requested_qty: "0";
+				var remainderQty = _tempRequestedQty%1;
+				if(remainderQty == 0){
+					_tempRequestedQty = parseInt(_tempRequestedQty);
+				}else{
+					_tempRequestedQty = _tempRequestedQty.toLocaleString(undefined, {minimumFractionDigits: 2});
+				}
+
+				var _tempUom = (row.uom)? row.uom: "No Unit";
+				var _html = "<div class='custom-content'>";
+				_html += "<p>"+data+"</p>";
+				_html += "<p style='margin-top: 10px;'><strong>Qty : "+_tempRequestedQty+" / "+_tempUom+"</strong></p>";
+				_html += "<p style='margin-top: 10px;'><strong>Stock Code : "+_tempStockCode+"</strong></p>";
+				_html += "<p><strong>Category : "+row.category+"</strong></p>";
+				_html += "</div>";
+				return _html;
+			}
+		},{
+			targets: [ 4, 5, 6, 7, 8 ],
 			render: function( data, type, row, meta ){
 				var _column = 1;
 				switch(meta.col){
-					case 3: _column = 1; break;
-					case 4: _column = 2; break;
-					case 5: _column = 3; break;
-					case 6: _column = 4; break;
-					case 7: _column = 5; break;
+					case 4: _column = 1; break;
+					case 5: _column = 2; break;
+					case 6: _column = 3; break;
+					case 7: _column = 4; break;
+					case 8: _column = 5; break;
 				}
 				
 				var sAwarded = (row["s"+_column+"isawarded"] == 1)? true: false;
@@ -128,11 +182,11 @@ var _executeCanvassTable = function(){
 				var _column = 1;
 				
 				switch(col){
-					case 3: _column = 1; break;
-					case 4: _column = 2; break;
-					case 5: _column = 3; break;
-					case 6: _column = 4; break;
-					case 7: _column = 5; break;
+					case 4: _column = 1; break;
+					case 5: _column = 2; break;
+					case 6: _column = 3; break;
+					case 7: _column = 4; break;
+					case 8: _column = 5; break;
 				}
 				
 				
@@ -171,6 +225,7 @@ var _executeCanvassTable = function(){
 			var _html = "";
 			_html += "<button type='button' class='btn btn-primary btn-sm btnAdvancedSearch'><i class='fa fa-search'></i> ADVANCE SEARCH</button>";
 			_html += " <button type='button' class='btn btn-danger btn-sm btnResetFilter'><i class='fa fa-refresh'></i> RESET FILTER</button>";
+			_html += " <button type='button' class='btn btn-success btn-sm btnSortFilter'><i class='fa fa-refresh'></i>  SORT </button>";
 			$("#tbl_canvassed_toolbar").empty().append(_html);
 		}
 	});
@@ -314,14 +369,20 @@ jQuery(document).on("click", ".btnRemoveRow", function(){
 jQuery(document).on("click",".btnAdvancedSearch", function(){
 	$.ajax({
 		url: "<?php echo site_url("mrsdetails/get_modal_search_content"); ?>",
+		type: "post",
+		data: _globalSearchParameter,
 		dataType: "json",
 		success: function(json){
 			_modalCanvassAdvancedSearch.find(".modal-content").empty().html(json.html);
+			$("#modal-canvass-search").find("select.select2").select2({ width: "100%", placeholder: "Select an option", allowClear: true });
 			_modalCanvassAdvancedSearch.modal("show");
-			
-			$("select#company").select2({ width: "100%" });
 		}
 	});
+});
+
+jQuery(document).on("click",".btnSortFilter", function(){
+	_sort = (_sort == "ASC")? "DESC": "ASC";
+	_dtCanvassed.ajax.reload();
 });
 
 jQuery(document).on("click",".btnResetFilter", function(){
@@ -330,21 +391,25 @@ jQuery(document).on("click",".btnResetFilter", function(){
 		_form.get(0).reset();		
 		_modalCanvassAdvancedSearch.find("select#company").val('').trigger("change");
 	}
-	_company = "";
-	_rsno = "";
+	_company = (_tempCompany)? _tempCompany: "";
+	_globalSearchForm = Object.assign({});
 	_dtCanvassed.ajax.reload();
 });
 
 jQuery(document).on("click",".btnSearchNow", function(){
-	var _select = _modalCanvassAdvancedSearch.find("select#company");
-	var _inpt = _modalCanvassAdvancedSearch.find("input#rs_number");
-	
-	_company = _select.val();
-	_rsno = _inpt.val();
-	
-	_dtCanvassed.ajax.reload();
-	
-	/*** _company = "";	_rsno = ""; ***/
+	var tempForm = _modalCanvassAdvancedSearch.find("form");
+	if(typeof tempForm !== "undefined"){
+		tempForm = tempForm.serializeArray();
+		var _searchFields = {};
+		jQuery.each(tempForm, function(i, v){
+			_searchFields = Object.assign({}, _searchFields, { [v.name]: v.value });
+		});
+		_globalSearchForm = Object.assign({}, _searchFields);
+		_dtCanvassed.ajax.reload();
+		setTimeout(function(){
+			_modalCanvassAdvancedSearch.modal("hide");
+		}, 500);
+	}
 });
 
 var _backToPrSupplierCanvass = function(){
@@ -439,30 +504,18 @@ var _awardSupplierCanvass = function(){
 }
 
 function format ( d ) {
-	var _stockCode = (d.inventorycode)? d.inventorycode: "---";
 	return '<div class="extra_container"><table class="bordered table-stripped" cellpadding="5" cellspacing="0" border="0" width="100%">'+
-		'<col width="10%">'+
 		'<col width="15%">'+
-		'<col width="10%">'+
-		'<col width="10%">'+
 		'<thead>'+
         '<tr>'+
-            '<th>Stock Code</th>'+
-            '<th>Project</th>'+
-            '<th>Quantity</th>'+
-            '<th>Unit</th>'+
-            '<th>Purpose</th>'+
+			'<th>Purpose</th>'+
+			'<th>Purpose Reason</th>'+
         '</tr>'+
 		'</thead>'+
 		'<tbody>'+
         '<tr>'+
-            '<td>'+_stockCode+'</td>'+
-            '<td>'+d.project+'</td>'+
-            '<td>'+d.requested_qty+'</td>'+
-            '<td>'+d.uom+'</td>'+
-            '<td><div class="custom-content">'+
-			'<p>'+d.purpose+'</p><p>'+d.purpose_reason+'</p>'+
-			'</div></td>'+
+            '<td>'+d.purpose+'</td>'+
+            '<td>'+d.purpose_reason+'</td>'+
         '</tr>'+
 		'</tbody>'+
     '</table></div>';

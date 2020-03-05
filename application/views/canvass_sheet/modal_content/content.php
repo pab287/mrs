@@ -308,7 +308,7 @@ $isBackToPr = false;
 <?php if($isPage == "pending"): ?>
 <button type="button" class="btn btn-primary btnSave">Save</button>
 <?php endif; ?>
-<?php if($isPage == "canvassed" && $awardAction && $isBackToPr == false): ?>
+<?php if($isPage == "canvassed" && $awardAction): ?>
 <button type="button" class="btn btn-danger btnAwardSupplier">Award</button>
 <?php endif; ?>
 </div>

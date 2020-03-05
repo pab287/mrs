@@ -1075,23 +1075,33 @@ class Mrs_detail_m extends CI_Model {
 	{
 		$this->db->from('mrsdetails b');		
 		$this->db->join('mrshead h', 'b.mrshead_id = h.id');	
-		$this->db->join('itemsupplier i', 'b.id = i.mrsdetailid', 'left');	
-		$this->db->where('itemStatus','PENDING');		
-		return $this->db->count_all_results();
+		$this->db->join('itemsupplier i', 'b.id = i.mrsdetailid', 'left');
+		$this->db->where('itemStatus','PENDING');
+		$this->db->group_by("b.id, h.id");
+		$query = $this->db->get();
+		return $query->num_rows();
 	}
 
 	public function get_canvassed_items()
 	{
-		$this->db->from($this->table);
-		$this->db->where('itemStatus','CANVASSED');		
-		return $this->db->count_all_results();
+		$this->db->from('mrsdetails b');		
+		$this->db->join('mrshead h', 'b.mrshead_id = h.id');	
+		$this->db->join('itemsupplier i', 'b.id = i.mrsdetailid', 'left');
+		$this->db->where('itemStatus','CANVASSED');
+		$this->db->group_by("b.id, h.id");
+		$query = $this->db->get();
+		return $query->num_rows();
 	}
 
 	public function get_awarded_items()
 	{
-		$this->db->from($this->table);
-		$this->db->where('itemStatus','AWARDED');		
-		return $this->db->count_all_results();
+		$this->db->from('mrsdetails b');		
+		$this->db->join('mrshead h', 'b.mrshead_id = h.id');	
+		$this->db->join('itemsupplier i', 'b.id = i.mrsdetailid', 'left');
+		$this->db->where('itemStatus','AWARDED');
+		$this->db->group_by("b.id, h.id");
+		$query = $this->db->get();
+		return $query->num_rows();
 	}
 
 	public function get_cancelled_items()

@@ -102,17 +102,20 @@ jQuery(document).on("click", ".menu-toggler.sidebar-toggler", function () {
 	var _body = _self.closest("body");
 	if (typeof _body !== "undefined" && _body.length > 0) {
 		if (_body.hasClass("page-sidebar-closed")) {
-			localStorage.setItem("menu-toggle", true);
+			sessionStorage.setItem("menu-toggle", true);
 		} else {
-			localStorage.setItem("menu-toggle", false);
+			sessionStorage.setItem("menu-toggle", false);
 		}
 	}
 });
 
 var isToggleMenu = function () {
-	var menuToggled = localStorage.getItem("menu-toggle");
+	var menuToggled = sessionStorage.getItem("menu-toggle");
+	menuToggled = (typeof menuToggled !== "undefined" && menuToggled !== null) ? menuToggled : "true";
+	console.log(menuToggled);
 	var bool = (typeof menuToggled !== "undefined" && menuToggled == "true") ? true : false;
 	sidebarClose(bool);
+	return bool;
 }
 
 jQuery(document).ready(function () {

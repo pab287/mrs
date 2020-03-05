@@ -162,6 +162,9 @@ h4.widget-thumb-heading > span {
   color: #2b3643;
 }
 
+table.dataTable td.vertical-top{
+  vertical-align: top !important;
+}
 @media (min-width: 992px){
 	.page-sidebar-menu.page-sidebar-menu-closed>li:hover {
 		/*** box-shadow: 5px 0px rgba(44,53,66,.2); ***/
