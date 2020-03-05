@@ -133,28 +133,16 @@ class Canvassing extends CI_Controller {
 		$sqlSelect .= "c.s1remarks, c.s2remarks, c.s3remarks, c.s4remarks, c.s5remarks, ";
 		$sqlSelect .= "c.s1isawarded, c.s2isawarded, c.s3isawarded, c.s4isawarded, c.s5isawarded, ";
 		$sqlSelect .= "d.inventorycode, e.desc as section_description, b.section, f.desc as project_description";
+		
 		$this->db->select($sqlSelect);
 		$this->db->from("mrsdetails a");
 		$this->db->join("mrshead b", "b.id = a.mrshead_id");
 		$this->db->join("itemsupplier c", "c.mrsdetailid = a.id", "left");
 		/*** $this->db->join("inventoryitems d", "d.item_description LIKE CONCAT('%', a.description, '%')", "left") ***/
 		$this->db->join("inventoryitems d", "d.item_description = a.description", "left");
-		if(is_numeric($section) == false){
-			$this->db->join("section e", "e.code LIKE CONCAT('%', b.section, '%')", "left");
-		}else{
-			$this->db->join("section e", "e.id = b.section", "left");
-		}
+		$this->db->join("section e", "e.id = b.section OR e.code LIKE CONCAT('%', b.section, '%')", "left");
 		$this->db->join("project f", "f.code = b.project", "left");
 		$this->db->where("a.itemStatus", $state);
-		if(is_numeric($section) == false){
-			if($project && $section){
-				$this->db->where("e.code", $section);
-			}
-		}else{
-			if($project && $section){
-				$this->db->where("e.id", $section);
-			}
-		}
 
 		if($rsno && $project){
 			$this->db->where("b.mrscontrolno", $rsno);
@@ -167,6 +155,13 @@ class Canvassing extends CI_Controller {
 		if($description){ $this->db->like("a.description", $description, "both"); }
 		if($category){ $this->db->where("a.category", $category); }
 		if($purpose_reason){ $this->db->like("b.purpose_reason", $purpose_reason, "both"); }
+
+		if($section){
+			$this->db->group_start();
+			$this->db->where("e.id", $section);
+			$this->db->or_like("e.code", $section, "both");
+			$this->db->group_end();
+		}
 
 		if($supplier){
 			$this->db->group_start();
