@@ -25,7 +25,7 @@ class Canvassing extends CI_Controller {
 		}else if($state == "awarded"){
 			$tempIdentifier = "awarded_items";
 		}
-		
+
 		$this->core_layout->setPageIdentifier($tempIdentifier);
 			
 		$data['id'] = $session_data['id'];
@@ -124,7 +124,7 @@ class Canvassing extends CI_Controller {
 		$category = (isset($tempFilter["category"]) && $tempFilter["category"])? $tempFilter["category"]: "";
 		$supplier = (isset($tempFilter["supplier"]) && $tempFilter["supplier"])? $tempFilter["supplier"]: "";
 		$purpose_reason = (isset($tempFilter["purpose_reason"]) && $tempFilter["purpose_reason"])? $tempFilter["purpose_reason"]: "";
-
+		
 		$resultset = array();
 		$sqlSelect = "a.description, FORMAT(IF(a.edited_qty = 0, a.requested_qty, a.edited_qty), 2) as requested_qty, a.uom, ";
 		$sqlSelect .= "a.id as body_id, b.mrscontrolno, b.id, b.project, b.purpose, b.purpose_reason, b.date_encoded, c.id as itemid, a.category, ";
@@ -133,15 +133,14 @@ class Canvassing extends CI_Controller {
 		$sqlSelect .= "c.s1remarks, c.s2remarks, c.s3remarks, c.s4remarks, c.s5remarks, ";
 		$sqlSelect .= "c.s1isawarded, c.s2isawarded, c.s3isawarded, c.s4isawarded, c.s5isawarded, ";
 		$sqlSelect .= "d.inventorycode, e.desc as section_description, b.section, f.desc as project_description";
-		$this->db
-			->select($sqlSelect)
-			->from("mrsdetails a")
-			->join("mrshead b", "b.id = a.mrshead_id")
-			->join("itemsupplier c", "c.mrsdetailid = a.id", "left")
-			/*** ->join("inventoryitems d", "d.item_description LIKE CONCAT('%', a.description, '%')", "left") ***/
-			->join("inventoryitems d", "d.item_description = a.description", "left")
-			->join("section e", "e.id = b.section", "left")
-			->join("project f", "f.code = b.project", "left");
+		$this->db->select($sqlSelect);
+		$this->db->from("mrsdetails a");
+		$this->db->join("mrshead b", "b.id = a.mrshead_id");
+		$this->db->join("itemsupplier c", "c.mrsdetailid = a.id", "left");
+		/*** $this->db->join("inventoryitems d", "d.item_description LIKE CONCAT('%', a.description, '%')", "left") ***/
+		$this->db->join("inventoryitems d", "d.item_description = a.description", "left");
+		$this->db->join("section e", "e.id = b.section OR e.code = b.section", "left");
+		$this->db->join("project f", "f.code = b.project", "left");
 		$this->db->where("a.itemStatus", $state);
 		if(is_numeric($section) == false){
 			if($project && $section){
