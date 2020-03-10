@@ -175,13 +175,13 @@ tr.odd-row { background-color: #E7E7E7; }
 			<tr class="<?php echo ($index % 2)? "even-row ":"odd-row"; ?>" style="<?php echo ($index % 2)? "":"background-color: #E7E7E7;"; ?>" bgcolor="<?php echo ($index % 2)? "":"#E7E7E7"; ?>">
 			<td width="220" class="item_description" rowspan="2" align="left" style="vertical-align: top;">
 			<div class="custom-container" style="padding: 10px 5px;">
-				<p><strong><?php echo $key->code; ?></strong></p>
-				<p style="padding-bottom: 5px;"><?php echo strtoupper(wordwrap(htmlentities($key->item_description), 15, "\n")); ?></p>
-				<p style="padding-top: 5px;"><strong>SECTION</strong></p>
-				<p><?php echo ($get_section->section)? strtoupper($get_section->section): strtoupper("other section"); ?></p>
-				<p style="padding-top: 5px;"><strong>PURPOSE</strong></p>
-				<p><?php echo ($get_purpose->purpose)? strtoupper($get_purpose->purpose): ""; ?></p>
-				<p><?php echo ($get_purpose->purpose_reason)? strtoupper($get_purpose->purpose_reason): ""; ?></p>
+				<p><strong><?php echo strtoupper($key->code); ?></strong></p>
+				<p style="padding-bottom: 5px;"><strong><?php echo strtoupper(wordwrap(htmlentities($key->item_description), 15, "\n")); ?></strong></p>
+				<p style="padding-top: 5px;">SECTION</p>
+				<p><strong><?php echo ($get_section->section)? strtoupper($get_section->section): strtoupper("other section"); ?></strong></p>
+				<p style="padding-top: 5px;">PURPOSE</p>
+				<p><strong><?php echo ($get_purpose->purpose)? strtoupper($get_purpose->purpose): ""; ?></strong></p>
+				<p><strong><?php echo ($get_purpose->purpose_reason)? strtoupper($get_purpose->purpose_reason): ""; ?></strong></p>
 			</div>
 			</td>
 			<?php 

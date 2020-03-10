@@ -117,7 +117,7 @@
                                                 </template>
                                                 <template v-else>
                                                 <p class="form-control" v-if="item.section > 0" disabled>{{item.section_description}}</p>
-                                                <p class="form-control" v-else-if="item.section == 'other section'" disabled>{{item.section}}</p>
+                                                <p class="form-control" v-else-if="item.section == 'other section'" disabled style="margin-bottom: 1.5px;">{{item.section}}</p>
                                                 <p class="form-control" v-else disabled>{{item.section}}</p>
                                                 <template v-if="item.section == 'other section' && item.other_section !== ''">
                                                 <p class="form-control" disabled>{{item.other_section}}</p>
@@ -378,21 +378,50 @@ var dtTable = function(){
             }
         },
         columns: [
-            { data: null, className : "details-control", width: "5%" },
+            { className : "details-control", width: "5%" },
             { data: "item_name", width: "50%" },
             { data: "item_status", width: "10%", className: "text-center" },
             { data: "needed_date", width: "15%", className: "text-center" },
             { data: "qty", width: "10%", className: "text-center", orderable: false },
             { data: "unit", width: "5%", className: "text-center" },
-            { data: null, width: "5%", className: "text-center" },
+            { width: "5%", className: "text-center" },
         ],
-        columnDefs: [
-            {
-                data: null,
-                targets: 0,
-                orderable: false, 
-                defaultContent: "",
-            },{
+        columnDefs: [{
+            targets: 0,
+            orderable: false,
+            defaultContent: "",
+        },{
+            data: "item_name",
+            targets: 1,
+            orderable: false, 
+            defaultContent: "",
+            render: function(data, type, row){
+                var tempItemCode = (typeof row.itemcode !== "undefined" && row.itemcode)? row.itemcode: "No stock code";
+                var html = "";
+                html += "<div class='custom-content'>";
+                html += "<p>"+data+"</p>";
+                html += "<p>"+tempItemCode+"</p>";
+                html += "</div>";
+                return html;
+            }
+        },{
+            data: "item_status",
+            targets: 2,
+            orderable: false, 
+            defaultContent: "",
+            render: function(data, type, row){
+                var tempClass = "badge temp--badge badge-warning";
+                switch(data){
+                    case "ONHAND": tempClass = "badge temp--badge badge-success"; break;
+                    case "FOR CANVASSING": tempClass = "badge temp--badge badge-primary"; break;
+                    case "PENDING": tempClass = "badge temp--badge badge-warning"; break;
+                    default: tempClass = "badge temp--badge badge-warning"; break;
+                }
+                var html = "";
+                html += "<span class='"+tempClass+"'>"+data+"</span>";
+                return html;
+            }
+        },{
             defaultContent: "",
             targets: -1,
             orderable: false,
@@ -404,30 +433,36 @@ var dtTable = function(){
 
                 tempId = (typeof _tempData.id !== "undefined" && _tempData.id)? _tempData.id: 0;
                 var html = "";
+                var _tempButton = "";
                 html += "<div class='btn-group'>";
                 html += "<a class='btn btn-success btn-sm dropdown-toggle' data-toggle='dropdown' href='javascript:void(0);'>";
                 html += "<span class='drop-text'>Action</span>";
                 html += "<i class='fa fa-angle-down'></i></a>";
                 html += "<ul class='dropdown-menu'>";
                 if(typeof tempStatus !== "undefined" && tempStatus !== "PENDING"){
-                    html += "<li><a href='javascript:void(0);' onclick='updateModalTrigger("+row.id+")'><i class='fa fa-edit'></i> Update <small>Item</small></a></li>";
+                    _tempButton += "<li><a href='javascript:void(0);' onclick='updateModalTrigger("+row.id+")'><i class='fa fa-edit'></i> Update <small>Item</small></a></li>";
                 }
                 if(typeof tempStatus !== "undefined" && tempStatus == "PENDING"){
                     if(typeof isEditable !== "undefined" && isEditable == true){
                         /* user and requestor section */
-                        html += "<li><a href='javascript:void(0);' onclick='attachmentImageTrigger("+row.id+")'><i class='fa fa-file-image-o'></i> Attachment <small>Image</small></a></li>";
-                        html += "<li><a href='javascript:void(0);' onclick='updateModalTrigger("+row.id+")'><i class='fa fa-edit'></i> Update <small>Item</small></a></li>";
+                        _tempButton += "<li><a href='javascript:void(0);' onclick='attachmentImageTrigger("+row.id+")'><i class='fa fa-file-image-o'></i> Attachment <small>Image</small></a></li>";
+                        _tempButton += "<li><a href='javascript:void(0);' onclick='updateModalTrigger("+row.id+")'><i class='fa fa-edit'></i> Update <small>Item</small></a></li>";
                     }else if(_requestItemVerification && (typeof rowStatus !== "undefined" && rowStatus == "PENDING")){
                         /* validator section */
-                        html += "<li><a href='javascript:void(0);' onclick='onHandModalTrigger("+row.id+")'><i class='fa fa-thumbs-o-up'></i> On-hand <small>Item</small></a></li>";
-                        html += "<li><a href='javascript:void(0);' onclick='verifyModalTrigger("+row.id+")'><i class='fa fa-edit'></i> Update <small>Item</small></a></li>";
+                        _tempButton += "<li><a href='javascript:void(0);' onclick='onHandModalTrigger("+row.id+")'><i class='fa fa-thumbs-o-up'></i> On-hand <small>Item</small></a></li>";
+                        _tempButton += "<li><a href='javascript:void(0);' onclick='verifyModalTrigger("+row.id+")'><i class='fa fa-edit'></i> Update <small>Item</small></a></li>";
                     }
-
-                    html += "<li><a href='javascript:void(0);' onclick='confirmRemoveItem("+row.id+")'><i class='fa fa-trash'></i> Remove <small>Item</small></a></li>";
+                    if(_requestItemVerification && (typeof rowStatus !== "undefined" && rowStatus == "PENDING")){
+                        _tempButton += "<li><a href='javascript:void(0);' onclick='confirmRemoveItem("+row.id+")'><i class='fa fa-trash'></i> Remove <small>Item</small></a></li>";
+                    }
+                }
+                if(_tempButton){
+                    html += _tempButton;
                 }
                 html += "</ul>";
                 html += "</div>";
 
+                if(_tempButton == "" || rowStatus !== "PENDING"){ html = "---"; }
                 return html;
             }
         }],
@@ -459,6 +494,7 @@ var dtTable = function(){
             }
         }
     });
+    
     tempTable.on( 'draw', function () {
         $.each( detailRows, function ( i, id ) {
             $('#'+id+' td.details-control').trigger('click');
@@ -473,6 +509,18 @@ var dtAttachmentTable = function(){
     ];
     var _tempColumnDefs = [
         { defaultContent: "", orderable: false },
+        {
+            targets: 0, 
+            data: "filename",
+            render: function(data, type, row){
+                var html = "";
+                html += "<div class='custom-content'>";
+                html += "<p>"+data+"</p>";
+                html += "<p>"+row.description+"</p>";
+                html += "</div>";
+                return html;
+            }
+        },
         { targets: -1, defaultContent: "", orderable: false, 
         render: function(data, type, row){
                 return "<button type='button' class='btn btn-sm btn-danger'><i class='fa fa-trash'></i></button>";
@@ -487,15 +535,38 @@ var dtAttachmentTable = function(){
         _tempColumns = [
             { data: "filename", width: "100%", title: "Filename" }
         ];
-        _tempColumnDefs = [
-          { defaultContent: "", orderable: false }  
+        _tempColumnDefs = [{
+                targets: 0, 
+                data: "filename",
+                render: function(data, type, row){
+                    var html = "";
+                    html += "<div class='custom-content'>";
+                    html += "<p>"+data+"</p>";
+                    html += "<p>"+row.description+"</p>";
+                    html += "</div>";
+                    return html;
+                }
+            },{ defaultContent: "", orderable: false }  
         ];
     }else if(typeof tempStatus !== "undefined" && tempStatus !== "PENDING"){
         _tempColumns = [
             { data: "filename", width: "100%", title: "Filename" }
         ];
-        _tempColumnDefs = [
-          { defaultContent: "", orderable: false }  
+        _tempColumnDefs = [{
+                targets: 0, 
+                data: "filename",
+                render: function(data, type, row){
+                    var html = "";
+                    html += "<div class='custom-content'>";
+                    html += "<p>"+data+"</p>";
+                    html += "<p>"+row.description+"</p>";
+                    html += "</div>";
+                    return html;
+                }
+            },{ 
+                defaultContent: "", 
+                orderable: false
+            }  
         ];
     }
 
@@ -514,7 +585,7 @@ var dtAttachmentTable = function(){
         },
         columns: _tempColumns,
         columnDefs: _tempColumnDefs,
-        scrollY: '20vh',
+        scrollY: '35vh',
         scrollCollapse: true,
         paging: false
     });
@@ -1058,7 +1129,7 @@ var validateVerifyRequestItem = function(){
                     5000
                     );
                     currentForm.reset();
-                    tempModalWindow.modal("hide");
+                    verifyRequestItemModalWindow.modal("hide");
                     tempTable.ajax.reload();
                     tempLogTable.ajax.reload();
                 } else {
@@ -1402,6 +1473,18 @@ jQuery(document).ready(function(){
     triggerSelect2Dropdown();
     validateUpdateRequestForm();
     validateVerifyRequestItem();
+
+    setTimeout(function(){
+        $("table tbody tr > td:first-child").removeAttr("tabindex");
+    }, 500);
 });
 </script>
+<style>
+.custom-content { padding: 5px; }
+.custom-content p:first-child { font-weight: bold; }
+.custom-content p { margin: 0; font-size: 12px; line-height: 16px; }
+.custom-content.canvass-detail { text-align: right; }
+.custom-content.request-description p:nth-child(3) { margin-top: 5px; color: #606c7d; font-weight: bold; }
+.custom-content.request-description p:nth-child(4) { margin-top: 5px; color: #606c7d; font-weight: bold; }
+</style>
 </div>

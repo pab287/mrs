@@ -403,7 +403,7 @@ class Mrs_detail_m extends CI_Model {
 		if($post){
 			$id = (isset($post["id"]) && $post["id"])? $post["id"]: 0;
 			$orderx = (isset($post["order"]) && $post["order"])? $post["order"]: false;
-			$columns = array("a.filename", "a.id", "a.uploaded_by", "a.uploaded_at");
+			$columns = array("a.filename", "b.description", "a.id", "a.uploaded_by", "a.uploaded_at");
 			$dir = "DESC";
 			$order = "id";
 			if($orderx){
@@ -461,6 +461,7 @@ class Mrs_detail_m extends CI_Model {
 					$nestedData = array();
 					$nestedData['id'] = $pst->id;
 					$nestedData['filename'] = $filename;
+					$nestedData['description'] = $pst->description;
 					$nestedData['thumbnail_image'] = $tempUrlImage;
 					$nestedData['uploaded_by'] = $displayName;
 					$nestedData['uploaded_at'] = Date("F d, Y H:i:s", strtotime($pst->uploaded_at));
@@ -671,19 +672,51 @@ class Mrs_detail_m extends CI_Model {
 		$resultset = array();
 		$post = $this->input->post();
 		if(isset($post) && $post){
+			$employeeId = $this->core_layout->getCurrentEmployeeId();
+
 			$where = array();
 			$where["id"] = $post["id"];
 
-			$currentQty = $post["current_qty"];
-			unset($post["id"], $post["current_qty"]);
-			
-			$updated = $this->db->update($this->table, $post, $where);
-			$affectedRow = $this->db->affected_rows();
-			if($updated && count($affectedRow) == 1){
-				
-			}else{
+			$query = $this->db->get_where($this->table, $where);
+			if($query->num_rows() == 1){
+				$row = $query->row();
 
+				$currentQty = $post["current_qty"];
+				$requestedQty = $post["requested_qty"];
+				$remarks = $post["remarks"];
+
+				$data = array();
+				$data["requested_qty"] = $requestedQty;
+				$data["itemStatus"] = "For Canvassing";
+
+				$updated = $this->db->update($this->table, $data, $where);
+				$affectedRow = $this->db->affected_rows();
+				if($updated && count($affectedRow) == 1){
+					$logData = array();
+					$logData["mrshead_id"] = $row->mrshead_id;
+					$logData["mrsdetail_id"] = $row->id;
+					$logData["current_qty"] = $currentQty;
+					$logData["unit"] = $row->uom;
+					$logData["updated_qty"] = $requestedQty;
+					$logData["remarks"] = $remarks;
+					$logData["type"] = "update";
+					$logData["employee_id"] = $employeeId;
+					$logData["notification"] = "Request Item `{$row->description}` quantity has been update from [ {$currentQty} to {$requestedQty} ] quantity.<br><small>Remarks: {$remarks}</small>";
+					$this->db->insert($this->requestLogTable, $logData);
+					$resultset["response"] = true;
+					$resultset["toastr_msg"] = "Request item has been updated.";
+					$resultset["data"] = $post;
+				}else{
+					$resultset["response"] = false;
+					$resultset["toastr_msg"] = "Failed to update request item, no changes has been made!";
+				}
+			}else{
+				$resultset["response"] = false;
+				$resultset["toastr_msg"] = "Request item not found!";
 			}
+		}else{
+			$resultset["response"] = false;
+			$resultset["toastr_msg"] = "No post data found!";
 		}
 
 		return $resultset;
@@ -1116,13 +1149,13 @@ class Mrs_detail_m extends CI_Model {
 		/*$this->db->from($this->table);
 		$this->db->where('itemStatus','PENDING PR');*/
 		/*$this->db->from('pr_head');
-		$this->db->where('pr_status','PR PENDING');		
+		$this->db->where('pr_status','Pending PR');		
 		return $this->db->count_all_results();*/
 
 		$this->db->select('b.*,b.id as body_id,h.*,h.id as head_id');
 		$this->db->from('pr_body b');
 		$this->db->join('pr_head h', 'b.pr_id = h.id');
-		$this->db->where('h.pr_status','PR PENDING');
+		$this->db->where('h.pr_status','Pending PR');
 		$query = $this->db->get();
 		//return $query->result();
 		return $this->db->count_all_results();
@@ -1140,7 +1173,7 @@ class Mrs_detail_m extends CI_Model {
 	public function get_pending_pr2()
 	{
 		$this->db->from('pr_head');
-		$this->db->where('pr_status','PR PENDING');
+		$this->db->where('pr_status','Pending PR');
 		return $this->db->count_all_results();
 	}
 

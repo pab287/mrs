@@ -3,7 +3,7 @@
 </div>
 <form id="form-verify_request_item" type="post" action="<?php echo site_url("mrsdetails/set_verified_request_item"); ?>">
 <div class="modal-body">
-<input type="hidden" name="id" v-blind="items.id" />
+<input type="hidden" name="id" v-model="items.id" />
 <input type="hidden" name="current_qty" v-model="items.requested_qty" />
 	<div class="box-body">
         <div class="row">
@@ -35,7 +35,7 @@
         <div class="row text-left">
             <div class="col-4 col-md-4">
                 <div class="form-group">
-                    <label>Quanitity *</label>
+                    <label>Quantity *</label>
                     <input id="requested_qty" type="text" class="form-control m-input__decimal" name="requested_qty" data-validation="number" data-validation-allowing="range[0.01;100000],float" autocomplete="off" />
                 </div>
             </div>

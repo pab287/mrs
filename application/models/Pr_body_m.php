@@ -9,6 +9,7 @@ class Pr_body_m extends CI_Model {
 		$this->load->database();
 		$this->load->model('Mrs_m','mrs_model');
 		$this->load->model('Pr_head_m', 'prheadtbl');
+		$this->load->model('Suppliers_m', 'adm_supplier');
 	}
 
 	private function _get_datatables_query()
@@ -720,6 +721,20 @@ class Pr_body_m extends CI_Model {
 			
 			$getMrsDet = $this->prheadtbl->get_by_id($id); 
 			$getMrsDetails = $this->get_approved_pr($id, $itemStatus);
+			
+			$sections = array();
+			$projectData = $this->adm_supplier->getPurchaseRequestProjectSection($id);
+			if($projectData){
+				foreach ($projectData as $key => $value) {
+					if(isset($value->section) && $value->section){
+						$sections[] = strtoupper($value->section);
+					}
+				}
+			}
+
+			$hasSection = false;
+			if(in_array("DPWH", $sections) || in_array("ASPHALT PLANT", $sections)){ $hasSection = true; }
+			
 			if($getMrsDetails){
                 $ndata = array();
                 $ndata['id'] = $id;
@@ -751,7 +766,12 @@ class Pr_body_m extends CI_Model {
                 $overrideMailer["email_user"] = "procureaide@gmail.com";
                 $overrideMailer["email_pass"] = "user!234";
 
-				/*** $overrideMailer["send_bcc"] = array("jonalieemaquilan@gmail.com"); ***/
+				if(isset($getMrsDet->company) && strtoupper($getMrsDet->company) == "HWC" && $hasSection == true){
+					$overrideMailer["send_to"] = array("mbedang@gccph.com");
+					$overrideMailer["send_cc"] = array("esa@gccph.com", "busysanalyst@gccph.com");
+					/*** $overrideMailer["send_to"] = array("june1987paul@gmail.com");
+					$overrideMailer["send_bcc"] = array("jp01@gccph.com"); ***/
+				}
 
                 $sent_mail = $this->core_layout->send_email($module, $email_title, $subject, $content, $overrideMailer);
 

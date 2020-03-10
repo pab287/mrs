@@ -156,7 +156,7 @@ class Suppliers_m extends CI_Model {
 				$ndata["term"] = (isset($rowSupplier["terms"]) && $rowSupplier["terms"])? $rowSupplier["terms"]: "";
 				$ndata["created_dt"] = date("Y-m-d H:i:s");
 				$ndata["created_by"] = $this->session_data['id'];
-				$ndata['pr_status'] = "PR PENDING";
+				$ndata['pr_status'] = "Pending PR";
 				$ndata['remarks'] = $prRemarks;
 				
 				$arrData["pr_head"] = $ndata;
@@ -353,6 +353,7 @@ class Suppliers_m extends CI_Model {
                 $message = "";
 				$message .= $this->load->view("templates/pr_template", $ndata, true);
 				
+				var_dump($message); die;
                 $module = "mrs_pr_new_resend";
                 $email_title = "Procurement System - {$prno}";
                 $content_title = "{$prno} for Approval";

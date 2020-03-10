@@ -118,7 +118,23 @@ class Add_supplier extends CI_Controller
 		$sIndex = (isset($post["supplierno"]))? $post["supplierno"]: "s1";
 		$mrsId = (isset($post["id"]) && $post["id"])? $post["id"]: 0;
 		$selectedIndex = (isset($post["selected_index"]) && $post["selected_index"])? $post["selected_index"]: 0;
-		
+        
+        $updatedItemData = false;
+        $alteredTemp = array();
+
+        if(isset($post["altered_data"]) && $post["altered_data"]){
+            $alteredTemp = $post["altered_data"];
+            if(isset($alteredTemp) && $alteredTemp){
+                $arlteredData = array();
+                $alteredData["uom"] = $alteredTemp["uom"];
+                $alteredData["requested_qty"] = $alteredTemp["qty"];
+                $alteredUpdate = $this->db->update("gccmrs.mrsdetails", $alteredData, array("id"=>$post["id"]));
+                if($alteredUpdate && $this->db->affected_rows() == 1){
+                    $updatedItemData = true;
+                }
+            }
+        }
+
         if($this->input->post('supplierno')=='s1'){
             $field = 's1isawarded';
         }
@@ -134,13 +150,15 @@ class Add_supplier extends CI_Controller
         if($this->input->post('supplierno')=='s5'){
             $field = 's5isawarded';
         }
-		$data_awarded = array(
-		   's1isawarded' => 0, 
-		   's2isawarded' => 0, 
-		   's3isawarded' => 0, 
-		   's4isawarded' => 0, 
-		   's5isawarded' => 0,          
-		);
+
+		$data_awarded = array();
+        for($ii = 1; $ii<=5; $ii++){
+            $data_awarded["s{$ii}isawarded"] = 0;
+            if($alteredTemp["qty"] && $alteredTemp["uom"] && $updatedItemData){
+                $data_awarded["s{$ii}qty"] = $alteredTemp["qty"];
+                $data_awarded["s{$ii}uom"] = $alteredTemp["uom"];
+            }
+        }
 		
 		$update_awarded = $this->tblItemSupplier->update(array('mrsdetailid' => $this->input->post('id')), $data_awarded);  
 
@@ -152,10 +170,10 @@ class Add_supplier extends CI_Controller
 			"{$sIndex}brand"=>$brand,
 			"{$sIndex}currency"=>$currency,
 			"{$sIndex}comment"=>$remarks,
-		);
+        );
+        
 
 		$update = $this->tblItemSupplier->update(array('mrsdetailid' => $this->input->post('id')), $data);
-		
 		$arrSelected = $this->setSupplierMetaSelectedBrand($mrsId, $amount, $currency, $sIndex, $selectedIndex);
 		
 		$data = array(
@@ -1188,7 +1206,7 @@ class Add_supplier extends CI_Controller
             //'contact_person' => $sup->contact_person,
             'created_dt' => $currDate ,
             'created_by' => $session_data['id'],
-            'pr_status' => 'PR PENDING' ,
+            'pr_status' => 'Pending PR' ,
         );        
         $insert = $this->pr_head->save($data);
         $prno = "PR".date("y-").str_pad($insert, 5, "0", STR_PAD_LEFT);
@@ -1402,7 +1420,7 @@ class Add_supplier extends CI_Controller
        // $message.="<b>Term: </b>".$getMrsDet->term."<br>";
         //$message.="<b>Request Date: </b>".$getMrsDet->req_date."<br>";
         //$message.="<b>Company: </b>".$getMrsDet->company."<br>";
-       // $message.="<b>PR Status: </b>".($getMrsDet->pr_status=="PR PENDING"?"PENDING PR":$getMrsDet->pr_status)."<br>";
+       // $message.="<b>PR Status: </b>".($getMrsDet->pr_status=="Pending PR"?"PENDING PR":$getMrsDet->pr_status)."<br>";
 
        
         $this->email->subject("PR No:".$prno);
