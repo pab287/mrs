@@ -484,6 +484,9 @@ var _awardSupplierCanvass = function(){
 	var _nprice = $(_price).val();
 	var _nbrand = $(_brand).val();
 	var _ncurrency = $(_currency).val();
+
+	var _tempUnit = _form.find("input#uom").val();
+	var _tempQty = _form.find("input#qty").val();
 	
 	$.ajax({
 		url: "<?php echo site_url("add_supplier/awardsupplier"); ?>",
@@ -492,7 +495,8 @@ var _awardSupplierCanvass = function(){
 		data: { 
 			id: sId, supplierno: "s"+sIndex, 
 			amount: _nprice, brand: _nbrand, currency: _ncurrency,
-			selected_index: _index, remarks: _cremarks
+			selected_index: _index, remarks: _cremarks,
+			altered_data: { qty: _tempQty, uom: _tempUnit }
 		},
 		success: function(json){
 			if(json.status){

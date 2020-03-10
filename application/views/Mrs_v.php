@@ -48,15 +48,15 @@ if($privileges){
 					<tr>
 						<th data-field="mrsnumber" data-width="95" data-align="center" data-halign="center" data-formatter="rsActionFormatter">MRS NO</th>
 						<th data-field="mrscontrolno" data-width="125" data-align="center" data-halign="center">RS NO</th>
-						<th data-field="description" data-width="295">ITEM NAME</th>
-						<th data-field="rr" data-align="center" data-halign="center">REFERENCE NO</th>
-						<th data-field="served_qty" data-align="center" data-halign="center">Served QTY</th>
-						<th data-field="requested_qty" data-align="center" data-halign="center">QTY</th>
-						<th data-field="uom" data-align="center" data-halign="center">UNIT</th>
-						<th data-field="project_desc" data-width="125">PROJECT</th>
-						<th data-field="category">CATEGORY</th>
-						<th data-field="requested_date" data-align="center" data-halign="center">RS DATE</th>
-						<th data-field="status" data-align="center" data-halign="center" data-formatter="statusFormatter">STATUS</th>
+						<th data-field="description">ITEM NAME</th>
+						<!-- th data-field="rr" data-align="center" data-halign="center">REFERENCE NO</th>
+						<th data-field="served_qty" data-align="center" data-halign="center">Served QTY</th --->
+						<th data-field="requested_qty" data-width="95" data-align="center" data-halign="center">QTY</th>
+						<th data-field="uom" data-width="95" data-align="center" data-halign="center">UNIT</th>
+						<th data-field="project_desc" data-width="195" data-align="center" data-halign="center">PROJECT</th>
+						<th data-field="category" data-align="center" data-halign="center" data-width="155">CATEGORY</th>
+						<th data-field="requested_date" data-align="center" data-halign="center" data-width="155">RS DATE</th>
+						<th data-field="status" data-align="center" data-halign="center" data-formatter="statusFormatter" data-width="155">STATUS</th>
 					</tr>
 				</thead>
 				</table>

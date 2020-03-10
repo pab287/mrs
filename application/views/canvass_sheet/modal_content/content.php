@@ -44,8 +44,11 @@ $isBackToPr = false;
 <h4 class="modal-title">Material Request</h4>
 </div>
 <div class="modal-body">
+<form id="frmCanvass">
 <table class="table-stripped table-bordered table-modal" width="100%">
-<col width="70%"><col width="20%"><col width="10%">
+<col width="60%">
+<col width="20%">
+<col width="20%">
 <thead>
 	<tr>
 		<th class="custom-header">Description</th>
@@ -62,8 +65,22 @@ $isBackToPr = false;
 			<p><?php echo $description; ?></p>
 			</div>
 		</td>
-		<td class="text-center"><?php echo $qty; ?></td>
-		<td class="text-center"><?php echo $uom; ?></td>
+		<td class="text-center">
+			<?php if($isPage == "canvassed" && $canAlterCanvass): ?>
+				<input type="text" id="qty" name="qty" class="form-control ci_price input-sm text-center format-currency" placeholder="0" autocomplete="off" value="<?php echo $qty; ?>" maxlength="22" />
+			<?php else: ?>
+			<span><?php echo $qty; ?></span>
+			<input type="hidden" id="qty" name="qty" value="<?php echo $qty; ?>" />
+			<?php endif; ?>
+		</td>
+		<td class="text-center">
+			<?php if($isPage == "canvassed" && $canAlterCanvass): ?>
+				<input type="text" id="uom" name="uom" class="form-control text-center input-sm" value="<?php echo $uom; ?>" />
+			<?php else: ?>
+				<span><?php echo $uom; ?></span>
+				<input type="hidden" id="uom" name="uom" value="<?php echo $uom; ?>" />
+			<?php endif; ?>
+		</td>
 	</tr>
 	<?php if($specs): ?>
 	<tr><th class="custom-header" colspan="3">Specification</th></tr>
@@ -71,14 +88,11 @@ $isBackToPr = false;
 	<?php endif; ?>
 </tbody>
 </table>
-<form id="frmCanvass">
 <input type="hidden" id="mrsdetails_id" name="mrsdetails_id" value="<?php echo $mrsdetails_id; ?>" />
 <input type="hidden" id="mrshead_id" name="mrshead_id" value="<?php echo $mrshead_id; ?>" />
 <input type="hidden" id="itemsupplier_id" name="itemsupplier_id" value="<?php echo $itemsupplier_id; ?>" />
 <input type="hidden" id="supplier_index" name="supplier_index" value="<?php echo $index; ?>" />
 <input type="hidden" id="description" name="description" value="<?php echo $description; ?>" />
-<input type="hidden" id="qty" name="qty" value="<?php echo $qty; ?>" />
-<input type="hidden" id="uom" name="uom" value="<?php echo $uom; ?>" />
 <?php if($backToPr && $prbody_id): ?>
 <input type="hidden" id="prbody_id" name="prbody_id" value="<?php echo $prbody_id; ?>" />
 <?php endif; ?>

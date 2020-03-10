@@ -353,6 +353,7 @@ class Suppliers_m extends CI_Model {
                 $message = "";
 				$message .= $this->load->view("templates/pr_template", $ndata, true);
 				
+				var_dump($message); die;
                 $module = "mrs_pr_new_resend";
                 $email_title = "Procurement System - {$prno}";
                 $content_title = "{$prno} for Approval";
@@ -364,7 +365,7 @@ class Suppliers_m extends CI_Model {
 				
 				if(isset($getMrsDet->company) && strtoupper($getMrsDet->company) == "HWC" && $hasSection == true){
 					$overrideMailer["send_to"] = array("cmdumancas@gmail.com");
-					$overrideMailer["send_bcc"] = array("busysanalyst@gccph.com");
+					$overrideMailer["send_cc"] = array("busysanalyst@gccph.com", "esa@gccph.com", "mbedang@gccph.com");
 
 					/*** $overrideMailer["send_to"] = array("june1987paul@gmail.com");
 					$overrideMailer["send_bcc"] = array("jp01@gccph.com"); ***/

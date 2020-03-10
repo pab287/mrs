@@ -165,6 +165,15 @@ h4.widget-thumb-heading > span {
 table.dataTable td.vertical-top{
   vertical-align: top !important;
 }
+
+.badge.temp--badge{
+  padding: 5px 15px;
+  width: 100%;
+  line-height: 20px;
+  height: auto;
+  font-weight: bold;
+}
+
 @media (min-width: 992px){
 	.page-sidebar-menu.page-sidebar-menu-closed>li:hover {
 		/*** box-shadow: 5px 0px rgba(44,53,66,.2); ***/
