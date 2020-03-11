@@ -1,6 +1,4 @@
-<?php
-defined('BASEPATH') OR exit('No direct script access allowed');
-
+<?php defined('BASEPATH') OR exit('No direct script access allowed');
 class Add_supplier extends CI_Controller
 {
     public function __construct()
@@ -1764,10 +1762,8 @@ class Add_supplier extends CI_Controller
             $overrideMailer["email_pass"] = "user!234";
 
             if(isset($getMrsDet->company) && strtoupper($getMrsDet->company) == "HWC" && $hasSection == true){
-                /*** $overrideMailer["send_to"] = array("cmdumancas@gmail.com");
-                $overrideMailer["send_cc"] = array("busysanalyst@gccph.com", "esa@gccph.com", "mbedang@gccph.com"); ***/
-                $overrideMailer["send_to"] = array("jp01@gccph.com");
-                $overrideMailer["send_cc"] = array("jp03@gccph.com");
+                $overrideMailer["send_to"] = array("cmdumancas@gmail.com");
+                $overrideMailer["send_cc"] = array("busysanalyst@gccph.com", "esa@gccph.com", "mbedang@gccph.com");
             }
 
             $sent_mail = $this->core_layout->send_email($module, $email_title, $content_title, $content, $overrideMailer);

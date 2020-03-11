@@ -1,8 +1,8 @@
 <?php defined('BASEPATH') OR exit('No direct script access allowed');
 class Pr_body_m extends CI_Model {
-	var $table = 'pr_body2';
-	var $column = array('id','department_desc','department_code');
-	var $order = array('id' => 'department_desc');
+	protected $table = 'pr_body2';
+	protected $column = array('id','department_desc','department_code');
+	protected $order = array('id' => 'department_desc');
 
 	public function __construct(){
 		parent::__construct();
@@ -767,10 +767,8 @@ class Pr_body_m extends CI_Model {
                 $overrideMailer["email_pass"] = "user!234";
 
 				if(isset($getMrsDet->company) && strtoupper($getMrsDet->company) == "HWC" && $hasSection == true){
-					/*** $overrideMailer["send_to"] = array("mbedang@gccph.com");
-					$overrideMailer["send_cc"] = array("esa@gccph.com", "busysanalyst@gccph.com"); ***/
-					$overrideMailer["send_to"] = array("jp03@gccph.com");
-					$overrideMailer["send_cc"] = array("jp01@gccph.com");
+					$overrideMailer["send_to"] = array("mbedang@gccph.com");
+					$overrideMailer["send_cc"] = array("esa@gccph.com", "busysanalyst@gccph.com");
 				}
 
                 $sent_mail = $this->core_layout->send_email($module, $email_title, $subject, $content, $overrideMailer);

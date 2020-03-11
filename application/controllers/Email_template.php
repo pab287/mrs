@@ -1,5 +1,4 @@
-<?php
-class Email_template extends CI_Controller{
+<?php class Email_template extends CI_Controller{
 	function __construct(){
 		parent::__construct();
 		$this->load->library('session');
@@ -46,7 +45,7 @@ class Email_template extends CI_Controller{
         $email_title = "test sending email";
         $content_title = "test";
         $content = "test content message";
-        
+
         $sent = $this->core_layout->send_email($module, $email_title, $content_title, $content);
         if($sent){
             echo "sent";

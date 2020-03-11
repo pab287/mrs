@@ -1,6 +1,5 @@
 <?php defined('BASEPATH') OR exit('No direct script access allowed');
 class Suppliers_m extends CI_Model {
-
 	private $table = "gccmaster.suppliers";
 	private $column = array('id','category','class','supplier_name','contactperson','telno','fax','mobileno','city','address','email');
 	private $order = array('id' => 'id');
@@ -362,10 +361,8 @@ class Suppliers_m extends CI_Model {
                 $overrideMailer["email_pass"] = "user!234";
 				
 				if(isset($getMrsDet->company) && strtoupper($getMrsDet->company) == "HWC" && $hasSection == true){
-					/*** $overrideMailer["send_to"] = array("cmdumancas@gmail.com");
-					$overrideMailer["send_cc"] = array("busysanalyst@gccph.com", "esa@gccph.com", "mbedang@gccph.com"); ***/
-					$overrideMailer["send_to"] = array("jp01@gccph.com");
-					$overrideMailer["send_cc"] = array("jp03@gccph.com");
+					$overrideMailer["send_to"] = array("cmdumancas@gmail.com");
+					$overrideMailer["send_cc"] = array("busysanalyst@gccph.com", "esa@gccph.com", "mbedang@gccph.com");
 				}
 				
                 $sent = $this->core_layout->send_email($module, $email_title, $content_title, $content, $overrideMailer);
