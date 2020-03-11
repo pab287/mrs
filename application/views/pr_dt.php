@@ -1164,15 +1164,15 @@ $(document).on("click", ".btnResendPr", function(){
 	},
 	success: function(json) {
 		if(json.response){
-			$("#modal_form_loading").modal('hide');
-			toastr.success("Resend purchase request email successful");
+			toastr.success("Resend purchase request email successful", "View Purchase Request");
 		}else{
-			toastr.error("Failed to resend purchase request email");
+			toastr.error("Failed to re-send purchase request email", "View Purchase Request");
 		}
+		$("#modal_form_loading").modal('hide');
 	},
 	error: function(jqXHR, textStatus, errorThrown) {
 		if(errorThrown){
-			toastr.error(errorThrown);
+			toastr.error(errorThrown, "View Purchase Request");
 		}
 	}
 	});

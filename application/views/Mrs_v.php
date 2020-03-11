@@ -173,11 +173,11 @@ function statusFormatter(value, row, index){
 		case "CANCELLED": _htmlObject = "<span class='label label-sm label-custom_status label-danger'>"+value+"</span>"; break;
 		case "Complete": _htmlObject = "<span class='label label-sm label-custom_status label-primary'>"+value+"</span>"; break;
 		case "DONE PO": _htmlObject = "<span class='label label-sm label-custom_status label-primary'>"+value+"</span>"; break;
-		case "Pending Item": _htmlObject = "<span class='label label-sm label-custom_status label-warning'>"+value+"</span>"; break;
-		case "Approved Item": _htmlObject = "<span class='label label-sm label-custom_status label-info'>"+value+"</span>"; break;
-		case "Disapproved Item": _htmlObject = "<span class='label label-sm label-custom_status label-danger'>"+value+"</span>"; break;
-		case "Recanvass Item": _htmlObject = "<span class='label label-sm label-custom_status label-warning'>"+value+"</span>"; break;
-		case "Cancelled Item": _htmlObject = "<span class='label label-sm label-custom_status label-danger'>"+value+"</span>"; break;
+		case "PR For Approval": _htmlObject = "<span class='label label-sm label-custom_status bg-green-jungle'>"+value+"</span>"; break;
+		case "Approved PR": _htmlObject = "<span class='label label-sm label-custom_status label-info'>"+value+"</span>"; break;
+		case "Disapproved PR": _htmlObject = "<span class='label label-sm label-custom_status label-danger'>"+value+"</span>"; break;
+		case "Recanvass": _htmlObject = "<span class='label label-sm label-custom_status label-warning'>"+value+"</span>"; break;
+		case "Cancelled PR": _htmlObject = "<span class='label label-sm label-custom_status bg-dark'>"+value+"</span>"; break;
 	}
 	return _htmlObject;
 }

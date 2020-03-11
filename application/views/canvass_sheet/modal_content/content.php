@@ -67,7 +67,7 @@ $isBackToPr = false;
 		</td>
 		<td class="text-center">
 			<?php if($isPage == "canvassed" && $canAlterCanvass): ?>
-				<input type="text" id="qty" name="qty" class="form-control ci_price input-sm text-center format-currency" placeholder="0" autocomplete="off" value="<?php echo $qty; ?>" maxlength="22" />
+				<input type="text" id="qty" name="qty" class="form-control input-sm text-center format-currency" placeholder="0" autocomplete="off" value="<?php echo $qty; ?>" maxlength="22" />
 			<?php else: ?>
 			<span><?php echo $qty; ?></span>
 			<input type="hidden" id="qty" name="qty" value="<?php echo $qty; ?>" />

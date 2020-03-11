@@ -196,7 +196,7 @@ class Mrs_m extends CI_Model {
 		$this->db->select('b.description,b.itemStatus as status,b.itempr,b.itempo,b.category,b.id as body_id,h.project,h.section,h.domain_code,h.pono,h.prno,h.mrsnumber,h.prepared_by,h.id,h.date_requested,h.mrscontrolno');
 		$this->db->from('mrsdetails b');
 		$this->db->join('mrshead h', 'b.mrshead_id = h.id');	
-		$this->db->where('b.itemStatus','PENDING PR');	
+		$this->db->where('b.itemStatus','PR For Approval');	
 		$this->db->order_by('h.id','asc');
 		$query = $this->db->get(); 
 		return $query->result();

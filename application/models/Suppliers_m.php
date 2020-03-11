@@ -156,7 +156,7 @@ class Suppliers_m extends CI_Model {
 				$ndata["term"] = (isset($rowSupplier["terms"]) && $rowSupplier["terms"])? $rowSupplier["terms"]: "";
 				$ndata["created_dt"] = date("Y-m-d H:i:s");
 				$ndata["created_by"] = $this->session_data['id'];
-				$ndata['pr_status'] = "Pending PR";
+				$ndata['pr_status'] = "PR For Approval";
 				$ndata['remarks'] = $prRemarks;
 				
 				$arrData["pr_head"] = $ndata;
@@ -227,7 +227,7 @@ class Suppliers_m extends CI_Model {
 									$prBody["uom"] = (isset($data["uom"]) && $data["uom"])? $data["uom"]: "";
 									$prBody["qty"] = (isset($data["qty"]) && $data["qty"])? floatval($data["qty"]): 0;
 									$prBody["mrsbody_id"] = (isset($cMrsData["id"]) && $cMrsData["id"])? intval($cMrsData["id"]): 0;
-									$prBody["itemstatus"] = "Pending Item";
+									$prBody["itemstatus"] = "PR For Approval";
 									$prBody["pr_status"] = "";
 									$prBody["itempr"] = $prno;
 									$prBody["itemsupplier_id"] = (isset($data["id"]) && $data["id"])? intval($data["id"]): 0;
@@ -238,7 +238,7 @@ class Suppliers_m extends CI_Model {
 										$wherePrBody = $data["pr_data"];
 										
 										$cancelledData = array();
-										$cancelledData["itemstatus"] = "Cancelled Item";
+										$cancelledData["itemstatus"] = "Cancelled PR";
 										$cancelledData["remarks"] = "Item has been cancelled because the current item was awarded to a different supplier.";
 										
 										$updatePrBody = $this->db->update("gccmrs.pr_body2", $cancelledData, $wherePrBody);
@@ -255,20 +255,20 @@ class Suppliers_m extends CI_Model {
 									
 									$mrsData = array();
 									$mrsData["itempr"] = $prno;
-									$mrsData["itemStatus"] = "Pending Item";
+									$mrsData["itemStatus"] = "PR For Approval";
 									
 									$ssItemData = array();
 									$ssItemData["prno"] = $prno;
-									$ssItemData["status"] = "Pending Item";
+									$ssItemData["status"] = "PR For Approval";
 									
 									$updateMrs = $this->mrs_details->update($mrsWhere, $mrsData);
 									if($updateMrs){
 										if(!in_array($cMrsData["mrshead_id"], $mrsHeadIds)){ $mrsHeadIds[] = $cMrsData["mrshead_id"]; }
-										$arrMessage["success"][] = "Item PR # {$prno} has been updated and was set to `Pending PR` status";
+										$arrMessage["success"][] = "Item PR # {$prno} has been updated and was set to `PR For Approval` status";
 									}else{ $arrMessage["error"][] = "Failed to Update Item PR # {$prno}"; }
 									
 									$updateSsItem = $this->item_supplier->update($ssItemWhere, $ssItemData);
-									if($updateSsItem){ $arrMessage["success"][] = "Supplier Item PR # {$prno} has been updated and was set to `Pending PR` status"; }
+									if($updateSsItem){ $arrMessage["success"][] = "Supplier Item PR # {$prno} has been updated and was set to `PR For Approval` status"; }
 									else{ $arrMessage["error"][] = "Failed to Update Supplier Item PR # {$prno}"; }
 									
 								}
@@ -352,8 +352,6 @@ class Suppliers_m extends CI_Model {
 
                 $message = "";
 				$message .= $this->load->view("templates/pr_template", $ndata, true);
-				
-				var_dump($message); die;
                 $module = "mrs_pr_new_resend";
                 $email_title = "Procurement System - {$prno}";
                 $content_title = "{$prno} for Approval";
@@ -364,14 +362,11 @@ class Suppliers_m extends CI_Model {
                 $overrideMailer["email_pass"] = "user!234";
 				
 				if(isset($getMrsDet->company) && strtoupper($getMrsDet->company) == "HWC" && $hasSection == true){
-					$overrideMailer["send_to"] = array("cmdumancas@gmail.com");
-					$overrideMailer["send_cc"] = array("busysanalyst@gccph.com", "esa@gccph.com", "mbedang@gccph.com");
-
-					/*** $overrideMailer["send_to"] = array("june1987paul@gmail.com");
-					$overrideMailer["send_bcc"] = array("jp01@gccph.com"); ***/
+					/*** $overrideMailer["send_to"] = array("cmdumancas@gmail.com");
+					$overrideMailer["send_cc"] = array("busysanalyst@gccph.com", "esa@gccph.com", "mbedang@gccph.com"); ***/
+					$overrideMailer["send_to"] = array("jp01@gccph.com");
+					$overrideMailer["send_cc"] = array("jp03@gccph.com");
 				}
-				
-				/*** $overrideMailer["send_bcc"] = array("jonalieemaquilan@gmail.com"); ***/
 				
                 $sent = $this->core_layout->send_email($module, $email_title, $content_title, $content, $overrideMailer);
 

@@ -230,7 +230,7 @@ class Request_item_m extends CI_Model {
 	function getSearchFilterOptions(){
 		$resultset = array();
 		$projectx = array();
-		$itemStatus = array("PENDING", "CANVASSED", "AWARDED", "DONE PO", "Complete", "Pending Item", "Approved Item", "Dispproved Item", "Cancelled Item");
+		$itemStatus = array("PENDING", "CANCELLED", "CANVASSED", "AWARDED", "DONE PO", "Complete", "PR For Approval", "Approved PR", "Dispproved PR", "Cancelled PR");
 		
 		$projects = $this->db->get("project");
 		if($projects->num_rows() > 0){

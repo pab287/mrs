@@ -1,18 +1,18 @@
 <?php defined('BASEPATH') OR exit('No direct script access allowed');
 class Mrs_detail_m extends CI_Model {
-	var $table = 'gccmrs.mrsdetails';
-	var $tempTable = 'gccmrs.request_item_temp';
-	var $requestLogTable = 'gccmrs.request_item_log';
-	var $mrsHeadTable = 'gccmrs.mrshead';
-	var $mrsSectionTable = 'gccmrs.section';
-	var $mrsProjectTable = 'gccmrs.project';
-	var $attachmentTable = 'gccmrs.tblattachments';
+	private $table = 'gccmrs.mrsdetails';
+	private $tempTable = 'gccmrs.request_item_temp';
+	private $requestLogTable = 'gccmrs.request_item_log';
+	private $mrsHeadTable = 'gccmrs.mrshead';
+	private $mrsSectionTable = 'gccmrs.section';
+	private $mrsProjectTable = 'gccmrs.project';
+	private $attachmentTable = 'gccmrs.tblattachments';
 
-	var $column = array('mrshead_id', 'itemcode', 'uom', 'requested_qty',  
+	private $column = array('mrshead_id', 'itemcode', 'uom', 'requested_qty',  
 		'served_qty', 'budgeted', 'rfqnumber', 'mrs_number',  
 		'canvas_number', 'description');
 
-	var $order = array('id' => 'id');
+	private $order = array('id' => 'id');
 
 	public function __construct(){
 		parent::__construct();
@@ -1155,7 +1155,7 @@ class Mrs_detail_m extends CI_Model {
 		$this->db->select('b.*,b.id as body_id,h.*,h.id as head_id');
 		$this->db->from('pr_body b');
 		$this->db->join('pr_head h', 'b.pr_id = h.id');
-		$this->db->where('h.pr_status','Pending PR');
+		$this->db->where('h.pr_status','PR For Approval');
 		$query = $this->db->get();
 		//return $query->result();
 		return $this->db->count_all_results();
@@ -1173,7 +1173,7 @@ class Mrs_detail_m extends CI_Model {
 	public function get_pending_pr2()
 	{
 		$this->db->from('pr_head');
-		$this->db->where('pr_status','Pending PR');
+		$this->db->where('pr_status','PR For Approval');
 		return $this->db->count_all_results();
 	}
 

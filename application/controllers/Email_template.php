@@ -39,5 +39,19 @@ class Email_template extends CI_Controller{
 		}else{
 			var_dump("test asdf 123");
 		}
-	}
+    }
+    
+    function test_send_email(){
+        $module = "test_send_email";
+        $email_title = "test sending email";
+        $content_title = "test";
+        $content = "test content message";
+        
+        $sent = $this->core_layout->send_email($module, $email_title, $content_title, $content);
+        if($sent){
+            echo "sent";
+        }else{
+            echo "failed";
+        }
+    }
 }
