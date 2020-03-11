@@ -429,6 +429,10 @@ var _backToPrSupplierCanvass = function(){
 			if(json.response){
 				_dtCanvassed.ajax.reload();
 				$("#modal-canvass").modal("hide");
+			}else{
+				if(typeof json.toastr_msg !== "undefined"){
+					toastr.warning(json.toastr_msg, "Canvassed item back to PR");
+				}
 			}
 		}
 	});

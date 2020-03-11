@@ -1,6 +1,4 @@
-<?php
-defined('BASEPATH') OR exit('No direct script access allowed');
-
+<?php defined('BASEPATH') OR exit('No direct script access allowed');
 class Add_supplier extends CI_Controller
 {
     public function __construct()
@@ -128,6 +126,7 @@ class Add_supplier extends CI_Controller
                 $arlteredData = array();
                 $alteredData["uom"] = $alteredTemp["uom"];
                 $alteredData["requested_qty"] = $alteredTemp["qty"];
+                $alteredData["edited_qty"] = 0;
                 $alteredUpdate = $this->db->update("gccmrs.mrsdetails", $alteredData, array("id"=>$post["id"]));
                 if($alteredUpdate && $this->db->affected_rows() == 1){
                     $updatedItemData = true;
@@ -154,10 +153,6 @@ class Add_supplier extends CI_Controller
 		$data_awarded = array();
         for($ii = 1; $ii<=5; $ii++){
             $data_awarded["s{$ii}isawarded"] = 0;
-            if($alteredTemp["qty"] && $alteredTemp["uom"] && $updatedItemData){
-                $data_awarded["s{$ii}qty"] = $alteredTemp["qty"];
-                $data_awarded["s{$ii}uom"] = $alteredTemp["uom"];
-            }
         }
 		
 		$update_awarded = $this->tblItemSupplier->update(array('mrsdetailid' => $this->input->post('id')), $data_awarded);  
@@ -172,6 +167,10 @@ class Add_supplier extends CI_Controller
 			"{$sIndex}comment"=>$remarks,
         );
         
+        if($alteredTemp["qty"] && $alteredTemp["uom"] && $updatedItemData){
+            $data["{$sIndex}qty"] = $alteredTemp["qty"];
+            $data["{$sIndex}uom"] = $alteredTemp["uom"];
+        }
 
 		$update = $this->tblItemSupplier->update(array('mrsdetailid' => $this->input->post('id')), $data);
 		$arrSelected = $this->setSupplierMetaSelectedBrand($mrsId, $amount, $currency, $sIndex, $selectedIndex);
@@ -1206,7 +1205,7 @@ class Add_supplier extends CI_Controller
             //'contact_person' => $sup->contact_person,
             'created_dt' => $currDate ,
             'created_by' => $session_data['id'],
-            'pr_status' => 'Pending PR' ,
+            'pr_status' => 'PR For Approval' ,
         );        
         $insert = $this->pr_head->save($data);
         $prno = "PR".date("y-").str_pad($insert, 5, "0", STR_PAD_LEFT);
@@ -1275,7 +1274,7 @@ class Add_supplier extends CI_Controller
                 'uom' => $uom,
                 'qty' => $qty,
                 'mrsbody_id' => $sp[2],
-                'itemstatus' => 'Pending PR',
+                'itemstatus' => 'PR For Approval',
                 'pr_status' => '' ,
                 'itempr' => $prno,
                 'itemsupplier_id' => $sp[0],
@@ -1284,14 +1283,14 @@ class Add_supplier extends CI_Controller
 
             $data4 = array(
                 'itempr' => $prno,
-                'itemStatus' => 'Pending PR',
+                'itemStatus' => 'PR For Approval',
             );
             $update = $this->mrsdetails->update(array('id' => $get_item->mrsdetailid), $data4); 
 
             //update itemsupplier
             $data5 = array(
                 'prno' => $prno,
-                'status' => 'Pending PR',
+                'status' => 'PR For Approval',
             );
             $this->tblItemSupplier->update(array('id' => $sp[0]), $data5);  
 
@@ -1420,7 +1419,7 @@ class Add_supplier extends CI_Controller
        // $message.="<b>Term: </b>".$getMrsDet->term."<br>";
         //$message.="<b>Request Date: </b>".$getMrsDet->req_date."<br>";
         //$message.="<b>Company: </b>".$getMrsDet->company."<br>";
-       // $message.="<b>PR Status: </b>".($getMrsDet->pr_status=="Pending PR"?"PENDING PR":$getMrsDet->pr_status)."<br>";
+       // $message.="<b>PR Status: </b>".($getMrsDet->pr_status=="PR For Approval"?"PR For Approval":$getMrsDet->pr_status)."<br>";
 
        
         $this->email->subject("PR No:".$prno);

@@ -1,6 +1,8 @@
 <?php defined('BASEPATH') OR exit('No direct script access allowed');
 class Canvassed_m extends CI_Model {
 	protected $supplierTable = "gccmaster.suppliers";
+	protected $requestLogTable = 'gccmrs.request_item_log';
+	
 	function __construct(){
 		parent::__construct();
 		 $this->load->model('Inventoryitems_m', 'items');
@@ -141,7 +143,7 @@ class Canvassed_m extends CI_Model {
 		$this->db->where($where);
 		
 		$this->db->group_start();
-		$this->db->where("a.pr_status", "Pending PR");
+		$this->db->where("a.pr_status", "PR For Approval");
 		$this->db->or_where("a.pr_status", "Recanvassed PR");
 		$this->db->group_end();
 		
@@ -159,52 +161,83 @@ class Canvassed_m extends CI_Model {
 		$post = $this->input->post();
 		$resultset = array();
 		if(isset($post["prbody_id"]) && $post["prbody_id"]){
-			$selectedIndex = (isset($post["selected_index"]) && $post["selected_index"])? $post["selected_index"]: 0;
-			
-			$brand = (isset($post["brand"][$selectedIndex]) && $post["brand"][$selectedIndex])? $post["brand"][$selectedIndex] : "";
-			$currency = (isset($post["currency"][$selectedIndex]) && $post["currency"][$selectedIndex])? $post["currency"][$selectedIndex] : "php";
-			$price = (isset($post["price"][$selectedIndex]) && $post["price"][$selectedIndex])? str_replace(",", "", $post["price"][$selectedIndex]) : 0;
-			$price = floatval($price);
-			
-			$where = array();
-			$where["id"] = $post["prbody_id"];
-			$where["itemstatus"] = "Recanvass Item";
-			
-			$data = array();
-			$data["price"] = $price;
-			$data["itemstatus"] = "Pending Item";
-			$update = $this->db->update("gccmrs.pr_body2", $data, $where);
-			if($update){
-				$sIndex = (isset($post["supplier_index"]) && $post["supplier_index"])? $post["supplier_index"]: 1;
-				$ssIndex = "s{$sIndex}";
+			$qty = (isset($post["qty"]) && $post["qty"])? floatval($post["qty"]): 0;
+			$unit = (isset($post["uom"]) && $post["uom"])? $post["uom"]: "";
+			if($qty && $unit){
+				$employeeId = $this->core_layout->getCurrentEmployeeId();
+				$selectedIndex = (isset($post["selected_index"]) && $post["selected_index"])? $post["selected_index"]: 0;
 				
-				$where2 = array();
-				$where2["id"] = $post["itemsupplier_id"];
-				$where2["status"] = "PENDING";
+	
+				$brand = (isset($post["brand"][$selectedIndex]) && $post["brand"][$selectedIndex])? $post["brand"][$selectedIndex] : "";
+				$currency = (isset($post["currency"][$selectedIndex]) && $post["currency"][$selectedIndex])? $post["currency"][$selectedIndex] : "php";
+				$price = (isset($post["price"][$selectedIndex]) && $post["price"][$selectedIndex])? str_replace(",", "", $post["price"][$selectedIndex]) : 0;
+				$price = floatval($price);
 				
-				$data2 = array();
-				$data2["status"] = "Pending Item";
-				$data2["s{$sIndex}comment"] = (isset($post["remarks"]) && $post["remarks"])? $post["remarks"]: "";
-				$data2["s{$sIndex}amount"] = $price;
-				$data2["s{$sIndex}isawarded"] = 1;
-
-				$this->db->update("gccmrs.itemsupplier", $data2, $where2);
+				$where = array();
+				$where["id"] = $post["prbody_id"];
+				$where["itemstatus"] = "Recanvass PR";
 				
-				$where3 = array();
-				$where3["id"] = $post["mrsdetails_id"];
-				$where3["itemStatus"] = "CANVASSED";
-				
-				$data3 = array();
-				$data3["itemStatus"] = "Pending Item";
-				
-				$updateMrsDetails = $this->db->update("gccmrs.mrsdetails", $data3, $where3);
-				if($updateMrsDetails){
-					$this->updateRecanvassedPR($post["prbody_id"]);
-					$this->setSupplierMetaSelectedBrand($post["mrsdetails_id"], $price, $currency, $ssIndex, $selectedIndex);
+				$data = array();
+				$data["price"] = $price;
+				$data["qty"] = $qty;
+				$data["uom"] = $unit;
+				$data["itemstatus"] = "PR For Approval";
+				$update = $this->db->update("gccmrs.pr_body2", $data, $where);
+				if($update){
+					$sIndex = (isset($post["supplier_index"]) && $post["supplier_index"])? $post["supplier_index"]: 1;
+					$ssIndex = "s{$sIndex}";
+					
+					$where2 = array();
+					$where2["id"] = $post["itemsupplier_id"];
+					$where2["status"] = "PENDING";
+					
+					$data2 = array();
+					$data2["status"] = "PR For Approval";
+					$data2["s{$sIndex}qty"] = $qty;
+					$data2["s{$sIndex}uom"] = $unit;
+					$data2["s{$sIndex}comment"] = (isset($post["remarks"]) && $post["remarks"])? $post["remarks"]: "";
+					$data2["s{$sIndex}amount"] = $price;
+					$data2["s{$sIndex}isawarded"] = 1;
+	
+					$this->db->update("gccmrs.itemsupplier", $data2, $where2);
+					
+					$where3 = array();
+					$where3["id"] = $post["mrsdetails_id"];
+					$where3["itemStatus"] = "CANVASSED";
+					
+					$data3 = array();
+					$data3["edited_qty"] = $qty;
+					$data3["uom"] = $unit;
+					$data3["itemStatus"] = "PR For Approval";
+					$requestItem = $this->db->get_where("gccmrs.mrsdetails", $where3);
+					$rowRequest = ($requestItem->num_rows() == 1)? $requestItem->row(): array();
+	
+					$updateMrsDetails = $this->db->update("gccmrs.mrsdetails", $data3, $where3);
+					if($updateMrsDetails){
+						if($rowRequest){
+							$ndata = array();
+							$ndata["mrshead_id"] = $rowRequest->mrshead_id;
+							$ndata["mrsdetail_id"] = $rowRequest->id;
+							$ndata["notification"] = "Request item `{$rowRequest->description}` has been updated and was brought back to PR.";
+							$ndata["current_qty"] = $rowRequest->edited_qty;
+							$ndata["updated_qty"] = $qty;
+							$ndata["unit"] = $unit;
+							$ndata["remarks"] = (isset($post["remarks"]) && $post["remarks"])? $post["remarks"]: "";
+							$ndata["type"] = "update";
+							$ndata["employee_id"] = $employeeId;
+							$this->db->insert($this->requestLogTable, $ndata);
+						}
+	
+						$this->updateRecanvassedPR($post["prbody_id"]);
+						$this->setSupplierMetaSelectedBrand($post["mrsdetails_id"], $price, $currency, $ssIndex, $selectedIndex);
+					}
+					$resultset["response"] = true;
+				}else{
+					$resultset["response"] = false;				
 				}
-				$resultset["response"] = true;			
 			}else{
-				$resultset["response"] = false;				
+				$resultset["response"] = false;
+				$resultset["toastr_msg"] = "Please dont leave quantity and unit field empty!";
 			}
 		}else{
 			$resultset["response"] = false;
@@ -218,14 +251,14 @@ class Canvassed_m extends CI_Model {
 		if($query->num_rows() == 1){
 			$row = $query->row();
 			
-			$queryBody = $this->db->get_where("gccmrs.pr_body2", array("pr_id"=>$row->pr_id, "itemstatus"=>"Pending Item"));
+			$queryBody = $this->db->get_where("gccmrs.pr_body2", array("pr_id"=>$row->pr_id, "itemstatus"=>"PR For Approval"));
 			if($queryBody->num_rows() > 0){
 				$prId = $queryBody->row()->pr_id;
 				
 				$prHead = $this->db->get_where("gccmrs.pr_head", array("id"=>$prId, "pr_status"=>"Recanvassed PR"));
 				if($prHead->num_rows() == 1){
 					$data = array();
-					$data["pr_status"] = "Pending PR";
+					$data["pr_status"] = "PR For Approval";
 					
 					$where = array();
 					$where["id"] = $prId;
@@ -249,7 +282,7 @@ class Canvassed_m extends CI_Model {
 	
 	private function setSupplierMetaSelectedBrand($id=null, $sAmount=1200.50, $currency="php", $sIndex="s1", $index=0){
 		$selectedBrand = array();
-		$querySupplier = $this->db->get_where("gccmrs.itemsupplier", array("mrsdetailid"=>$id, "status"=>"Pending Item"));
+		$querySupplier = $this->db->get_where("gccmrs.itemsupplier", array("mrsdetailid"=>$id, "status"=>"PR For Approval"));
 		if($querySupplier->num_rows() == 1){
 			$row = $querySupplier->row_array();
 			$supplierId = $row["id"];

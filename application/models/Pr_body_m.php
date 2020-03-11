@@ -1,8 +1,8 @@
 <?php defined('BASEPATH') OR exit('No direct script access allowed');
 class Pr_body_m extends CI_Model {
-	var $table = 'pr_body2';
-	var $column = array('id','department_desc','department_code');
-	var $order = array('id' => 'department_desc');
+	protected $table = 'pr_body2';
+	protected $column = array('id','department_desc','department_code');
+	protected $order = array('id' => 'department_desc');
 
 	public function __construct(){
 		parent::__construct();
@@ -181,7 +181,7 @@ class Pr_body_m extends CI_Model {
 		$this->db->from('pr_body2 a');
 		$this->db->join("mrsdetails b", "b.id = a.mrsbody_id");
 		$this->db->where('a.pr_id',$id);
-		$this->db->where('a.itemstatus','Pending Item');
+		$this->db->where('a.itemstatus','PR For Approval');
 		
 		$query = $this->db->get();
 		return $query->result();
@@ -311,7 +311,7 @@ class Pr_body_m extends CI_Model {
 			
 			foreach($ids as $index => $cId){
 				$cQty = (isset($qty[$index]) && $qty[$index])? str_replace(",","",$qty[$index]): 0;
-				$_ItemStatus = (isset($item_status[$index]) && $item_status[$index])? $item_status[$index]: "Pending Item";
+				$_ItemStatus = (isset($item_status[$index]) && $item_status[$index])? $item_status[$index]: "PR For Approval";
 				$_ItemRemarks = (isset($item_remarks[$index]) && $item_remarks[$index])? $item_remarks[$index]: "";
 				
 				$data = array();
@@ -353,10 +353,10 @@ class Pr_body_m extends CI_Model {
 					
 					$insertedQty = $this->updatePrQty($mrsBody, $arrData);
 					if($insertedQty){
-						if($_ItemStatus == "Recanvass Item"){
+						if($_ItemStatus == "Recanvass PR"){
 							$updateRecanvass = $this->updateRecanvassPrItems($cId, $cQty);
 							if($updateRecanvass){ $editedPr = true; }
-						}else if($_ItemStatus == "Cancelled Item"){
+						}else if($_ItemStatus == "Cancelled PR"){
 							$updateCancelled = $this->updateCancelledPrItems($cId);	
 							if($updateCancelled){ $editedPr = true; $cancelCount++; }
 						}						
@@ -397,13 +397,13 @@ class Pr_body_m extends CI_Model {
 			$cancelledCount = 0;
 			
 			foreach($query->result() as $rs){
-				if($rs->itemstatus == "Pending Item"){ $pendingCount++; }
-				if($rs->itemstatus == "Recanvass Item"){ $recanvassCount++; }
-				if($rs->itemstatus == "Cancelled Item"){ $cancelledCount++; }
+				if($rs->itemstatus == "PR For Approval"){ $pendingCount++; }
+				if($rs->itemstatus == "Recanvass PR"){ $recanvassCount++; }
+				if($rs->itemstatus == "Cancelled PR"){ $cancelledCount++; }
 			}
 			
 			if($pendingCount > 0){
-				$this->db->update("gccmrs.pr_head", array("pr_status"=>"Pending PR"), array("id"=>$id));				
+				$this->db->update("gccmrs.pr_head", array("pr_status"=>"PR For Approval"), array("id"=>$id));				
 			}else{
 				if($recanvassCount > 0){
 					$itemCount = $query->num_rows();
@@ -452,7 +452,7 @@ class Pr_body_m extends CI_Model {
 		}else{ return false; }
 	}
 	
-	function updatePrRemarks($bodyId=null, $remarks=null, $itemStatus="Pending Item", $updateCode=null){
+	function updatePrRemarks($bodyId=null, $remarks=null, $itemStatus="PR For Approval", $updateCode=null){
 		if($bodyId && $remarks){
 			$user = $this->core_layout->getUserLoggedIn();
 			$data = array();
@@ -475,9 +475,9 @@ class Pr_body_m extends CI_Model {
 			if($prBody->num_rows() > 0){
 				$row = $prBody->row();
 				if($row){
-					$itemSupplierUpdate = $this->db->update("gccmrs.itemsupplier", array("status"=>"Cancelled Item"), array("id"=>$row->itemsupplier_id));
+					$itemSupplierUpdate = $this->db->update("gccmrs.itemsupplier", array("status"=>"Cancelled PR"), array("id"=>$row->itemsupplier_id));
 					if($itemSupplierUpdate){ $updateCount++; }
-					$mrsBodyUpdate = $this->db->update("gccmrs.mrsdetails", array("itemStatus"=>"Cancelled Item"), array("id"=>$row->mrsbody_id));
+					$mrsBodyUpdate = $this->db->update("gccmrs.mrsdetails", array("itemStatus"=>"Cancelled PR"), array("id"=>$row->mrsbody_id));
 					if($mrsBodyUpdate){ $updateCount++; }
 				}
 				if($updateCount > 0){
@@ -584,7 +584,7 @@ class Pr_body_m extends CI_Model {
 		$emailSent = false;
 		if(isset($post["id"], $post["pr_id"]) && $post["id"] && $post["pr_id"]){
 			$prId = $post["pr_id"];
-			$itemStatus = "Cancelled Item";
+			$itemStatus = "Cancelled PR";
 			$remarks = $post["remarks"];
 			
 			foreach($post["id"] as $id){
@@ -594,8 +594,8 @@ class Pr_body_m extends CI_Model {
 					if($row){
 						$updatePrBody = $this->db->update("gccmrs.pr_body2", array("itemstatus"=>$itemStatus, "remarks"=>$remarks), array("id"=>$row["id"]));
 						if($updatePrBody){
-							$itemSupplierUpdate = $this->db->update("gccmrs.itemsupplier", array("status"=>"Cancelled Item"), array("id"=>$row["itemsupplier_id"]));
-							$mrsBodyUpdate = $this->db->update("gccmrs.mrsdetails", array("itemStatus"=>"Cancelled Item"), array("id"=>$row["mrsbody_id"]));
+							$itemSupplierUpdate = $this->db->update("gccmrs.itemsupplier", array("status"=>"Cancelled PR"), array("id"=>$row["itemsupplier_id"]));
+							$mrsBodyUpdate = $this->db->update("gccmrs.mrsdetails", array("itemStatus"=>"Cancelled PR"), array("id"=>$row["mrsbody_id"]));
 						}
 						
 						if($remarks){
@@ -651,7 +651,7 @@ class Pr_body_m extends CI_Model {
 		$emailSent = false;
 		if(isset($post["id"], $post["pr_id"]) && $post["id"] && $post["pr_id"]){
 			$prId = $post["pr_id"];
-			$itemStatus = "Recanvass Item";
+			$itemStatus = "Recanvass PR";
 			$remarks = $post["remarks"];
 			
 			foreach($post["id"] as $id){
@@ -751,10 +751,10 @@ class Pr_body_m extends CI_Model {
 				
 				$tempSubject = "{$prno}";
 				switch($itemStatus){
-					case "Approved Item": $tempSubject .= " has been Approved"; break;					
-					case "Disapproved Item": $tempSubject .= " has been Disapproved"; break;					
-					case "Recanvass Item": $tempSubject .= ", Items has been Recanvassed"; break;					
-					case "Cancelled Item": $tempSubject .= ", Items has been Cancelled"; break;
+					case "Approved PR": $tempSubject .= " has been Approved"; break;					
+					case "Disapproved PR": $tempSubject .= " has been Disapproved"; break;					
+					case "Recanvass PR": $tempSubject .= ", Items has been Recanvassed"; break;					
+					case "Cancelled PR": $tempSubject .= ", Items has been Cancelled"; break;
 				}
 				
                 $subject = $tempSubject;
@@ -769,8 +769,6 @@ class Pr_body_m extends CI_Model {
 				if(isset($getMrsDet->company) && strtoupper($getMrsDet->company) == "HWC" && $hasSection == true){
 					$overrideMailer["send_to"] = array("mbedang@gccph.com");
 					$overrideMailer["send_cc"] = array("esa@gccph.com", "busysanalyst@gccph.com");
-					/*** $overrideMailer["send_to"] = array("june1987paul@gmail.com");
-					$overrideMailer["send_bcc"] = array("jp01@gccph.com"); ***/
 				}
 
                 $sent_mail = $this->core_layout->send_email($module, $email_title, $subject, $content, $overrideMailer);

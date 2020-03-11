@@ -87,16 +87,16 @@ class Mrsdetails_Email extends CI_Controller
             }
 
             if($status=="Disapproved"){
-                $data4 = array('itemstatus' => 'Disapproved Item'); 
+                $data4 = array('itemstatus' => 'Disapproved PR'); 
 				$this->prbodytbl->update(array('mrsbody_id' => $key->mrsbody_id), $data4);
-				$update_itemsupplier = array('status' => 'Disapproved Item'); 
+				$update_itemsupplier = array('status' => 'Disapproved PR'); 
                 $this->tblItemSupplier->update(array('id' => $key->itemsupplier_id), $update_itemsupplier);
             }
 
             if($status=="Approved"){
-                $data4 = array('itemstatus' => "Approved Item"); 
+                $data4 = array('itemstatus' => "Approved PR"); 
 				$this->prbodytbl->update(array('mrsbody_id' => $key->mrsbody_id), $data4);
-				$update_itemsupplier = array('status' => 'Approved Item');
+				$update_itemsupplier = array('status' => 'Approved PR');
 				$this->tblItemSupplier->update(array('id' => $key->itemsupplier_id), $update_itemsupplier);
             }
         }

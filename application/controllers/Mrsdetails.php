@@ -1444,20 +1444,20 @@ $dneededx  = date('Y-m-d', strtotime($currDate. ' + 2 days'));
         {
             //$get_pr_body_det = $this->tblPrbody->get_itemsupplier_id($key->itemsupplier_id);
             $data1 = array(
-                'status' => 'PR CANCELLED',
+                'status' => 'Cancelled PR',
                 'prno' => ''
             );
             $update = $this->tblItemSupplier->update(array('id' => $key->itemsupplier_id), $data1);
 
             $data2 = array(
-                'itemStatus' => 'PR CANCELLED',
+                'itemStatus' => 'Cancelled PR',
                 'itempr' => ''
             );
             $update = $this->mrsdetails->update(array('id' => $key->mrsbody_id), $data2);
         }
 
          $data3 = array(
-                'pr_status' => 'PR CANCELLED',
+                'pr_status' => 'Cancelled PR',
             );
             $update = $this->tblPrhead->update(array('id' => $id), $data3);
 
