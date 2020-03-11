@@ -421,7 +421,7 @@ class Core_model extends CI_Model{
 			if($content_title && $content){
 				$emailSender->subject($content_title);
 				$emailSender->message($content);
-				$sent = $emailSender->send();
+				$sent = @$emailSender->send();
 				
 				if($sent){ return true;	}
 				else{ return false; }
