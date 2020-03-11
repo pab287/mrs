@@ -764,7 +764,7 @@ $("#btnPdf").attr("disabled",false);
 			else{ toastr.error('Error sending email.','Add PR - Email'); }
 		},
 		error: function(jqXHR, textStatus, errorThrown) {
-			if(errorThrown){
+      if(errorThrown){
 				toastr.error(errorThrown, 'Error adding Items / update data');				
 			}
 		}});
