@@ -261,8 +261,8 @@ jQuery(document).on("click","#tbl_canvassed .btnBackToCanvassed", function(){
 	var _dataId = _self.data("id");
 	var _redirect = "<?php echo site_url("mrsdetails/update_to_canvassed"); ?>";
 	swal({
-		title: "Awarded to Canvass Status",
-		text: "Are you sure you want to put this item into the canvassed page?",
+		title: "Awarded to Awarding Status",
+		text: "Are you sure you want to put this item into the awarding page?",
 		type: "warning",
 		showCancelButton: true,
 		confirmButtonClass: "btn-danger",
