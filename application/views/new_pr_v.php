@@ -872,4 +872,7 @@ var triggerModalConfirmation = function(){
 div#page-add-pr { margin-top: 15px; }
 button#btnSendEmail { margin-right: 2.5px; }
 .bars.pull-left { width: auto; height: auto; }
+.custom-content { padding: 5px; }
+.custom-content p:first-child { font-weight: bold; }
+.custom-content p { margin: 0; font-size: 12px; line-height: 16px; }
 </style>

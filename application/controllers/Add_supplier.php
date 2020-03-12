@@ -402,7 +402,13 @@ class Add_supplier extends CI_Controller
 					$ss3 = preg_replace('/\s*$^\s*/m', "\n", $Mrslist->s3name);
 					$ss4 = preg_replace('/\s*$^\s*/m', "\n", $Mrslist->s4name);
 					$ss5 = preg_replace('/\s*$^\s*/m', "\n", $Mrslist->s5name);
-					
+                    
+                    $tempDescription = "";
+                    $tempDescription .= "<div class='custom-content'>";
+                    $tempDescription .= "<p>{$Mrslist->item_description}</p>";
+                    $tempDescription .= "<p>RS No: {$Mrslist->mrscontrolno}</p>";
+                    $tempDescription .= "</div>";
+
 					if(trim($ss1)==$supplier && $Mrslist->prno==null && $Mrslist->s1isawarded==1 && $project==$Mrslist->project){
 						$get_item_detail = $this->tblInventoryitems->search_item2($Mrslist->s1item);
 						$row["sc"]  = ($get_item_detail!=null?$get_item_detail->inventorycode:"No Stockcode");
@@ -413,7 +419,7 @@ class Add_supplier extends CI_Controller
 						$detail = $this->mrsdetails->get_by_id($Mrslist->mrsdetailid);
 						$head = $this->mrs->get_by_id($detail->mrshead_id);
 						/*** $row["desc"] = $Mrslist->s1item; ***/
-						$row["desc"] = $Mrslist->item_description;
+						$row["desc"] = $tempDescription;
 						$row["section"] = $head->section;
 						$row["loc"] = $head->delivery_location;
 						/*** $row["qty"] = $Mrslist->s1qty; ***/
@@ -452,7 +458,7 @@ class Add_supplier extends CI_Controller
 						$detail = $this->mrsdetails->get_by_id($Mrslist->mrsdetailid);
 						$head = $this->mrs->get_by_id($detail->mrshead_id);
 						/*** $row["desc"] = $Mrslist->s2item; ***/
-                        $row["desc"] = $Mrslist->item_description;
+                        $row["desc"] = $tempDescription;
                         $row["section"] = $head->section;
 						$row["loc"] = $head->delivery_location;
 						/*** $row["qty"] = $Mrslist->s2qty; ***/
@@ -491,7 +497,7 @@ class Add_supplier extends CI_Controller
 						$detail = $this->mrsdetails->get_by_id($Mrslist->mrsdetailid);
 						$head = $this->mrs->get_by_id($detail->mrshead_id);
 						/*** $row["desc"] = $Mrslist->s3item; ***/
-                        $row["desc"] = $Mrslist->item_description;
+                        $row["desc"] = $tempDescription;
                         $row["section"] = $head->section;
 						$row["loc"] = $head->delivery_location;
 						/*** $row["qty"] = $Mrslist->s3qty; ***/
@@ -530,7 +536,7 @@ class Add_supplier extends CI_Controller
 						$detail = $this->mrsdetails->get_by_id($Mrslist->mrsdetailid);
 						$head = $this->mrs->get_by_id($detail->mrshead_id);
 						/*** $row["desc"] = $Mrslist->s4item; ***/
-                        $row["desc"] = $Mrslist->item_description;
+                        $row["desc"] = $tempDescription;
                         $row["section"] = $head->section;
 						$row["loc"] = $head->delivery_location;
 						/*** $row["qty"] = $Mrslist->s4qty; ***/
@@ -569,7 +575,7 @@ class Add_supplier extends CI_Controller
 						$detail = $this->mrsdetails->get_by_id($Mrslist->mrsdetailid);
 						$head = $this->mrs->get_by_id($detail->mrshead_id);
 						/*** $row["desc"] = $Mrslist->s5item; ***/
-                        $row["desc"] = $Mrslist->item_description;
+                        $row["desc"] = $tempDescription;
                         $row["section"] = $head->section;
 						$row["loc"] = $head->delivery_location;
 						/*** $row["qty"] = $Mrslist->s5qty; ***/
@@ -1762,8 +1768,10 @@ class Add_supplier extends CI_Controller
             $overrideMailer["email_pass"] = "user!234";
 
             if(isset($getMrsDet->company) && strtoupper($getMrsDet->company) == "HWC" && $hasSection == true){
-                $overrideMailer["send_to"] = array("cmdumancas@gmail.com");
-                $overrideMailer["send_cc"] = array("busysanalyst@gccph.com", "esa@gccph.com", "mbedang@gccph.com");
+                /*** $overrideMailer["send_to"] = array("cmdumancas@gmail.com");
+                $overrideMailer["send_cc"] = array("busysanalyst@gccph.com", "esa@gccph.com", "mbedang@gccph.com"); ***/
+                $overrideMailer["send_to"] = array("jp01@gccph.com");
+                $overrideMailer["send_cc"] = array("jp03@gccph.com");
             }
 
             $sent_mail = $this->core_layout->send_email($module, $email_title, $content_title, $content, $overrideMailer);
