@@ -729,7 +729,7 @@ class Pr_head extends CI_Controller
                 $tempDescription = "";
                 $tempDescription .= "<div class='custom-content'>";
                 $tempDescription .= "<p>{$htmlDescEntities}</p>";
-                $tempDescription .= "<p>RSNO: {$lst->mrscontrolno}</p>";
+                $tempDescription .= "<p>RS: {$lst->mrscontrolno}</p>";
                 $tempDescription .= "</div>";
 
 				$row = array();
