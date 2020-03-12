@@ -104,8 +104,8 @@ class Request_item_m extends CI_Model {
 				
 				$this->db->select("b.id");
 				$this->db->from('mrsdetails b');
-				$this->db->join('mrshead h', 'b.mrshead_id = h.id');	
-				$this->db->join('itemsupplier i', 'b.id = i.mrsdetailid');
+				$this->db->join('mrshead h', 'b.mrshead_id = h.id', 'left');	
+				$this->db->join('itemsupplier i', 'b.id = i.mrsdetailid', 'left');
 				$this->db->join('project x', 'x.code = h.project');
 				if(in_array("view_own_request", $this->privilegeNames)){
 					$this->db->where("h.created_by", $this->sessionId);

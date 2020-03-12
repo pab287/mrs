@@ -769,6 +769,8 @@ class Pr_body_m extends CI_Model {
 				if(isset($getMrsDet->company) && strtoupper($getMrsDet->company) == "HWC" && $hasSection == true){
 					$overrideMailer["send_to"] = array("mbedang@gccph.com");
 					$overrideMailer["send_cc"] = array("esa@gccph.com", "busysanalyst@gccph.com");
+					/*** $overrideMailer["send_to"] = array("jp01@gccph.com");
+					$overrideMailer["send_cc"] = array("jp03@gccph.com"); ***/
 				}
 
                 $sent_mail = $this->core_layout->send_email($module, $email_title, $subject, $content, $overrideMailer);

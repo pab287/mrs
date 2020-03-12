@@ -173,7 +173,7 @@ class Add_supplier extends CI_Controller
         }
 
 		$update = $this->tblItemSupplier->update(array('mrsdetailid' => $this->input->post('id')), $data);
-		$arrSelected = $this->setSupplierMetaSelectedBrand($mrsId, $amount, $currency, $sIndex, $selectedIndex);
+		$arrSelected = $this->setSupplierMetaSelectedBrand($mrsId, $amount, $currency, $brand, $sIndex, $selectedIndex);
 		
 		$data = array(
 			'itemStatus' => 'AWARDED',
@@ -260,7 +260,7 @@ class Add_supplier extends CI_Controller
 		}
 	}
 	
-	private function setSupplierMetaSelectedBrand($id=null, $sAmount=1200.50, $currency="php", $sIndex="s1", $index=0){
+	private function setSupplierMetaSelectedBrand($id=null, $sAmount=1200.50, $currency="php", $brand=null, $sIndex="s1", $index=0){
 		$selectedBrand = array();
 		$querySupplier = $this->db->get_where("gccmrs.itemsupplier", array("mrsdetailid"=>$id, "status"=>"AWARDED"));
 		if($querySupplier->num_rows() == 1){
@@ -273,14 +273,25 @@ class Add_supplier extends CI_Controller
 				foreach($metaSupplier->result_array() as $rs){
 					if($rs["meta_field"] == "{$sIndex}brand"){
 						$arrBrand = unserialize($rs["meta_value"]);
-						$selectedBrand["awarded"]["brand"] = $arrBrand[$index];
-						unset($arrBrand[$index]);
+                        $selectedBrand["awarded"]["brand"] = ($arrBrand[$index] !== $brand)? $brand: $arrBrand[$index];
+                        if(count($arrBrand) == 1){
+                            $arrBrand[$index] = ($brand)? $brand: "";
+                            $this->db->update("gccmrs.itemsupplier_meta", array("meta_value"=>serialize($arrBrand)), array("id"=>$rs["id"]));
+                        }else{
+                            unset($arrBrand[$index]);
+                        }
 						$selectedBrand["list"]["brand"] = $arrBrand;
 					}
 					if($rs["meta_field"] == "{$sIndex}currency"){
 						$arrCurrency = unserialize($rs["meta_value"]);
-						$selectedBrand["awarded"]["currency"] = ($arrCurrency[$index] !== $currency)? $currency: $arrCurrency[$index];
-						unset($arrCurrency[$index]);
+                        $selectedBrand["awarded"]["currency"] = ($arrCurrency[$index] !== $currency)? $currency: $arrCurrency[$index];
+                        
+                        if(count($arrCurrency) == 1){
+                            $arrCurrency[$index] = ($currency)? $currency: "";
+                            $this->db->update("gccmrs.itemsupplier_meta", array("meta_value"=>serialize($arrCurrency)), array("id"=>$rs["id"]));
+                        }else{
+                            unset($arrCurrency[$index]);
+                        }
 						$selectedBrand["list"]["currency"] = $arrCurrency;
 					}
 					if($rs["meta_field"] == "{$sIndex}amount"){
@@ -293,9 +304,15 @@ class Add_supplier extends CI_Controller
 						$_camount = floatval($_camount);
 						
 						$nAmount = ($_amount == $_camount)? $_amount: $_camount;
-						
-						$selectedBrand["awarded"]["amount"] = number_format($nAmount, 2, ".",",");
-						unset($arrAmount[$index]);
+						$tempAmount = number_format($nAmount, 2, ".",",");
+                        $selectedBrand["awarded"]["amount"] = $tempAmount;
+                        
+                        if(count($arrAmount) == 1){
+                            $arrAmount[$index] = ($tempAmount)? $tempAmount: 0;
+                            $this->db->update("gccmrs.itemsupplier_meta", array("meta_value"=>serialize($arrAmount)), array("id"=>$rs["id"]));
+                        }else{
+                            unset($arrAmount[$index]);
+                        }
 						$selectedBrand["list"]["amount"] = $arrAmount;
 					}
 				}
@@ -402,7 +419,13 @@ class Add_supplier extends CI_Controller
 					$ss3 = preg_replace('/\s*$^\s*/m', "\n", $Mrslist->s3name);
 					$ss4 = preg_replace('/\s*$^\s*/m', "\n", $Mrslist->s4name);
 					$ss5 = preg_replace('/\s*$^\s*/m', "\n", $Mrslist->s5name);
-					
+                    
+                    $tempDescription = "";
+                    $tempDescription .= "<div class='custom-content'>";
+                    $tempDescription .= "<p>{$Mrslist->item_description}</p>";
+                    $tempDescription .= "<p>RS No: {$Mrslist->mrscontrolno}</p>";
+                    $tempDescription .= "</div>";
+
 					if(trim($ss1)==$supplier && $Mrslist->prno==null && $Mrslist->s1isawarded==1 && $project==$Mrslist->project){
 						$get_item_detail = $this->tblInventoryitems->search_item2($Mrslist->s1item);
 						$row["sc"]  = ($get_item_detail!=null?$get_item_detail->inventorycode:"No Stockcode");
@@ -413,7 +436,7 @@ class Add_supplier extends CI_Controller
 						$detail = $this->mrsdetails->get_by_id($Mrslist->mrsdetailid);
 						$head = $this->mrs->get_by_id($detail->mrshead_id);
 						/*** $row["desc"] = $Mrslist->s1item; ***/
-						$row["desc"] = $Mrslist->item_description;
+						$row["desc"] = $tempDescription;
 						$row["section"] = $head->section;
 						$row["loc"] = $head->delivery_location;
 						/*** $row["qty"] = $Mrslist->s1qty; ***/
@@ -452,7 +475,7 @@ class Add_supplier extends CI_Controller
 						$detail = $this->mrsdetails->get_by_id($Mrslist->mrsdetailid);
 						$head = $this->mrs->get_by_id($detail->mrshead_id);
 						/*** $row["desc"] = $Mrslist->s2item; ***/
-                        $row["desc"] = $Mrslist->item_description;
+                        $row["desc"] = $tempDescription;
                         $row["section"] = $head->section;
 						$row["loc"] = $head->delivery_location;
 						/*** $row["qty"] = $Mrslist->s2qty; ***/
@@ -491,7 +514,7 @@ class Add_supplier extends CI_Controller
 						$detail = $this->mrsdetails->get_by_id($Mrslist->mrsdetailid);
 						$head = $this->mrs->get_by_id($detail->mrshead_id);
 						/*** $row["desc"] = $Mrslist->s3item; ***/
-                        $row["desc"] = $Mrslist->item_description;
+                        $row["desc"] = $tempDescription;
                         $row["section"] = $head->section;
 						$row["loc"] = $head->delivery_location;
 						/*** $row["qty"] = $Mrslist->s3qty; ***/
@@ -530,7 +553,7 @@ class Add_supplier extends CI_Controller
 						$detail = $this->mrsdetails->get_by_id($Mrslist->mrsdetailid);
 						$head = $this->mrs->get_by_id($detail->mrshead_id);
 						/*** $row["desc"] = $Mrslist->s4item; ***/
-                        $row["desc"] = $Mrslist->item_description;
+                        $row["desc"] = $tempDescription;
                         $row["section"] = $head->section;
 						$row["loc"] = $head->delivery_location;
 						/*** $row["qty"] = $Mrslist->s4qty; ***/
@@ -569,7 +592,7 @@ class Add_supplier extends CI_Controller
 						$detail = $this->mrsdetails->get_by_id($Mrslist->mrsdetailid);
 						$head = $this->mrs->get_by_id($detail->mrshead_id);
 						/*** $row["desc"] = $Mrslist->s5item; ***/
-                        $row["desc"] = $Mrslist->item_description;
+                        $row["desc"] = $tempDescription;
                         $row["section"] = $head->section;
 						$row["loc"] = $head->delivery_location;
 						/*** $row["qty"] = $Mrslist->s5qty; ***/
@@ -1764,6 +1787,8 @@ class Add_supplier extends CI_Controller
             if(isset($getMrsDet->company) && strtoupper($getMrsDet->company) == "HWC" && $hasSection == true){
                 $overrideMailer["send_to"] = array("cmdumancas@gmail.com");
                 $overrideMailer["send_cc"] = array("busysanalyst@gccph.com", "esa@gccph.com", "mbedang@gccph.com");
+                /*** $overrideMailer["send_to"] = array("jp01@gccph.com");
+                $overrideMailer["send_cc"] = array("jp03@gccph.com"); ***/
             }
 
             $sent_mail = $this->core_layout->send_email($module, $email_title, $content_title, $content, $overrideMailer);

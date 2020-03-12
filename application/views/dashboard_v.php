@@ -85,7 +85,7 @@
 				<div class="details">
 				<div class="number">
 					<span data-counter="counterup" data-value="12,5"><?php print_r($this->Mrs_detail_m->get_pending_pr2()); ?></span> </div>
-				<div class="desc"> Pending PR</div>
+				<div class="desc"> PR For Approval</div>
 				</div>
 				</a>
 			</div>

@@ -1,6 +1,7 @@
 <?php defined('BASEPATH') OR exit('No direct script access allowed');
 class Canvassed_m extends CI_Model {
 	protected $supplierTable = "gccmaster.suppliers";
+	protected $itemSupplierTable = "gccmrs.itemsupplier";
 	protected $requestLogTable = 'gccmrs.request_item_log';
 	
 	function __construct(){
@@ -472,9 +473,16 @@ class Canvassed_m extends CI_Model {
 					endfor;
 					$ndata["created_by"] = $session["id"];
 
-					$saved = $this->supplier_item->save($ndata);
-					if($saved){
-						$itemId = $saved;
+					$checkItemAlreadyExist = $this->db->get_where($this->itemSupplierTable, array("mrsdetailid"=>$mrsdetails_id));
+					if($checkItemAlreadyExist->num_rows() == 0){
+						$saved = $this->supplier_item->save($ndata);
+						if($saved){
+							$itemId = $saved;
+							$updateRecord = true;
+						}
+					}else{
+						$tempRowSupplier = $checkItemAlreadyExist->row();
+						$itemId = $tempRowSupplier->id;
 						$updateRecord = true;
 					}
 				}else{

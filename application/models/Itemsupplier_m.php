@@ -75,19 +75,21 @@ class itemsupplier_m extends CI_Model {
 	
 	public function search_by_supplier_project($supplier=null, $project=null)
 	{
-		$this->db->select("i.*, a.project, c.description as item_description, c.requested_qty, c.uom as requested_uom");
+		$this->db->select("i.*, a.project, a.mrscontrolno, c.description as item_description, c.requested_qty, c.uom as requested_uom");
 		$this->db->from('itemsupplier i');
 		$this->db->join("mrsdetails c","i.mrsdetailid = c.id");
 		$this->db->join("mrshead a","c.mrshead_id = a.id");
 		if($project){ $this->db->where('a.project', $project); }
 		if($supplier){
+			$this->db->group_start();
 			$this->db->like('i.s1name',$supplier);
 			$this->db->or_like('i.s2name',$supplier);
 			$this->db->or_like('i.s3name',$supplier);
 			$this->db->or_like('i.s4name',$supplier);
 			$this->db->or_like('i.s5name',$supplier);			
+			$this->db->group_end();
 		}
-		
+		$this->db->group_by("i.id");
 		$query = $this->db->get();
 		
 		if($supplier || $project){
