@@ -724,11 +724,18 @@ class Pr_head extends CI_Controller
 				}
 				
 				$remarksHtml .= "<button id='remarks-{$lst->id}' type='button' class='btn btn-sm btnRemarks {$state}' data-id='pr_remarks-{$lst->id}' data-pr_id='{$lst->id}' data-toggle='tooltip' data-placement='left' title='Edit / View Remarks'><i class='fa fa-comments-o'></i></button>";
-				
+                
+                $htmlDescEntities = htmlentities($lst->item_description);
+                $tempDescription = "";
+                $tempDescription .= "<div class='custom-content'>";
+                $tempDescription .= "<p>{$htmlDescEntities}</p>";
+                $tempDescription .= "<p>RSNO: {$lst->mrscontrolno}</p>";
+                $tempDescription .= "</div>";
+
 				$row = array();
 				$row["id"] = $lst->id;
 				$row["code"] = $lst->code;
-				$row["item"] = htmlentities($lst->item_description);
+				$row["item"] = $tempDescription;
 				$row["delivery_location"] = $drLoc;
 				$row["qty"] = $qtyHtml;
 				$row["uom"] = $lst->item_unit;
