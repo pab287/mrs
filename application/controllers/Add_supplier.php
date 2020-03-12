@@ -277,9 +277,9 @@ class Add_supplier extends CI_Controller
                         if(count($arrBrand) == 1){
                             $arrBrand[$index] = ($brand)? $brand: "";
                             $this->db->update("gccmrs.itemsupplier_meta", array("meta_value"=>serialize($arrBrand)), array("id"=>$rs["id"]));
-                        }else{
-                            unset($arrBrand[$index]);
                         }
+                        
+                        unset($arrBrand[$index]);
 						$selectedBrand["list"]["brand"] = $arrBrand;
 					}
 					if($rs["meta_field"] == "{$sIndex}currency"){
@@ -289,9 +289,9 @@ class Add_supplier extends CI_Controller
                         if(count($arrCurrency) == 1){
                             $arrCurrency[$index] = ($currency)? $currency: "";
                             $this->db->update("gccmrs.itemsupplier_meta", array("meta_value"=>serialize($arrCurrency)), array("id"=>$rs["id"]));
-                        }else{
-                            unset($arrCurrency[$index]);
                         }
+
+                        unset($arrCurrency[$index]);
 						$selectedBrand["list"]["currency"] = $arrCurrency;
 					}
 					if($rs["meta_field"] == "{$sIndex}amount"){
@@ -310,9 +310,9 @@ class Add_supplier extends CI_Controller
                         if(count($arrAmount) == 1){
                             $arrAmount[$index] = ($tempAmount)? $tempAmount: 0;
                             $this->db->update("gccmrs.itemsupplier_meta", array("meta_value"=>serialize($arrAmount)), array("id"=>$rs["id"]));
-                        }else{
-                            unset($arrAmount[$index]);
                         }
+
+                        unset($arrAmount[$index]);
 						$selectedBrand["list"]["amount"] = $arrAmount;
 					}
 				}
