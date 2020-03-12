@@ -11,17 +11,17 @@ $tempUrl = "canvassing/item_list";
 
 switch($state){
     case "pending":
-    $tempStatus = "Canvassing";
+    $tempStatus = "For Canvassing";
     $tempUrl = "canvassing/item_list";
     break;
 
     case "canvassed": 
-    $tempStatus = "Awarding";
+    $tempStatus = "For Awarding";
     $tempUrl = "canvassing/canvassed_items";
     break;
 
     case "awarded": 
-    $tempStatus = "Awarded"; 
+    $tempStatus = "Awarded Items"; 
     $tempUrl = "canvassing/awarded_items";
     break;
 
@@ -29,7 +29,8 @@ switch($state){
     $tempStatus = "Pending";
     break;
 }
-$stateLabel = $stateLabel." - <small>{$tempStatus} Items</small>";
+$tempStateLabel = $stateLabel;
+$stateLabel = $stateLabel." - <small>{$tempStatus}</small>";
 ?>
 <div class="page-content-wrapper">
 	<div class="page-content">
@@ -40,7 +41,7 @@ $stateLabel = $stateLabel." - <small>{$tempStatus} Items</small>";
 		  <ol class="breadcrumb">
 			<li><a href="<?php echo site_url("dashboard"); ?>"><i class="fa fa-dashboard"></i> Dashboard</a></li>
 			<li><a href="javascript:void(0);">Canvass</a></li>
-			<li class="active"><?php echo $stateLabel; ?></li>
+			<li class="active"><?php echo $tempStateLabel; ?></li>
 		  </ol>
 		  <div class="content-notification"></div>
 		</section>

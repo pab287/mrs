@@ -1,4 +1,4 @@
-<?php $stateLabel = "Canvassing Items"; ?>
+<?php $stateLabel = "For Canvassing"; ?>
 <div class="page-content-wrapper">
 	<div class="page-content">
 		<div class="page-bar"></div>
