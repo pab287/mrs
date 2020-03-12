@@ -101,7 +101,7 @@ if($loggedIn){
 						<li class="nav-item pending_items">
 							<a href="<?php echo site_url('canvassing/company_list/pending'); ?>" class="nav-link ">
 								<i class="fa fa-file-text"></i>
-								<span class="title">Canvassing Items</span>
+								<span class="title">For Canvassing</span>
 								<span class="selected"></span>
 							</a>
 						</li>
@@ -109,7 +109,7 @@ if($loggedIn){
 						<li class="nav-item canvassed_items">
 							<a href="<?php echo site_url('canvassing/company_list/canvassed'); ?>" class="nav-link ">
 								<i class="fa fa-file-text"></i>
-								<span class="title">Awarding Items</span>
+								<span class="title">For Awarding</span>
 								<span class="selected"></span>
 							</a>
 						</li>
@@ -117,7 +117,7 @@ if($loggedIn){
 						<li class="nav-item awarded_items">
 							<a href="<?php echo site_url('canvassing/company_list/awarded'); ?>" class="nav-link ">
 								<i class="fa fa-file-text"></i>
-								<span class="title">Awarded Item List</span>
+								<span class="title">Awarded Items</span>
 								<span class="selected"></span>
 							</a>
 						</li>
