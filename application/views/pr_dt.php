@@ -1264,3 +1264,8 @@ alert('Error get data from ajax');
 </div>
 <!-- /.modal-dialog -->
 </div>
+<style>
+.custom-content { padding: 5px; }
+.custom-content p:first-child { font-weight: bold; }
+.custom-content p { margin: 0; font-size: 12px; line-height: 16px; }
+</style>
