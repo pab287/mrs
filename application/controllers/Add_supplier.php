@@ -278,7 +278,7 @@ class Add_supplier extends CI_Controller
                             $arrBrand[$index] = ($brand)? $brand: "";
                             $this->db->update("gccmrs.itemsupplier_meta", array("meta_value"=>serialize($arrBrand)), array("id"=>$rs["id"]));
                         }
-                        
+
                         unset($arrBrand[$index]);
 						$selectedBrand["list"]["brand"] = $arrBrand;
 					}
@@ -1787,6 +1787,7 @@ class Add_supplier extends CI_Controller
             if(isset($getMrsDet->company) && strtoupper($getMrsDet->company) == "HWC" && $hasSection == true){
                 $overrideMailer["send_to"] = array("cmdumancas@gmail.com");
                 $overrideMailer["send_cc"] = array("busysanalyst@gccph.com", "esa@gccph.com", "mbedang@gccph.com");
+                /*** $module = "mrs_pr_asphalt_dpwh_new_resend"; ***/
                 /*** $overrideMailer["send_to"] = array("jp01@gccph.com");
                 $overrideMailer["send_cc"] = array("jp03@gccph.com"); ***/
             }
