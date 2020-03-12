@@ -376,7 +376,8 @@ data-page-list="[10, 25, 50, 100, ALL]" data-sort-name="name" data-sort-order="d
            }
 
            function print_pr(id) {
-              location =  "<?php echo site_url('Pr_head/print_pr')?>/"+id;
+              var temp_location =  "<?php echo site_url('Pr_head/print_pr')?>/"+id;
+              window.open(temp_location, "_blank");
            }
 
            function view_pr(id) {
@@ -393,7 +394,8 @@ data-page-list="[10, 25, 50, 100, ALL]" data-sort-name="name" data-sort-order="d
               }
             };
              
-             location = "<?php echo site_url('Pr_head/pr_dt')?>?id="+id+"&status="+getUrlParameter('status');
+             var temp_location = "<?php echo site_url('Pr_head/pr_dt')?>?id="+id+"&status="+getUrlParameter('status');
+             window.open(temp_location, "_blank");
            }
 
            function check_pr(id,st) {
@@ -410,7 +412,8 @@ data-page-list="[10, 25, 50, 100, ALL]" data-sort-name="name" data-sort-order="d
               }
             };
              
-             location = "<?php echo site_url('Pr_head/pr_dt')?>?id="+id+"&status="+st;
+             var temp_location = "<?php echo site_url('Pr_head/pr_dt')?>?id="+id+"&status="+st;
+             window.open(temp_location, "_blank");
            }
 
            function qne_stat(id) {
