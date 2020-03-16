@@ -444,7 +444,7 @@ class Mrs extends CI_Controller{
 
             $count_supplier = $this->canvas_model->get_datatables_supplier_list($Mrslist->body_id);
             $mrs_status = '';
-            if($Mrslist->status=="PENDING" && count($count_supplier)<3){
+            if($Mrslist->status=="FOR CANVASSING" && count($count_supplier)<3){
                 $mrs_status = '<h4> <span class="label label-default">'. strtoupper($Mrslist->status).'</span></h4>';
             }else if($Mrslist->status=="CANVASSED" && count($count_supplier)>=3){
                  $mrs_status = '<h4> <span class="label label-warning">'. strtoupper($Mrslist->status).'</span></h4>';
@@ -599,7 +599,7 @@ class Mrs extends CI_Controller{
 
             $count_supplier = $this->canvas_model->get_datatables_supplier_list($Mrslist->body_id);
             $mrs_status = '';
-            if($Mrslist->status=="PENDING" && count($count_supplier)<3){
+            if($Mrslist->status=="FOR CANVASSING" && count($count_supplier)<3){
                 $mrs_status = '<h4> <span class="label label-default">'. strtoupper($Mrslist->status).'</span></h4>';
             }else if($Mrslist->status=="CANVASSED" && count($count_supplier)>=3){
                  $mrs_status = '<h4> <span class="label label-warning">'. strtoupper($Mrslist->status).'</span></h4>';
@@ -735,7 +735,7 @@ class Mrs extends CI_Controller{
 
             $count_supplier = $this->canvas_model->get_datatables_supplier_list($Mrslist->body_id);
             $mrs_status = '';
-            if($Mrslist->status=="PENDING" && count($count_supplier)<3){
+            if($Mrslist->status=="FOR CANVASSING" && count($count_supplier)<3){
                 $mrs_status = '<h4> <span class="label label-default">'. strtoupper($Mrslist->status).'</span></h4>';
             }else if($Mrslist->status=="CANVASSED" && count($count_supplier)>=3){
                  $mrs_status = '<h4> <span class="label label-warning">'. strtoupper($Mrslist->status).'</span></h4>';
@@ -861,7 +861,7 @@ class Mrs extends CI_Controller{
                 //$row[] = $Mrslist->purpose;
                 $row[] = ($emp!=""?$emp->firstname.' '.$emp->lastname:$Mrslist->prepared_by);
 
-                if($Mrslist->status=="PENDING" ||$Mrslist->status=="Pending"){
+                if($Mrslist->status=="FOR CANVASSING" ||$Mrslist->status=="FOR CANVASSING"){
                     $row[] = '<button type="button" class="btn" style="background-color:#dab3ff !important; width: 100%; font-size: 12px;">'.$Mrslist->status.'</button>';
                 }
                 else if($Mrslist->status=="CANCELLED"){
@@ -972,8 +972,7 @@ class Mrs extends CI_Controller{
                 $data[] = $row;
             }
 
-            if($Mrslist->status=="PENDING"&&$status=='PENDING')
-            {
+            if($Mrslist->status=="FOR CANVASSING" && $status=='FOR CANVASSING'){
                 $emp   = $this->emp->get_by_id($Mrslist->prepared_by);
                 $get_det = $this->test->get_items_pending_detail($Mrslist->body_id);
                 $row[] = $Mrslist->domain_code;
@@ -985,12 +984,12 @@ class Mrs extends CI_Controller{
                 $row[] = '<a class="btn btn-xs btn-success" title="Edit" onclick="edit_Mrs(' . "'" . $Mrslist->id . "'" . ')">'.$Mrslist->mrsnumber.'</a>';
                 //$row[] = '<a title="View Content" target="_blank" onclick="edit_Mrs('. "'" .$Mrslist->id. "'" .')">'.$Mrslist->mrsnumber.'</a>';
                 // '<button type="button" class="btn btn-success">'.$Mrslist->mrsnumber.'</button>';
-                $row[] = ($date_reuqested2<date('Y-m-d')&&$Mrslist->itempr==null?'<font color="red">'.$date_reuqested.'</font>':$date_reuqested);
+                $row[] = ($date_reuqested2<date('Y-m-d') && $Mrslist->itempr==null?'<font color="red">'.$date_reuqested.'</font>':$date_reuqested);
 
                 //$row[] = $Mrslist->purpose;
                 $row[] = ($emp!=""?$emp->firstname.' '.$emp->lastname:$Mrslist->prepared_by);
 
-                if($Mrslist->status=="PENDING" ||$Mrslist->status=="Pending"){
+                if($Mrslist->status=="FOR CANVASSING"){
                     $row[] = '<button type="button" class="btn" style="background-color:#dab3ff !important; width: 100%; font-size: 12px;">'.$Mrslist->status.'</button>';
                 }
                 else if($Mrslist->status=="CANCELLED"){
@@ -1113,7 +1112,7 @@ class Mrs extends CI_Controller{
                 //$row[] = $Mrslist->purpose;
                 $row[] = ($emp!=""?$emp->firstname.' '.$emp->lastname:$Mrslist->prepared_by);
 
-                if($Mrslist->status=="PENDING" ||$Mrslist->status=="Pending"){
+                if($Mrslist->status=="FOR CANVASSING" ||$Mrslist->status=="FOR CANVASSING"){
                     $row[] = '<button type="button" class="btn" style="background-color:#dab3ff !important; width: 100%; font-size: 12px;">'.$Mrslist->status.'</button>';
                 }
                 else if($Mrslist->status=="CANCELLED"){
@@ -1236,7 +1235,7 @@ class Mrs extends CI_Controller{
                 $row[] = ($date_reuqested2<date('Y-m-d')&&$Mrslist->itempr==null?'<font color="red">'.$date_reuqested.'</font>':$date_reuqested);
                 $row[] = ($emp!=""?$emp->firstname.' '.$emp->lastname:$Mrslist->prepared_by);
                 
-                if($Mrslist->status=="PENDING" || $Mrslist->status=="Pending"){
+                if($Mrslist->status=="FOR CANVASSING" || $Mrslist->status=="FOR CANVASSING"){
                     $row[] = '<button type="button" class="btn" style="background-color:#dab3ff !important; width: 100%; font-size: 12px;">'.$Mrslist->status.'</button>';
                 }
                 else if($Mrslist->status=="CANCELLED" || $Mrslist->status=="Cancelled Item"){
@@ -1304,7 +1303,7 @@ class Mrs extends CI_Controller{
 
                 $row[] = '';//$mrs_status;
                 //$row[] = '<a title="View Content" onclick="viewSuppliers('. "'" .$Mrslist->body_id. "'" .')">'.$Mrslist->description.'</a>';
-                $row[] = $Mrslist->description;// ($Mrslist->status=="PENDING"||$Mrslist->status=="CANVASSED"?'<a title="View Content" target="_blank" onclick="award_supplier('. "'" .$Mrslist->body_id. "'" .')">'.$Mrslist->description.'</a>': $Mrslist->description);
+                $row[] = $Mrslist->description;// ($Mrslist->status=="FOR CANVASSING"||$Mrslist->status=="CANVASSED"?'<a title="View Content" target="_blank" onclick="award_supplier('. "'" .$Mrslist->body_id. "'" .')">'.$Mrslist->description.'</a>': $Mrslist->description);
             
                 /*$row[] = $Mrslist->prno;
                 $row[] = $Mrslist->pono;*/
@@ -1370,7 +1369,7 @@ class Mrs extends CI_Controller{
                 //$row[] = $Mrslist->purpose;
                 $row[] = ($emp!=""?$emp->firstname.' '.$emp->lastname:$Mrslist->prepared_by);
 
-                if($Mrslist->status=="PENDING" ||$Mrslist->status=="Pending"){
+                if($Mrslist->status=="FOR CANVASSING" ||$Mrslist->status=="FOR CANVASSING"){
                     $row[] = '<button type="button" class="btn" style="background-color:#dab3ff !important; width: 100%; font-size: 12px;">'.$Mrslist->status.'</button>';
                 }
                 else if($Mrslist->status=="CANCELLED"){
@@ -1496,7 +1495,7 @@ class Mrs extends CI_Controller{
                 $row[] = ($date_reuqested2<date('Y-m-d')&&$Mrslist->itempr==null?'<span style="font-weight: bold; color: red;">'.$date_reuqested.'<br><small>overdue</small></span>':$date_reuqested);
                 $row[] = ($emp!=""?$emp->firstname.' '.$emp->lastname:$Mrslist->prepared_by);
 
-                if($Mrslist->status=="PENDING" ||$Mrslist->status=="Pending"){
+                if($Mrslist->status=="FOR CANVASSING" ||$Mrslist->status=="FOR CANVASSING"){
                     $row[] = '<button type="button" class="btn" style="background-color:#dab3ff !important; width: 100%; font-size: 12px;">'.$Mrslist->status.'</button>';
                 }
                 else if($Mrslist->status=="CANCELLED"){
@@ -1639,7 +1638,7 @@ class Mrs extends CI_Controller{
                 //$row[] = $Mrslist->purpose;
                 $row['f'] = ($emp!=""?$emp->firstname.' '.$emp->lastname:$Mrslist->prepared_by);
 
-                if($Mrslist->status=="PENDING" ){
+                if($Mrslist->status=="FOR CANVASSING" ){
                     $row['g'] = '<button type="button" class="btn btn-warning">'.$Mrslist->status.'</button>';
                 }
                 if($Mrslist->status=="CANCELLED"){
@@ -1700,7 +1699,7 @@ class Mrs extends CI_Controller{
 
                 $count_supplier = $this->canvas_model->get_datatables_supplier_list($Mrslist->body_id);
                 $mrs_status = '';
-                /*if($Mrslist->status=="PENDING" ){
+                /*if($Mrslist->status=="FOR CANVASSING" ){
                     $mrs_status = '<h4> <span class="label label-default">'. strtoupper($Mrslist->status).'</span></h4>';
                 }else if($Mrslist->status=="CANVASSED" ){
                      $mrs_status = '<h4> <span class="label label-warning">'. strtoupper($Mrslist->status).'</span></h4>';
@@ -1780,7 +1779,7 @@ class Mrs extends CI_Controller{
                 $data[] = $row;
             }
 
-            if($Mrslist->status=="PENDING"&&$status=='PENDING')
+            if($Mrslist->status=="FOR CANVASSING" && $status=='FOR CANVASSING')
             {
                 $emp   = $this->emp->get_by_id($Mrslist->prepared_by);
                 $get_det = $this->test->get_items_pending_detail($Mrslist->body_id);
@@ -1797,7 +1796,7 @@ class Mrs extends CI_Controller{
                 //$row[] = $Mrslist->purpose;
                 $row[] = ($emp!=""?$emp->firstname.' '.$emp->lastname:$Mrslist->prepared_by);
 
-                if($Mrslist->status=="PENDING" ){
+                if($Mrslist->status=="FOR CANVASSING" ){
                     $row[] = '<button type="button" class="btn btn-warning">'.$Mrslist->status.'</button>';
                 }
                 if($Mrslist->status=="CANCELLED"){
@@ -1858,7 +1857,7 @@ class Mrs extends CI_Controller{
 
                 $count_supplier = $this->canvas_model->get_datatables_supplier_list($Mrslist->body_id);
                 $mrs_status = '';
-                /*if($Mrslist->status=="PENDING" ){
+                /*if($Mrslist->status=="FOR CANVASSING" ){
                     $mrs_status = '<h4> <span class="label label-default">'. strtoupper($Mrslist->status).'</span></h4>';
                 }else if($Mrslist->status=="CANVASSED" ){
                      $mrs_status = '<h4> <span class="label label-warning">'. strtoupper($Mrslist->status).'</span></h4>';
@@ -1955,7 +1954,7 @@ class Mrs extends CI_Controller{
                 //$row[] = $Mrslist->purpose;
                 $row[] = ($emp!=""?$emp->firstname.' '.$emp->lastname:$Mrslist->prepared_by);
 
-                if($Mrslist->status=="PENDING" ){
+                if($Mrslist->status=="FOR CANVASSING" ){
                     $row[] = '<button type="button" class="btn btn-warning">'.$Mrslist->status.'</button>';
                 }
                 if($Mrslist->status=="CANCELLED"){
@@ -2013,7 +2012,7 @@ class Mrs extends CI_Controller{
 
                 $count_supplier = $this->canvas_model->get_datatables_supplier_list($Mrslist->body_id);
                 $mrs_status = '';
-                /*if($Mrslist->status=="PENDING" ){
+                /*if($Mrslist->status=="FOR CANVASSING" ){
                     $mrs_status = '<h4> <span class="label label-default">'. strtoupper($Mrslist->status).'</span></h4>';
                 }else if($Mrslist->status=="CANVASSED" ){
                      $mrs_status = '<h4> <span class="label label-warning">'. strtoupper($Mrslist->status).'</span></h4>';
@@ -2110,7 +2109,7 @@ class Mrs extends CI_Controller{
                 //$row[] = $Mrslist->purpose;
                 $row['f'] = ($emp!=""?$emp->firstname.' '.$emp->lastname:$Mrslist->prepared_by);
 
-                if($Mrslist->status=="PENDING" ){
+                if($Mrslist->status=="FOR CANVASSING" ){
                     $row['g'] = '<button type="button" class="btn btn-warning">'.$Mrslist->status.'</button>';
                 }
                 if($Mrslist->status=="CANCELLED"){
@@ -2171,7 +2170,7 @@ class Mrs extends CI_Controller{
 
                 $count_supplier = $this->canvas_model->get_datatables_supplier_list($Mrslist->body_id);
                 $mrs_status = '';
-                /*if($Mrslist->status=="PENDING" ){
+                /*if($Mrslist->status=="FOR CANVASSING" ){
                     $mrs_status = '<h4> <span class="label label-default">'. strtoupper($Mrslist->status).'</span></h4>';
                 }else if($Mrslist->status=="CANVASSED" ){
                      $mrs_status = '<h4> <span class="label label-warning">'. strtoupper($Mrslist->status).'</span></h4>';
@@ -2269,7 +2268,7 @@ class Mrs extends CI_Controller{
                 //$row[] = $Mrslist->purpose;
                 $row[] = ($emp!=""?$emp->firstname.' '.$emp->lastname:$Mrslist->prepared_by);
 
-                if($Mrslist->status=="PENDING" ){
+                if($Mrslist->status=="FOR CANVASSING" ){
                     $row[] = '<button type="button" class="btn btn-warning">'.$Mrslist->status.'</button>';
                 }
                 if($Mrslist->status=="CANCELLED"){
@@ -2330,7 +2329,7 @@ class Mrs extends CI_Controller{
 
                 $count_supplier = $this->canvas_model->get_datatables_supplier_list($Mrslist->body_id);
                 $mrs_status = '';
-                /*if($Mrslist->status=="PENDING" ){
+                /*if($Mrslist->status=="FOR CANVASSING" ){
                     $mrs_status = '<h4> <span class="label label-default">'. strtoupper($Mrslist->status).'</span></h4>';
                 }else if($Mrslist->status=="CANVASSED" ){
                      $mrs_status = '<h4> <span class="label label-warning">'. strtoupper($Mrslist->status).'</span></h4>';
@@ -2427,7 +2426,7 @@ class Mrs extends CI_Controller{
                 //$row[] = $Mrslist->purpose;
                 $row[] = ($emp!=""?$emp->firstname.' '.$emp->lastname:$Mrslist->prepared_by);
 
-                if($Mrslist->status=="PENDING" ){
+                if($Mrslist->status=="FOR CANVASSING" ){
                     $row[] = '<button type="button" class="btn btn-warning">'.$Mrslist->status.'</button>';
                 }
                 if($Mrslist->status=="CANCELLED"){
@@ -2485,7 +2484,7 @@ class Mrs extends CI_Controller{
 
                 $count_supplier = $this->canvas_model->get_datatables_supplier_list($Mrslist->body_id);
                 $mrs_status = '';
-                /*if($Mrslist->status=="PENDING" ){
+                /*if($Mrslist->status=="FOR CANVASSING" ){
                     $mrs_status = '<h4> <span class="label label-default">'. strtoupper($Mrslist->status).'</span></h4>';
                 }else if($Mrslist->status=="CANVASSED" ){
                      $mrs_status = '<h4> <span class="label label-warning">'. strtoupper($Mrslist->status).'</span></h4>';
@@ -2633,7 +2632,7 @@ class Mrs extends CI_Controller{
 
             $count_supplier = $this->canvas_model->get_datatables_supplier_list($Mrslist->body_id);
             $mrs_status = '';
-            if($Mrslist->status=="PENDING" ){
+            if($Mrslist->status=="FOR CANVASSING" ){
                 $mrs_status = '<h4> <span class="label label-default">'. strtoupper($Mrslist->status).'</span></h4>';
             }else if($Mrslist->status=="CANVASSED" ){
                  $mrs_status = '<h4> <span class="label label-warning">'. strtoupper($Mrslist->status).'</span></h4>';
@@ -2764,7 +2763,7 @@ class Mrs extends CI_Controller{
 
             $count_supplier = $this->canvas_model->get_datatables_supplier_list($Mrslist->body_id);
             $mrs_status = '';
-            if($Mrslist->status=="PENDING" ){
+            if($Mrslist->status=="FOR CANVASSING" ){
                 $mrs_status = '<h4> <span class="label label-default">'. strtoupper($Mrslist->status).'</span></h4>';
             }else if($Mrslist->status=="CANVASSED" ){
                  $mrs_status = '<h4> <span class="label label-warning">'. strtoupper($Mrslist->status).'</span></h4>';
@@ -2895,7 +2894,7 @@ class Mrs extends CI_Controller{
 
             $count_supplier = $this->canvas_model->get_datatables_supplier_list($Mrslist->body_id);
             $mrs_status = '';
-            if($Mrslist->status=="PENDING" ){
+            if($Mrslist->status=="FOR CANVASSING" ){
                 $mrs_status = '<h4> <span class="label label-default">'. strtoupper($Mrslist->status).'</span></h4>';
             }else if($Mrslist->status=="CANVASSED" ){
                  $mrs_status = '<h4> <span class="label label-warning">'. strtoupper($Mrslist->status).'</span></h4>';
@@ -3026,7 +3025,7 @@ class Mrs extends CI_Controller{
 
             $count_supplier = $this->canvas_model->get_datatables_supplier_list($Mrslist->body_id);
             $mrs_status = '';
-            if($Mrslist->status=="PENDING" ){
+            if($Mrslist->status=="FOR CANVASSING" ){
                 $mrs_status = '<h4> <span class="label label-default">'. strtoupper($Mrslist->status).'</span></h4>';
             }else if($Mrslist->status=="CANVASSED" ){
                  $mrs_status = '<h4> <span class="label label-warning">'. strtoupper($Mrslist->status).'</span></h4>';
@@ -3156,7 +3155,7 @@ class Mrs extends CI_Controller{
 
             $count_supplier = $this->canvas_model->get_datatables_supplier_list($Mrslist->body_id);
             $mrs_status = '';
-            if($Mrslist->status=="PENDING" ){
+            if($Mrslist->status=="FOR CANVASSING" ){
                 $mrs_status = '<h4> <span class="label label-default">'. strtoupper($Mrslist->status).'</span></h4>';
             }else if($Mrslist->status=="CANVASSED" ){
                  $mrs_status = '<h4> <span class="label label-warning">'. strtoupper($Mrslist->status).'</span></h4>';
@@ -3245,7 +3244,7 @@ class Mrs extends CI_Controller{
             $status;
             //1 - check 2 - approv 3 - cancel 0 - pending
             if ($Mrslist->status == 1) {
-                $status = "Canvased";
+                $status = "Canvassed";
             } elseif ($Mrslist->status == 2) {
                 $status = "Pending";
             } elseif ($Mrslist->status == 3) {
@@ -3516,7 +3515,7 @@ class Mrs extends CI_Controller{
                   $supplierStatus=$Mrslist->itemStatus;    
                 }
              }else{
-                $supplierStatus="PENDING";
+                $supplierStatus="For Canvassing";
              }
 
             $row[]    = $supplierStatus;//status            
@@ -3655,7 +3654,7 @@ class Mrs extends CI_Controller{
                             $row[]  = $Mrslist->uom;
                             $row[] = $Mrslist->id;
                             $get_item_details = $this->items->search_item2($Mrslist->description);
-                            $row[] = '<b>'.$Mrslist->project.'</b><br>'.($get_item_details!=null?$get_item_details->inventorycode:'').'<br>'.$Mrslist->description.'<br>'.($Mrslist->status!="CANVASSED"?'<button type="button" onclick="canvassedthis('.$Mrslist->body_id.')" title="CANVASS" class="btn btn-warning"><i class="fa fa-check fa-lg"></i></button></td>':($Mrslist->status=="CANVASSED"?'<button title="BACK TO PENDING" type="button" onclick="remove_all_suppliers('.$Mrslist->body_id.')" class="btn btn-error"><i class="fa fa-rotate-left fa-lg"></i></button></td> ':''));
+                            $row[] = '<b>'.$Mrslist->project.'</b><br>'.($get_item_details!=null?$get_item_details->inventorycode:'').'<br>'.$Mrslist->description.'<br>'.($Mrslist->status!="CANVASSED"?'<button type="button" onclick="canvassedthis('.$Mrslist->body_id.')" title="CANVASS" class="btn btn-warning"><i class="fa fa-check fa-lg"></i></button></td>':($Mrslist->status=="CANVASSED"?'<button title="BACK TO FOR CANVASSING" type="button" onclick="remove_all_suppliers('.$Mrslist->body_id.')" class="btn btn-error"><i class="fa fa-rotate-left fa-lg"></i></button></td> ':''));
 
                             /*<div class="row">
                                   <div class="column">
@@ -3812,7 +3811,7 @@ class Mrs extends CI_Controller{
                             $row[]  = $Mrslist->uom;
                             $row[] = $Mrslist->id;
                             $get_item_details = $this->items->search_item2($Mrslist->description);
-                            $row[] = '<b>'.$Mrslist->project.'</b><br>'.($get_item_details!=null?$get_item_details->inventorycode:'').'<br>'.$Mrslist->description.'<br>'.($Mrslist->status!="CANVASSED"?'<button type="button" onclick="canvassedthis('.$Mrslist->body_id.')" title="CANVASS" class="btn btn-warning"><i class="fa fa-check fa-lg"></i></button></td>':($Mrslist->status=="CANVASSED"?'<button title="BACK TO PENDING" type="button" onclick="remove_all_suppliers('.$Mrslist->body_id.')" class="btn btn-error"><i class="fa fa-rotate-left fa-lg"></i></button> </td> ':''));
+                            $row[] = '<b>'.$Mrslist->project.'</b><br>'.($get_item_details!=null?$get_item_details->inventorycode:'').'<br>'.$Mrslist->description.'<br>'.($Mrslist->status!="CANVASSED"?'<button type="button" onclick="canvassedthis('.$Mrslist->body_id.')" title="CANVASS" class="btn btn-warning"><i class="fa fa-check fa-lg"></i></button></td>':($Mrslist->status=="CANVASSED"?'<button title="BACK TO FOR CANVASSING" type="button" onclick="remove_all_suppliers('.$Mrslist->body_id.')" class="btn btn-error"><i class="fa fa-rotate-left fa-lg"></i></button> </td> ':''));
                             $row[] = $Mrslist->body_id;
                             $row[] = $Mrslist->status;
                             $row[] = $Mrslist->itemid;
@@ -4004,7 +4003,7 @@ class Mrs extends CI_Controller{
                             $row[]  = $Mrslist->uom;
                             $row[] = $Mrslist->id;
                             $get_item_details = $this->items->search_item2($Mrslist->description);
-                            $row[] = '<b>'.$Mrslist->project.'</b><br>'.($get_item_details!=null?$get_item_details->inventorycode:'').'<br>'.$Mrslist->description.'<br>'.($Mrslist->status!="CANVASSED"?'<button type="button" onclick="canvassedthis('.$Mrslist->body_id.')" title="CANVASS" class="btn btn-warning"><i class="fa fa-check fa-lg"></i></button></td>':($Mrslist->status=="CANVASSED"?'<button title="BACK TO PENDING" type="button" onclick="remove_all_suppliers('.$Mrslist->body_id.')" class="btn btn-error"><i class="fa fa-rotate-left fa-lg"></i></button></td>  ':''));
+                            $row[] = '<b>'.$Mrslist->project.'</b><br>'.($get_item_details!=null?$get_item_details->inventorycode:'').'<br>'.$Mrslist->description.'<br>'.($Mrslist->status!="CANVASSED"?'<button type="button" onclick="canvassedthis('.$Mrslist->body_id.')" title="CANVASS" class="btn btn-warning"><i class="fa fa-check fa-lg"></i></button></td>':($Mrslist->status=="CANVASSED"?'<button title="BACK TO FOR CANVASSING" type="button" onclick="remove_all_suppliers('.$Mrslist->body_id.')" class="btn btn-error"><i class="fa fa-rotate-left fa-lg"></i></button></td>  ':''));
                             $row[] = $Mrslist->body_id;
                             $row[] = $Mrslist->status;
                             $row[] = $Mrslist->itemid;

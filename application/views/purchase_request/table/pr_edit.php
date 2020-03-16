@@ -1,22 +1,5 @@
 <div class="table-scrollable">
 	<div id="pr-listing">
-		<div id="toolbar">
-		<div class="form-group">
-			<?php /*** if($this->core_layout->getUserPrivilege("manage_prlist_update")): ?>
-			<div class="btn-group">
-				<button type="button" class="btn btn-danger btn-sm">Action</button>
-				<button type="button" class="btn btn-danger dropdown-toggle btn-sm" data-toggle="dropdown">
-					<span class="caret"></span>
-					<span class="sr-only">Toggle Dropdown</span>
-				</button>
-				<ul class="dropdown-menu" role="menu">
-					<li><a href="javascript:void(0);" class="btnRecanvassItems" data-pr_id="<?php echo $prId; ?>">Recanvass Items</a></li>
-					<li><a href="javascript:void(0);" class="btnCancelItems" data-pr_id="<?php echo $prId; ?>">Cancel Items</a></li>
-				</ul>
-			</div>
-			<?php endif; ***/ ?>
-		</div>
-		</div>
 		<form id="frmPrItems" method="post" action="<?php echo site_url("pr_head/update_prlist_items"); ?>">
 			<table id="table_pr" class="table table-striped table-bordered table-hover" 
 				data-toggle="table"

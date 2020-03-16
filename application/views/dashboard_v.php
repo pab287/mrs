@@ -25,7 +25,7 @@
 				<div class="details">
 				<div class="number">
 					<span data-counter="counterup" data-value="12,5"><?php print_r($this->Mrs_detail_m->get_pending_items()); ?></span> </div>
-				<div class="desc"> Pending </div>
+				<div class="desc"> For Canvassing </div>
 				</div>
 				</a>
 			</div>

@@ -230,7 +230,7 @@ class Request_item_m extends CI_Model {
 	function getSearchFilterOptions(){
 		$resultset = array();
 		$projectx = array();
-		$itemStatus = array("PENDING", "CANCELLED", "CANVASSED", "AWARDED", "DONE PO", "Complete", "PR For Approval", "Approved PR", "Dispproved PR", "Cancelled PR");
+		$itemStatus = array("FOR VERIFICATION", "FOR CANVASSING", "CANCELLED", "CANVASSED", "AWARDED", "DONE PO", "Complete", "PR For Approval", "Approved PR", "Dispproved PR", "Cancelled PR");
 		
 		$projects = $this->db->get("project");
 		if($projects->num_rows() > 0){
@@ -245,7 +245,7 @@ class Request_item_m extends CI_Model {
 		return $resultset;
 	}
 
-	function requestItemCount($status="pending"){
+	function requestItemCount($status="FOR VERIFICATION"){
 		$this->db->from("{$this->mrsdetailsTable} a");
 		$this->db->where("a.itemStatus", $status);
 		$query = $this->db->get();
@@ -253,7 +253,7 @@ class Request_item_m extends CI_Model {
 		return $query->num_rows();
 	}
 
-	function requestItemPerProject($status="pending", $project=null, $section=null){
+	function requestItemPerProject($status="FOR VERIFICATION", $project=null, $section=null){
 		$this->db->select("b.project, COUNT(*) as records");
 		$this->db->from("{$this->mrsdetailsTable} a");
 		$this->db->join("{$this->mrsheadTable} b", "b.id = a.mrshead_id");

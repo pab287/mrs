@@ -6,7 +6,7 @@ if(isset($company_data) && $company_data){
         $companyData[$value->project] = $value->records;
     }
 }
-$tempStatus = "Pending";
+$tempStatus = "For Canvassing";
 $tempUrl = "canvassing/item_list";
 
 switch($state){
@@ -26,7 +26,7 @@ switch($state){
     break;
 
     default: 
-    $tempStatus = "Pending";
+    $tempStatus = "For Canvassing";
     break;
 }
 $tempStateLabel = $stateLabel;

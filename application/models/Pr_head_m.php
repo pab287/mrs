@@ -63,31 +63,16 @@ class Pr_head_m extends CI_Model {
 	}
 
 
-	function get_pr_hold()
-	{
-		// $this->db->from($this->table);
-		// $this->db->or_where('pr_status','PR HOLD');	
-		// $this->db->order_by('id','desc');
-		// $query = $this->db->get(); 
-		// return $query->result();
-
+	function get_pr_hold(){
 		$this->db->select('b.*,b.id as body_id,h.*,h.id as head_id');
 		$this->db->from('pr_body b');
 		$this->db->join('pr_head h', 'b.pr_id = h.id');
-		//$this->db->where('h.pr_status','PR HOLD');
 		$this->db->or_where('b.itemstatus','Hold');		
 		$query = $this->db->get();
 		return $query->result();
 	}
 
-	function get_pr_pending()
-	{
-		/*$this->db->from($this->table);
-		$this->db->or_where('pr_status','Pending PR');	
-		$this->db->order_by('id','desc');
-		$query = $this->db->get(); 
-		return $query->result();*/
-
+	function get_pr_pending(){
 		$this->db->select('b.*,b.id as body_id,h.*,h.id as head_id');
 		$this->db->from('pr_body b');
 		$this->db->join('pr_head h', 'b.pr_id = h.id');
@@ -125,13 +110,7 @@ class Pr_head_m extends CI_Model {
 		return $this->db->count_all_results();
 	}
 
-	public function get_by_id($id)
-	{	
-		// $this->db->select('h.id as head_id,h.*,s.supplier_name');
-		// $this->db->from('pr_head h');
-		// $this->db->join('gccmaster.suppliers s', 'h.supplier_id = s.id');
-		// $this->db->where('h.id',$id);
-
+	public function get_by_id($id){
 		$this->db->select('h.id as head_id,h.*,s.supplier_name,h.company, x.desc as project_desc');
 		$this->db->from('pr_head h');
 		$this->db->join('gccmaster.suppliers s', 'h.supplier = s.supplier_name', 'left');

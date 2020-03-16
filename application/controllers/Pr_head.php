@@ -196,9 +196,6 @@ class Pr_head extends CI_Controller
 		}
 		
 		if($prId){ $this->prbodytbl->updatePrStatus($prId); }
-		/* $prActions = $this->prBodyPendingItems($prId);
-		$baseAction = $this->prHeadApproved($prId);
-		$actions = ($baseAction == false && $prActions == true)? true: false; */
 		$actions = true;
 		
 		$prPending = $this->prBodyPendingItems($prId);
@@ -925,29 +922,15 @@ class Pr_head extends CI_Controller
             $row[] = $Mrslist->itemstatus;//($Mrslist->itemstatus=="Pending PR"?"Pending PR":$Mrslist->itemstatus);
             $row[] = "ip_id_".$Mrslist->id;
             $btn2 = '';
-            /*for ($i=0; $i<sizeof($privileges); $i++) {
-                if ($privileges[$i]->privilege_name == "pr_actionbtn") {
-                    $btn2 .= ($Mrslist->itemstatus=="remove item"?'<a class="btn btn-xs btn-info"  title="Re Add" onclick="readd_item(' . "'" . $Mrslist->id . "'" . ')"><i class="fa fa-refresh"></i></a>':'<a class="btn btn-xs btn-danger"  title="Refresh" onclick="remove_item(' . "'" . $Mrslist->id . "'" . ')"><i class="fa fa-remove"></i></a>');
-                    $btn2 .=' <a class="btn btn-xs btn-primary"  title="Edit" onclick="edit_remarks(' . "'" . $Mrslist->id . "'" . ')">Save</i></a>';
-                  }
-            }*/
-            
-            /*$btn2 .= ($Mrslist->itemstatus=="remove item"?'<a class="btn btn-xs btn-info"  title="Re Add" onclick="readd_item(' . "'" . $Mrslist->id . "'" . ')"><i class="fa fa-refresh"></i></a>':'<a class="btn btn-xs btn-danger"  title="Remove" onclick="remove_item(' . "'" . $Mrslist->id . "'" . ')"><i class="fa fa-remove"></i></a>');*/
-
             $btn2 .= ($Mrslist->itemstatus=="remove item"?'<button type="button" title="Re Add" class="btn btn-xs btn-info" onclick="readd_item(' . "'" . $Mrslist->id . "'" . ')"><i class="fa fa-refresh"></i></button>':'<button type="button" title="Remove" class="btn btn-xs btn-danger" onclick="remove_item(' . "'" . $Mrslist->id . "'" . ')"><i class="fa fa-remove"></i></button>');
-
-       
-
-
-            //$btn2 .=' <a class="btn btn-xs btn-primary"  title="Save" onclick="edit_remarks(' . "'" . $Mrslist->id . "'" . ')">Save</i></a>';
             $btn2 .='<button type="button" title="Save" class="btn btn-xs btn-primary" onclick="edit_remarks(' . "'" . $Mrslist->id . "'" . ')">Save</button>';
 
+            $get_det = $this->test->get_items_pending_detail($Mrslist->mrsbody_id);
+            
             $row[] = $btn2;
             $get_mrs_head = $this->test->get_by_mrsno($Mrslist->mrsno);
-            $row[] = $get_mrs_head->delivery_location;   
-            /* $row[] = $Mrslist->uom;      */
+            $row[] = $get_mrs_head->delivery_location;
             $row[] = $Mrslist->item_unit;     
-            $get_det = $this->test->get_items_pending_detail($Mrslist->mrsbody_id);
             $row[] = $get_det;
             $data[] = $row;
         }         
@@ -1120,7 +1103,7 @@ class Pr_head extends CI_Controller
                 $row[] = '<button type="button" class="btn btn-xs btn-primary"  title="Edit" onclick="edit_pr_body(' . "'" . $Mrslist->id . "'" . ')">Edit</button>
                             <button type="button" class="btn btn-xs btn-danger"  title="Delete" onclick="del_pr_body(' . "'" . $Mrslist->id . "'" . ')">Remove</button>';
                 $row[] = '<input type="checkbox" name="items[]" id="items" value="'.$Mrslist->id.'">';
-                $status = '<h4> <span class="label label-default">Pending</span></h4>';
+                $status = '<h4> <span class="label label-default">FOR CANVASSING</span></h4>';
                 if($Mrslist->pr_status=="HOLD PR"){
                     $status = '<h4> <span class="label label-warning">HOLD</span></h4>';
                 } if($Mrslist->pr_status=="DENY PR"){
@@ -1170,10 +1153,8 @@ class Pr_head extends CI_Controller
                     }
                 }
                 $row[] = $button;
-                /*$row[] = '<button type="button" class="btn btn-xs btn-primary"  title="Edit" onclick="edit_pr_body(' . "'" . $Mrslist->id . "'" . ')">Edit</button>
-                            <button type="button" class="btn btn-xs btn-danger"  title="Delete" onclick="del_pr_body(' . "'" . $Mrslist->id . "'" . ')">Remove</button>';*/
                 $row[] = '<input type="checkbox" name="items[]" id="items" value="'.$Mrslist->id.'">';
-                $status = '<h4> <span class="label label-default">Pending</span></h4>';
+                $status = '<h4> <span class="label label-default">FOR CANVASSING</span></h4>';
                 if($Mrslist->pr_status=="HOLD PR"){
                     $status = '<h4> <span class="label label-warning">Hold</span></h4>';
                 } if($Mrslist->pr_status=="DENY PR"){
@@ -1333,23 +1314,15 @@ class Pr_head extends CI_Controller
             'qty'=> $get_mrs_body->requested_qty,
             'uom' => $get_mrs_body->uom,
             'pr_status' => 'PR For Approval',
-            //'pr_status' => 'Pending PR Approval',
-            //'po_status' => 'Pending PO',
-            //supplier id
             'supplier' =>$get_supplier->supplierid,
-            //canvased id
             'canvased_id' =>$get_supplier->id,
             'brand' => $get_supplier->brand,
             'model' => $get_supplier->model
         );
         
         $insert = $this->prbodytbl->save($data);
-
-        $data2 = array(
-            'itemStatus' => 'PR For Approval',
-            //'itempr' => 'Ready PO'
-        ); 
-$this->mrsdetails->update(array('id' => $get_mrs_body->id), $data2);
+        $data2 = array('itemStatus' => 'PR For Approval'); 
+        $this->mrsdetails->update(array('id' => $get_mrs_body->id), $data2);
 
         echo json_encode(array(
             "status" => TRUE,
@@ -1642,7 +1615,7 @@ $this->mrsdetails->update(array('id' => $get_mrs_body->id), $data2);
             $row[] = $Mrslist->brand;
             $row[] = '<button type="button" class="btn btn-xs btn-primary"  title="Edit" onclick="edit_pr_body(' . "'" . $Mrslist->id . "'" . ')">Edit</button> <button type="button" class="btn btn-xs btn-danger"  title="Delete" onclick="del_pr_body(' . "'" . $Mrslist->id . "'" . ')">Remove</button>';
             $row[] = '<input type="checkbox" name="items[]" id="items" value="'.$Mrslist->id.'">';
-            $status = '<h4> <span class="label label-default">Pending</span></h4>';
+            $status = '<h4> <span class="label label-default">For Canvassing</span></h4>';
             if($Mrslist->pr_status=="HOLD PR item"){
                 $status = '<h4> <span class="label label-warning">Hold</span></h4>';
             } if($Mrslist->pr_status=="DENY PR item"){
@@ -1657,7 +1630,6 @@ $this->mrsdetails->update(array('id' => $get_mrs_body->id), $data2);
         $output = array(          
             "data" => $data
         );
-        //output to json format
         echo json_encode($output);
     }
 
@@ -1665,22 +1637,12 @@ $this->mrsdetails->update(array('id' => $get_mrs_body->id), $data2);
     {       
         $getMrsDet = $this->prheadtbl->get_by_id($id); 
         $getMrsDetails = $this->prbodytbl->get_approved_pr($id);
-        //$getMrsDetails = $this->prbodytbl->send_for_po($id);
-
 
         $pono = "PO".date("y-").str_pad($id, 5, "0", STR_PAD_LEFT);
         $data = array(
             'pono' => $pono,
         );        
         $this->prheadtbl->update(array('id' => $id), $data);
-        /*$get_mrs_ids = $this->prbodytbl->get_by_pr_id($id);
-        foreach ($get_mrs_ids as $key) {
-            $data = array(
-            'itempo' =>  $pono
-            ); 
-            $this->mrsdetails->update(array('id' => $key->mrsbody_id), $data);
-        }*/
-
 
         $config = Array(
            'protocol' => 'smtp',

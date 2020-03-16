@@ -62,7 +62,7 @@ class Awards extends CI_Controller
             $status = $Mrslist->isCanvased;
             
             if ($status == 0) {
-                $status = "Pending";
+                $status = "For Canvassing";
             } elseif ($status == 1) {
                 $status = "Awarded";
             } else {

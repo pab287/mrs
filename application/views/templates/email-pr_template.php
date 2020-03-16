@@ -212,7 +212,7 @@ $totalCurrency = "";
 										</tr>
 										<tr>
 											<th width="120" align="right" style="color: #333333; font-size: 14px; font-family: 'Work Sans', Calibri, sans-serif; font-weight: 600; mso-line-height-rule: exactly; line-height: 23px; padding-right: 20px; text-align: right;">ITEM STATUS: </th>
-											<td width="190" align="left" style="color: #333333; font-size: 14px; font-family: 'Work Sans', Calibri, sans-serif; line-height: 24px; font-weight: bold;"><?php echo ($item_status)? strtoupper($item_status): "PENDING ITEM"; ?></td>
+											<td width="190" align="left" style="color: #333333; font-size: 14px; font-family: 'Work Sans', Calibri, sans-serif; line-height: 24px; font-weight: bold;"><?php echo ($item_status)? strtoupper($item_status): "PR FOR APPROVAL"; ?></td>
 										</tr>
 									</tbody>
 								</table>

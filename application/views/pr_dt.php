@@ -285,7 +285,7 @@ jQuery(document).on("change", "#item_status", function(){
 		_title = "Purchase Request - Cancelled Item";	
 	}
 	
-	if(typeof _value !== "undefined" && _value !== "Pending Item"){
+	if(typeof _value !== "undefined" && _value !== "PR For Approval"){
 		var _htmlx = "<p>Leave your remarks?</p>";
 		_htmlx += "<textarea id='txtRemarks' class='form-control' rows='5' placeholder='Enter Remarks (Optional)'></textarea>";
 		swal({
@@ -681,7 +681,7 @@ function pr_details(){
 			$('#term').append('<p style="padding: 7px 0px 0px 0px;"><b>'+data.data.term+'</b></p>');
 			$('#address').append('<p style="padding: 7px 0px 0px 0px;"><b>'+_prAddress+'</b></p>');
 			$('#cp').append('<p style="padding: 7px 0px 0px 0px;"><b>'+data.data.contact_person+'</b></p>');
-			$('#status').append('<p style="padding: 7px 0px 0px 0px;"><b><span class="label label-success">'+(data.data.pr_status=="Pending PR"?"PENDING PR":data.data.pr_status)+'</span></b></p>');
+			$('#status').append('<p style="padding: 7px 0px 0px 0px;"><b><span class="label label-success">'+(data.data.pr_status=="PR For Approval"?"PR For Approval":data.data.pr_status)+'</span></b></p>');
 			$('#approved_by').append('<p style="padding: 7px 0px 0px 0px;"><b>'+data.data.approved_by+'</b></p>');
 			$('#approved_dt').append('<p style="padding: 7px 0px 0px 0px;"><b>'+data.data.approved_dt+'</b></p>');
 			$('#company').append('<p style="padding: 7px 0px 0px 0px;"><b>'+data.data.project_desc+'</b></p>');
