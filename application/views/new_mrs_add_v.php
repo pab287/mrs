@@ -5,10 +5,10 @@
 <div class="clearfix"></div>
 <!--START CONTENT HERE -JC -->
 <section class="content-header">
-  <h3>Purchase Request - Listing</h3>
+  <h3>Request Item</h3>
   <ol class="breadcrumb">
 	<li><a href="<?php echo site_url("dashboard"); ?>"><i class="fa fa-dashboard"></i> Dashboard</a></li>
-	<li class="active">Purchase Request - Listing</li>
+	<li class="active">Request Item</li>
   </ol>
   <div class="content-notification"></div>
 </section>
@@ -29,13 +29,13 @@
 		<input type="hidden" name="id">
 		<div class="form-body">
 			<div class="form-group">
-				<label class="control-label col-md-3">MRS No</label>
+				<label class="control-label col-md-3">MRS No </label>
 				<div class="col-md-6">
 				  <input type="text" class="form-control" name="mrs_no" placeholder="" readonly="" id="mrs_no" maxlength="150" />
 				</div> 
 			</div>
 			<div class="form-group">
-				<label class="control-label col-md-3">RS Date:</label>
+				<label class="control-label col-md-3">RS Date </label>
 				<div class="col-md-6 ">
 					<div class="input-group date dt_ndd_rsd">
 						<input type="text" class="form-control" name="date_needed" id="date_needed" />
@@ -48,12 +48,12 @@
 			<div class="form-group">
 				<label class="control-label col-md-3">Requested By <font color="red">*</font></label>
 				<div class="col-md-6">
-					<select name="employee" class="form-control" id="employee">
+					<select name="employee" class="form-control select2" id="employee" data-placeholder="Select Requestor">
 						<option selected disabled>Select Employee</option>
 						<?php foreach($employee as $row){
 							($row->employee_status=="Active" ? print('<option value="'.$row->id.'">'.$row->employee_name.'</option>'):''); 
 						} ?>
-						<option value="other">Other</option>
+						<option value="other">Others</option>
 					</select>
 				<input type="hidden" id="emp_val" name="emp_val">
 				<input type="text" id="other_employee" class="form-control hidden" name="other_employee">
@@ -61,51 +61,50 @@
 				</div>
 			</div>
 			<div class="form-group">
-				<label class="control-label col-md-3">RS No:</label>
+				<label class="control-label col-md-3">RS No <font color="red">*</font></label>
 				<div class="col-md-6">
 				  <input type="text" class="form-control" name="mrs_controlno" placeholder="" id="mrs_controlno" maxlength="150" />
 				  <div id="department_from_v"></div>
 				</div>
 			</div>
 			<div class="form-group">
-				  <label class="control-label col-md-3">Project<font color="red">*</font></label>
+				  <label class="control-label col-md-3">Company <font color="red">*</font></label>
 				  <div class="col-md-6">
-					<select name="project" class="form-control" id="project" onchange="section_data()">
-											  <option selected disabled>Select Project </option>
+					<select name="project" class="form-control select2" id="project" onchange="section_data()" data-placeholder="Select Company">
+											  <option selected disabled>&nbsp;</option>
 											  <?php foreach($project as $row) { echo '<option value="'.$row->code.'">'.$row->desc.'</option>'; } ?>
-											  <option value="other">Other Project</option>
+											  <option value="other">Others</option>
 										  </select>
 										  <input type="text" name="other_project" id="other_project" class="hidden form-control">
 					<div id="requested_by_v"></div>
 				  </div>
 			</div>
 			<div class="form-group">
-				<label class="control-label col-md-3">Section<font color="red">*</font></label>
+				<label class="control-label col-md-3">Project <font color="red">*</font></label>
 				<div class="col-md-6">
-								<input type="hidden" id="sec_id">
-				  <select name="sectionx" class="form-control" id="section" onchange="section_change()" data-placeholder="Select Section">
-									</select>
-										<input type="text" name="other_section" id="other_section" class="hidden form-control">
+					<input type="hidden" id="sec_id">
+				  	<select name="sectionx" class="form-control select2" id="section" onchange="section_change()" data-placeholder="Select Project"></select>
+					<input type="text" name="other_section" id="other_section" class="hidden form-control">
 				  <div id="requested_by_v"></div>
 				</div>
 			</div>
 			<div class="form-group">
-				<label class="control-label col-md-3">Delivery Location<font color="red">*</font></label>
+				<label class="control-label col-md-3">Delivery Location <font color="red">*</font></label>
 				<div class="col-md-6">
-				 <select name="deliverylocation" class="form-control" id="deliverylocation">
-											<option selected disabled>Select Delivery Location </option>
+				 <select name="deliverylocation" class="form-control select2" id="deliverylocation" data-placeholder="Select Delivery Location">
+											<option selected disabled>&nbsp;</option>
 										 <?php foreach($location as $row) { echo '<option value="'.$row->location.'">'.$row->location.'</option>'; } ?> 
-										   <option value="other">Other</option>
+										   <option value="other">Others</option>
 										</select>
 				  <div id="requested_by_v"><input type="text" name="del_input" id="del_input" class="form-group hidden"></div>
 				</div>
 			</div>
 			<div class="form-group">
-			   <label class="control-label col-md-3">Purpose<font color="red">*</font></label>
+			   <label class="control-label col-md-3">Purpose <font color="red">*</font></label>
 				<div class="col-md-6">
-					<select name="purpose_item" class="form-control" id="purpose_item">
+					<select name="purpose_item" class="form-control select2" id="purpose_item" data-placeholder="Select Purpose">
 						<!-- <select name="purpose_item" class="form-control" id="purpose_item" onchange="purpose()"> -->
-						<option selected disabled>Select Purpose</option>
+						<option selected disabled>&nbsp;</option>
 						<?php foreach($purpose as $row) { echo '<option value="'.$row->purpose.'">'.$row->purpose.'</option>'; } ?>
 					</select>
 				  <div id="requested_by_v"></div>
@@ -298,6 +297,9 @@ $(document).ready(function() {
 
 detail(getUrlParameter('id')); 
 documents(getUrlParameter('id'));
+setTimeout(function(){
+	$(".form-control.select2").select2();
+}, 50);
 });
 
   function detail(id) {
@@ -526,20 +528,20 @@ function section_data(){
 			 dataType: "JSON",
 			 success: function(data) {
 				 $("#section").empty();
-				 $('#section').append($("<option selected disabled>Select Section</option>"));
+				 $('#section').append($("<option selected disabled>&nbsp;</option>"));
 				 $.each(data, function(key, value) {
 					 var data = [{ id: value.id, text: value.desc }];
 					 $("#section").select2({ data: data });
 				 });
 
-				$('#section').append($("<option value='other section'>Other Section</option>"));
+				$('#section').append($("<option value='other'>Others</option>"));
 				if($("#section option[value='"+sec_id+"']").length > 0){
 					$('#section').select2().val(sec_id).trigger("change");
 					$("#other_section").val(sec_id);
 				}
 
 				if($("#section option[value='"+sec_id+"']").length == 0){
-					$('#section').select2().val('other section').trigger("change");
+					$('#section').select2().val('other').trigger("change");
 					$("#other_section").val(sec_id);
 				}
 			 },
@@ -549,9 +551,9 @@ function section_data(){
 		 });
 }
 
-	function section_change(){                
+	function section_change(){        
 		$("#other_section").val($("#section").val());     
-		if($("#section").val()=="other section"){
+		if($("#section").val()=="other"){
 			$("#other_section").removeClass('hidden');
 			$("#other_section").val('');
 		}else{
@@ -582,45 +584,47 @@ function section_data(){
 		 url = "<?php echo site_url('Mrsdetails/ajax_addMRS')?>";
 	 }
 	 if (validateFields() != "empty") {
-		 $("#date_requested").removeClass("has-success");
-		 $("#date_needed").removeClass("has-success");
-		 $("#prepby").removeClass("has-success");
+		$("#date_requested").removeClass("has-error");
+		$("#date_needed").removeClass("has-error");
+		$("#mrs_controlno").removeClass("has-error");
+		$("#prepby").removeClass("has-error");
 
-		 $("#purposemsg").removeClass("has-success");
-		 $("#remarksmsg").removeClass("has-success");
+		$("#purposemsg").removeClass("has-error");
+		$("#remarksmsg").removeClass("has-error");
 
-		 $.ajax({
-			 url: url,
-			 type: "POST",
-			 data: $('#form_items').serialize(),
-			 dataType: "JSON",
-			 success: function(data) {
-				if(data.rs_stat!=null){
-				  toastr.error("RS number already in use,please edit and save again!");
-				}
-				else{
-				  $("#last_id").val(data.lastInsertedId);
-				  $("#mrs_number_get").val(data.mrs_number);
-				  toastr.success('Request item has been saved','Request Item');
-				  window.location.replace("<?php echo site_url('Mrsdetails?id=')?>" + data.lastInsertedId);
+		$.ajax({
+			url: url,
+			type: "POST",
+			data: $('#form_items').serialize(),
+			dataType: "JSON",
+			success: function(data) {
+			if(data.rs_stat!=null){
+				toastr.error("RS number already in use, please edit and save again!");
+			}
+			else{
+				$("#last_id").val(data.lastInsertedId);
+				$("#mrs_number_get").val(data.mrs_number);
+				toastr.success('Request item has been saved','Request Item');
+				window.location.replace("<?php echo site_url('Mrsdetails?id=')?>" + data.lastInsertedId);
 
-				}
-				
-			 },
-			 error: function(jqXHR, textStatus, errorThrown) {
-				 if(errorThrown){ toastr.error(errorThrown); }
-			 }
-		 });
-
+			}
+			
+			},
+			error: function(jqXHR, textStatus, errorThrown) {
+				if(errorThrown){ toastr.error(errorThrown); }
+			}
+		});
 	 } else {
-		  toastr.error('Please fill in or fill out empty fields!','Request Item');
+		toastr.error('Please fill in or fill out empty fields!','Request Item');
 	 }
  }
 
  function validateFields() {
    var dateNeeded = $('[name="date_needed"]').val();
    var prepared_by = $("#employee").val();
+   var rsno = $("#mrs_controlno").val();
    var purpose = $("#purpose_item").val();
+   var other_purpose = $("#other_purpose").val();
    var project = $("#project").val();
    var delivery_location = $("#deliverylocation").val();
    var section = $("#section").val();
@@ -631,21 +635,17 @@ function section_data(){
    if(del_input!=null){
 	  delLoc = del_input;
    }
-   if (prepared_by == null || section == null ||  purpose == null || project == null || /*urgent == null||*/ delivery_location == null) {
-
-	  if(urgent=="Not Urgent"&&dateNeeded==""){
-		  $(".dt_ndd").addClass("has-error");
-	  }
-	  if(urgent!="Not Urgent"){
-		  $(".dt_ndd").removeClass("has-error");
-	  }
-	   $("#dlmsg").addClass('has-error');
-	   $($('#employee').data('select2').$container).addClass('error');
-	   $("#purposemsg").addClass("has-error");
-	   $($('#project').data('select2').$container).addClass('error');
-	   $($('#deliverylocation').data('select2').$container).addClass('error');
-	   return "empty";
-   }
+	if (prepared_by == null || rsno == null || section == null ||  purpose == null || project == null || delivery_location == null) {
+		if(urgent=="Not Urgent"&&dateNeeded==""){ $(".dt_ndd").addClass("has-error"); }
+		if(urgent!="Not Urgent"){ $(".dt_ndd").removeClass("has-error"); }
+		$("#mrs_controlno").addClass('has-error');
+		$("#dlmsg").addClass('has-error');
+		$($('#employee').data('select2').$container).addClass('error');
+		$("#purposemsg").addClass("has-error");
+		$($('#project').data('select2').$container).addClass('error');
+		$($('#deliverylocation').data('select2').$container).addClass('error');
+		return "empty";
+	}	
 }
 
 function new_item(){
@@ -892,7 +892,9 @@ function requiredFields(){
 	 var urgent = $("#urgency_f").val();
 	 var uom = $("#uom_f").val();
 	 
-	 if(requested_qty == "" ||  category == null  || uom == null || date == "" || description == "" || urgent == null){
+	 if((requested_qty == "" || requested_qty == null || requested_qty == "0") ||  
+	 (category == null || category == "")  || (uom == null || uom == "")  || 
+	 date == "" || description == "" || (urgent == null || urgent == "")){
 		return "empty";                  
 	}else{
 		return true;
@@ -1344,5 +1346,8 @@ html .ui-autocomplete{ height: 200px; }
   -ms-filter: 'alpha(opacity=0)';
   direction: ltr;
   cursor: pointer;
+}
+.form-control.has-error {
+    border-color: red;
 }
 </style>

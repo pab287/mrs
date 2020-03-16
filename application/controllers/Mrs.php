@@ -3238,9 +3238,6 @@ class Mrs extends CI_Controller{
         $list = $this->test->get_datatables();
         $session_data = $this->session->userdata('logged_in');
         $privileges = $session_data['privileges'];
-       
-     
-
         $data = array();
       
         foreach ($list as $Mrslist) {
@@ -3266,6 +3263,7 @@ class Mrs extends CI_Controller{
             $row[] = $Mrslist->mrsnumber;
             $row[] = $Mrslist->mrscontrolno;
             $row[] = $date_reuqested;
+            $row[] = $Mrslist->project;
             $row[] = $Mrslist->section;
             $row[] = $Mrslist->purpose;
             //$row[] = $Mrslist->domain_code;

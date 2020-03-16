@@ -31,12 +31,13 @@
 		data-page-list="[10, 20, 30, 50, ALL]"  data-sort-order="desc" data-toolbar="#toolbar-rs">
 		<thead>
 		<tr>                                          
-		<th data-field="mrs" data-filter-control="input">MRS #</th>
-		<th data-field="rs" data-filter-control="input">RS #</th>
-		<th data-field="dr" data-sortable="true" data-filter-control="datepicker" data-filter-datepicker-options='{"autoclose":true, "clearBtn": true, "todayHighlight": true, "orientation": "top"}'>Date Requested</th>
-		<th data-field="sec" data-filter-control="input">Section </th>
+		<th data-field="mrs" data-filter-control="input" data-width="120">MRS #</th>
+		<th data-field="rs" data-filter-control="input" data-width="120">RS #</th>
+		<th data-field="dr" data-sortable="true" data-filter-control="datepicker" data-align="center" data-filter-datepicker-options='{"autoclose":true, "clearBtn": true, "todayHighlight": true, "orientation": "top"}' data-width="160">Date Requested</th>
+		<th data-field="project" data-filter-control="input" data-width="180">Company </th>
+		<th data-field="sec" data-filter-control="input" data-width="180">Project </th>
 		<th data-field="pur" data-filter-control="input">Purpose</th>
-		<th data-field="action" data-filter-control="input" style="width:100%">Action</th>
+		<th data-field="action" data-width="90" data-align="center">Action</th>
 		</tr>
 		</thead>
 		<tbody>
@@ -229,9 +230,10 @@
                    "mrs": data.data[x][0],
                     "rs": data.data[x][1],
                     "dr": data.data[x][2],
-                    "sec": data.data[x][3],
-                    "pur": data.data[x][4],
-                    "action": data.data[x][5],
+                    "project": data.data[x][3],
+                    "sec": data.data[x][4],
+                    "pur": data.data[x][5],
+                    "action": data.data[x][6],
                   };
        
                     //b.push({field:data.data[x][8],title:'project'});

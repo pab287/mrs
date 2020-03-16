@@ -15,7 +15,9 @@
 
 
                  // Section_create_query_builder();
-                 $("#company").select2();
+                 setTimeout(function(){
+                  $("#company").select2({ width: "100%" });
+                 }, 200);
                   Sectionlist();
                 });
 
@@ -32,13 +34,12 @@
                         for (x = 0; x < data.data.length; x++) {
                           a[x] = 
                           {
-							    "code": data.data[x][0],
-                  "desc": data.data[x][1],
-                  "action": data.data[x][2], 
-                  "comp": data.data[x][3], 
+                            "code": data.data[x][0],
+                            "desc": data.data[x][1],
+                            "action": data.data[x][2], 
+                            "comp": data.data[x][3], 
                           };
                         }
-                        console.log(a);
                         $('#table_Section').bootstrapTable({ data: a });
                         $('#table_Section').bootstrapTable('load',a);
                     },
@@ -127,7 +128,7 @@
                 save_method = 'add';
                 $('#form_Section')[0].reset(); // reset form on modals
                 $('#modal_form_Section').modal('show'); // show bootstrap modal
-                $('.modal-title').text('Add Section'); // Set Title to Bootstrap modal title
+                $('.modal-title').text('Add Project'); // Set Title to Bootstrap modal title
               }
               
                function edit_Section(id)
@@ -135,17 +136,17 @@
                   save_method = 'update';
                   $('#form_Section')[0].reset()
                   $.ajax({
-                    url : "<?php echo site_url('Section/ajax_edit/')?>/" + id,
+                    url : "<?php echo site_url('Section/ajax_edit')?>/" + id,
                     type: "GET",
                     dataType: "JSON",
-                    success: function(data)
-                    {         
-                        $('[name="id"]').val(data.id);
+                    success: function(data){         
+                      $('[name="id"]').val(data.id);
                       $('[name="code"]').val(data.code);
                       $('[name="desc"]').val(data.desc);
-                       $('#company').select2().val(data.company).trigger("change");
-                       $('#modal_form_Section').modal('show'); // show bootstrap modal when complete loaded
-                       $('.modal-title').text('Edit Section'); // Set title to Bootstrap modal title
+                      $('#company').select2().val(data.company).trigger("change");
+                      $('#modal_form_Section').modal('show'); // show bootstrap modal when complete loaded
+                      $('.modal-title').text('Edit Project'); // Set title to Bootstrap modal title
+                      $("#company").select2({ width: "100%" });
                     },
                     error: function (jqXHR, textStatus, errorThrown)
                     {
@@ -184,27 +185,25 @@
                   });
               }
 
-			       function delete_Section(id)
-              {
-                  if(confirm('Are you sure delete this data?'))
-                  {
-                    // ajax delete data to database
-                      $.ajax({
-                        url : "<?php echo site_url('Section/ajax_delete')?>/"+id,
-                        type: "POST",
-                        dataType: "JSON",
-                        success: function(data)
-                        {
-                           //if success reload ajax table
-                          $('#modal_form_Section').modal('hide');
-                           Sectionlist();
-                        },
-                        error: function (jqXHR, textStatus, errorThrown)
-                        {
-                            alert('Error adding / update data');
-                        }
-                    });
-                     
+			       function delete_Section(id){
+                if(confirm('Are you sure delete this data?'))
+                {
+                  // ajax delete data to database
+                    $.ajax({
+                      url : "<?php echo site_url('Section/ajax_delete'); ?>"+"/"+id,
+                      type: "POST",
+                      dataType: "JSON",
+                      success: function(data)
+                      {
+                          //if success reload ajax table
+                        $('#modal_form_Section').modal('hide');
+                          Sectionlist();
+                      },
+                      error: function (jqXHR, textStatus, errorThrown)
+                      {
+                          alert('Error adding / update data');
+                      }
+                  });  
               }
    
               function view_Section(id)

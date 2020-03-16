@@ -167,9 +167,10 @@ class Pr_body_m extends CI_Model {
 
 	public function get_approved_pr($id=null, $itemStatus=null)
 	{
-		$this->db->select("a.*, b.description as item_description, b.uom as item_unit");
+		$this->db->select("a.*, b.description as item_description, b.uom as item_unit, c.mrscontrolno");
 		$this->db->from('pr_body2 a');
 		$this->db->join("mrsdetails b", "b.id = a.mrsbody_id");
+		$this->db->join("mrshead c", "c.id = b.mrshead_id");
 		if($id){ $this->db->where('a.pr_id',$id); }
 		if($itemStatus){ $this->db->where("a.itemstatus", $itemStatus); }
 		$query = $this->db->get();
@@ -768,11 +769,7 @@ class Pr_body_m extends CI_Model {
                 $overrideMailer["email_pass"] = "user!234";
 
 				if(isset($getMrsDet->company) && strtoupper($getMrsDet->company) == "HWC" && $hasSection == true){
-					$overrideMailer["send_to"] = array("mbedang@gccph.com");
-					$overrideMailer["send_cc"] = array("esa@gccph.com", "busysanalyst@gccph.com");
-					/*** $module = "mrs_pr_asphalt_dpwh_process"; ***/
-					/*** $overrideMailer["send_to"] = array("jp01@gccph.com");
-					$overrideMailer["send_cc"] = array("jp03@gccph.com"); ***/
+					$module = "mrs_pr_asphalt_dpwh_process";
 				}
 
                 $sent_mail = $this->core_layout->send_email($module, $email_title, $subject, $content, $overrideMailer);

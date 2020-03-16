@@ -1785,11 +1785,7 @@ class Add_supplier extends CI_Controller
             $overrideMailer["email_pass"] = "user!234";
 
             if(isset($getMrsDet->company) && strtoupper($getMrsDet->company) == "HWC" && $hasSection == true){
-                $overrideMailer["send_to"] = array("cmdumancas@gmail.com");
-                $overrideMailer["send_cc"] = array("busysanalyst@gccph.com", "esa@gccph.com", "mbedang@gccph.com");
-                /*** $module = "mrs_pr_asphalt_dpwh_new_resend"; ***/
-                /*** $overrideMailer["send_to"] = array("jp01@gccph.com");
-                $overrideMailer["send_cc"] = array("jp03@gccph.com"); ***/
+                $module = "mrs_pr_asphalt_dpwh_new_resend";
             }
 
             $sent_mail = $this->core_layout->send_email($module, $email_title, $content_title, $content, $overrideMailer);

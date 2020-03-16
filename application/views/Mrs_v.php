@@ -53,7 +53,7 @@ if($privileges){
 						<th data-field="served_qty" data-align="center" data-halign="center">Served QTY</th --->
 						<th data-field="requested_qty" data-width="95" data-align="center" data-halign="center">QTY</th>
 						<th data-field="uom" data-width="95" data-align="center" data-halign="center">UNIT</th>
-						<th data-field="project_desc" data-width="195" data-align="center" data-halign="center">PROJECT</th>
+						<th data-field="project_desc" data-width="195" data-align="center" data-halign="center">COMPANY</th>
 						<th data-field="category" data-align="center" data-halign="center" data-width="155">CATEGORY</th>
 						<th data-field="requested_date" data-align="center" data-halign="center" data-width="155">RS DATE</th>
 						<th data-field="status" data-align="center" data-halign="center" data-formatter="statusFormatter" data-width="155">STATUS</th>
