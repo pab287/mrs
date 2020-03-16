@@ -278,14 +278,17 @@ jQuery(document).on("change", "#item_status", function(){
 	var _value = _self.val();
 	var _title = "";
 	
-	if(_value == "Recanvass Item"){
+	if(_value == "Recanvass PR"){
 		_title = "Purchase Request - Recanvass Item";
 	}
-	if(_value == "Cancelled Item"){
+	if(_value == "Cancelled PR"){
 		_title = "Purchase Request - Cancelled Item";	
 	}
 	
 	if(typeof _value !== "undefined" && _value !== "PR For Approval"){
+		console.log(_title);
+		console.log(_value);
+
 		var _htmlx = "<p>Leave your remarks?</p>";
 		_htmlx += "<textarea id='txtRemarks' class='form-control' rows='5' placeholder='Enter Remarks (Optional)'></textarea>";
 		swal({

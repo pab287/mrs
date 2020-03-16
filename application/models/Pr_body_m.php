@@ -166,10 +166,9 @@ class Pr_body_m extends CI_Model {
 
 	public function get_approved_pr($id=null, $itemStatus=null)
 	{
-		$this->db->select("a.*, b.description as item_description, b.uom as item_unit, c.mrscontrolno");
+		$this->db->select("a.*, b.description as item_description, b.uom as item_unit");
 		$this->db->from('pr_body2 a');
 		$this->db->join("mrsdetails b", "b.id = a.mrsbody_id");
-		$this->db->join("mrshead c", "c.id = b.mrshead_id");
 		if($id){ $this->db->where('a.pr_id',$id); }
 		if($itemStatus){ $this->db->where("a.itemstatus", $itemStatus); }
 		$query = $this->db->get();
@@ -528,9 +527,22 @@ class Pr_body_m extends CI_Model {
 		if($id){
 			$getMrsDet = $this->prheadtbl->get_by_id($id); 
 			$getMrsDetails = $this->prbodytbl->get_approved_pr($id);
+
+			$sections = array();
+			$projectData = $this->adm_supplier->getPurchaseRequestProjectSection($id);
+			if($projectData){
+				foreach ($projectData as $key => $value) {
+					if(isset($value->section) && $value->section){
+						$sections[] = strtoupper($value->section);
+					}
+				}
+			}
+
+			$hasSection = false;
+			if(in_array("DPWH", $sections) || in_array("ASPHALT PLANT", $sections)){ $hasSection = true; }
+
 			if($getMrsDetails){
 				$prno = $getMrsDet->prno;
-				
 				$ndata = array();
                 $ndata['id'] = $id;
                 $ndata['pass_id'] = $id;
@@ -539,9 +551,10 @@ class Pr_body_m extends CI_Model {
 				$ndata["mrs_data"] = $this->mrs_model;
 				$ndata["update_code"] = $updateCode;
 				
+				$tempCompanyLabel = ($getMrsDet->company)? strtoupper($getMrsDet->company): "GC&C";
+
 				$module = "mrs_pr_process";
-				
-				$email_title = "Procurement System - {$prno}";
+				$email_title = "{$tempCompanyLabel} - {$prno}";
 				$tempSubject = "Changes has been made - {$prno}";
                 $subject = $tempSubject;
 				
@@ -551,6 +564,10 @@ class Pr_body_m extends CI_Model {
 				$overrideMailer = array();
                 $overrideMailer["email_user"] = "procureaide@gmail.com";
                 $overrideMailer["email_pass"] = "user!234";
+
+				if(isset($getMrsDet->company) && strtoupper($getMrsDet->company) == "HWC" && $hasSection == true){
+					$module = "mrs_pr_asphalt_dpwh_process";
+				}
 
 				/*** $overrideMailer["send_bcc"] = array("jonalieemaquilan@gmail.com"); ***/
 
@@ -744,12 +761,12 @@ class Pr_body_m extends CI_Model {
                 $ndata['mrs_detail'] = $getMrsDet;
                 $ndata['remarks'] = $remarks;
                 $ndata['item_status'] = $itemStatus;
-
-                $ndata["mrs_data"] = $this->test;
+				$ndata["mrs_data"] = $this->test;
+				
+				$tempCompanyLabel = ($getMrsDet->company)? strtoupper($getMrsDet->company): "GC&C";
 
                 $module = "mrs_pr_process";
-                $email_title = "Procurement System - {$prno}";
-				
+                $email_title = "{$tempCompanyLabel} - {$prno}";
 				$tempSubject = "{$prno}";
 				switch($itemStatus){
 					case "Approved PR": $tempSubject .= " has been Approved"; break;					

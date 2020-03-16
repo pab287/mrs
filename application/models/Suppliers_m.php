@@ -349,12 +349,13 @@ class Suppliers_m extends CI_Model {
                 $ndata['item_Detail'] = $getMrsDetails;
                 $ndata['getMrsDet'] = $getMrsDet;
 
+				$tempCompanyLabel = ($getMrsDet->company)? strtoupper($getMrsDet->company): "GC&C";
+
                 $message = "";
 				$message .= $this->load->view("templates/pr_template", $ndata, true);
-				var_dump($message); die;
 				
                 $module = "mrs_pr_new_resend";
-                $email_title = "Procurement System - {$prno}";
+                $email_title = "{$tempCompanyLabel} - {$prno}";
                 $content_title = "{$prno} for Approval";
                 $content = $message;
 

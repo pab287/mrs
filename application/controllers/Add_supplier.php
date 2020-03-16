@@ -1767,14 +1767,15 @@ class Add_supplier extends CI_Controller
 						$sections[] = strtoupper($value->section);
 					}
 				}
-			}
-
+            }
+            
 			$hasSection = false;
             if(in_array("DPWH", $sections) || in_array("ASPHALT PLANT", $sections)){ $hasSection = true; }
             
+            $tempCompanyLabel = ($getMrsDet->company)? strtoupper($getMrsDet->company): "GC&C";
+            
             $module = "mrs_pr_new_resend";
-			
-			$email_title = "RE: Procurement System - {$prno}";
+			$email_title = "RE: {$tempCompanyLabel} - {$prno}";
 			$content_title = "{$prno} for Approval";
 
             $content = "";

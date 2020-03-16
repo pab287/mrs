@@ -1355,12 +1355,14 @@ $dneededx  = date('Y-m-d', strtotime($currDate. ' + 2 days'));
             'itemStatus' => 'CANVASSED'
         );
         $data_awarded = array(
-               's1isawarded' => 0, 
-               's2isawarded' => 0, 
-               's3isawarded' => 0, 
-               's4isawarded' => 0, 
-               's5isawarded' => 0,          
-          );
+            's1isawarded' => 0, 
+            's2isawarded' => 0, 
+            's3isawarded' => 0, 
+            's4isawarded' => 0, 
+            's5isawarded' => 0,
+            'status'=>'CANVASSED'          
+        );
+        
         $this->mrsdetails->update(array('id' => $this->input->post('id')), $data);
         $this->tblItemSupplier->update(array('mrsdetailid' => $this->input->post('id')), $data_awarded);  
         echo json_encode(array(
@@ -2608,6 +2610,7 @@ $dneededx  = date('Y-m-d', strtotime($currDate. ' + 2 days'));
     public function remove_all_suppliers($id){
         $data = array('itemStatus' => 'FOR CANVASSING');
         $this->mrsdetails->update(array('id' => $id), $data);
+        $this->tblItemSupplier->update(array('mrsdetailid' => $id), array("status"=> "FOR CANVASSING"));
         echo json_encode(array("status" => TRUE));
     }
 }

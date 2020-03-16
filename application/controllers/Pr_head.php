@@ -696,13 +696,13 @@ class Pr_head extends CI_Controller
 				$remarks = ($lst->remarks)? $lst->remarks: "";
 				$state = ($remarks)? "btn-info": "";
 				$itemStatus = ($lst->itemstatus == "PR For Approval" || $lst->itemstatus == "Approved Item")? true: false;
-				$noData = true;
+                $htmlDescEntities = htmlentities($lst->item_description);
+                $noData = true;
+                
 				$qtyHtml = "";
-				
+                $tempStockCode = "";
 				$remarksHtml = "";
-				
 				$prStatus = "";
-				
 				$statusHtml = "";
 				$statusHtml .= "<select id='item_status' name='item_status[]' class='form-control' data-id='{$lst->id}'>";
 				$statusHtml .= "<option value='PR For Approval'>PR FOR APPROVAL</option>";
@@ -711,18 +711,24 @@ class Pr_head extends CI_Controller
 				$statusHtml .= "</select>";
 				
 				if($editable && $itemStatus && ($this->editPrList || $this->managePr)){
+                    $tempStockCode .= "<select id='stock_code' name='stock_code[]' class='form-control' data-id='{$lst->id}'>";
+                    $tempStockCode .= "</select>";
+                    $tempStockCode .= "<input type='hidden' id='item_name' name='item_name[]' value='{$htmlDescEntities}' />";
+
 					$prStatus = $statusHtml;
 					$remarksHtml .= "<input type='hidden' class='pr_id' name='pr_id[]' value='{$lst->id}' />";
 					$remarksHtml .= "<input type='hidden' id='pr_remarks-{$lst->id}' class='pr_remarks' name='remarks[]' />";
 					$qtyHtml .= "<input type='text' class='pr_qty numeric-qty form-control' name='qty[]' value='{$qty}' data-index='{$index}' style='width: 100%; text-align: right; padding-right: 5px !important;' />";
 				}else{
+                    $tempStockCode = $lst->code;
 					$prStatus = $lst->itemstatus;
 					$qtyHtml .= $qty;
 				}
 				
 				$remarksHtml .= "<button id='remarks-{$lst->id}' type='button' class='btn btn-sm btnRemarks {$state}' data-id='pr_remarks-{$lst->id}' data-pr_id='{$lst->id}' data-toggle='tooltip' data-placement='left' title='Edit / View Remarks'><i class='fa fa-comments-o'></i></button>";
                 
-                $htmlDescEntities = htmlentities($lst->item_description);
+
+
                 $tempDescription = "";
                 $tempDescription .= "<div class='custom-content'>";
                 $tempDescription .= "<p>{$htmlDescEntities}</p>";
@@ -731,7 +737,8 @@ class Pr_head extends CI_Controller
 
 				$row = array();
 				$row["id"] = $lst->id;
-				$row["code"] = $lst->code;
+				/*** $row["code"] = $lst->code; ***/
+				$row["code"] = $tempStockCode;
 				$row["item"] = $tempDescription;
 				$row["delivery_location"] = $drLoc;
 				$row["qty"] = $qtyHtml;
@@ -741,6 +748,9 @@ class Pr_head extends CI_Controller
 				$row["status"] = $prStatus;
 				$row["remarks"] = $remarksHtml;
 				$row["state"] = $itemStatus;
+				$row["temp_code"] = $lst->code;
+				$row["temp_unit"] = $lst->item_unit;
+				$row["temp_item"] = $htmlDescEntities;
 				
 				$data[] = $row;
 			}
@@ -926,7 +936,7 @@ class Pr_head extends CI_Controller
             $btn2 .='<button type="button" title="Save" class="btn btn-xs btn-primary" onclick="edit_remarks(' . "'" . $Mrslist->id . "'" . ')">Save</button>';
 
             $get_det = $this->test->get_items_pending_detail($Mrslist->mrsbody_id);
-            
+
             $row[] = $btn2;
             $get_mrs_head = $this->test->get_by_mrsno($Mrslist->mrsno);
             $row[] = $get_mrs_head->delivery_location;

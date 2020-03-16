@@ -472,6 +472,7 @@ class Canvassed_m extends CI_Model {
 						$ndata["s{$i}comment"] = ($i == $index)? $remarks: "";
 					endfor;
 					$ndata["created_by"] = $session["id"];
+					$ndata["status"] = "FOR CANVASSING";
 
 					$checkItemAlreadyExist = $this->db->get_where($this->itemSupplierTable, array("mrsdetailid"=>$mrsdetails_id));
 					if($checkItemAlreadyExist->num_rows() == 0){
@@ -537,15 +538,15 @@ class Canvassed_m extends CI_Model {
 					}
 
 					$resultset["response"] = true;
-					$resultset["toastr_msg"] = "canvassed item has been saved!";
+					$resultset["toastr_msg"] = "item details has been saved!";
 				}else{
 					$resultset["response"] = false;
-					$resultset["toastr_msg"] = "failed to save canvassed item!";
+					$resultset["toastr_msg"] = "failed to save item details!";
 					$resultset["temp_error"] = array($itemId, $updateRecord);
 				}
 			}else{
 				$resultset["response"] = false;
-				$resultset["toastr_msg"] = "failed to save canvassed item, no supplier found!";
+				$resultset["toastr_msg"] = "failed to save item details, no supplier found!";
 			}
 			
 		}else{
