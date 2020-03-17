@@ -1,20 +1,13 @@
-<?php
-
-defined('BASEPATH') OR exit('No direct script access allowed');
-
+<?php defined('BASEPATH') OR exit('No direct script access allowed');
 class Inventoryitems_m extends CI_Model {
-
 	var $table = 'gccmaster.items';
 	var $column = array('id','inventorycode','barcode','item_description','uom','non_stock','stock_level','item_category');
 	var $order = array('id' => 'item_description');
 
-	public function __construct()
-	{
+	public function __construct(){
 		parent::__construct();
 		$this->load->database();
 	}
-
-
 
 	private function _get_datatables_query()
 	{
@@ -239,5 +232,35 @@ class Inventoryitems_m extends CI_Model {
 		$this->db->like('item_description',$item);
 		$query = $this->db->get();
 		return $query->row();
-    }
+	}
+	
+	public function getSelect2ItemsByCode(){
+		$arrData = array();
+		$this->db->select("id, CONCAT(stockCode, ' | ', description) as text");
+		$this->db->from($this->table);
+		$this->db->order_by("stockCode, description", "ASC");
+		$query = $this->db->get();
+		if($query->num_rows() > 0){
+			$arrData = $query->result();
+		}
+		
+		return $arrData;
+	}
+
+	public function getCurrentSelect2($id=null){
+		$resultset = array();
+		if($id){
+			$query = $this->db->get_where($this->table, array("id"=>$id));
+			if($query->num_rows() == 1){
+				$resultset["response"] = true;
+				$resultset["data"] = $query->row();
+			}else{
+				$resultset["response"] = false;
+			}
+		}else{
+			$resultset["response"] = false;
+		}
+
+		return $resultset;
+	}
 }

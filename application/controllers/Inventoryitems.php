@@ -1,8 +1,6 @@
-<?php
-	defined('BASEPATH') OR exit('No direct script access allowed');
-
-	class Inventoryitems extends CI_Controller {
-
+<?php defined('BASEPATH') OR exit('No direct script access allowed');
+class Inventoryitems extends CI_Controller {
+	private $inventoryItemTable = "gccmrs.inventoryitems";
 	public function __construct()
 	{
 		parent::__construct();
@@ -350,6 +348,10 @@ public function index()
     {
         $list = $this->tblInventoryitems->get_datatables2();
         echo json_encode($list);
-    }
-
+	}
+	
+	public function get_current_select2($id=null){
+		$data = $this->tblInventoryitems->getCurrentSelect2($id);
+		echo json_encode($data);
+	}
 }

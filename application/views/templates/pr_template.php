@@ -405,7 +405,7 @@ tr.odd-row { background-color: #E7E7E7; }
 						endif;
 						if($getMrsAwardedSuppliers->s1comment !== ""){
 							$s1Comment = strtoupper($getMrsAwardedSuppliers->s1comment);
-							$html .= "<div style='margin: 2.5px; text-align: left'><p>CANVASSING REMARKS:</p>";
+							$html .= "<div style='margin: 2.5px; text-align: left'>";
 							$html .= "<p style='margin: 0; padding: 0; line-height: 16px;'><small><i>{$s1Comment}</i></small></p></div>";
 						}
 						$html .= "</td>";
@@ -490,7 +490,7 @@ tr.odd-row { background-color: #E7E7E7; }
 
 						if($getMrsAwardedSuppliers->s2comment !== ""){
 							$s2Comment = strtoupper($getMrsAwardedSuppliers->s2comment);
-							$html .= "<div style='margin: 2.5px; text-align: left'><p>CANVASSING REMARKS:</p>";
+							$html .= "<div style='margin: 2.5px; text-align: left'>";
 							$html .= "<p style='margin: 0; padding: 0; line-height: 16px;'><small><i>{$s2Comment}</i></small></p></div>";
 						}
 
@@ -573,7 +573,7 @@ tr.odd-row { background-color: #E7E7E7; }
 							
 							if($getMrsAwardedSuppliers->s3comment !== ""){
 								$s3Comment = strtoupper($getMrsAwardedSuppliers->s3comment);
-								$html .= "<div style='margin: 2.5px; text-align: left'><p>CANVASSING REMARKS:</p>";
+								$html .= "<div style='margin: 2.5px; text-align: left'>";
 								$html .= "<p style='margin: 0; padding: 0; line-height: 16px;'><small><i>{$s3Comment}</i></small></p></div>";
 							}
 
@@ -661,7 +661,7 @@ tr.odd-row { background-color: #E7E7E7; }
 
 						if($getMrsAwardedSuppliers->s4comment !== ""){
 							$s4Comment = strtoupper($getMrsAwardedSuppliers->s4comment);
-							$html .= "<div style='margin: 2.5px; text-align: left'><p>CANVASSING REMARKS:</p>";
+							$html .= "<div style='margin: 2.5px; text-align: left'>";
 							$html .= "<p style='margin: 0; padding: 0; line-height: 16px;'><small><i>{$s4Comment}</i></small></p></div>";
 						}
 
@@ -747,7 +747,7 @@ tr.odd-row { background-color: #E7E7E7; }
 
 						if($getMrsAwardedSuppliers->s5comment !== ""){
 							$s5Comment = strtoupper($getMrsAwardedSuppliers->s5comment);
-							$html .= "<div style='margin: 2.5px; text-align: left'><p>CANVASSING REMARKS:</p>";
+							$html .= "<div style='margin: 2.5px; text-align: left'>";
 							$html .= "<p style='margin: 0; padding: 0; line-height: 16px;'><small><i>{$s5Comment}</i></small></p></div>";
 						}
 
@@ -836,7 +836,7 @@ tr.odd-row { background-color: #E7E7E7; }
 
 					if($getMrsAwardedSuppliers->s1comment !== ""){
 						$s1Comment = strtoupper($getMrsAwardedSuppliers->s1comment);
-						$html .= "<div style='margin: 2.5px; text-align: left'><p>CANVASSING REMARKS:</p>";
+						$html .= "<div style='margin: 2.5px; text-align: left'>";
 						$html .= "<p style='margin: 0; padding: 0; line-height: 16px;'><small><i>{$s1Comment}</i></small></p></div>";
 					}
 
@@ -924,7 +924,7 @@ tr.odd-row { background-color: #E7E7E7; }
 
 						if($getMrsAwardedSuppliers->s2comment !== ""){
 							$s2Comment = strtoupper($getMrsAwardedSuppliers->s2comment);
-							$html .= "<div style='margin: 2.5px; text-align: left'><p>CANVASSING REMARKS:</p>";
+							$html .= "<div style='margin: 2.5px; text-align: left'>";
 							$html .= "<p style='margin: 0; padding: 0; line-height: 16px;'><small><i>{$s2Comment}</i></small></p></div>";
 						}
 
@@ -1012,7 +1012,7 @@ tr.odd-row { background-color: #E7E7E7; }
 
 						if($getMrsAwardedSuppliers->s3comment !== ""){
 							$s3Comment = strtoupper($getMrsAwardedSuppliers->s3comment);
-							$html .= "<div style='margin: 2.5px; text-align: left'><p>CANVASSING REMARKS:</p>";
+							$html .= "<div style='margin: 2.5px; text-align: left'>";
 							$html .= "<p style='margin: 0; padding: 0; line-height: 16px;'><small><i>{$s3Comment}</i></small></p></div>";
 						}
 
@@ -1100,7 +1100,7 @@ tr.odd-row { background-color: #E7E7E7; }
 
 						if($getMrsAwardedSuppliers->s4comment !== ""){
 							$s4Comment = strtoupper($getMrsAwardedSuppliers->s4comment);
-							$html .= "<div style='margin: 2.5px; text-align: left'><p>CANVASSING REMARKS:</p>";
+							$html .= "<div style='margin: 2.5px; text-align: left'>";
 							$html .= "<p style='margin: 0; padding: 0; line-height: 16px;'><small><i>{$s4Comment}</i></small></p></div>";
 						}
 
@@ -1188,7 +1188,7 @@ tr.odd-row { background-color: #E7E7E7; }
 
 						if($getMrsAwardedSuppliers->s5comment !== ""){
 							$s5Comment = strtoupper($getMrsAwardedSuppliers->s5comment);
-							$html .= "<div style='margin: 2.5px; text-align: left'><p>CANVASSING REMARKS:</p>";
+							$html .= "<div style='margin: 2.5px; text-align: left'>";
 							$html .= "<p style='margin: 0; padding: 0; line-height: 16px;'><small><i>{$s5Comment}</i></small></p></div>";
 						}
 
