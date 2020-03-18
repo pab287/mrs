@@ -234,8 +234,10 @@ class Inventoryitems_m extends CI_Model {
 	
 	public function getSelect2ItemsByCode(){
 		$arrData = array();
-		$this->db->select("id, CONCAT(inventorycode, ' | ', item_description) as text");
+		$this->db->select("id, CONCAT(IFNULL(inventorycode, 'No stock code'), ' | ', IFNULL(item_description, 'No item name')) as text");
 		$this->db->from($this->table);
+		$this->db->where("inventorycode !=", "");
+		$this->db->where("item_description !=", "");
 		$this->db->order_by("inventorycode, item_description", "ASC");
 		$query = $this->db->get();
 		if($query->num_rows() > 0){
