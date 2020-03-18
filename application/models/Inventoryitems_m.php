@@ -1,6 +1,6 @@
 <?php defined('BASEPATH') OR exit('No direct script access allowed');
 class Inventoryitems_m extends CI_Model {
-	var $table = 'gccmaster.items';
+	var $table = 'gccmrs.inventoryitems';
 	var $column = array('id','inventorycode','barcode','item_description','uom','non_stock','stock_level','item_category');
 	var $order = array('id' => 'item_description');
 
@@ -221,9 +221,7 @@ class Inventoryitems_m extends CI_Model {
 		$this->db->like('item_description',$item);
 		$this->db->or_like('inventorycode',$item);
 		$query = $this->db->get();
-	 	echo json_encode($query->result_array());
-	 	/*$query = $this->db->query('SELECT * FROM `inventoryitems` where item_description like "%'.$item.'%" ');
-		return $query->result();*/
+		echo json_encode($query->result_array());
     }
 
 	public function search_item2($item)
@@ -236,9 +234,9 @@ class Inventoryitems_m extends CI_Model {
 	
 	public function getSelect2ItemsByCode(){
 		$arrData = array();
-		$this->db->select("id, CONCAT(stockCode, ' | ', description) as text");
+		$this->db->select("id, CONCAT(inventorycode, ' | ', item_description) as text");
 		$this->db->from($this->table);
-		$this->db->order_by("stockCode, description", "ASC");
+		$this->db->order_by("inventorycode, item_description", "ASC");
 		$query = $this->db->get();
 		if($query->num_rows() > 0){
 			$arrData = $query->result();

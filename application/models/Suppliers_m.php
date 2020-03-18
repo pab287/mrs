@@ -356,7 +356,7 @@ class Suppliers_m extends CI_Model {
 				
                 $module = "mrs_pr_new_resend";
                 $email_title = "{$tempCompanyLabel} - {$prno}";
-                $content_title = "{$prno} for Approval";
+                $content_title = "{$tempCompanyLabel} - {$prno} for Approval";
                 $content = $message;
 
                 $overrideMailer = array();

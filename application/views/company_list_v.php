@@ -40,7 +40,7 @@ $stateLabel = $stateLabel." - <small>{$tempStatus}</small>";
 		  <h3>Canvass - <?php echo $stateLabel; ?></h3>
 		  <ol class="breadcrumb">
 			<li><a href="<?php echo site_url("dashboard"); ?>"><i class="fa fa-dashboard"></i> Dashboard</a></li>
-			<li><a href="javascript:void(0);">Canvass</a></li>
+			<li class="active">Canvass</li>
 			<li class="active"><?php echo $tempStateLabel; ?></li>
 		  </ol>
 		  <div class="content-notification"></div>

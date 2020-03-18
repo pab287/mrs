@@ -1,6 +1,6 @@
 <?php defined('BASEPATH') OR exit('No direct script access allowed');
 class Pr_body_m extends CI_Model {
-	protected $itemsTable = 'gccmaster.items';
+	protected $itemsTable = 'gccmrs.inventoryitems';
 	protected $mrsdetailsTable = 'gccmrs.mrsdetails';
 	protected $supplierTable = 'gccmrs.itemsupplier';
 	protected $table = 'pr_body2';
@@ -328,8 +328,8 @@ class Pr_body_m extends CI_Model {
 				$data = array();
 
 				if($tempItemRow){
-					$data["code"] = ($tempItemRow->stockCode)? $tempItemRow->stockCode: "No Stock Code";
-					$data["item"] = ($tempItemRow->description)? $tempItemRow->description: "No Item Name";
+					$data["code"] = ($tempItemRow->inventorycode)? $tempItemRow->inventorycode: "No Stock Code";
+					$data["item"] = ($tempItemRow->item_description)? $tempItemRow->item_description: "No Item Name";
 				}
 				
 				$data["qty"] = floatval($cQty);
@@ -371,8 +371,8 @@ class Pr_body_m extends CI_Model {
 					
 					$tempDetails = array();					
 					if($tempItemRow){
-						$tempDetails["itemcode"] = ($tempItemRow->stockCode)? $tempItemRow->stockCode: "No Stock Code";
-						$tempDetails["description"] = ($tempItemRow->description)? $tempItemRow->description: "No Item Name";
+						$tempDetails["itemcode"] = ($tempItemRow->inventorycode)? $tempItemRow->inventorycode: "No Stock Code";
+						$tempDetails["description"] = ($tempItemRow->item_description)? $tempItemRow->item_description: "No Item Name";
 					}
 					if($cUnit){ $tempDetails["uom"] = $cUnit; }
 					if($tempDetails){ $arrData["temp_data"] = $tempDetails; }
@@ -381,7 +381,7 @@ class Pr_body_m extends CI_Model {
 						$arrData["temp_supplier"]["id"] = $mrsSupplier;
 						$tempSupplierItem = array();
 						for($ii=1; $ii<=5; $ii++){
-							if($tempItemRow){ $tempSupplierItem["s{$ii}item"] = ($tempItemRow->description)? $tempItemRow->description: "No Item Name"; }
+							if($tempItemRow){ $tempSupplierItem["s{$ii}item"] = ($tempItemRow->item_description)? $tempItemRow->item_description: "No Item Name"; }
 							if($cUnit){ $tempSupplierItem["s{$ii}uom"] = $cUnit; }
 							$tempSupplierItem["s{$ii}qty"]= floatval($cQty);
 						}
@@ -610,7 +610,7 @@ class Pr_body_m extends CI_Model {
 
 				$module = "mrs_pr_process";
 				$email_title = "{$tempCompanyLabel} - {$prno}";
-				$tempSubject = "Changes has been made - {$prno}";
+				$tempSubject = "Changes has been made, {$tempCompanyLabel} - {$prno}";
                 $subject = $tempSubject;
 				
 				$content = "";
@@ -822,7 +822,7 @@ class Pr_body_m extends CI_Model {
 
                 $module = "mrs_pr_process";
                 $email_title = "{$tempCompanyLabel} - {$prno}";
-				$tempSubject = "{$prno}";
+				$tempSubject = "{$tempCompanyLabel} - {$prno}";
 				switch($itemStatus){
 					case "Approved PR": $tempSubject .= " has been Approved"; break;					
 					case "Disapproved PR": $tempSubject .= " has been Disapproved"; break;					

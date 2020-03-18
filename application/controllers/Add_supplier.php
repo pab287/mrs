@@ -1776,7 +1776,7 @@ class Add_supplier extends CI_Controller
             
             $module = "mrs_pr_new_resend";
 			$email_title = "RE: {$tempCompanyLabel} - {$prno}";
-			$content_title = "{$prno} for Approval";
+			$content_title = "{$tempCompanyLabel} - {$prno} for Approval";
 
             $content = "";
             $content.= $this->load->view('templates/pr_template', $datas, TRUE);

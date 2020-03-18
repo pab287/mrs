@@ -355,8 +355,8 @@ jQuery(document).on("click", ".btnEditList", function(){
 											var currentPrItem = $("#pr_item-"+dataIndex);
 											var currentPrUnit = $("#pr_unit-"+dataIndex);
 
-											if(typeof currentPrCode !== "undefined"){ currentPrCode.empty().text(tempSelect2Data.stockCode); }
-											if(typeof currentPrItem !== "undefined"){ currentPrItem.empty().text(tempSelect2Data.description); }
+											if(typeof currentPrCode !== "undefined"){ currentPrCode.empty().text(tempSelect2Data.inventorycode); }
+											if(typeof currentPrItem !== "undefined"){ currentPrItem.empty().text(tempSelect2Data.item_description); }
 											if(typeof currentPrUnit !== "undefined"){ currentPrUnit.val(tempSelect2Data.uom); }
 										}else{
 											toastr.error("Selected item not found!", "PR Item", 5000);

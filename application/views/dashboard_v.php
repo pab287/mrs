@@ -13,9 +13,7 @@
 	<section class="content">
 		<?php
 		for ($i=0; $i<sizeof($privileges); $i++) {
-		if ($privileges[$i]->privilege_name == "view_request_status") { 
-
-		?>
+		if ($privileges[$i]->privilege_name == "view_request_status") { ?>
 		<div class="row">
 			<div class="col-lg-3   col-md-4 col-sm-6 col-xs-12">
 				<a class="dashboard-stat dashboard-stat-v2 purple" href="<?php echo site_url("canvassing/company_list/pending"); ?>">
@@ -73,9 +71,7 @@
 		} ?>
 		<?php
 		for ($i=0; $i<sizeof($privileges); $i++) {
-		if ($privileges[$i]->privilege_name == "cmd_approval") { 
-
-		?>
+		if ($privileges[$i]->privilege_name == "cmd_approval") { ?>
 		<div class="row">
 			<div class="col-lg-3   col-md-4 col-sm-6 col-xs-12">
 				<a class="dashboard-stat dashboard-stat-v2 red" href="<?php echo base_url("pr_head/pr_list/?status=pending"); ?>">
@@ -134,5 +130,11 @@
 		} ?>
 	</section>
 	<!--END CONTENT-->
+	<script>
+	var forCanvassingCount = function(){
+		
+	}
+
+	</script>
 	</div>
 </div>
