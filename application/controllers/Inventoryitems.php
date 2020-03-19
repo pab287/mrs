@@ -354,4 +354,11 @@ public function index()
 		$data = $this->tblInventoryitems->getCurrentSelect2($id);
 		echo json_encode($data);
 	}
+
+	public function get_item_select2_data(){
+		$data = $this->tblInventoryitems->getItemSelect2Data();
+        $this->output
+			->set_content_type('json')
+			->set_output(json_encode($data));
+	}
 }

@@ -339,7 +339,19 @@ jQuery(document).on("click", ".btnEditList", function(){
 						_editableContent();
 						$("#table_pr tfoot span#total_records").empty().text(_data.length);
 						setTimeout(function(){
-							var tempSelect = $(".form-control.select2").select2({ width: "100%", placeholder: "Select an option" });
+							var tempSelect = $(".form-control.select2.temp_stockcode").select2({ 
+								width: "100%", 
+								placeholder: "Select an option",
+								ajax: {
+                                url: "<?php echo site_url("inventoryitems/get_item_select2_data"); ?>",
+                                dataType: "json",
+                                delay: 250,
+								global: false,
+                                processResults: function (data) {
+                                    return data;
+                                }
+                            }
+							});
 							tempSelect.on("select2:select", function (e) {
 								var currentSelect2 = $(e.target);
 								var dataIndex = currentSelect2.data("index");

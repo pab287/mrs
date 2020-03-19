@@ -52,4 +52,20 @@ class Request extends CI_Controller{
         ->set_content_type('json')
         ->set_output(json_encode($data));
 	}
+
+	function get_request_item_comments($id=null){
+		$data = $this->request_item->getCurrentRequestItemComments($id);
+		
+		$this->output
+        ->set_content_type('json')
+        ->set_output(json_encode($data));
+	}
+	
+	function set_request_item_comment($id=null){
+		$data = $this->request_item->setRequestItemComment($id);
+		
+		$this->output
+        ->set_content_type('json')
+        ->set_output(json_encode($data));
+	}
 }

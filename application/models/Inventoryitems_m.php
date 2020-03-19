@@ -263,4 +263,30 @@ class Inventoryitems_m extends CI_Model {
 
 		return $resultset;
 	}
+
+	public function getItemSelect2Data(){
+		$resultset = array();
+		$arrData = array();
+
+		$get = $this->input->get();
+		$this->db->select("id, CONCAT(IFNULL(inventorycode, 'No stock code'), ' | ', IFNULL(item_description, 'No item name')) as text");
+		$this->db->from($this->table);
+		$this->db->where("inventorycode !=", "");
+		$this->db->where("item_description !=", "");
+		if(isset($get["term"]) && $get["term"]){
+			$this->db->group_start();
+			$this->db->like("inventorycode", $get["term"], "both");
+			$this->db->or_like("item_description", $get["term"], "both");
+			$this->db->group_end();
+		}
+		$this->db->order_by("inventorycode, item_description", "ASC");
+		$query = $this->db->get();
+
+		if($query->num_rows() > 0){
+			$arrData = $query->result();
+		}
+		
+		$resultset["results"] = $arrData;
+		return $resultset;
+	}
 }

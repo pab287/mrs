@@ -135,39 +135,98 @@
 			<div class="portlet box red">
 				<div class="portlet-title">
 					<div class="caption">
-						<i class="fa fa-picture"></i> Items</div>
-					<div class="tools"></div>
+						<i class="fa fa-picture"></i> Request Item
+					</div>
+					<ul class="nav nav-tabs">
+						<li class="active">
+							<a href="#tab_items" data-toggle="tab" aria-expanded="true"> Items </a>
+						</li>
+						<li id="comment_counter">
+							<a href="#tab_comments" data-toggle="tab">
+								Comments
+								<span v-if="counter > 0" class="badge badge-warning" v-text="counter">0</span>
+							</a>
+						</li>
+					</ul>					
 				</div>
 				<div class="portlet-body">
-					<div id="toolbar-pr_new">
-						<button type="button" class="btn btn-sm btn-info hidden" id="isAddDetails" onclick="new_item()" style=""><i class="fa fa-plus"></i> Add Item</button>
-					</div>
-					<table id="table" class="table table-striped table-bordered table-hover" 
-						   data-toolbar="#toolbar-pr_new" 
-						  data-search="true" 
-						  data-pagination="true"
-						  data-mobile-responsive="true"
-						  data-check-on-init="true"
-						  data-page-list="[10, 25, 50, 100, ALL]"
-						  data-row-style="rowStyle">
-					<thead>
-					  <tr>
-					   <!--  <th data-field="code">Stock Code</th> -->
-						<th data-field="qty">Quantity</th>
-						<th data-field="srv">Served</th>
-						<th data-field="desc">Description</th>
-						<th data-field="st">status</th>
-						<th data-field="action" style="width:100px;">Action</th>
-					  </tr>
-					</thead>
-					<tbody>
-					</tbody>
-					</table>
-					<div class="form-actions" style="padding: 0px 10px;">
-						<div class="row">
-							<div class="col-md-offset-3 col-md-9">
-						<button type="button" id="CancelBtn" class="btn btn-lg btn-warning hidden pull-right" onclick="cancel_modal()"> <i class="glyphicon glyphicon-ban-circle"></i> Cancel</button>
-						<button type="button" id="DeleteBtn" class="btn btn-lg btn-danger hidden pull-right" onclick="delete_modal()"> <i class="glyphicon glyphicon-trash"></i> Delete</button>
+					<div class="tab-content">
+						<div class="tab-pane active" id="tab_items">
+						<div id="toolbar-pr_new">
+							<button type="button" class="btn btn-sm btn-info hidden" id="isAddDetails" onclick="new_item()" style=""><i class="fa fa-plus"></i> Add Item</button>
+						</div>
+						<table id="table" class="table table-striped table-bordered table-hover" 
+							data-toolbar="#toolbar-pr_new" 
+							data-search="true" 
+							data-pagination="true"
+							data-mobile-responsive="true"
+							data-check-on-init="true"
+							data-page-list="[10, 25, 50, 100, ALL]"
+							data-row-style="rowStyle">
+						<thead>
+						<tr>
+						<!--  <th data-field="code">Stock Code</th> -->
+							<th data-field="qty">Quantity</th>
+							<th data-field="srv">Served</th>
+							<th data-field="desc">Description</th>
+							<th data-field="st">status</th>
+							<th data-field="action" style="width:100px;">Action</th>
+						</tr>
+						</thead>
+						<tbody>
+						</tbody>
+						</table>
+						<div class="form-actions" style="padding: 0px 10px;">
+							<div class="row">
+								<div class="col-md-offset-3 col-md-9">
+							<button type="button" id="CancelBtn" class="btn btn-lg btn-warning hidden pull-right" onclick="cancel_modal()"> <i class="glyphicon glyphicon-ban-circle"></i> Cancel</button>
+							<button type="button" id="DeleteBtn" class="btn btn-lg btn-danger hidden pull-right" onclick="delete_modal()"> <i class="glyphicon glyphicon-trash"></i> Delete</button>
+								</div>
+							</div>
+						</div>
+						</div>
+						<div class="tab-pane" id="tab_comments">
+							<div class="scroller" style="height: 310px; max-height: 310px;" data-always-visible="1" data-rail-visible1="1">
+								<div id="comment-section" class="mt-comments">
+									<template v-if="count > 0">
+										<div class="mt-comment" v-for="(row, index) in rows">
+											<div class="mt-comment-img">
+												<img src="<?php echo base_url("assets/images/defaultAvatar.png"); ?>" width="50" height="50">
+											</div>
+											<div class="mt-comment-body">
+												<div class="mt-comment-info">
+													<span class="mt-comment-author">{{row.created_name}}</span>
+													<span class="mt-comment-date">{{row.created_at}}</span>
+												</div>
+												<div class="mt-comment-text">{{row.message}}</div>
+												<div class="mt-comment-details">
+													<span class="mt-comment-status">&nbsp;</span>
+													<ul class="mt-comment-actions">
+														<li><a href="javascript:void(0);" v-bind:data-id="row.id">Delete</a></li>
+													</ul>
+												</div>
+											</div>
+										</div>
+									</template>
+									<template v-else>
+										<div class="mt-comment">
+											<div class="mt-comment-body">
+												<div class="mt-comment-text">No comment(s) found!</div>
+											</div>
+										</div>
+									</template>
+								</div>
+							</div>
+							<div class="chat-form">
+								<div class="input-cont">
+									<input id="item-comment" class="form-control" type="text" placeholder="Type a message here" maxlength="90" />
+								</div>
+								<div class="btn-cont">
+									<span class="arrow"></span>
+									<a href="javascript:void(0);" class="btn blue icn-only setCurrentItemComment">
+										<i class="fa fa-check icon-white"></i>
+									</a>
+								</div>
 							</div>
 						</div>
 					</div>
@@ -300,6 +359,7 @@ documents(getUrlParameter('id'));
 setTimeout(function(){
 	$(".form-control.select2").select2();
 }, 50);
+getCurrentComments();
 });
 
   function detail(id) {
@@ -391,8 +451,8 @@ setTimeout(function(){
 					section_id = data.section;
 					section_data();
 
-						  $("#other_purpose").val(data.purpose_reason);
-				   $('[name="purpose_item"]').select2({width:'100%'}).val(data.purpose).trigger("change");
+					$("#other_purpose").val(data.purpose_reason);
+				   	$('[name="purpose_item"]').select2({width:'100%'}).val(data.purpose).trigger("change");
 				   if (data.checked_by != null) {
 					   $("#isChecked").addClass("hidden");
 					   $("#isSaveMrs").addClass("hidden");
@@ -1184,6 +1244,56 @@ function delete_docu(id){
 		 });
 		});
 }
+
+jQuery(document).on("click", ".setCurrentItemComment", function(){
+	setItemComment();
+});
+
+var setItemComment = function(){
+	var _tempComment = $("#item-comment");
+	var _tempCommentValue = $("#item-comment").val();
+	$.ajax({
+		url: "<?php echo site_url("request/set_request_item_comment/{$get['id']}"); ?>",
+		type: "post",
+		dataType: "json",
+		global: false,
+		data: { comment: _tempCommentValue },
+		success: function(json){
+			if(json.response){
+				var tempData = json.data;
+				vmComments.rows = Object.assign({}, tempData.rows);
+				vmComments.count = tempData.count;
+				vmCommentCounter.counter = tempData.comment_count;
+				_tempComment.val("");
+			}
+		}
+	});
+}
+
+function getCurrentComments(){
+	$.ajax({
+		url: "<?php echo site_url("request/get_request_item_comments/{$get['id']}"); ?>",
+		dataType: "json",
+		success: function(json){
+			if(json.response){
+				var tempData = json.data;
+				vmComments.rows = Object.assign({}, tempData.rows);
+				vmComments.count = tempData.count;
+				vmCommentCounter.counter = tempData.comment_count;
+			}
+		}
+	});
+}
+var vmComments = new Vue({
+	el: "#comment-section",
+	data: { rows: {}, count: 0, comment_count: 0 }
+});
+
+var vmCommentCounter = new Vue({
+	el: "#comment_counter",
+	data: { counter: 0 }
+});
+
 var new_request = function(){ location.href = "<?php echo site_url("Mrsdetails?id=0"); ?>"; }
 </script>
 <div class="modal fade bs-modal-lg" id="modal_form_item" role="dialog" aria-hidden="true" data-keyboard="false" data-backdrop="static">

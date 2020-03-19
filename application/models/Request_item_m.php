@@ -5,6 +5,7 @@ class Request_item_m extends CI_Model {
 	private $mrsdetailsTable = "gccmrs.mrsdetails";
 	private $mrsheadTable = "gccmrs.mrshead";
 	private $sectionTable = "gccmrs.section";
+	private $conversationTable = "gccmrs.conversation";
 
 	function __construct(){
 		parent::__construct();
@@ -276,5 +277,102 @@ class Request_item_m extends CI_Model {
 		}else{
 			return false;
 		}
+	}
+
+	function setRequestItemComment($id=null){
+		$resultset = array();
+		$post = $this->input->post();
+		if($id){
+			if(isset($post["comment"]) && $post["comment"]){
+				$employeeId = $this->core_layout->getCurrentEmployeeId();
+				$data = array();
+				$data["mrshead_id"] = $id;
+				$data["message"] = $post["comment"];
+				$data["created_by"] = $employeeId;
+
+				$added = $this->db->insert($this->conversationTable, $data);
+				if($added){
+					$commentCount = $this->getCommentCount($id);
+					$data = $this->getRequestItemComments($id);
+					$tempData = array();
+					$tempData["rows"] = $data;
+					$tempData["count"] = count($data);
+					$tempData["comment_count"] = intval($commentCount);
+					$resultset["response"] = true;
+					$resultset["data"] = $tempData;
+				}
+				else{ $resultset["response"] = false; }
+			}else{
+				$resultset["response"] = false;
+			}
+		}else{
+			$resultset["response"] = false;
+		}
+
+		return $resultset;
+	}
+
+	function getCurrentRequestItemComments($id=null){
+		$resultset = array();
+		$data = $this->getRequestItemComments($id);
+		if($data){
+			$commentCount = $this->getCommentCount($id);
+			$tempData = array();
+			$tempData["rows"] = $data;
+			$tempData["count"] = count($data);
+			$tempData["comment_count"] = intval($commentCount);
+			$resultset["response"] = true;
+			$resultset["data"] = $tempData;
+		}else{
+			$resultset["response"] = false;
+		}
+
+		return $resultset;
+	}
+
+	function getRequestItemComments($id=null){
+		$arrData = array();
+		if($id){
+			$this->db->order_by("id", "DESC");
+			$query = $this->db->get_where($this->conversationTable, array("mrshead_id"=>$id));
+			if($query->num_rows() > 0){
+				foreach($query->result() as $rs){
+					$empData = $this->core_layout->getEmployeeData($rs->created_by);
+					if($empData){
+						$tempData = (object)$empData;
+						$rs->created_name = ($tempData->display_name_1)? $tempData->display_name_1: "No employee name";
+					}else{
+						$rs->created_name = "No employee name";
+					}
+					$arrData[] = $rs;
+				}
+			}
+		}
+
+		return $arrData;
+	}
+
+	function getCommentCount($mrsid=null){
+		$recordCount = 0;
+		if($mrsid){
+			$employeeId = $this->core_layout->getCurrentEmployeeId();
+
+			$this->db->from("gccmrs.conversation");
+			$this->db->where("mrshead_id", $mrsid);
+			$this->db->where("created_by !=", $employeeId);
+			$query = $this->db->get();
+			if($query->num_rows() > 0){
+				foreach ($query->result() as $key => $value) {
+					$ids = unserialize($value->seen);
+					if(is_array($ids)){
+						if(!in_array($employeeId, $ids)){ $recordCount++; }
+					}else{
+						$recordCount++;
+					}
+				}
+			}
+		}
+
+		return $recordCount;
 	}
 }

@@ -712,12 +712,12 @@ class Pr_head extends CI_Controller
                     $qtyHtml .= "<input type='text' class='pr_qty numeric-qty form-control' name='qty[]' value='{$qty}' data-index='{$index}' data-validation='required' autocomplete='off' style='width: 100%; text-align: right; padding-right: 5px !important;' />";
                     
                     $tempStockCode .= "<div class='item-stock'><select id='item_id-{$index}' name='item_id[]' class='form-control select2 temp_stockcode' data-id='{$lst->id}' data-index='{$index}'>";
-                    $tempStockCode .= "<option selected disabled>&nbsp;</option>";
+                    /*** $tempStockCode .= "<option selected disabled>&nbsp;</option>";
                     if($tempItems && count($tempItems) > 0){
                         foreach ($tempItems as $key => $value) {
                             $tempStockCode .= "<option value='{$value->id}'>{$value->text}</option>";
                         }
-                    }
+                    } ***/
                     $tempStockCode .= "</select></div>";
                     $tempCode = "<div id='pr_code-{$index}'>{$lst->code}</div>";
                     $unitHtml = "<input id='pr_unit-{$index}' type='text' class='form-control' name='pr_unit[]' value='{$lst->item_unit}' data-validation='required' autocomplete='off' />";
