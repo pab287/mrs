@@ -1,5 +1,5 @@
 <div class="page-content-wrapper">
-	<div class="page-content">
+	<div class="page-content" id="dashboard-page_content">
 	<div class="page-bar"></div>
 	<!--START CONTENT HERE -JC -->
 	<div class="clearfix"></div>
@@ -183,7 +183,7 @@
 			dataType: "json",
 			beforeSend: function(){
 				App.blockUI({
-					target: "#dashboard-record_count",
+					target: "#dashboard-page_content",
 					boxed: !0,
 					message: "Loading data, please wait..."
 				});
@@ -191,7 +191,7 @@
 			success: function(json){
 				tempDataCount.counter = Object.assign({}, json);
 				tempDataCount.$mount();
-				App.unblockUI("#dashboard-record_count");
+				App.unblockUI("#dashboard-page_content");
 			}
 		});
 	}
