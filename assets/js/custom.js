@@ -1,5 +1,4 @@
 jQuery(document).ready(function () {
-
     if (typeof $.fn.dataTable.defaults !== "undefined") {
         $.extend($.fn.dataTable.defaults, {
             responsive: true,
@@ -16,6 +15,7 @@ jQuery(document).ready(function () {
             }
         });
     }
+	App.setAssetsPath("./assets/");
 });
 jQuery(document).on("keypress", ".m-input__decimal", function (evt) {
     return (/^[0-9]*\.?[0-9]*$/).test($(this).val() + evt.key);

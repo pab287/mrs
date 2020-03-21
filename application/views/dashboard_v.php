@@ -10,7 +10,8 @@
 	  </ol>
 	  <div class="content-notification"></div>
 	</section>
-	<section class="content" id="dashboard-record_count">
+	<section class="content">
+		<div id="dashboard-record_count">
 		<?php for ($i=0; $i<sizeof($privileges); $i++) {
 		if ($privileges[$i]->privilege_name == "view_request_status") { ?>
 		<div class="row">
@@ -127,6 +128,7 @@
 		</div>
 		<?php }
 		} ?>
+		</div>
 		<div class="row">
 		<div class="col-4 col-md-4">
 		<div class="portlet light bordered">
@@ -179,9 +181,17 @@
 		$.ajax({
 			url: "<?php echo site_url("dashboard/get_current_record_count"); ?>",
 			dataType: "json",
+			beforeSend: function(){
+				App.blockUI({
+					target: "#dashboard-record_count",
+					boxed: !0,
+					message: "Loading data, please wait..."
+				});
+			},
 			success: function(json){
 				tempDataCount.counter = Object.assign({}, json);
 				tempDataCount.$mount();
+				App.unblockUI("#dashboard-record_count");
 			}
 		});
 	}
@@ -200,6 +210,7 @@
 	});
 
 	jQuery(document).ready(function(){ getCurrentRecordCount(); });
+	
 	</script>
 	</div>
 </div>
