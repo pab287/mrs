@@ -68,4 +68,19 @@ class Request extends CI_Controller{
         ->set_content_type('json')
         ->set_output(json_encode($data));
 	}
+
+	function update_request_item_comment_seen($id=null){
+		$data = $this->request_item->updateRequestItemCommentSeen($id);
+		
+		$this->output
+        ->set_content_type('json')
+        ->set_output(json_encode($data));
+	}
+	function remove_current_request_item_comment(){
+		$data = $this->request_item->removeCurrentRequestItemComment();
+		
+		$this->output
+        ->set_content_type('json')
+        ->set_output(json_encode($data));
+	}
 }

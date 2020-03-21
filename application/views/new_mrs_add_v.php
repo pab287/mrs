@@ -198,13 +198,21 @@
 													<span class="mt-comment-author">{{row.created_name}}</span>
 													<span class="mt-comment-date">{{row.created_at}}</span>
 												</div>
-												<div class="mt-comment-text">{{row.message}}</div>
-												<div class="mt-comment-details">
-													<span class="mt-comment-status">&nbsp;</span>
-													<ul class="mt-comment-actions">
-														<li><a href="javascript:void(0);" v-bind:data-id="row.id">Delete</a></li>
-													</ul>
-												</div>
+												<template v-if="row.status == 1">
+													<div class="mt-comment-text">{{row.message}}</div>
+													<div class="mt-comment-details">
+														<span class="mt-comment-status">&nbsp;</span>
+														<ul class="mt-comment-actions mt-comment-actions_float" v-if="row.has_action === true">
+															<li><button type="button" class="btn btn-sm btn-circle btn-icon-only btn-outline red" v-bind:data-id="row.id" v-on:click="remove_comment(row.id)"><i class="fa fa-trash"></i></button></li>
+														</ul>
+													</div>
+												</template>
+												<template v-else>
+													<div class="mt-comment-text">
+														<div class="alert alert-danger">
+														This comment has been <strong>Removed!</strong></div>
+														</div>
+												</template>
 											</div>
 										</div>
 									</template>
@@ -1245,6 +1253,28 @@ function delete_docu(id){
 		});
 }
 
+jQuery(document).submit("#form_remove_comment", function(e){
+	e.preventDefault();
+	var form = $("#form_remove_comment");
+	var _url = form.attr("action");
+	var _type = form.attr("method");
+	$.ajax({
+		url: _url,
+		type: _type,
+		data: form.serialize(),
+		success: function(json){
+			if(json.response){
+				var tempData = json.data;
+				vmComments.rows = Object.assign({}, tempData.rows);
+				vmComments.count = tempData.count;
+				vmCommentCounter.counter = tempData.comment_count;
+				var tempForm = $("#modal_remove_comment");
+				if(typeof tempForm !== "undefined"){ $("#modal_remove_comment").modal("hide"); }
+			}
+		}
+	});
+});
+
 jQuery(document).on("click", ".setCurrentItemComment", function(){
 	setItemComment();
 });
@@ -1270,6 +1300,30 @@ var setItemComment = function(){
 	});
 }
 
+$('#item-comment').donetyping(function(callback){
+	console.log(callback);
+	$.ajax({
+		url: "<?php echo site_url("request/update_request_item_comment_seen/{$get['id']}"); ?>",
+		dataType: "json",
+		global: false,
+		success: function(json){
+			if(json.response){
+				var tempData = json.data;
+				vmComments.rows = Object.assign({}, tempData.rows);
+				vmComments.count = tempData.count;
+				vmCommentCounter.counter = tempData.comment_count;
+			}
+		}
+	});
+});
+
+$('#item-comment').on("keydown", function( event ) {
+  if ( event.which == 13 ) {
+   event.preventDefault();
+   setItemComment();
+  };
+});
+
 function getCurrentComments(){
 	$.ajax({
 		url: "<?php echo site_url("request/get_request_item_comments/{$get['id']}"); ?>",
@@ -1286,7 +1340,16 @@ function getCurrentComments(){
 }
 var vmComments = new Vue({
 	el: "#comment-section",
-	data: { rows: {}, count: 0, comment_count: 0 }
+	data: { rows: {}, count: 0, comment_count: 0 },
+	methods: {
+		remove_comment: function(id){
+			var tempForm = $("#modal_remove_comment");
+			if(typeof tempForm !== "undefined"){
+				tempForm.find("input#comment_id").val(id);
+				tempForm.modal("show");
+			}
+		}
+	}
 });
 
 var vmCommentCounter = new Vue({
@@ -1427,6 +1490,31 @@ var new_request = function(){ location.href = "<?php echo site_url("Mrsdetails?i
 		<button id="btnEditSA" type="button" onclick="cancel_request()" class="btn btn-primary">Save</button>
 		<button id="btnCloseEditSA" type="button" class="btn btn-danger" data-dismiss="modal">Close</button>
 	  </div>
+	</div><!-- /.modal-content -->
+  </div><!-- /.modal-dialog -->
+</div><!-- /.modal -->
+
+<div class="modal fade" id="modal_remove_comment" role="dialog" data-keyboard="false" data-backdrop="static">
+  <div class="modal-dialog">
+	<div class="modal-content">
+	  <div class="modal-header">
+		<button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+		<h3 class="modal-title">Remove Current Comment</h3>
+	  </div>
+	<form action="<?php echo site_url("request/remove_current_request_item_comment"); ?>" method="post" id="form_remove_comment">
+	<input id="comment_id" name="id" type="hidden" value="0" />
+	  <div class="modal-body">
+		  <div class="form-body">
+			<div class="form-group">
+			  <p>Are you sure you want to remove this comment?</p>
+			</div>
+		  </div>
+	  </div>
+	  <div class="modal-footer">
+		<button id="btnRemoveComment" type="submit" class="btn btn-primary">Yes</button>
+		<button type="button" class="btn btn-danger" data-dismiss="modal">No</button>
+	  </div>
+	</form>
 	</div><!-- /.modal-content -->
   </div><!-- /.modal-dialog -->
 </div><!-- /.modal -->
