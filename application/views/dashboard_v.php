@@ -130,8 +130,8 @@
 		} ?>
 		</div>
 		<div class="row">
-		<div class="col-4 col-md-4">
-		<div class="portlet light bordered">
+		<div class="col-6 col-md-6">
+		<div id="dashboard-comment_block" class="portlet light bordered">
 			<div class="portlet-title tabbable-line">
 				<div class="caption">
 					<i class="icon-bubbles font-dark hide"></i>
@@ -140,33 +140,28 @@
 			</div>
 			<div class="portlet-body">
 				<!-- BEGIN: Comments -->
-				<div class="mt-comments">
-					<div class="mt-comment">
+				<div id="dashboard-comment_data" class="mt-comments">
+					<template v-if="comments">
+					<div class="mt-comment" v-for="(comment, index) in comments">
 						<div class="mt-comment-img">
 							<img src="<?php echo base_url("assets/images/defaultAvatar.png"); ?>" width="50" height="50" />
 						</div>
 						<div class="mt-comment-body">
 							<div class="mt-comment-info">
-								<span class="mt-comment-author">Michael Baker</span>
-								<span class="mt-comment-date">26 Feb, 10:30AM</span>
+								<span class="mt-comment-author">{{comment.created_name}}</span>
+								<span class="mt-comment-date">{{comment.created_at}}</span>
 							</div>
-							<div class="mt-comment-text"> Lorem Ipsum is simply dummy text of the printing and typesetting industry. </div>
-							<div class="mt-comment-details">
-								<span class="mt-comment-status mt-comment-status-pending">Pending</span>
-								<ul class="mt-comment-actions">
-									<li>
-										<a href="#">Quick Edit</a>
-									</li>
-									<li>
-										<a href="#">View</a>
-									</li>
-									<li>
-										<a href="#">Delete</a>
-									</li>
-								</ul>
-							</div>
+							<div class="mt-comment-text">{{comment.current_message}}</div>
 						</div>
 					</div>
+					</template>
+					<template v-else>
+					<div class="mt-comment">
+						<div class="mt-comment-body">
+							<div class="mt-comment-text">No available comment(s)!</div>
+						</div>
+					</div>
+					</template>
 				</div>
 				<!-- END: Comments -->
 			</div>
@@ -196,6 +191,24 @@
 		});
 	}
 
+	var getCurrentComments = function(){
+		$.ajax({
+			url: "<?php echo site_url("request/dashboard_unseen_comments_summary"); ?>",
+			dataType: "json",
+			beforeSend: function(){
+				App.blockUI({
+					target: "#dashboard-comment_block",
+					boxed: !0,
+					message: "Loading data, please wait..."
+				});
+			},
+			success: function(json){
+				tempCommentData.comments = Object.assign({}, json);
+				App.unblockUI("#dashboard-comment_block");
+			}
+		});
+	}
+
 	var tempDataCount = new Vue({
 		el: "#dashboard-record_count",
 		data: { counter: _tempRecordCount },
@@ -209,7 +222,15 @@
 		}
 	});
 
-	jQuery(document).ready(function(){ getCurrentRecordCount(); });
+	var tempCommentData = new Vue({
+		el: "#dashboard-comment_data",
+		data: { comments: {} }
+	});
+
+	jQuery(document).ready(function(){
+		getCurrentRecordCount();
+		getCurrentComments();
+	});
 	
 	</script>
 	</div>

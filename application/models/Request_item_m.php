@@ -5,7 +5,7 @@ class Request_item_m extends CI_Model {
 	private $mrsdetailsTable = "gccmrs.mrsdetails";
 	private $mrsheadTable = "gccmrs.mrshead";
 	private $sectionTable = "gccmrs.section";
-	private $conversationTable = $this->conversationTable;
+	private $conversationTable = "gccmrs.conversation";
 
 	function __construct(){
 		parent::__construct();
@@ -461,5 +461,116 @@ class Request_item_m extends CI_Model {
 		}
 
 		return $resultset;
+	}
+
+	public function dashboardUnseenCommentSummary(){
+		$arrData = array();
+		$employeeId = $this->core_layout->getCurrentEmployeeId();
+		$tempComments = $this->dashboardUnseenMessages($employeeId);
+		$this->db->select("mrshead_id, count(*) as message_count, created_by, created_at, CONCAT(mrshead_id, '_', created_by) as temp_id");
+		$this->db->from("gccmrs.conversation");
+		$this->db->where("seen", null);
+		$this->db->where("created_by !=", $employeeId);
+		$this->db->group_by("1");
+		$this->db->having("count(*) >= ", "1");
+		$this->db->order_by("id", "ASC");
+		$query = $this->db->get();
+
+		if($query->num_rows() > 0){
+			foreach($query->result() as $key => $rs){
+				$rs->message_count = intval($rs->message_count);
+				$empData = $this->core_layout->getEmployeeData($rs->created_by);
+				if($empData){
+					$tempData = (object)$empData;
+					$rs->created_name = ($tempData->display_name_1)? $tempData->display_name_1: "No employee name";
+				}else{
+					$rs->created_name = "No employee name";
+				}
+				if(isset($tempComments[$rs->temp_id]["current_message"]) && $tempComments[$rs->temp_id]["current_message"]){
+					$rs->current_message = $tempComments[$rs->temp_id]["current_message"];
+				}else{
+					$rs->current_message = "";
+				}
+				$arrData[$key] = $rs;
+			}
+		}
+
+		$unseenComments = $this->getUnseenComments($employeeId);
+		if($unseenComments){
+			foreach($unseenComments as $rs){
+				$arrData[] = (object) $rs;
+			}
+		}
+		
+		if($arrData){
+			$dates = array();
+			foreach($arrData as $key => $row){
+				$dates[$key] = $row->created_at;
+			}
+
+			array_multisort($dates, SORT_DESC, $arrData);
+		}
+
+
+		return $arrData;
+	}
+
+	private function dashboardUnseenMessages($employeeId=null){
+		$arrData = array();
+		if($employeeId){
+			$this->db->select("*, CONCAT(mrshead_id, '_', created_by) as temp_id");
+			$this->db->from("gccmrs.conversation");
+			$this->db->where("seen", null);
+			$this->db->where("created_by !=", $employeeId);
+			$this->db->order_by("id", "ASC");
+			$query = $this->db->get();
+	
+			if($query->num_rows() > 0){
+				foreach($query->result() as $rs){
+					$arrData[$rs->temp_id]["current_message"] = $rs->message;
+				}
+			}
+		}
+
+		return $arrData;
+	}
+
+	private function getUnseenComments($employeeId=null){
+		$arrData = array();
+		if($employeeId){
+			$this->db->select("*, CONCAT(mrshead_id, '_', created_by) as temp_id");
+			$this->db->from("gccmrs.conversation");
+			$this->db->where("seen !=", null);
+			$this->db->where("created_by !=", $employeeId);
+			$this->db->order_by("id", "ASC");
+			$query = $this->db->get();
+	
+			if($query->num_rows() > 0){
+				foreach($query->result() as $rs){
+					$arrids = unserialize($rs->seen);
+					if(is_array($arrids) && !in_array($employeeId, $arrids)){
+						$arrData[$rs->temp_id]["mrshead_id"] = $rs->mrshead_id;
+						if(isset($arrData[$rs->temp_id]["message_count"]) && $arrData[$rs->temp_id]["message_count"]){
+							$arrData[$rs->temp_id]["message_count"] += 1;
+						}else{
+							$arrData[$rs->temp_id]["message_count"] = 1;
+						}
+						$arrData[$rs->temp_id]["created_by"] = $rs->created_by;
+						$arrData[$rs->temp_id]["created_at"] = $rs->created_at;
+						$empData = $this->core_layout->getEmployeeData($rs->created_by);
+						if($empData){
+							$tempData = (object)$empData;
+							$arrData[$rs->temp_id]["created_name"] = ($tempData->display_name_1)? $tempData->display_name_1: "No employee name";
+						}else{
+							$arrData[$rs->temp_id]["created_name"] = "No employee name";
+						}
+						$arrData[$rs->temp_id]["current_message"] = $rs->message;
+						$arrData[$rs->temp_id]["temp_id"] = $rs->temp_id;
+					}
+				}
+			}
+		}
+
+		return $arrData;
 	}
 }

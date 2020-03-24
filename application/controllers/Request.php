@@ -83,4 +83,12 @@ class Request extends CI_Controller{
         ->set_content_type('json')
         ->set_output(json_encode($data));
 	}
+
+	function dashboard_unseen_comments_summary(){
+		$data = $this->request_item->dashboardUnseenCommentSummary();
+
+		$this->output
+        ->set_content_type('json')
+        ->set_output(json_encode($data));
+	}
 }
