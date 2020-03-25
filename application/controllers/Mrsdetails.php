@@ -607,25 +607,13 @@ class Mrsdetails extends CI_Controller{
        $data = $this->mrsdetails->get_by_id($id);
         echo json_encode($data);
     }
-    //MUST QUERY IN MRSDETAILS
+
     public function ajax_edit($id)
     {
-        //$data = $this->mrsdetails->get_by_id_in_assetdb($id);
-        //$items = $this->items->get_items($data->itemcode);
         $mrsdetails = $this->mrsdetails->get_by_id($id);
-        $str = null;
-        $item=null;
+        $output = array("data"=>$mrsdetails);
 
-       /* foreach ($items as $item) {
-            $str=substr($item->stockCode,0,3);
-        }
-*/
-        $output = array(
-            "data" => $mrsdetails,
-            //"itemcode" => $str,
-            //"item"=>$data->itemcode
-        );
-       echo json_encode($output);
+        echo json_encode($output);
     }
 
     public function ajax_recommend($id)
@@ -1157,11 +1145,11 @@ class Mrsdetails extends CI_Controller{
             $urgent = 'Regular';    
         }
 
-$dneededx  = date('Y-m-d', strtotime($currDate. ' + 2 days'));
+        $dneededx  = date('Y-m-d', strtotime($currDate. ' + 2 days'));
         $data = array(
             'requested_qty' => $this->input->post('quantity_f'),
             'uom' => $this->input->post('uom_f'),
-            'description' => $this->input->post('item_f'),
+            'description' => $this->input->post('item_name'),
             'specs' => $this->input->post('specs'),
             'date_needed'=>$dneeded,
             'urgent'=>$urgent,
@@ -1170,6 +1158,9 @@ $dneededx  = date('Y-m-d', strtotime($currDate. ' + 2 days'));
             'category' => $this->input->post('category_f'),
             'mrshead_id' => $this->input->post('last_id'),
         );
+        $data["item_id"] = $this->input->post('inventory_id');
+        $data["itemcode"] = $this->input->post('inventory_code')? $this->input->post('inventory_code'): null;
+
         $insert = $this->mrsdetails->save($data);
         echo json_encode(array(
             "status" => TRUE,
@@ -1498,8 +1489,7 @@ $dneededx  = date('Y-m-d', strtotime($currDate. ' + 2 days'));
         ));
     }
     
-    public function ajax_update()
-    {
+    public function ajax_update(){
         $a = new DateTime($this->input->post('date_needed2'));
         $timestamp = $a->getTimestamp(); // Unix timestamp
         $formatted_date = $a->format('Y-m-d'); // 2003-10-16
@@ -1512,16 +1502,17 @@ $dneededx  = date('Y-m-d', strtotime($currDate. ' + 2 days'));
         }else{
             $dneeded = $formatted_date;
         }
+
         $urgent = $this->input->post('urgency_f');
 
-        if($urgent=="Urgent")
-        {
+        if($urgent=="Urgent"){
             $urgent = $this->input->post('urgency_type_f');
         }
+
         $data = array(
             'requested_qty' => $this->input->post('quantity_f'),
             'uom' => $this->input->post('uom_f'),
-            'description' => $this->input->post('item_f'),
+            'description' => $this->input->post('item_name'),
             'specs' => $this->input->post('specs'),
             'date_needed'=>$dneeded,
             'urgent'=>$urgent,
@@ -1529,9 +1520,13 @@ $dneededx  = date('Y-m-d', strtotime($currDate. ' + 2 days'));
             'category' => $this->input->post('category_f'),
             'mrshead_id' => $this->input->post('last_id'),
         );
+        $data["item_id"] = $this->input->post('inventory_id');
+        $data["itemcode"] = $this->input->post('inventory_code')? $this->input->post('inventory_code'): null;
+
         $this->mrsdetails->update(array(
             'id' => $this->input->post('id_item')
         ), $data);
+
         echo json_encode(array(
             "status" => TRUE
         ));

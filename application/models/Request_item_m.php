@@ -464,6 +464,7 @@ class Request_item_m extends CI_Model {
 	}
 
 	public function dashboardUnseenCommentSummary(){
+		$resultset = array();
 		$arrData = array();
 		$employeeId = $this->core_layout->getCurrentEmployeeId();
 		$tempComments = $this->dashboardUnseenMessages($employeeId);
@@ -511,8 +512,11 @@ class Request_item_m extends CI_Model {
 			array_multisort($dates, SORT_DESC, $arrData);
 		}
 
+		$resultset["data"] = $arrData;
+		$resultset["count"] = count($arrData);
 
-		return $arrData;
+
+		return $resultset;
 	}
 
 	private function dashboardUnseenMessages($employeeId=null){

@@ -131,47 +131,80 @@
 		</div>
 		<div class="row">
 		<div class="col-6 col-md-6">
-		<div id="dashboard-comment_block" class="portlet light bordered">
-			<div class="portlet-title tabbable-line">
-				<div class="caption">
-					<i class="icon-bubbles font-dark hide"></i>
-					<span class="caption-subject font-dark bold uppercase">Comments</span>
+			<div id="dashboard-comment_block" class="portlet box blue">
+				<div class="portlet-title">
+					<div class="caption">
+						<i class="glyphicon glyphicon-comment"></i> <small>Comments</small>
+					</div>
 				</div>
-			</div>
-			<div class="portlet-body">
-				<!-- BEGIN: Comments -->
-				<div id="dashboard-comment_data" class="mt-comments">
-					<template v-if="comments">
-					<div class="mt-comment" v-for="(comment, index) in comments">
-						<div class="mt-comment-img">
-							<img src="<?php echo base_url("assets/images/defaultAvatar.png"); ?>" width="50" height="50" />
-						</div>
-						<div class="mt-comment-body">
-							<div class="mt-comment-info">
-								<span class="mt-comment-author">{{comment.created_name}}</span>
-								<span class="mt-comment-date">{{comment.created_at}}</span>
+				<div class="portlet-body">
+					<div class="scroller" style="height: 150px;" data-initialized="1">
+						<div id="dashboard-comment_data" class="mt-comments">
+						<template v-if="comment_count > 0">
+						<div class="mt-comment" v-for="(comment, index) in comments">
+							<div class="mt-comment-img">
+								<img src="<?php echo base_url("assets/images/defaultAvatar.png"); ?>" width="50" height="50" />
 							</div>
-							<div class="mt-comment-text">{{comment.current_message}}</div>
+							<div class="mt-comment-body">
+								<div class="mt-comment-info">
+									<span class="mt-comment-author">{{comment.created_name}}</span>
+									<span class="badge badge-danger" style="margin-left: 10px !important;" v-if="comment.message_count > 1">{{comment.message_count}} messages</span>
+									<span class="mt-comment-date">{{comment.created_at}}</span>
+								</div>
+								<div class="mt-comment-text"><small>{{comment.current_message}}</small></div>
+							</div>
 						</div>
-					</div>
-					</template>
-					<template v-else>
-					<div class="mt-comment">
-						<div class="mt-comment-body">
-							<div class="mt-comment-text">No available comment(s)!</div>
+						</template>
+						<template v-else>
+						<div class="mt-comment">
+							<div class="mt-comment-body">
+								<div class="mt-comment-text"><strong>No available comment!</strong></div>
+							</div>
 						</div>
+						</template>
 					</div>
-					</template>
+					</div>
 				</div>
-				<!-- END: Comments -->
 			</div>
 		</div>
+		<div class="col-6 col-md-6">
+			<div class="portlet box blue">
+				<div class="portlet-title">
+					<div class="caption">
+						<i class="glyphicon glyphicon-edit"></i><small>Activity Logs</small>
+					</div>
+				</div>
+				<div class="portlet-body">
+				<div class="scroller" style="height: 150px;" data-always-visible="1" data-rail-visible="0" data-initialized="1">
+					<ul class="feeds">
+						<li>
+							<div class="col1">
+								<div class="cont">
+									<div class="cont-col1">
+										<div class="label label-sm label-info">
+											<i class="fa fa-check"></i>
+										</div>
+									</div>
+									<div class="cont-col2">
+										<div class="desc"> Activity logs under construction! </div>
+									</div>
+								</div>
+							</div>
+							<div class="col2">
+								<div class="date"> Just now </div>
+							</div>
+						</li>
+					</ul>
+				</div>
+				</div>
+			</div>
 		</div>
 		</div>
 	</section>
 	<!--END CONTENT-->
 	<script>
 	var _tempRecordCount = {};
+	var _tempComments = {};
 	var getCurrentRecordCount = function(){
 		$.ajax({
 			url: "<?php echo site_url("dashboard/get_current_record_count"); ?>",
@@ -203,7 +236,8 @@
 				});
 			},
 			success: function(json){
-				tempCommentData.comments = Object.assign({}, json);
+				tempCommentData.comments = Object.assign({}, json.data);
+				tempCommentData.comment_count = json.count;
 				App.unblockUI("#dashboard-comment_block");
 			}
 		});
@@ -224,12 +258,18 @@
 
 	var tempCommentData = new Vue({
 		el: "#dashboard-comment_data",
-		data: { comments: {} }
+		data: { comments: _tempComments, comment_count: 0 },
+		mounted: function(){
+
+		}
 	});
 
 	jQuery(document).ready(function(){
 		getCurrentRecordCount();
 		getCurrentComments();
+		$('.scroller').slimScroll({
+			height: "180px"
+		});
 	});
 	
 	</script>

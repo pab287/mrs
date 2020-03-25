@@ -362,12 +362,13 @@ $(document).ready(function() {
 		 }
 	  };
 
-detail(getUrlParameter('id')); 
-documents(getUrlParameter('id'));
-setTimeout(function(){
-	$(".form-control.select2").select2();
-}, 50);
-getCurrentComments();
+	detail(getUrlParameter('id')); 
+	documents(getUrlParameter('id'));
+	setTimeout(function(){
+		$(".form-control.select2").select2({ width: "100%", placeholder : "Choose an option" });
+		getCurrentSelect2Data();
+	}, 50);
+	getCurrentComments();
 });
 
   function detail(id) {
@@ -750,6 +751,9 @@ function new_item(){
   $('#form_detils')[0].reset();
   
   if(save_method == 'add'){
+	$("#modal_form_item").find(".modal-title").text("Add Item");
+	$("#modal_form_item").find("select#item_request").empty();
+	
 	  var _modalFooter = $("#modal_form_item").find(".modal-footer");
 	  if(typeof _modalFooter !== "undefined"){
 		  var _btnSaveContinue = _modalFooter.find(".btnSaveContinue");
@@ -956,7 +960,7 @@ function requiredFields(){
 	 var brand = $("#brand").val();
 	 var purpose_item = $("#purpose_item").val();
 	 var date = $("#date_needed2").val();
-	 var description = $("#item_f").val();
+	 var description = $("#item_name").val();
 	 var urgent = $("#urgency_f").val();
 	 var uom = $("#uom_f").val();
 	 
@@ -974,27 +978,40 @@ function edit_mrs(id){
 	if(save_method == 'update'){
 		$("#modal_form_item").find(".btnSaveContinue").remove();	  
 	}
-	
+	$('#modal_form_item').find(".modal-title").text("Update Item");
 	$('#modal_form_item').modal('show');
 	$.ajax({
 		 url: "<?php echo site_url('Mrsdetails/ajax_edit')?>"+"/"+id,
 		 type: "GET",
 		 dataType: "JSON",
-		 success: function(data) {
-			$("#item_f").val(data.data.description);
-			$("#quantity_f").val(data.data.requested_qty);
-			$("#category_f").select2({width:'100%'}).val(data.data.category).trigger("change");
-			if(data.data.urgent=="Regular"){
+		 success: function(json) {
+			var tempData = json.data;
+			var tempItemCode = (tempData.itemcode)? tempData.itemcode: "No item code";
+			tempData.description = $.trim(tempData.description);
+
+			var tempItemData = tempItemCode+" | "+tempData.description;
+			var itemOption = new Option(tempItemData, tempData.item_id, true, true);
+
+			var modalForm = $("#form_detils");
+			if(typeof modalForm !== "undefined"){
+				modalForm.find("#item_request").empty().html(itemOption).trigger("change");
+				modalForm.find("#inventory_code").val(tempData.itemcode);
+			}
+
+			$("#item_name").val(tempData.description);
+			$("#quantity_f").val(tempData.requested_qty);
+			$("#category_f").select2({width:'100%'}).val(tempData.category).trigger("change");
+			if(tempData.urgent=="Regular"){
 			  $("#urgency_f").select2({width:'100%'}).val("Regular").trigger("change");
 			  $("#urgency_type_f").select2({width:'100%'}).val('').trigger("change");
 			}else{                 
 			  $("#urgency_f").select2({width:'100%'}).val("Urgent").trigger("change");
-			  $("#urgency_type_f").select2({width:'100%'}).val(data.data.urgent).trigger("change");
+			  $("#urgency_type_f").select2({width:'100%'}).val(tempData.urgent).trigger("change");
 			}
-			$("#date_needed2").val(moment(data.data.date_needed).format('MMM DD, YYYY'));
-			$("#uom_f").val(data.data.uom);
-			$("#specs").val(data.data.specs);
-			$("#id_item").val(data.data.id);
+			$("#date_needed2").val(moment(tempData.date_needed).format('MMM DD, YYYY'));
+			$("#uom_f").val(tempData.uom);
+			$("#specs").val(tempData.specs);
+			$("#id_item").val(tempData.id);
 		 },
 		 error: function(jqXHR, textStatus, errorThrown) {
 			 if(errorThrown){ toastr.error(errorThrown); }
@@ -1338,6 +1355,46 @@ function getCurrentComments(){
 		}
 	});
 }
+
+function getCurrentSelect2Data(){
+	var tempSelect = $("#item_request").select2({ 
+		width: "100%", 
+		placeholder: "Select an option",
+		ajax: {
+			url: "<?php echo site_url("inventoryitems/get_item_select2_data"); ?>",
+			dataType: "json",
+			delay: 250,
+			global: false,
+			processResults: function (data) {
+				return data;
+			}
+		}
+	});
+
+	tempSelect.on("select2:select", function (e) {
+		var currentSelect2 = $(e.target);
+		var dataIndex = currentSelect2.data("index");
+		var currentSelectedValue = currentSelect2.val();
+
+		$.ajax({
+			url: "<?php echo site_url("inventoryitems/get_current_select2"); ?>"+"/"+currentSelectedValue,
+			dataType: "json",
+			success: function(json){
+				if(json.response){
+					var tempSelect2Data = json.data;
+					var modalForm = $("#form_detils");
+					if(typeof modalForm !== "undefined"){
+						modalForm.find("#inventory_code").val(tempSelect2Data.inventorycode);
+						modalForm.find("#item_name").val(tempSelect2Data.item_description);
+						modalForm.find("#uom_f").val(tempSelect2Data.uom);
+					}
+				}else{
+					toastr.error("Selected item not found!", "PR Item", 5000);
+				}
+			}
+		});
+	});
+}
 var vmComments = new Vue({
 	el: "#comment-section",
 	data: { rows: {}, count: 0, comment_count: 0 },
@@ -1373,7 +1430,9 @@ var new_request = function(){ location.href = "<?php echo site_url("Mrsdetails?i
 				<div class="form-group">
 					<label class="control-label col-md-2">Item*</label>
 					<div class="col-md-10" id="prefetch">          
-					<input type="text" name="item_f" id="item_f" onchange="" class="form-control" autocomplete="off">                                
+						<select id="item_request" class="form-control select2" name="inventory_id"></select>
+						<input type="hidden" name="item_name" id="item_name" />
+						<input type="hidden" name="inventory_code" id="inventory_code" />
 					<div id="items_v"></div>
 					</div>
 				</div>
