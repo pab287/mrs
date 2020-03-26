@@ -73,21 +73,21 @@ for ($i=0; $i<sizeof($privileges); $i++) {
   <input type="hidden" value="" name="id"/>                    
   <input name="id" placeholder="" class="form-control" type="hidden" >
   <div class="form-group">
-    <label class="control-label col-md-4">Code</label>
+    <label class="control-label col-md-4">Code *</label>
     <div class="col-md-8">
-      <input type="text" class="form-control" id="item_code" name="item_code">
+      <input type="text" class="form-control" id="item_code" name="item_code" data-validation="required" />
     </div>
   </div>
   <div class="form-group">
-    <label class="control-label col-md-4">Item Description</label>
+    <label class="control-label col-md-4">Item Description *</label>
     <div class="col-md-8">
-      <input name="item_description" placeholder="" class="form-control" type="text" >
+      <input name="item_description" placeholder="" class="form-control" type="text" data-validation="required" />
     </div>
   </div>
   <div class="form-group">
-    <label class="control-label col-md-4">Unit</label>
+    <label class="control-label col-md-4">Unit *</label>
     <div class="col-md-8">
-      <select data-placeholder="Select an option" name="uom" class="form-control select2" id="uom">
+      <select data-placeholder="Select an option" name="uom" class="form-control select2" id="uom" data-validation="required">
       <option selected disabled id="uom_def">&nbsp;</option>
       <?php foreach($uom as $row){ 
         echo '<option value="'.$row->uom_code.'">'.$row->uom_desc.'</option>'; 

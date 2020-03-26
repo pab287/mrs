@@ -72,25 +72,24 @@
 <form id="form_Section" class="form-horizontal">
 <input type="hidden" value="" name="id"/> 
 <div class="form-group">
-<label class="control-label col-md-4">Code</label>
+<label class="control-label col-md-4">Code *</label>
 <div class="col-md-8">
-<input name="code" placeholder="Enter Code" class="form-control" type="text" >
+<input name="code" class="form-control" type="text" data-validation="required" />
 </div>
 </div>
 <div class="form-group">
 <label class="control-label col-md-4">Description</label>
 <div class="col-md-8">
-<input name="desc" placeholder="Enter Desc" class="form-control" type="text" >
+<input name="desc" class="form-control" type="text" />
 </div>
 </div>
 <div class="form-group">
-<label class="control-label col-md-4">Company</label>
-<div class="col-md-8">
-<select name="company" class="form-control select2" id="company" data-placeholder="Select a Company">
-<option selected disabled>&nbsp;</option>
-<?php foreach($project as $row) { echo '<option value="'.$row->code.'">'.$row->desc.'</option>'; } ?>
-</select>
-</div>
+  <label class="control-label col-md-4">Company *</label>
+  <div class="col-md-8">
+    <select name="company" class="form-control select2" id="company" data-validation="required">
+      <?php foreach($project as $row) { echo '<option value="'.$row->code.'">'.$row->desc.'</option>'; } ?>
+    </select>
+  </div>
 </div>
 </form>
 </div>

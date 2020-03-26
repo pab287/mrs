@@ -8,6 +8,7 @@ $(document).ready(function() {
       });
   });
   Uomlist();
+  validate_unit_items();
 });
 
 function Uomlist(){
@@ -128,8 +129,23 @@ function edit_Uom(id)
   });
 }
 
-function save_Uom()
-{
+function save_Uom(){
+  $('#form_Uom').submit();
+}
+
+var validate_unit_items = function(){
+  $.validate({
+    form: "#form_Uom",
+    lang: "en",
+    scrollToTopOnError : false,
+    onSuccess: function (form) {
+      save_Uom_data();
+      return false;
+    }
+  });
+}
+
+function save_Uom_data(){
 var url;
 if(save_method == 'add') {
   url = "<?php echo site_url('Uom/ajax_add')?>";

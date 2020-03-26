@@ -72,16 +72,16 @@ data-page-list="[10, 25, 50, 100, ALL]">
 <form id="form_Uom" class="form-horizontal">
 <input type="hidden" value="" name="id" id="id"/> 
 <div class="form-group">
-<label class="control-label col-md-4">Code</label>
+<label class="control-label col-md-4">Code *</label>
 <div class="col-md-8">
-<input name="code"  id="code" placeholder="Enter Code" class="form-control" type="text" >
+<input name="code"  id="code" placeholder="Enter Code" class="form-control" type="text" data-validation="required" />
 </div>
 </div>
 
 <div class="form-group">
-<label class="control-label col-md-4">Description</label>
+<label class="control-label col-md-4">Description *</label>
 <div class="col-md-8">
-<input name="desc" id="desc" placeholder="Enter Desc" class="form-control" type="text" >
+<input name="desc" id="desc" placeholder="Enter Desc" class="form-control" type="text" data-validation="required" />
 </div>
 </div>
 

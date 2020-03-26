@@ -10,17 +10,20 @@ $(document).ready(function() {
   });
 
     $("#company").select2({
-    placeholder: "Select Company",
+      placeholder: "Select an option",
+      allowClear: true,
   });
     $("#uom").select2({
-    placeholder: "Select a Uom"
+      placeholder: "Select a option",
+      allowClear: true,
   });
 
   //Inventoryitems_create_query_builder();
   setTimeout(function(){
-    $(".form-control.select2").select2({ width: "100%" });
+    $(".form-control.select2").select2({ width: "100%", allowClear: true });
   }, 200);
   Inventoryitemslist();
+  validate_inventory_items();
 });
 
 function Inventoryitemslist(){
@@ -150,6 +153,22 @@ function edit_Inventoryitems(id){
 }
 
 function save_Inventoryitems(){
+  $("#form_Inventoryitems").submit();
+}
+
+var validate_inventory_items = function(){
+  $.validate({
+    form: "#form_Inventoryitems",
+    lang: "en",
+    scrollToTopOnError : false,
+    onSuccess: function (form) {
+      save_Inventoryitems_data();
+      return false;
+    }
+  });
+} 
+
+function save_Inventoryitems_data(){
   var url;
   if(save_method == 'add') {
     url = "<?php echo site_url('Inventoryitems/ajax_add')?>";
