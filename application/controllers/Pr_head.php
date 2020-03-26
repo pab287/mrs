@@ -489,7 +489,25 @@ class Pr_head extends CI_Controller
 		
 		echo json_encode($resultset);
 	}
-	
+    
+    private function generateRsNumberByPrId($id=null){
+        $arrData = array();
+        if($id){
+            $this->db->select("rsno");
+            $this->db->order_by("rsno", "ASC");
+            $query = $this->db->get_where("gccmrs.pr_body2", array("pr_id"=>$id));
+            if($query->num_rows() > 0){
+                foreach($query->result() as $rs){
+                    if(!in_array($rs->rsno, $arrData)){
+                        $arrData[] = $rs->rsno;
+                    }
+                }
+            }
+        }
+
+        return $arrData;
+    }
+
     public function ajax_pr_list($status){
         $session_data = $this->session->userdata('logged_in');
 		$privileges = $session_data['privileges'];
@@ -508,8 +526,17 @@ class Pr_head extends CI_Controller
         }
 
         $data = array();        
-        foreach ($list as $myList)
-        {
+        foreach ($list as $myList){
+            $rsno = $this->generateRsNumberByPrId($myList->id);
+            $tempRsNo = "";
+            if($rsno){
+                foreach($rsno as $rs){
+                    $tempRsNo .= "<span class='custom-badge badge badge-info'>{$rs}</span>";
+                }
+            }else{
+                $tempRsNo = "No RS Number";
+            }
+
             $row = array();
             $sup  = $this->tblSuppliers->get_by_id($myList->supplier);
             $row[] = $myList->pr_status;
@@ -553,7 +580,8 @@ class Pr_head extends CI_Controller
             $row[] = $myList->company;   
             $row[] = $myList->approved_dt;
             $row[] = '';
-            $row[] = $myList->created_dt;   
+            $row[] = $myList->created_dt;
+            $row[] = $tempRsNo;
             $data[] = $row;
         }
 
