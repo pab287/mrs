@@ -883,7 +883,8 @@ function search_item(){
 }
 
 function close_req(){
-   location = "<?php echo site_url('request'); ?>";
+   /*** location = "<?php echo site_url('request'); ?>"; ***/
+   window.close();
 }
 
 function save_item(){

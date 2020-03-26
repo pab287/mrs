@@ -1901,6 +1901,7 @@ class Add_supplier extends CI_Controller
 			$message .= $this->load->view("templates/pr_template", $ndata, true);
 			echo $message;
    }
+   
    function test(){
 	   $supplier = "ANTONIO CO";
 	   $project = "";

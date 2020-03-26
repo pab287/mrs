@@ -1,3 +1,5 @@
+var tempWindow;
+
 jQuery(document).ready(function () {
     if (typeof $.fn.dataTable.defaults !== "undefined") {
         $.extend($.fn.dataTable.defaults, {

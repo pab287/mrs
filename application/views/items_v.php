@@ -88,7 +88,7 @@ for ($i=0; $i<sizeof($privileges); $i++) {
     <label class="control-label col-md-4">Unit *</label>
     <div class="col-md-8">
       <select data-placeholder="Select an option" name="uom" class="form-control select2" id="uom" data-validation="required">
-      <option selected disabled id="uom_def">&nbsp;</option>
+      <option selected disabled>&nbsp;</option>
       <?php foreach($uom as $row){ 
         echo '<option value="'.$row->uom_code.'">'.$row->uom_desc.'</option>'; 
       } ?>
@@ -99,9 +99,9 @@ for ($i=0; $i<sizeof($privileges); $i++) {
     <label class="control-label col-md-4">Company</label>
     <div class="col-md-8">
       <select data-placeholder="Select an option" name="company" class="form-control select2" id="company">
-      <option selected disabled id="uom_def">&nbsp;</option>
+      <option selected disabled>&nbsp;</option>
       <?php foreach($companies as $row) { 
-      echo '<option value="'.$row->code.'">'.$row->code.'</option>'; 
+        echo '<option value="'.$row->code.'">'.$row->code.'</option>'; 
       } ?>
       </select>
    </div>

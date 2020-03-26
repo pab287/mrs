@@ -82,11 +82,11 @@ var offsetParams = {};
 var _modalRequestItemSearch = $("#modal-request_item-search");
 
 var redirectNewRequest = function(){
-	window.open("<?php echo site_url('mrsdetails?id=0'); ?>", "_blank");
+	tempWindow = window.open("<?php echo site_url('mrsdetails?id=0'); ?>", "_blank");
 }
 
 var redirectRequest = function(id){
-	if(id){ window.open("<?php echo site_url('mrsdetails?id='); ?>"+id, "_blank"); }
+	if(id){ tempWindow = window.open("<?php echo site_url('mrsdetails?id='); ?>"+id, "_blank"); }
 }
 
 function detailFormatter(index, row) {

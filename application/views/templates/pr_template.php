@@ -208,7 +208,7 @@ tr.odd-row { background-color: #E7E7E7; }
 			<tr class="<?php echo ($index % 2)? "even-row ":"odd-row"; ?>" style="<?php echo ($index % 2)? "":"background-color: #E7E7E7;"; ?>" bgcolor="<?php echo ($index % 2)? "":"#E7E7E7"; ?>">
 			<td class="item_description" rowspan="2" align="left" style="vertical-align: top;">
 			<div class="custom-container" style="padding: 10px 5px;">
-				<p><strong>RS# <?php echo strtoupper($key->rsno); ?> - <?php echo strtoupper($key->code); ?></strong></p>
+				<p><strong>RS <?php echo strtoupper($key->rsno); ?> - <?php echo strtoupper($key->code); ?></strong></p>
 				<p style="padding-bottom: 5px;"><strong><?php echo strtoupper(wordwrap(htmlentities($key->item_description), 15, "\n")); ?></strong></p>
 				<p style="padding-top: 5px;">PROJECT</p>
 				<p><strong><?php echo ($get_section->section)? strtoupper($get_section->section): strtoupper("others"); ?></strong></p>
@@ -216,7 +216,13 @@ tr.odd-row { background-color: #E7E7E7; }
 				<?php if(strtolower($get_purpose->purpose) !== "others"): ?>
 				<p><strong><?php echo ($get_purpose->purpose)? strtoupper($get_purpose->purpose): ""; ?></strong></p>
 				<?php endif; ?>
-				<p><strong><?php echo ($get_purpose->purpose_reason)? strtoupper($get_purpose->purpose_reason): ""; ?></strong></p>
+				<?php 
+					$purpose_reason = "";
+					if($get_purpose->purpose_reason){
+						$purpose_reason = preg_replace("/[^a-zA-Z0-9\s]/", "", $get_purpose->purpose_reason);
+					}
+				?>
+				<p><strong><?php echo ($purpose_reason)? strtoupper($purpose_reason): ""; ?></strong></p>
 			</div>
 			</td>
 			<?php 

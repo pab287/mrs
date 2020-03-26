@@ -87,6 +87,7 @@
   <label class="control-label col-md-4">Company *</label>
   <div class="col-md-8">
     <select name="company" class="form-control select2" id="company" data-validation="required">
+      <option selected disabled>&nbsp;</option>
       <?php foreach($project as $row) { echo '<option value="'.$row->code.'">'.$row->desc.'</option>'; } ?>
     </select>
   </div>
