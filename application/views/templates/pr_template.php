@@ -183,7 +183,7 @@ tr.odd-row { background-color: #E7E7E7; }
 				<p><strong><?php echo ($get_purpose->purpose)? strtoupper($get_purpose->purpose): ""; ?></strong></p>
 				<p><strong><?php echo ($get_purpose->purpose_reason)? strtoupper($get_purpose->purpose_reason): ""; ?></strong></p>
 			</div>
-			</td>
+			</td> 
 			<?php 
 				if($getMrsAwardedSuppliers->s1isawarded=='1'|| $getMrsAwardedSuppliers->s2isawarded=='1'|| $getMrsAwardedSuppliers->s3isawarded=='1'|| $getMrsAwardedSuppliers->s4isawarded=='1'|| $getMrsAwardedSuppliers->s5isawarded=='1'){
 					  if($getMrsAwardedSuppliers->s1isawarded=='1'){
@@ -952,7 +952,7 @@ tr.odd-row { background-color: #E7E7E7; }
 						if($getMrsAwardedSuppliers->s3comment !== ""){
 							$s3Comment = strtoupper($getMrsAwardedSuppliers->s3comment);
 							$html .= "<div style='margin: 2.5px; text-align: left'><p>REMARKS:</p>";
-							$html .= "<p style='margin: 0; padding: 0; line-height: 16px;'><small><i>{$s3omment}</i></small></p></div>";
+							$html .= "<p style='margin: 0; padding: 0; line-height: 16px;'><small><i>{$s3Comment}</i></small></p></div>";
 						}
 
 						$html .= "</td>";

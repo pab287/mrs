@@ -197,8 +197,8 @@ class Core_model extends CI_Model{
 			$arrData["username"] = $loggedIn["username"];
 			$arrData["display_name"] = $currentDisplayName;
 			$arrData["email"] = $loggedIn["email"];
-			$arrData["company"] = $loggedIn["company"];
-			$arrData["department"] = $loggedIn["department"];
+			$arrData["company"] = (isset($loggedIn["company"]) && $loggedIn["company"])? $loggedIn["company"]: null;
+			$arrData["department"] = (isset($loggedIn["department"]) && $loggedIn["department"])? $loggedIn["department"]: null;
 			$arrData["group_id"] = $groupId;
 			$arrData["role_id"] = $roleId;
 
@@ -435,9 +435,10 @@ class Core_model extends CI_Model{
 		$smtpPassword = (isset($overrideMailer["email_pass"]) && $overrideMailer["email_pass"])? $overrideMailer["email_pass"]: "Sc0t2366";
 		
 		$config = Array(
-			'protocol' => 'smtp',
-			'smtp_host' => 'ssl://smtp.googlemail.com',
-			'smtp_port' => 465,
+			'protocol' => 'sendmail', /*** smtp ***/
+			'smtp_host' => 'smtp.googlemail.com',
+            'smtp_port' => 587, /*** 465 ***/
+            'smtp_crypto' => 'tls', /*** ssl ***/
 			'smtp_user' => $smtpUser,
 			'smtp_pass' => $smtpPassword,
 			'smtp_mailtype' => 'html',

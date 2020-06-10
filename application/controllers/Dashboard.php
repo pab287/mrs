@@ -34,7 +34,8 @@ class Dashboard extends CI_Controller {
 	    else
 	    {
 	      //If no session, redirect to login page
-	      redirect('Login', 'refresh');
+	      //redirect('Login', 'refresh');
+	    	redirect("http://".$_SERVER["HTTP_HOST"]."/mrs/login", 'refresh');
 	    }
 	}
 
@@ -69,7 +70,7 @@ class Dashboard extends CI_Controller {
 	{
 		$this->session->unset_userdata('logged_in');
 		session_destroy();
-		redirect('Login', 'refresh');
+		redirect('login', 'refresh');
 	}
 
 	public function ajax_change_pw($id)

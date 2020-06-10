@@ -13,10 +13,10 @@ class Login extends CI_Controller {
  
  	function index()
 	{
-		$loginUrl = login_url();
-		redirect($loginUrl, "refresh");
-	     /*** $this->load->helper(array('form'));
-	     $this->load->view('login_v'); ***/
+		/***$loginUrl = login_url();
+		redirect($loginUrl, "refresh"); ***/
+	      $this->load->helper(array('form'));
+	     $this->load->view('login_v'); 
 	}
 
  	public function ajax_show_pin($username) {

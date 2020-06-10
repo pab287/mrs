@@ -59,7 +59,7 @@ License: You must have a valid license purchased only from themeforest(the above
         <div class="content">
             <!-- BEGIN LOGIN FORM -->
             <?php echo validation_errors();?>
-            <?php echo form_open('VerifyLogin'); ?>
+            <?php echo form_open('Verifylogin'); ?>
             <!-- <form class="login-form" action="index.html" method="post"> -->
                 <h3 class="form-title font-green">Sign In</h3>
                 <div class="alert alert-danger display-hide">
