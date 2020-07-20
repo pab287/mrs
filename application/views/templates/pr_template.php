@@ -176,12 +176,12 @@ tr.odd-row { background-color: #E7E7E7; }
 			<td width="220" class="item_description" rowspan="2" align="left" style="vertical-align: top;">
 			<div class="custom-container" style="padding: 10px 5px;">
 				<p><strong><?php echo strtoupper($key->code); ?></strong></p>
-				<p style="padding-bottom: 5px;"><strong><?php echo strtoupper(wordwrap(htmlentities($key->item_description), 15, "\n")); ?></strong></p>
+				<p style="padding-bottom: 5px;"><strong><?php echo strtoupper(wordwrap(html_entity_decode($key->item_description), 15, "\n")); ?></strong></p>
 				<p style="padding-top: 5px;">SECTION</p>
 				<p><strong><?php echo ($get_section->section)? strtoupper($get_section->section): strtoupper("other section"); ?></strong></p>
 				<p style="padding-top: 5px;">PURPOSE</p>
 				<p><strong><?php echo ($get_purpose->purpose)? strtoupper($get_purpose->purpose): ""; ?></strong></p>
-				<p><strong><?php echo ($get_purpose->purpose_reason)? strtoupper($get_purpose->purpose_reason): ""; ?></strong></p>
+				<p><strong><?php echo ($get_purpose->purpose_reason)? strtoupper(html_entity_decode($get_purpose->purpose_reason)): ""; ?></strong></p>
 			</div>
 			</td> 
 			<?php 

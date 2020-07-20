@@ -2716,4 +2716,16 @@ $dneededx  = date('Y-m-d', strtotime($currDate. ' + 2 days'));
         ));
 
     }
+
+    public function test_section_render($id=null){
+        $sqlSelect = "a.*, IFNULL(IF(a.section = 'other section', IFNULL(a.section, a.other_section), IF(a.section > 0, a.section, b.desc)), a.section) as section";
+		$this->db->select($sqlSelect);
+		$this->db->from("mrshead a");
+		$this->db->join("section b", "b.id = a.section", "LEFT");
+		$this->db->where('a.id', $id);
+		$query = $this->db->get();
+        $tempData = $query->row();
+        echo "<pre>";
+        var_dump($tempData);
+    }
 }

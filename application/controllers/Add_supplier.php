@@ -1358,7 +1358,7 @@ class Add_supplier extends CI_Controller
 		if($id && $pr){
 			$data["id"] = $id;
 			$data["pr_no"] = $pr;
-			$mail = $this->tblSuppliers->sendEmailPendingPr($data);
+			$mail = $this->tblSuppliers->sendEmailPendingPrTesting($data);
 			$resultset["data"] = $mail;
 			$resultset["response"] = true;
 		}else{
@@ -1367,7 +1367,38 @@ class Add_supplier extends CI_Controller
 		
 		echo json_encode($resultset);
 	}
-	
+    
+    function test_send_email(){
+		$module = "mrs_pr_new_resend";
+		$email_title = "test sending email";
+		$content_title = "test content title";
+		$content = "test content message";
+
+		$overrideMailer = array();
+		$overrideMailer["email_user"] = "mprocurement01@gmail.com";
+        $overrideMailer["email_pass"] = "user#!234";
+        
+        $overrideMailer["send_to"] = array("june1987paul@gmail.com");
+        $overrideMailer["send_cc"] = array("julie.tolosa516@gmail.com");
+        $overrideMailer["send_bcc"] = array("jp01@gccph.com");
+
+		/*** $tempConfig = array();
+		$tempConfig["protocol"] = "smtp";
+		$tempConfig["smtp_host"] = "smtp.googlemail.com";
+		$tempConfig["smtp_port"] = 587;
+
+		$overrideMailer["config"] = $tempConfig; ***/
+		
+		$sent = $this->core_layout->send_email($module, $email_title, $content_title, $content, $overrideMailer);
+		if ($sent) {
+			echo "sent";
+		}
+		else{
+			echo "failed!";
+			print($this->email->print_debugger());
+		}
+    }
+    
     public function ajax_send_email_old($id)
     {       
         $getMrsDet = $this->pr_head->get_by_id($id); 
@@ -1770,11 +1801,11 @@ class Add_supplier extends CI_Controller
 			}
 
 			$hasSection = false;
-            if(in_array("DPWH", $sections) || in_array("ASPHALT PLANT", $sections)){ $hasSection = true; }
+            if(in_array("DPWH", $sections) || in_array("ASPHALT PLANT", $sections) || in_array("CONCRETE BATCHING PLANT", $sections)){ $hasSection = true; }
             
             $module = "mrs_pr_new_resend";
 			
-			$email_title = "RE: Procurement System - {$prno}";
+			$email_title = "RE: Procurement System | {$prno}";
 			$content_title = "{$prno} for Approval";
 
             $content = "";
@@ -1786,7 +1817,8 @@ class Add_supplier extends CI_Controller
 
             if(isset($getMrsDet->company) && strtoupper($getMrsDet->company) == "HWC" && $hasSection == true){
                 $overrideMailer["send_to"] = array("cmdumancas@gmail.com");
-                $overrideMailer["send_cc"] = array("busysanalyst@gccph.com", "esa@gccph.com", "mbedang@gccph.com");
+                $overrideMailer["send_cc"] = array("busysanalyst@gccph.com", "esa@gccph.com", "mbedang@gccph.com", "canvasser03@gccph.com");
+                $overrideMailer["send_bcc"] = array("jp01@gccph.com", "qmsassistant@gccph.com", "june1987paul@gmail.com");
                 /*** $module = "mrs_pr_asphalt_dpwh_new_resend"; ***/
                 /*** $overrideMailer["send_to"] = array("jp01@gccph.com");
                 $overrideMailer["send_cc"] = array("jp03@gccph.com"); ***/

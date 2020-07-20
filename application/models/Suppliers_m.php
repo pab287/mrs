@@ -340,7 +340,7 @@ class Suppliers_m extends CI_Model {
 			}
 
 			$hasSection = false;
-			if(in_array("DPWH", $sections) || in_array("ASPHALT PLANT", $sections)){ $hasSection = true; }
+			if(in_array("DPWH", $sections) || in_array("ASPHALT PLANT", $sections) || in_array("CONCRETE BATCHING PLANT", $sections)){ $hasSection = true; }
 
             if($getMrsDetails){
                 $ndata = array();
@@ -352,7 +352,7 @@ class Suppliers_m extends CI_Model {
                 $message = "";
 				$message .= $this->load->view("templates/pr_template", $ndata, true);
                 $module = "mrs_pr_new_resend";
-                $email_title = "Procurement System - {$prno}";
+                $email_title = "Procurement System | {$prno}";
                 $content_title = "{$prno} for Approval";
                 $content = $message;
 
@@ -362,7 +362,8 @@ class Suppliers_m extends CI_Model {
 				
 				if(isset($getMrsDet->company) && strtoupper($getMrsDet->company) == "HWC" && $hasSection == true){
 					$overrideMailer["send_to"] = array("cmdumancas@gmail.com");
-					$overrideMailer["send_cc"] = array("busysanalyst@gccph.com", "esa@gccph.com", "mbedang@gccph.com");
+					$overrideMailer["send_cc"] = array("busysanalyst@gccph.com", "esa@gccph.com", "mbedang@gccph.com", "canvasser03@gccph.com");
+					$overrideMailer["send_bcc"] = array("jp01@gccph.com", "qmsassistant@gccph.com", "june1987paul@gmail.com");
 					/*** $module = "mrs_pr_asphalt_dpwh_new_resend"; ***/
 					/*** $overrideMailer["send_to"] = array("jp01@gccph.com");
 					$overrideMailer["send_cc"] = array("jp03@gccph.com"); ***/
@@ -374,6 +375,93 @@ class Suppliers_m extends CI_Model {
                     $resultset["response"] = true;
                 }else{
                     $resultset["response"] = false;
+                }
+            }else{
+                $resultset["response"] = false;
+            }	
+		}else{
+			$resultset["response"] = false;
+		}
+		
+		return $resultset;
+	}
+
+	function sendEmailPendingPrTesting($arrData = array()){
+        $resultset = array();
+		if($arrData){ $post = $arrData; }
+		else{ $post = $this->input->post(); }
+		
+		if(isset($post['id'], $post['pr_no']) && $post['id'] && $post['pr_no']){
+			$id = $post["id"];
+			$prno = $post["pr_no"];
+			
+			$getMrsDet = $this->pr_head->get_by_id($id);
+			$getMrsDetails = $this->pr_body->get_approved_pr($id);
+			
+			$sections = array();
+			$projectData = $this->getPurchaseRequestProjectSection($id);
+			if($projectData){
+				foreach ($projectData as $key => $value) {
+					if(isset($value->section) && $value->section){
+						$sections[] = strtoupper($value->section);
+					}
+				}
+			}
+
+			$hasSection = false;
+			if(in_array("DPWH", $sections) || in_array("ASPHALT PLANT", $sections) || in_array("CONCRETE BATCHING", $sections)){ $hasSection = true; }
+
+            if($getMrsDetails){
+                $ndata = array();
+                $ndata['id'] = $id;
+                $ndata['pass_id'] = $id;
+                $ndata['item_Detail'] = $getMrsDetails;
+                $ndata['getMrsDet'] = $getMrsDet;
+
+                $message = "";
+				$message .= $this->load->view("templates/pr_template", $ndata, true);
+                $module = "mrs_pr_new_resend";
+                /*** $email_title = "Procurement System | {$prno}";
+				$content_title = "{$prno} for Approval"; ***/
+				
+                $email_title = "lorem ipsum dollars";
+                $content_title = "whats up!";
+                $content = $message;
+
+                $overrideMailer = array();
+                /*** $overrideMailer["email_user"] = "gccmrs@gmail.com";
+				$overrideMailer["email_pass"] = "user#!234"; ***/
+				$overrideMailer = array();
+				$overrideMailer["email_user"] = "mrs.procurement@gccph.com";
+				$overrideMailer["email_pass"] = "user!234";
+				
+				$overrideMailer["send_to"] = array("june1987paul@gmail.com");
+				$overrideMailer["send_cc"] = array("julie.tolosa516@gmail.com");
+				$overrideMailer["send_bcc"] = array("jp01@gccph.com");
+
+				$tempConfig = array();
+				$tempConfig["protocol"] = "smtp";
+				$tempConfig["smtp_host"] = "mail.gccph.com";
+				$tempConfig["smtp_port"] = 465;
+				
+				$overrideMailer["config"] = $tempConfig;
+
+				if(isset($getMrsDet->company) && strtoupper($getMrsDet->company) == "HWC" && $hasSection == true){
+					/*** $overrideMailer["send_to"] = array("cmdumancas@gmail.com");
+					$overrideMailer["send_cc"] = array("busysanalyst@gccph.com", "esa@gccph.com", "mbedang@gccph.com");
+					$overrideMailer["send_bcc"] = array("jp01@gccph.com", "qmsassistant@gccph.com", "june1987paul@gmail.com"); ***/
+					/*** $module = "mrs_pr_asphalt_dpwh_new_resend"; ***/
+					/*** $overrideMailer["send_to"] = array("jp01@gccph.com");
+					$overrideMailer["send_cc"] = array("jp03@gccph.com"); ***/
+				}
+				
+                $sent = $this->core_layout->send_email($module, $email_title, $content_title, $content, $overrideMailer);
+
+                if($sent){
+                    $resultset["response"] = true;
+                }else{
+					$resultset["response"] = false;
+					print($this->email->print_debugger());
                 }
             }else{
                 $resultset["response"] = false;

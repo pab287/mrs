@@ -435,22 +435,32 @@ class Core_model extends CI_Model{
 		$smtpPassword = (isset($overrideMailer["email_pass"]) && $overrideMailer["email_pass"])? $overrideMailer["email_pass"]: "Sc0t2366";
 		
 		$config = Array(
-			'protocol' => 'sendmail', /*** smtp ***/
-			'smtp_host' => 'smtp.googlemail.com',
+            'protocol' => 'smtp',
+            'smtp_host' => 'smtp.googlemail.com',
             'smtp_port' => 587, /*** 465 ***/
             'smtp_crypto' => 'tls', /*** ssl ***/
-			'smtp_user' => $smtpUser,
-			'smtp_pass' => $smtpPassword,
-			'smtp_mailtype' => 'html',
-			'charset'   => 'utf-8',
-			'wordwrap'   => TRUE,
-		);
+            'smtp_user' => $smtpUser,
+            'smtp_pass' => $smtpPassword,
+            'smtp_mailtype' => 'html',
+            'charset' => 'utf-8',
+            'wordwrap' => TRUE,
+        );
+
+		if(isset($overrideMailer["config"]) && $overrideMailer["config"]){
+            foreach ($overrideMailer["config"] as $key => $value) {
+                $config[$key] = $value;
+            }
+		}
 		
-		$this->email->initialize($config);
-		$this->email->set_newline("\r\n");
-		$this->email->set_mailtype("html");
-		$this->email->set_newline("\r\n");
-		$this->email->from($smtpUser, $email_title);
+        if ($this->email->initialize($config)) {
+            $this->email->set_newline("\r\n");
+            $this->email->set_mailtype("html");
+            $this->email->from($smtpUser, $email_title);
+
+            return $this->email;
+        } else {
+            return false;
+		}
 		
 		return $this->email;
 	}
