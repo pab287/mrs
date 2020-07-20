@@ -241,11 +241,11 @@ $updatedQtyItems = array();
 					<?php if(isset($item_detail) && $item_detail): ?>
 					<?php foreach($item_detail as $key => $value): ?>
 					<?php
-					$ccx = $ci->canvassed->getCurrencyAwarded($value->itemsupplier_id);
+					/*** $ccx = $ci->canvassed->getCurrencyAwarded($value->itemsupplier_id);
 					$xxcurr = ($ccx)? $ccx: "php";
 					$nscurrency = $ci->canvassed->customCurrencies($xxcurr, false);
 					$nscurrency = ($nscurrency)? $nscurrency: "&#8369;";
-					$totalCurrency = $nscurrency;
+					$totalCurrency = $nscurrency; ***/
 					$total = 0;
 					?>
 					<?php $rowRemarks = $mrs_data->getRemarksByBodyId($value->id, $update_code); ?>
@@ -296,8 +296,8 @@ $updatedQtyItems = array();
 						</td>
 						<td width="70" align="center" style="color: <?php echo $color; ?>; font-size: 14px; font-family: 'Work Sans', Calibri, sans-serif; line-height: 18px; border: 1px solid <?php echo $borderColor; ?>; padding: 8px; vertical-align: top; background-color: <?php echo $backgroundColor; ?>;"><?php echo $qty; ?></td>
 						<td width="70" align="center" style="color: <?php echo $color; ?>; font-size: 14px; font-family: 'Work Sans', Calibri, sans-serif; line-height: 18px; border: 1px solid <?php echo $borderColor; ?>; padding: 8px; vertical-align: top; background-color: <?php echo $backgroundColor; ?>;"><?php echo (isset($value->item_unit) && $value->item_unit)? strtoupper($value->item_unit): "---"; ?></td>
-						<td width="140" align="right" style="color: <?php echo $color; ?>; font-size: 14px; font-family: 'Work Sans', Calibri, sans-serif; line-height: 18px; border: 1px solid <?php echo $borderColor; ?>; padding: 8px; text-align: right; vertical-align: top; background-color: <?php echo $backgroundColor; ?>;"><?php echo $nscurrency; ?><?php echo number_format($price, 2, ".", ","); ?></td>
-						<td width="140" align="right" style="color: <?php echo $color; ?>; font-size: 14px; font-family: 'Work Sans', Calibri, sans-serif; line-height: 18px; border: 1px solid <?php echo $borderColor; ?>; padding: 8px; text-align: right; vertical-align: top; background-color: <?php echo $backgroundColor; ?>;<?php echo $lineThrough; ?>"><?php echo $nscurrency; ?><?php echo number_format($total, 2, ".",","); ?></td>
+						<td width="140" align="right" style="color: <?php echo $color; ?>; font-size: 14px; font-family: 'Work Sans', Calibri, sans-serif; line-height: 18px; border: 1px solid <?php echo $borderColor; ?>; padding: 8px; text-align: right; vertical-align: top; background-color: <?php echo $backgroundColor; ?>;"><?php echo number_format($price, 2, ".", ","); ?></td>
+						<td width="140" align="right" style="color: <?php echo $color; ?>; font-size: 14px; font-family: 'Work Sans', Calibri, sans-serif; line-height: 18px; border: 1px solid <?php echo $borderColor; ?>; padding: 8px; text-align: right; vertical-align: top; background-color: <?php echo $backgroundColor; ?>;<?php echo $lineThrough; ?>"><?php echo number_format($total, 2, ".",","); ?></td>
 					</tr>
 					<?php endforeach; ?>
 					<?php endif; ?>
@@ -305,7 +305,7 @@ $updatedQtyItems = array();
 				   <tfoot>
 						<tr>
 							<th colspan="5" align="right" style="font-family: 'Work Sans', Calibri, sans-serif; text-align: right; line-height: 24px; border: 1px solid #CCCCCC; padding: 8px;">TOTAL AMOUNT</th>
-							<td align="right" style="color: #333333; font-size: 14px; font-family: 'Work Sans', Calibri, sans-serif; line-height: 24px; border: 1px solid #CCCCCC; padding: 8px;"><?php echo $totalCurrency; ?><?php echo number_format($totalAmount, 2, ".",","); ?></td>
+							<td align="right" style="color: #333333; font-size: 14px; font-family: 'Work Sans', Calibri, sans-serif; line-height: 24px; border: 1px solid #CCCCCC; padding: 8px;"><?php echo number_format($totalAmount, 2, ".",","); ?></td>
 						</tr>
 				   </tfoot>
                 </table>

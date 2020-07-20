@@ -1757,7 +1757,7 @@ class Add_supplier extends CI_Controller
             $datas['item_Detail1'] = $this->load->model('Mrs_detail_m');
             $datas['id'] = $id;
 			
-            $this->load->view('templates/pr_template', $datas);	
+            $this->load->view('templates/pr_template_updated', $datas);	
         }
 	}
 	
@@ -1809,7 +1809,7 @@ class Add_supplier extends CI_Controller
 			$content_title = "{$prno} for Approval";
 
             $content = "";
-            $content.= $this->load->view('templates/pr_template', $datas, TRUE);
+            $content.= $this->load->view('templates/pr_template_updated', $datas, TRUE);
 
             $overrideMailer = array();
             $overrideMailer["email_user"] = "procureaide@gmail.com";
@@ -1892,7 +1892,7 @@ class Add_supplier extends CI_Controller
         $sup  = $this->tblSuppliers->get_by_id($getMrsDet->supplier);
 		$this->email->subject("RE: PR No:".$prno);
 		$message.=$this->input->post('content');
-		$message.= $this->load->view('templates/pr_template',$datas, TRUE);
+		$message.= $this->load->view('templates/pr_template_updated',$datas, TRUE);
 		$this->email->message($message);
 		$aa= $this->email->send();
 		
@@ -1933,7 +1933,7 @@ class Add_supplier extends CI_Controller
 			$ndata['item_Detail'] = $getMrsDetails;
 			$ndata['getMrsDet'] = $getMrsDet;
 			$message = "";
-			$message .= $this->load->view("templates/pr_template", $ndata, true);
+			$message .= $this->load->view("templates/pr_template_updated", $ndata, true);
 			echo $message;
    }
    function test(){
@@ -1948,7 +1948,7 @@ class Add_supplier extends CI_Controller
    }
 
    function testnow(){
-   	$this->load->view("templates/pr_template");
+   	$this->load->view("templates/pr_template_updated");
    }
 
    function test_pr($id=null){
@@ -1956,5 +1956,12 @@ class Add_supplier extends CI_Controller
        echo "<pre>";
        var_dump($data);
        echo "</pre>";
+   }
+
+   function test_template($id=null, $prno=null){
+        if($id && $prno){
+            $result = $this->tblSuppliers->getPrItems($id, $prno);
+            echo json_encode($result);
+        }
    }
 }

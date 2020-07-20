@@ -350,7 +350,7 @@ class Suppliers_m extends CI_Model {
                 $ndata['getMrsDet'] = $getMrsDet;
 
                 $message = "";
-				$message .= $this->load->view("templates/pr_template", $ndata, true);
+				$message .= $this->load->view("templates/pr_template_updated", $ndata, true);
                 $module = "mrs_pr_new_resend";
                 $email_title = "Procurement System | {$prno}";
                 $content_title = "{$prno} for Approval";
@@ -383,6 +383,55 @@ class Suppliers_m extends CI_Model {
 			$resultset["response"] = false;
 		}
 		
+		return $resultset;
+	}
+
+	function getPrItems($id=null, $prno=null){
+		$resultset = array();
+		if($id && $prno){
+			$getMrsDet = $this->pr_head->get_by_id($id);
+			$getMrsDetails = $this->pr_body->get_approved_pr($id);
+			
+			if($getMrsDetails){
+                $ndata = array();
+                $ndata['id'] = $id;
+                $ndata['pass_id'] = $id;
+                $ndata['item_Detail'] = $getMrsDetails;
+				$ndata['getMrsDet'] = $getMrsDet;
+
+				$message = "";
+				$message .= $this->load->view("templates/pr_template_updated", $ndata, true);
+                $module = "mrs_pr_new_resend";
+                $email_title = "Procurement System | {$prno}";
+                $content_title = "{$prno} for Approval";
+                $content = $message;
+
+                $overrideMailer = array();
+                $overrideMailer["email_user"] = "procureaide@gmail.com";
+				$overrideMailer["email_pass"] = "user!234";
+
+				$overrideMailer["send_to"] = array("june1987paul@gmail.com");
+				$overrideMailer["send_cc"] = array("julie.tolosa516@gmail.com");
+				$overrideMailer["send_bcc"] = array("jp01@gccph.com");
+
+				$sent = $this->core_layout->send_email($module, $email_title, $content_title, $content, $overrideMailer);
+
+                if($sent){
+                    $resultset["response"] = true;
+                }else{
+					$resultset["response"] = false;
+					print($this->email->print_debugger());
+                }
+				
+			}else{
+				$resultset["response"] = false;
+				$resultset["message"] = "Nodata1";
+			}
+		}else{
+			$resultset["response"] = false;
+			$resultset["message"] = "Nodata0";
+		}
+
 		return $resultset;
 	}
 
@@ -419,7 +468,7 @@ class Suppliers_m extends CI_Model {
                 $ndata['getMrsDet'] = $getMrsDet;
 
                 $message = "";
-				$message .= $this->load->view("templates/pr_template", $ndata, true);
+				$message .= $this->load->view("templates/pr_template_updated", $ndata, true);
                 $module = "mrs_pr_new_resend";
                 /*** $email_title = "Procurement System | {$prno}";
 				$content_title = "{$prno} for Approval"; ***/
@@ -542,7 +591,7 @@ class Suppliers_m extends CI_Model {
 			$subject = "PR No: {$prno}";
 			$message = "";
 			/* $message .= $this->load->view("templates/pr3", $ndata, true); */
-			$message .= $this->load->view("templates/pr_template", $ndata, true);
+			$message .= $this->load->view("templates/pr_template_updated", $ndata, true);
 			$this->email->subject($subject);
 			$this->email->message($message);
 			$sent = $this->email->send();
