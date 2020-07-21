@@ -298,6 +298,7 @@ $(document).ready(function() {
 
 detail(getUrlParameter('id')); 
 documents(getUrlParameter('id'));
+$('#quantity_f').mask('#,##0.00', {reverse: true});
 });
 
   function detail(id) {

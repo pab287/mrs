@@ -1216,9 +1216,12 @@ class Mrsdetails extends CI_Controller{
             $urgent = 'Regular';    
         }
 
-$dneededx  = date('Y-m-d', strtotime($currDate. ' + 2 days'));
+        $dneededx  = date('Y-m-d', strtotime($currDate. ' + 2 days'));
+        $tempQty = $this->input->post('quantity_f');
+        $tempQty = str_replace(",", "", $tempQty);
+
         $data = array(
-            'requested_qty' => $this->input->post('quantity_f'),
+            'requested_qty' => $tempQty,
             'uom' => $this->input->post('uom_f'),
             //'itemcode' => $this->input->post('assetItem'),            
             //'brand' => $this->input->post('brand'),
@@ -1236,6 +1239,7 @@ $dneededx  = date('Y-m-d', strtotime($currDate. ' + 2 days'));
             'category' => $this->input->post('category_f'),
             'mrshead_id' => $this->input->post('last_id'),
         );
+
         $insert = $this->mrsdetails->save($data);
         //$item_supplier = $this->itemaddsupplier($insert,$this->input->post('item_f'),$this->input->post('quantity_f'),$this->input->post('uom_f'));
         echo json_encode(array(
@@ -1591,8 +1595,12 @@ $dneededx  = date('Y-m-d', strtotime($currDate. ' + 2 days'));
         {
             $urgent = $this->input->post('urgency_type_f');
         }
+
+        $tempQty = $this->input->post('quantity_f');
+        $tempQty = str_replace(",", "", $tempQty);
+
         $data = array(
-            'requested_qty' => $this->input->post('quantity_f'),
+            'requested_qty' => $tempQty,
             'uom' => $this->input->post('uom_f'),
             //'itemcode' => $this->input->post('assetItem'),            
             //'brand' => $this->input->post('brand'),
