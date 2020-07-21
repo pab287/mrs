@@ -86,7 +86,7 @@ class itemsupplier_m extends CI_Model {
 			$this->db->or_like('i.s2name',$supplier);
 			$this->db->or_like('i.s3name',$supplier);
 			$this->db->or_like('i.s4name',$supplier);
-			$this->db->or_like('i.s5name',$supplier);			
+			$this->db->or_like('i.s5name',$supplier);
 			$this->db->group_end();
 		}
 		$this->db->group_by("i.id");

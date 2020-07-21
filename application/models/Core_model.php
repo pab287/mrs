@@ -469,6 +469,7 @@ class Core_model extends CI_Model{
 		if($module){
 			$this->db->from("gccmaster.email_template");
 			$this->db->where('name',$module);
+			$this->db->where('send_email', 1);
 			$query = $this->db->get();
 			if($query->num_rows() == 1){
 				$row = $query->row();

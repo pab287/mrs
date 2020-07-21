@@ -125,7 +125,7 @@ class Add_supplier extends CI_Controller
             if(isset($alteredTemp) && $alteredTemp){
                 $arlteredData = array();
                 $alteredData["uom"] = $alteredTemp["uom"];
-                $alteredData["requested_qty"] = $alteredTemp["qty"];
+                $alteredData["requested_qty"] = str_replace(",", "", $alteredTemp["qty"]);
                 $alteredData["edited_qty"] = 0;
                 $alteredUpdate = $this->db->update("gccmrs.mrsdetails", $alteredData, array("id"=>$post["id"]));
                 if($alteredUpdate && $this->db->affected_rows() == 1){
@@ -1816,10 +1816,10 @@ class Add_supplier extends CI_Controller
             $overrideMailer["email_pass"] = "user!234";
 
             if(isset($getMrsDet->company) && strtoupper($getMrsDet->company) == "HWC" && $hasSection == true){
-                $overrideMailer["send_to"] = array("cmdumancas@gmail.com");
+                $module = "mrs_pr_asphalt_dpwh_new_resend";
+                /*** $overrideMailer["send_to"] = array("cmdumancas@gmail.com");
                 $overrideMailer["send_cc"] = array("busysanalyst@gccph.com", "esa@gccph.com", "mbedang@gccph.com", "canvasser03@gccph.com");
-                $overrideMailer["send_bcc"] = array("jp01@gccph.com", "qmsassistant@gccph.com", "june1987paul@gmail.com");
-                /*** $module = "mrs_pr_asphalt_dpwh_new_resend"; ***/
+                $overrideMailer["send_bcc"] = array("jp01@gccph.com", "qmsassistant@gccph.com", "june1987paul@gmail.com"); ***/
                 /*** $overrideMailer["send_to"] = array("jp01@gccph.com");
                 $overrideMailer["send_cc"] = array("jp03@gccph.com"); ***/
             }

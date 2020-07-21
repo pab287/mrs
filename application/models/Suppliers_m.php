@@ -361,10 +361,10 @@ class Suppliers_m extends CI_Model {
                 $overrideMailer["email_pass"] = "user!234";
 				
 				if(isset($getMrsDet->company) && strtoupper($getMrsDet->company) == "HWC" && $hasSection == true){
-					$overrideMailer["send_to"] = array("cmdumancas@gmail.com");
+					$module = "mrs_pr_asphalt_dpwh_new_resend";
+					/*** $overrideMailer["send_to"] = array("cmdumancas@gmail.com");
 					$overrideMailer["send_cc"] = array("busysanalyst@gccph.com", "esa@gccph.com", "mbedang@gccph.com", "canvasser03@gccph.com");
-					$overrideMailer["send_bcc"] = array("jp01@gccph.com", "qmsassistant@gccph.com", "june1987paul@gmail.com");
-					/*** $module = "mrs_pr_asphalt_dpwh_new_resend"; ***/
+					$overrideMailer["send_bcc"] = array("jp01@gccph.com", "qmsassistant@gccph.com", "june1987paul@gmail.com"); ***/
 					/*** $overrideMailer["send_to"] = array("jp01@gccph.com");
 					$overrideMailer["send_cc"] = array("jp03@gccph.com"); ***/
 				}
@@ -496,10 +496,10 @@ class Suppliers_m extends CI_Model {
 				$overrideMailer["config"] = $tempConfig;
 
 				if(isset($getMrsDet->company) && strtoupper($getMrsDet->company) == "HWC" && $hasSection == true){
+					$module = "mrs_pr_asphalt_dpwh_new_resend";
 					/*** $overrideMailer["send_to"] = array("cmdumancas@gmail.com");
 					$overrideMailer["send_cc"] = array("busysanalyst@gccph.com", "esa@gccph.com", "mbedang@gccph.com");
 					$overrideMailer["send_bcc"] = array("jp01@gccph.com", "qmsassistant@gccph.com", "june1987paul@gmail.com"); ***/
-					/*** $module = "mrs_pr_asphalt_dpwh_new_resend"; ***/
 					/*** $overrideMailer["send_to"] = array("jp01@gccph.com");
 					$overrideMailer["send_cc"] = array("jp03@gccph.com"); ***/
 				}
