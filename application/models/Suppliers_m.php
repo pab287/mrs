@@ -194,7 +194,7 @@ class Suppliers_m extends CI_Model {
 									
 									$ssItems["pr_data"] = array("id"=>$rowPrBodyId, "pr_id"=>$rowPrId);
 								}
-								
+
 								$arrData["supplier_item"][] = $ssItems;
 								$rowData = $this->getMrsData($mrsChildId);
 								$arrData["mrs_data"][] = ($rowData)? $rowData: array();
@@ -214,6 +214,7 @@ class Suppliers_m extends CI_Model {
 								
 								$mrsHeadIds = array();
 								foreach($arrData["supplier_item"] as $key => $data){
+									$tempQty = str_replace(",", "", $data["qty"]);
 									$cMrsData = $arrData["mrs_data"][$key];
 									
 									$prBody = array();
@@ -224,13 +225,13 @@ class Suppliers_m extends CI_Model {
 									$prBody["item"] =(isset($data["item"]) && $data["item"])? $data["item"]: "";
 									$prBody["price"] = (isset($data["price"]) && $data["price"])? floatval($data["price"]): "0.00";
 									$prBody["uom"] = (isset($data["uom"]) && $data["uom"])? $data["uom"]: "";
-									$prBody["qty"] = (isset($data["qty"]) && $data["qty"])? floatval($data["qty"]): 0;
+									$prBody["qty"] = ($tempQty)? floatval($tempQty): 0;
 									$prBody["mrsbody_id"] = (isset($cMrsData["id"]) && $cMrsData["id"])? intval($cMrsData["id"]): 0;
 									$prBody["itemstatus"] = "PR For Approval";
 									$prBody["pr_status"] = "";
 									$prBody["itempr"] = $prno;
 									$prBody["itemsupplier_id"] = (isset($data["id"]) && $data["id"])? intval($data["id"]): 0;
-									
+
 									$this->pr_body->save2($prBody);
 									
 									if(isset($data["pr_data"]) && $data["pr_data"]){

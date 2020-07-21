@@ -1167,6 +1167,17 @@ tr.odd-row { background-color: #E7E7E7; }
 				</tr>
 				<?php endif; ?>
 				<tr>
+					<td align="center">
+						<table border="0" align="center" width="1280" cellpadding="0" cellspacing="0" class="container1280">
+							<tr>
+								<td align="center" height="70" style="height:70px; font-family: 'Work Sans', Calibri, sans-serif; font-size:14px;">
+									<p>The Highlighted boxes show the awarded supplier and the amount subject to your approval.</p>
+								</td>
+							</tr>
+						</table>
+					</td>
+				</tr>
+				<tr>
 					<td height="25" style="font-size: 25px; line-height: 25px;">&nbsp;</td>
 				</tr>
 				<tr>

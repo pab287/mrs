@@ -107,7 +107,7 @@ class Add_supplier extends CI_Controller
     public function awardsupplier(){
         $field = '';
 		
-		$post = $this->input->post();
+        $post = $this->input->post();
 		$remarks = (isset($post["remarks"]) && $post["remarks"])? $post["remarks"]: "";
 		$amount = (isset($post["amount"]))? str_replace(",","",$post["amount"]): 0;
 		$brand = (isset($post["brand"]))? $post["brand"]: NULL;
@@ -168,7 +168,7 @@ class Add_supplier extends CI_Controller
         );
         
         if($alteredTemp["qty"] && $alteredTemp["uom"] && $updatedItemData){
-            $data["{$sIndex}qty"] = $alteredTemp["qty"];
+            $data["{$sIndex}qty"] = str_replace(",", "", $alteredTemp["qty"]);
             $data["{$sIndex}uom"] = $alteredTemp["uom"];
         }
 
