@@ -196,12 +196,12 @@ if($loggedIn){
 
 					</ul>
 				</li>
-				<li class="nav-item">
+				<!-- li class="nav-item">
 					<a href='<?php echo "http://".$_SERVER["HTTP_HOST"]."/portal"; ?>' class="nav-link nav-toggle">
 						<i class="fa fa-globe"></i>
 						<span class="title">GC&C Webportal</span>
 					</a>
-				</li>                            
+				</li -->                            
 				<!-- end of List -->		
 				<?php if ($group_id == "1" || $group_id == "2") { ?>
 				<li class="heading">
@@ -247,12 +247,12 @@ if($loggedIn){
 						</li>
 					<?php endif; ?>
 					<?php if($this->core_layout->getUserPrivilege("set_email")): ?>
-						<li class="nav-item email_template">
+						<!-- li class="nav-item email_template">
 							<a href="<?php echo site_url("email_template"); ?>" class="nav-link ">
 								<i class="fa fa-file-text"></i>
 								<span class="title">Email Template</span>
 							</a>
-						</li>
+						</li -->
 					<?php endif; ?>
 					</ul>
 				</li>
