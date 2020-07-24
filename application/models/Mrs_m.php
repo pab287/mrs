@@ -286,10 +286,12 @@ class Mrs_m extends CI_Model {
 	public function get_by_id($id)
 	{
 		/*** $sqlSelect = "a.*, IFNULL(IF(a.section = 'other section', IFNULL(a.section, a.other_section), IF(a.section > 0, b.desc, a.section)), b.desc) as section"; ***/
-		$sqlSelect = "a.*, IFNULL(IF(a.section = 'other section', IFNULL(a.section, a.other_section), IF(a.section > 0, a.section, b.desc)), a.section) as section";
+		$sqlSelect = "a.*, IFNULL(IF(a.section = 'other section', IFNULL(a.section, a.other_section), IF(a.section > 0, a.section, b.desc)), a.section) as section, ";
+		$sqlSelect .= "IFNULL(c.desc, '') as parent_section";
 		$this->db->select($sqlSelect);
 		$this->db->from("{$this->table} a");
 		$this->db->join("{$this->sectionTable} b", "b.id = a.section", "LEFT");
+		$this->db->join("{$this->sectionTable} c", "c.id = a.other_section", "LEFT");
 		$this->db->where('a.id', $id);
 		$query = $this->db->get();
 		return $query->row();
@@ -411,5 +413,55 @@ class Mrs_m extends CI_Model {
 		}
 		
 		return $remarks;
+	}
+
+	function getParentSection(){
+		$arrData = array();
+		$resultset = array();
+		$get = $this->input->get();
+		if(isset($get) && $get){
+			$this->db->select("id, desc as text");
+			$this->db->from($this->sectionTable);
+			$this->db->where("parent_id", 0);
+			if(isset($get["company"]) && $get["company"]){
+				$this->db->where("company", $get["company"]);
+			}
+			if(isset($get["term"]) && $get["term"]){
+				$this->db->like("`desc`", $get["term"], "BOTH");
+			}
+			$this->db->order_by("id", "ASC");
+			$query = $this->db->get();
+			if($query->num_rows() > 0){
+				$arrData = $query->result();
+			}
+		}
+		
+		$resultset["results"] = $arrData;
+		return $resultset;
+	}
+
+	function getParentSubSectionData(){
+		$arrData = array();
+		$resultset = array();
+		$get = $this->input->get();
+		if(isset($get) && $get){
+			$this->db->select("id, desc as text");
+			$this->db->from($this->sectionTable);
+			$this->db->where("parent_id !=", 0);
+			if(isset($get["parent_id"]) && $get["parent_id"]){
+				$this->db->where("parent_id", $get["parent_id"]);
+			}
+			if(isset($get["term"]) && $get["term"]){
+				$this->db->like("`desc`", $get["term"], "BOTH");
+			}
+			$this->db->order_by("id", "ASC");
+			$query = $this->db->get();
+			if($query->num_rows() > 0){
+				$arrData = $query->result();
+			}
+		}
+		
+		$resultset["results"] = $arrData;
+		return $resultset;
 	}
 }

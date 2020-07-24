@@ -522,17 +522,21 @@ class Pr_head extends CI_Controller
             $btn = '';
            
             for ($i=0; $i<sizeof($privileges); $i++) {
+                if($privileges[$i]->privilege_name == "pr_view_only" || $privileges[$i]->privilege_name == "purchasers_action"){
+                    $btn .='<a class="btn btn-xs btn-warning" href="javascript:void()" title="View" onclick="view_pr(' . "'" . $myList->id . "'" . ')"><i class="fa fa-eye"></i></a>';
+                }
                 if ($privileges[$i]->privilege_name == "purchasers_action") {
                     /*** $btn .= '<a class="btn btn-xs purple" href="javascript:void()" title="View" onclick="view_pr(' . "'" . $myList->id . "'" . ')"><i class="fa fa-eye"></i> View</a>
 					<a class="btn btn-xs btn-primary hidden" href="javascript:void()" title="Edit" onclick="edit_pr(' . "'" . $myList->id . "'" . ')"><i class="fa fa-edit"></i> Edit</a>
 					<a class="btn btn-xs yellow-soft" href="javascript:void()" title="Print" onclick="print_pr(' . "'" . $myList->id . "'" . ')"><i class="fa fa-print"></i> Print</a>
 					<a class="btn btn-xs green-dark" href="javascript:void()" title="QNE Status" onclick="qne_stat(' . "'" . $myList->id . "'" . ')"><i class="fa fa-file"></i> QNE</a>'; ***/
 					
-                    $btn .='<a class="btn btn-xs purple" href="javascript:void()" title="View" onclick="view_pr(' . "'" . $myList->id . "'" . ')"><i class="fa fa-eye"></i></a>';
+                    /*** $btn .='<a class="btn btn-xs purple" href="javascript:void()" title="View" onclick="view_pr(' . "'" . $myList->id . "'" . ')"><i class="fa fa-eye"></i></a>'; ***/
 					$btn .='<a class="btn btn-xs yellow-soft" href="javascript:void()" title="Print" onclick="print_pr(' . "'" . $myList->id . "'" . ')"><i class="fa fa-print"></i></a>';
 					$btn .='<a class="btn btn-xs green-dark" href="javascript:void()" title="QNE Status" onclick="qne_stat(' . "'" . $myList->id . "'" . ')"><i class="fa fa-file"></i></a>';
                 }
             }
+            
             $st = 'undefined';
 			
 			switch(strtolower($myList->pr_status)){
@@ -567,6 +571,7 @@ class Pr_head extends CI_Controller
             $row[] = $myList->approved_dt;  
             $row[] = '';//$myList->item;  
             $row[] = $myList->created_dt;   
+            $row[] = $myList->qne_prno;   
             $data[] = $row;
         }
 

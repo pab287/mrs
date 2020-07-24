@@ -45,9 +45,78 @@ class Section_m extends CI_Model {
 		}
 	}
 
-	function get_datatables()
-	{
-		$query = $this->db->query('SELECT * FROM section ORDER BY id ASC'); //$this->db->get();
+	function getParentSectionById($id=null){
+		$resultset = array();
+		if($id && is_numeric($id)){
+			$this->db->from($this->table);
+			$this->db->where("parent_id", $id);
+			$query = $this->db->get();
+			if($query->num_rows() > 0){
+				$resultset["response"] = true;
+			}else{
+				$resultset["response"] = false;
+			}
+		}else{
+			$resultset["response"]  = false;
+		}
+
+		return $resultset;
+	}
+
+	function getParentSectionData(){
+		$arrData = array();
+		$resultset = array();
+		$get = $this->input->get();
+		if(isset($get) && $get){
+			$this->db->select("id, desc as text");
+			$this->db->from($this->table);
+			$this->db->where("parent_id", $get["parent_id"]);
+			if(isset($get["term"]) && $get["term"]){
+				$this->db->group_start();
+				$this->db->like("`desc`", $get["term"], "both");
+				$this->db->group_end();
+			}
+			$this->db->order_by("id", "ASC");
+			$query = $this->db->get();
+			if($query->num_rows() > 0){
+				$arrData = $query->result();
+			}
+		}
+		
+		$resultset["results"] = $arrData;
+		return $resultset;
+	}
+
+	function getParentSection(){
+		$arrData = array();
+		$resultset = array();
+		$get = $this->input->get();
+		if(isset($get) && $get){
+			$this->db->select("id, desc as text");
+			$this->db->from($this->table);
+			$this->db->where("parent_id", 0);
+			$this->db->where("company", $get["company"]);
+			if(isset($get["term"]) && $get["term"]){
+				$this->db->like("`desc`", $get["term"], "BOTH");
+			}
+			$this->db->order_by("id", "ASC");
+			$query = $this->db->get();
+			if($query->num_rows() > 0){
+				$arrData = $query->result();
+			}
+		}
+		
+		$resultset["results"] = $arrData;
+		return $resultset;
+	}
+
+	function get_datatables(){
+		$this->db->select("a.*, b.desc as parent_section");
+		$this->db->from($this->table." a");
+		$this->db->join($this->table." b", "b.id = a.parent_id", "LEFT");
+		$this->db->order_by("a.id", "ASC");
+		$query = $this->db->get();
+		/*** $query = $this->db->query('SELECT * FROM section ORDER BY id ASC'); //$this->db->get(); ***/
 		return $query->result();
 	}
 
@@ -105,8 +174,10 @@ class Section_m extends CI_Model {
 
 	public function get_by_id($id)
 	{
-		$this->db->from($this->table);
-		$this->db->where('id',$id);
+		$this->db->select("a.*, IFNULL(b.desc, '') as parent_section");
+		$this->db->from($this->table." a");
+		$this->db->join($this->table." b", "b.id = a.parent_id", "LEFT");
+		$this->db->where('a.id',$id);
 		$query = $this->db->get();
 		return $query->row();
 	}

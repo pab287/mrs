@@ -580,11 +580,13 @@
  }
 
 function addmultiple(){
-  var pr_note = "";
+  var pr_note = "", qne_pr = "";
   var modalConfirm = $("#modalConfimation");
   if(typeof modalConfirm !== "undefined"){
     var _tempText = modalConfirm.find("textarea#pr_note");
+    var _tempQnePr = modalConfirm.find("#qne_prno");
     if(typeof _tempText !== "undefined"){
+      if(typeof _tempQnePr !== "undefined"){ qne_pr = _tempQnePr.val(); }
       pr_note = _tempText.val();
       modalConfirm.modal("hide");
     }
@@ -599,6 +601,7 @@ function addmultiple(){
 			_ndata[_formData[$i].name] = _formData[$i].value;
 		}
     if(pr_note){ _ndata.remarks = pr_note; }
+    if(qne_pr){ _ndata.qne_prno = qne_pr; }
 
 		$.ajax({
 			url: "<?php echo site_url('add_supplier/ajax_add'); ?>",
@@ -854,6 +857,10 @@ var triggerModalConfirmation = function(){
 	  <div class="modal-body">
       <div class="row">
         <div class="col-12 col-md-12">
+            <div class="form-group">
+                <label>QNE PR #</label>
+                <input type="text" id="qne_prno" class="form-control" maxlength="20" size="20" name="qne_prno" />
+            </div>
             <div class="form-group">
                 <label>Note :</label>
                 <textarea id="pr_note" class="form-control" rows="5" style="resize: vertical; min-height: 110px;" placeholder="Optional"></textarea>

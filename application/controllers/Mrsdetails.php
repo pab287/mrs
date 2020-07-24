@@ -953,6 +953,8 @@ class Mrsdetails extends CI_Controller{
             $purpose = $this->input->post('other_purpose');
         }
 
+        $otherSection = $this->input->post('sub_section');
+
 
         if($isUrgent==Null)
         {
@@ -1061,6 +1063,7 @@ class Mrsdetails extends CI_Controller{
             'created_dt' => $currDate ,
             'created_by' => $session_data['id']
         );
+        $data["other_section"] = ($otherSection)? $otherSection: "";
         
         $getGeneratedMrsNo = $mrsnumber;
         if($get_rs==null){
@@ -1098,6 +1101,7 @@ class Mrsdetails extends CI_Controller{
         if($this->input->post('other_section')!=null){
             $section = $this->input->post('other_section');
         }
+        $otherSection = $this->input->post('sub_section');
 
         if($isUrgent==Null)
         {
@@ -1179,7 +1183,8 @@ class Mrsdetails extends CI_Controller{
             'edited_dt' => $currDate ,
             'edited_by' => $session_data['id']
         );
-        
+        $data["other_section"] = ($otherSection)? $otherSection: "";
+
         $this->mrs_m->update(array('id' => $this->input->post('mrsheadid')), $data);
         echo json_encode(array(
             "status" => TRUE,
@@ -2735,5 +2740,15 @@ class Mrsdetails extends CI_Controller{
         $tempData = $query->row();
         echo "<pre>";
         var_dump($tempData);
+    }
+
+    public function get_parent_section(){
+        $data = $this->mrs_m->getParentSection();
+        echo json_encode($data);
+    }
+
+    public function get_parent_sub_section_data(){
+        $data = $this->mrs_m->getParentSubSectionData();
+        echo json_encode($data);
     }
 }

@@ -198,8 +198,58 @@ function advanceSearchRequestItem(){
 			globalParams = Object.assign({});
 		},
 		success: function(json){
+			var tempProjectCode, tempSection, tempSub;
+
 			_modalRequestItemSearch.find(".modal-content").empty().html(json.html);
 			_modalRequestItemSearch.modal("show");
+
+			_modalRequestItemSearch.find("#project").select2({
+				width: "100%",
+				placeholder: "Select an option",
+				allowClear: true,
+			}).on("select2:select", function(e){
+				tempProjectCode = e.target.value;
+				_modalRequestItemSearch.find("#section").val("").trigger("change");
+				_modalRequestItemSearch.find("#other_section").val("").trigger("change");
+			}).on("select2:unselecting", function(){
+				tempProjectCode = "";
+			});
+
+			_modalRequestItemSearch.find("#section").select2({
+				width: "100%",
+				placeholder: "Select an option",
+				allowClear: true,
+				ajax: {
+					url: "<?php echo site_url("mrsdetails/get_parent_section"); ?>",
+					global: false,
+					dataType: "json",
+					delay: "250",
+					data: function (params) {
+						params.company = tempProjectCode;
+						return params;
+					}
+				}
+			}).on("select2:select", function(e){
+				tempSection = e.target.value;
+			}).on("select2:unselecting", function(){
+				tempSection = "";
+			});
+
+			_modalRequestItemSearch.find("#other_section").select2({
+				width: "100%",
+				placeholder: "Select an option",
+				allowClear: true,
+				ajax: {
+					url: "<?php echo site_url("mrsdetails/get_parent_sub_section_data"); ?>",
+					global: false,
+					dataType: "json",
+					delay: "250",
+					data: function (params) {
+						params.parent_id = tempSection;
+						return params;
+					}
+				}
+			});
 		}
 	});
 }

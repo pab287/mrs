@@ -59,11 +59,12 @@ class Request_item_m extends CI_Model {
 	function get_all_post($limit=10, $offset=0){
 		$sqlSelect = "b.served_qty, b.rr, h.cancelled_reason, b.date_needed, b.description, b.update_po_dt, IF(b.edited_qty = 0, b.requested_qty, b.edited_qty) as requested_qty, b.uom, b.itemStatus as status, ";
 		$sqlSelect .= "b.itempr, b.itempo, b.category, b.id as body_id, CONCAT(prep1.lastname, ', ',prep1.firstname, ' ', prep1.middlename) AS created_by, ";
-		$sqlSelect .= "x.desc as project_desc, h.section, h.domain_code, h.pono, h.prno, h.mrsnumber, ";
+		$sqlSelect .= "x.desc as project_desc, h.domain_code, h.pono, h.prno, h.mrsnumber, ";
 		$sqlSelect .= "CONCAT(prep0.lastname, ', ',prep0.firstname, ' ', prep0.middlename) AS prepared_by, h.id, h.date_requested, ";
 		$sqlSelect .= "h.mrscontrolno, h.date_needed as requested_date, i.s1amount, i.s2amount, i.s3amount, i.s4amount, i.s5amount, ";
 		$sqlSelect .= "i.s1name, i.s2name, i.s3name, i.s4name, i.s5name, ";
-		$sqlSelect .= "i.s1isawarded, i.s2isawarded, i.s3isawarded, i.s4isawarded, i.s5isawarded";
+		$sqlSelect .= "i.s1isawarded, i.s2isawarded, i.s3isawarded, i.s4isawarded, i.s5isawarded, ";
+		$sqlSelect .= "IFNULL(IF(h.section = 'other section', IFNULL(h.section, h.other_section), IF(h.section > 0, s.desc, h.section)), h.section) as section";
 		
 		$this->db->select($sqlSelect);
 		$this->db->from('mrsdetails b');
@@ -73,6 +74,7 @@ class Request_item_m extends CI_Model {
 		$this->db->join('gccmaster.tblemployees prep0', 'prep0.id = h.prepared_by');
 		$this->db->join('gccmaster.tblusers user1', 'user1.id = h.created_by');
 		$this->db->join('gccmaster.tblemployees prep1', 'prep1.id = user1.emp_id');
+		$this->db->join('section s', 's.id = h.section', "LEFT");
 		if(in_array("view_own_request", $this->privilegeNames)){
 			$this->db->where("h.created_by", $this->sessionId);
 		}
@@ -128,12 +130,13 @@ class Request_item_m extends CI_Model {
 		if($searchFilterIds){		
 			$sqlSelect = "b.served_qty, b.rr, h.cancelled_reason, b.date_needed, b.description, b.update_po_dt, IF(b.edited_qty = 0, b.requested_qty, b.edited_qty) as requested_qty, b.uom, b.itemStatus as status, ";
 			$sqlSelect .= "b.itempr, b.itempo, b.category, b.id as body_id, CONCAT(prep1.lastname, ', ',prep1.firstname, ' ', prep1.middlename) AS created_by, ";
-			$sqlSelect .= "x.desc as project_desc, h.section, h.domain_code, h.pono, h.prno, h.mrsnumber, ";
+			$sqlSelect .= "x.desc as project_desc, h.domain_code, h.pono, h.prno, h.mrsnumber, ";
 			$sqlSelect .= "CONCAT(prep0.lastname, ', ',prep0.firstname, ' ', prep0.middlename) AS prepared_by, h.id, h.date_requested, ";
 			$sqlSelect .= "h.mrscontrolno, h.date_needed as requested_date, i.s1amount, i.s2amount, i.s3amount, i.s4amount, i.s5amount, ";
 			$sqlSelect .= "i.s1name, i.s2name, i.s3name, i.s4name, i.s5name, ";
-			$sqlSelect .= "i.s1isawarded, i.s2isawarded, i.s3isawarded, i.s4isawarded, i.s5isawarded";
-			
+			$sqlSelect .= "i.s1isawarded, i.s2isawarded, i.s3isawarded, i.s4isawarded, i.s5isawarded, ";
+			$sqlSelect .= "IFNULL(IF(h.section = 'other section', IFNULL(h.section, h.other_section), IF(h.section > 0, s.desc, h.section)), h.section) as section";
+
 			$this->db->select($sqlSelect);
 			$this->db->from('mrsdetails b');
 			$this->db->join('mrshead h', 'b.mrshead_id = h.id', 'left');	
@@ -142,6 +145,7 @@ class Request_item_m extends CI_Model {
 			$this->db->join('gccmaster.tblemployees prep0', 'prep0.id = h.prepared_by', 'left');
 			$this->db->join('gccmaster.tblusers user1', 'user1.id = h.created_by', 'left');
 			$this->db->join('gccmaster.tblemployees prep1', 'prep1.id = user1.emp_id', 'left');
+			$this->db->join('section s', 's.id = h.section', "LEFT");
 			$this->db->where_in("b.id", $searchFilterIds);			
 			
 			if(in_array("view_own_request", $this->privilegeNames)){
@@ -171,6 +175,8 @@ class Request_item_m extends CI_Model {
 				if(($key == "mrsnumber" || $key == "mrscontrolno" || $key == "pono" || $key == "prno") && $value){ $arrFields["h.{$key}"] = $value; }
 				if(($key == "description" || $key == "itemStatus" || $key == "rr") && $value){ $arrFields["b.{$key}"] = $value; }
 				if($key == "project" && $value){ $arrFields["x.code"] = $value; }
+				if($key == "section" && $value && is_numeric($value)){ $arrFields["h.section"] = $value; }
+				if($key == "other_section" && $value && is_numeric($value)){ $arrFields["h.other_section"] = $value; }
 			}
 			
 			if($arrFields){

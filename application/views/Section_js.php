@@ -6,6 +6,8 @@
                 var save_method; //for save method string
                 var lctable_Section;
                 var $lctable_Section = $('#table_Section');
+                var tempCompanyCode = "";
+
                 $(document).ready(function() {
                   $('#toolbar').find('select').change(function () {
                       $lctable_Section.bootstrapTable('refreshOptions', {
@@ -13,76 +15,86 @@
                       });
                   });
 
-
                  // Section_create_query_builder();
-                 $("#company").select2();
+                 $(".select2").select2({
+                   width: "100%",
+                   placeholder: "Select an option",
+                 });
+
+                $("#company").select2({
+                  width: "100%",
+                  placeholder: "Select an option"
+                }).on("select2:select", function(e){
+                  tempCompanyCode = e.target.value;
+                  $("#parent_id").val("").trigger("change");
+                });
+
+                $("#parent_id").select2({
+                  placeholder: "Select an option",
+                  ajax: {
+                    url: "<?php echo site_url("section/get_parent_section"); ?>",
+                    dataType: "JSON",
+                    delay: 250,
+                    data: function (params) {
+                      params.company = tempCompanyCode;
+                      return params;
+                    }
+                  },
+                });
                   Sectionlist();
                 });
 
-                function Sectionlist()
-                {
+                function Sectionlist(){
                   $.ajax({
-                    url : "<?php echo site_url('Section/ajax_list')?>",
+                    url : "<?php echo site_url('section/ajax_list')?>",
                     type: "POST",
                     dataType: "JSON",
-                    success: function(data)
-                    {    
+                    success: function(data){    
                         var a = new Array();  
-                        
                         for (x = 0; x < data.data.length; x++) {
-                          a[x] = 
-                          {
-							    "code": data.data[x][0],
-                  "desc": data.data[x][1],
-                  "action": data.data[x][2], 
-                  "comp": data.data[x][3], 
+                          a[x] = {
+                            "code": data.data[x][0],
+                            "desc": data.data[x][1],
+                            "action": data.data[x][2], 
+                            "comp": data.data[x][3], 
+                            "parent_section": data.data[x][4], 
                           };
                         }
-                        console.log(a);
+
                         $('#table_Section').bootstrapTable({ data: a });
                         $('#table_Section').bootstrapTable('load',a);
                     },
-                    error: function (jqXHR, textStatus, errorThrown)
-                    {
-                        alert('Error get data from ajax');
+                    error: function (jqXHR, textStatus, errorThrown){
+                      alert('Error get data from ajax');
                     }
                   });
                 }
 
-                function Section_load_table_querybuilder()
-                {                  
-       
+                function Section_load_table_querybuilder(){                  
                   var query = $('#sql-parsed').val();
                   $.ajax({
-                    url : "<?php echo site_url('Section/ajax_list_querybuilder')?>",
+                    url : "<?php echo site_url('section/ajax_list_querybuilder')?>",
                     type: "POST",
                     dataType: "JSON",
                     data: {query: query},
-                    success: function(data)
-                    {    
+                    success: function(data){    
                         var a = new Array();  
-                        
                         for (x = 0; x < data.data.length; x++) {
-                          a[x] = 
-                          {
+                          a[x] = {
             							 "code": data.data[x][0],
                            "desc": data.data[x][1],
             							 "action": data.data[x][2], 
                           };
                         }
-                        console.log(a);
                         $('#table_Section').bootstrapTable('load', a);
                         var $lctable_Section = $('#table_Section');
-
                         $('#toolbar').find('select').change(function () {
                             $lctable_Section.bootstrapTable('refreshOptions', {
                                 exportDataType: $(this).val()
                             });
                         });
-                    },
-                    error: function (jqXHR, textStatus, errorThrown)
-                    {
-                        alert('Error get data from ajax');
+                    }, error: function (jqXHR, textStatus, errorThrown){
+                      alert('Error get data from ajax');
                     }
                   });
                 }
@@ -126,32 +138,33 @@
               {
                 save_method = 'add';
                 $('#form_Section')[0].reset(); // reset form on modals
+                $("#form_Section").find(".select2").val("").trigger("change");
                 $('#modal_form_Section').modal('show'); // show bootstrap modal
                 $('.modal-title').text('Add Section'); // Set Title to Bootstrap modal title
               }
               
-               function edit_Section(id)
-              {
-                  save_method = 'update';
-                  $('#form_Section')[0].reset()
-                  $.ajax({
-                    url : "<?php echo site_url('Section/ajax_edit/')?>/" + id,
-                    type: "GET",
-                    dataType: "JSON",
-                    success: function(data)
-                    {         
-                        $('[name="id"]').val(data.id);
-                      $('[name="code"]').val(data.code);
-                      $('[name="desc"]').val(data.desc);
-                       $('#company').select2().val(data.company).trigger("change");
-                       $('#modal_form_Section').modal('show'); // show bootstrap modal when complete loaded
-                       $('.modal-title').text('Edit Section'); // Set title to Bootstrap modal title
-                    },
-                    error: function (jqXHR, textStatus, errorThrown)
-                    {
-                        alert('Error get data from ajax');
-                    }
-                  });
+              function edit_Section(id){
+                save_method = 'update';
+                $('#form_Section')[0].reset()
+                $.ajax({
+                  url : "<?php echo site_url('section/ajax_edit')?>"+"/"+id,
+                  type: "GET",
+                  dataType: "JSON",
+                  success: function(data){    
+                    $("#form_Section").find(".select2").val("").trigger("change");     
+                    $('[name="id"]').val(data.id);
+                    $('[name="code"]').val(data.code);
+                    $('[name="desc"]').val(data.desc);
+
+                    var tempSection = new Option(data.parent_section, data.parent_id, false, true);
+                    $('#company').select2().val(data.company).trigger("change");
+                    $('#parent_id').empty().append(tempSection).trigger("change");
+                    $('#modal_form_Section').modal('show'); // show bootstrap modal when complete loaded
+                    $('.modal-title').text('Edit Section'); // Set title to Bootstrap modal title
+                  }, error: function (jqXHR, textStatus, errorThrown){
+                    alert('Error get data from ajax');
+                  }
+                });
               }
 
               function save_Section()
@@ -159,11 +172,11 @@
                 var url;
                 if(save_method == 'add') 
                 {
-                    url = "<?php echo site_url('Section/ajax_add')?>";
+                    url = "<?php echo site_url('section/ajax_add')?>";
                 }
                 else
                 {
-                  url = "<?php echo site_url('Section/ajax_update')?>";
+                  url = "<?php echo site_url('section/ajax_update')?>";
                 }
 
                     $.ajax({
@@ -174,6 +187,7 @@
                       success: function(data)
                       {
                          //if success close modal and reload ajax table
+                         $("#form_Section").find(".select2").val("").trigger("change");
                          $('#modal_form_Section').modal('hide');
                          Sectionlist();
                       },

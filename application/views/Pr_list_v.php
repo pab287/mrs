@@ -22,11 +22,19 @@
 	</div>
 	<div class="portlet-body">
 <table id="table" class="table table-striped table-bordered" cellspacing="0" width="100%" 
-data-mobile-responsive="true" data-search="true" data-toolbar="#toolbar-pr" 
-data-pagination="true" data-filter-control="true" data-id-field="mrsnumber" data-unique-id="id"  data-show-toggle="true"
-data-page-list="[10, 25, 50, 100, ALL]" data-sort-name="name" data-sort-order="desc">
+  data-mobile-responsive="true" 
+  data-search="true" 
+  data-toolbar="#toolbar-pr" 
+  data-pagination="true" 
+  data-filter-control="true" 
+  data-id-field="mrsnumber" 
+  data-unique-id="id"
+  data-page-list="[10, 25, 50, 100, ALL]" 
+  data-sort-name="name" 
+  data-sort-order="desc">
+	<col width="7%">
+	<col width="17%">
 	<col width="8%">
-	<col width="25%">
 	<col width="8%">
 	<col width="8%">
 	<col width="10%">
@@ -39,6 +47,7 @@ data-page-list="[10, 25, 50, 100, ALL]" data-sort-name="name" data-sort-order="d
 	<th data-field="company" data-filter-control="input">Company</th>
 	<th data-field="supp" data-filter-control="input">Supplier</th>
 	<th data-field="prno" data-filter-control="input">PR No</th>
+	<th data-field="qne_prno" data-filter-control="input">QNE PR #</th>
 	<th data-field="prdate" data-filter-control="select">PR Date</th>
 	<th data-field="qne" data-filter-control="input">PO No</th>
 	<th data-field="ad" data-filter-control="select">Approved Date</th>
@@ -86,14 +95,14 @@ data-page-list="[10, 25, 50, 100, ALL]" data-sort-name="name" data-sort-order="d
           {
             $("#MrsBtn").addClass('hidden');
           }
-      }//END OF READY
-                           );
-          function add_Mrs() {
-            // save_method = 'add';
-            // $('#form')[0].reset(); // reset form on modals
-            //  $('#modal_form').modal('show'); // show bootstrap modal
-            //  $('.modal-title').text('New Material Request'); // Set Title to Bootstrap modal title
-          }
+      });
+      
+      function add_Mrs() {
+        // save_method = 'add';
+        // $('#form')[0].reset(); // reset form on modals
+        //  $('#modal_form').modal('show'); // show bootstrap modal
+        //  $('.modal-title').text('New Material Request'); // Set Title to Bootstrap modal title
+      }
 
           function canvas_report(id) {
             $.ajax({
@@ -246,27 +255,22 @@ data-page-list="[10, 25, 50, 100, ALL]" data-sort-name="name" data-sort-order="d
                     console.log(data);
                     for (x = 0; x < data.data.length; x++) {
                       a[x] = {
-
                         "status": data.data[x][0],
                         "prno": data.data[x][1],
                         "supp": data.data[x][2],
                         "term": data.data[x][4],
                         "cp": data.data[x][5],
-                        "action": data.data[x][6],
                         "pono": data.data[x][7],
                         "qne": data.data[x][8],
                         "company": data.data[x][9],
                         "ad": data.data[x][10],   
                         "item": data.data[x][11],   
                         "prdate": data.data[x][12],                    
-
+                        "qne_prno": data.data[x][13],                    
+                        "action": data.data[x][6],
                       };
                     }
-                    console.log(a);
-                    $('#table').bootstrapTable({
-                      data: a
-                    }
-                                              );
+                    $('#table').bootstrapTable({ data: a });
                     $('#table').bootstrapTable('hideColumn', 'id');
                   }
                   ,

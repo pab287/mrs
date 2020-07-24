@@ -40,10 +40,26 @@
 									<label class="control-label col-xs-4 col-sm-4 col-md-4">PR NO:</label>
 									<div class="col-xs-8 col-sm-8 col-md-8" id="prno"></div>
 								</div>
+							</div>
+						</div>
+						<div class="row">
+							<div class="col-md-12">
+								<div class="form-group">
+									<label class="control-label col-xs-4 col-sm-4 col-md-4">QNE PR NO:</label>
+									<div class="col-xs-8 col-sm-8 col-md-8" id="qne_prno"></div>
+								</div>
+							</div>
+						</div>
+						<div class="row">
+							<div class="col-md-12">
 								<div class="form-group">
 									<label class="control-label col-xs-4 col-sm-4 col-md-4">Status:</label>
 									<div class="col-xs-8 col-sm-8 col-md-8" id="status"></div>
 								</div>
+							</div>
+						</div>
+						<div class="row">
+							<div class="col-md-12">
 								<div class="form-group">
 									<label class="control-label col-xs-4 col-sm-4 col-md-4">Company:</label>
 									<div class="col-xs-8 col-sm-8 col-md-8" id="company"></div>
@@ -68,13 +84,29 @@
 									<label class="control-label col-sm-3 col-md-2">Supplier Name:</label>
 									<div class="col-sm-9 col-md-10" id="supplier"></div>
 								</div>
+							</div>
+						</div>
+						<div class="row">
+							<div class="col-md-12">
 								<div class="form-group">
 									<label class="control-label col-sm-3 col-md-2">Address:</label>
 									<div class="col-sm-9 col-md-10" id="address"></div>
 								</div>
+							</div>
+						</div>
+						<div class="row">
+							<div class="col-md-12">
 								<div class="form-group">
 									<label class="control-label col-sm-3 col-md-2">PR Date:</label>
 									<div class="col-sm-9 col-md-10" id="created_dt"></div>
+								</div>
+							</div>
+						</div>
+						<div class="row">
+							<div class="col-md-12">
+								<div class="form-group">
+									<label class="control-label col-sm-3 col-md-2">Terms:</label>
+									<div class="col-sm-9 col-md-10" id="term"></div>
 								</div>
 							</div>
 						</div>
@@ -96,13 +128,15 @@
 		<div id="pr-listing">
 		<div id="toolbar">
 			<div class="form-group">
-				<?php if(($_state["recanvass"] == false && $_state["cancelled"] == false) || $_state["pending"] == true): ?>
-					<?php if($_state["disapproved"] == false && $_state["approved"] == false): ?>
-						<?php if($this->core_layout->getUserPrivilege("resend_email")): ?>
-							<button id="btnresend" type="button" class="btn btn-sm btn-info" onclick="resend_pr('approve')">Resend</button>
-						<?php endif; ?>
-						<?php if(($this->core_layout->getUserPrivilege("edit_pr_list"))): ?>
-							<button type="button" class="btn btn-success btn-sm ml-1 btnEditList" data-id="<?php echo $prId; ?>"><i class="fa fa-edit"></i> Edit</button>
+				<?php if($this->core_layout->getUserPrivilege("pr_view_only") == false): ?>
+					<?php if(($_state["recanvass"] == false && $_state["cancelled"] == false) || $_state["pending"] == true): ?>
+						<?php if($_state["disapproved"] == false && $_state["approved"] == false): ?>
+							<?php if($this->core_layout->getUserPrivilege("resend_email")): ?>
+								<button id="btnresend" type="button" class="btn btn-sm btn-info" onclick="resend_pr('approve')">Resend</button>
+							<?php endif; ?>
+							<?php if(($this->core_layout->getUserPrivilege("edit_pr_list"))): ?>
+								<button type="button" class="btn btn-success btn-sm ml-1 btnEditList" data-id="<?php echo $prId; ?>"><i class="fa fa-edit"></i> Edit</button>
+							<?php endif; ?>
 						<?php endif; ?>
 					<?php endif; ?>
 				<?php endif; ?>
@@ -122,7 +156,7 @@
 			  <th data-field="price" data-width="10%" data-halign="right" data-align="right" data-class="price">Price</th>
 			  <th data-field="total" data-width="10%" data-halign="right" data-align="right" data-class="total">Total</th>
 			  <th data-field="status" data-width="10%" data-halign="center" data-align="center" data-class="status">Status</th>
-			  <?php if($prApproveDisapprove == false): ?>
+			  <?php if($prApproveDisapprove == false && $this->core_layout->getUserPrivilege("pr_view_only") == false): ?>
 			  <th data-field="remarks" data-width="5%" data-halign="center" data-align="center">Action</th>
 			  <?php endif; ?>
 			</tr>
@@ -156,7 +190,7 @@
 		</tbody> 
 		</table>
 		</div>
-		<?php if($this->core_layout->getUserPrivilege("manage_pr") && $prApproveDisapprove == false): ?>
+		<?php if($this->core_layout->getUserPrivilege("manage_pr") && $prApproveDisapprove == false && $this->core_layout->getUserPrivilege("pr_view_only") == false): ?>
 		<div class="form-actions">
 			<div class="row">
 				<div class="col-md-12">
@@ -675,17 +709,26 @@ function pr_details(){
 		success: function(data){
 			var _createdAt = moment(data.data.created_dt).format('MMMM DD, YYYY');
 			var _prAddress = (data.data.address)? data.data.address: "No Assigned Address";
-			$('#prno').append('<p style="padding: 7px 0px 0px 0px;"><b>'+data.data.prno+'</b></p>');
+			$('#prno').append('<p style="padding: 0;"><b>'+data.data.prno+'</b></p>');
+			if(typeof data.data.qne_prno !== "undefined" && data.data.qne_prno !== ""){
+				$('#qne_prno').append('<p style="padding: 0;"><b>'+data.data.qne_prno+'</b></p>');
+			}else{
+				$('#qne_prno').append('<p style="padding: 0;"><b>---</b></p>');
+			}
 			prno = data.data.prno;
-			$('#supplier').append('<p style="padding: 7px 0px 0px 0px;"><b>'+data.data.supplier_name+'</b></p>');
-			$('#term').append('<p style="padding: 7px 0px 0px 0px;"><b>'+data.data.term+'</b></p>');
-			$('#address').append('<p style="padding: 7px 0px 0px 0px;"><b>'+_prAddress+'</b></p>');
-			$('#cp').append('<p style="padding: 7px 0px 0px 0px;"><b>'+data.data.contact_person+'</b></p>');
-			$('#status').append('<p style="padding: 7px 0px 0px 0px;"><b><span class="label label-success">'+(data.data.pr_status=="Pending PR"?"PENDING PR":data.data.pr_status)+'</span></b></p>');
-			$('#approved_by').append('<p style="padding: 7px 0px 0px 0px;"><b>'+data.data.approved_by+'</b></p>');
-			$('#approved_dt').append('<p style="padding: 7px 0px 0px 0px;"><b>'+data.data.approved_dt+'</b></p>');
-			$('#company').append('<p style="padding: 7px 0px 0px 0px;"><b>'+data.data.project_desc+'</b></p>');
-			$('#created_dt').append('<p style="padding: 7px 0px 0px 0px;"><b>'+_createdAt+'</b></p>');
+			$('#supplier').append('<p style="padding: 0;"><b>'+data.data.supplier_name+'</b></p>');
+			$('#address').append('<p style="padding: 0;"><b>'+_prAddress+'</b></p>');
+			$('#cp').append('<p style="padding: 0;"><b>'+data.data.contact_person+'</b></p>');
+			$('#status').append('<p style="padding: 0;"><b><span class="label label-success">'+(data.data.pr_status=="Pending PR"?"PENDING PR":data.data.pr_status)+'</span></b></p>');
+			$('#approved_by').append('<p style="padding: 0;"><b>'+data.data.approved_by+'</b></p>');
+			$('#approved_dt').append('<p style="padding: 0;"><b>'+data.data.approved_dt+'</b></p>');
+			$('#company').append('<p style="padding: 0;"><b>'+data.data.project_desc+'</b></p>');
+			$('#created_dt').append('<p style="padding: 0;"><b>'+_createdAt+'</b></p>');
+			if(typeof data.data.term !== "undefined" && data.data.term !== ""){
+				$('#term').append('<p style="padding: 0;"><b>'+data.data.term+'</b></p>');
+			}else{
+				$('#term').append('<p style="padding: 0;"><b>---</b></p>');
+			}
 			
 			/* view_items(getUrlParameter('id')); */
 			if(data.data.pr_status=='Approved PR'){

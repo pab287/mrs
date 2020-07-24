@@ -82,10 +82,10 @@
 			<div class="form-group">
 				<label class="control-label col-md-3">Section<font color="red">*</font></label>
 				<div class="col-md-6">
-								<input type="hidden" id="sec_id">
-				  <select name="sectionx" class="form-control" id="section" onchange="section_change()" data-placeholder="Select Section">
-									</select>
-										<input type="text" name="other_section" id="other_section" class="hidden form-control">
+					<input type="hidden" id="sec_id">
+				  	<select name="sectionx" class="form-control" id="section" onchange="section_change()" data-placeholder="Select Section"></select>
+					<select name="sub_section" id="sub_section" class="hidden form-control"></select>
+					<input type="text" name="other_section" id="other_section" class="hidden form-control">
 				  <div id="requested_by_v"></div>
 				</div>
 			</div>
@@ -439,7 +439,31 @@ $('#quantity_f').mask('#,##0.00', {reverse: true});
 				?>
 				 $("#SaveBtn").removeClass('hidden');
 	   <?php }  }?>
-
+					var tempId = parseInt(data.other_section);
+					if(typeof data.other_section !== "undefined" && typeof data.parent_section !== "undefined" &&
+					$.isNumeric(tempId) && data.parent_section !== ""){
+						$("#sub_section").select2({
+							width: "100%",
+							placeholder: "Select an option",
+							ajax: {
+								url: "<?php echo site_url("section/get_parent_section_data"); ?>",
+								global: false,
+								dataType: "json",
+								delay: "250",
+								data: function (params) {
+									params.parent_id = data.section;
+									return params;
+								}
+							}
+						});
+						var tempSection = new Option(data.parent_section, data.other_section, false, true);
+						$("#sub_section").empty().append(tempSection).trigger("change");
+					}else{
+						$("#sub_section")
+						.empty()
+						.select2()
+						.select2("destroy");
+					}
 			   } else {
 				   $("#mrs_no").attr("disabled", true);
 			   }
@@ -511,6 +535,11 @@ $('#quantity_f').mask('#,##0.00', {reverse: true});
 function section_data(){
 	var grpCode = $("#project").val();
 	var sec_id = $("#sec_id").val();
+	$("#sub_section")
+		.empty()
+		.select2()
+		.select2("destroy");
+
 	if(grpCode=="other"){
 		$("#other_project").removeClass('hidden');
 		$("#other_section").removeClass('hidden');
@@ -521,33 +550,67 @@ function section_data(){
 		$("#other_project").val('');
 	}
 
-		 $.ajax({
-			 url: "<?php echo site_url('Mrsdetails/get_section_by_project')?>"+"/"+grpCode,
-			 type: "GET",
-			 dataType: "JSON",
-			 success: function(data) {
-				 $("#section").empty();
-				 $('#section').append($("<option selected disabled>Select Section</option>"));
-				 $.each(data, function(key, value) {
-					 var data = [{ id: value.id, text: value.desc }];
-					 $("#section").select2({ data: data });
-				 });
+	$.ajax({
+		url: "<?php echo site_url('Mrsdetails/get_section_by_project')?>"+"/"+grpCode,
+		type: "GET",
+		dataType: "JSON",
+		success: function(data) {
+			$("#section").empty();
+			$('#section').append($("<option selected disabled>Select Section</option>"));
+			var tempData = [];
+			$.each(data, function(key, value) {
+				var tempRow = { id: value.id, text: value.desc };
+				tempData.push(tempRow);
+			});
 
-				$('#section').append($("<option value='other section'>Other Section</option>"));
-				if($("#section option[value='"+sec_id+"']").length > 0){
-					$('#section').select2().val(sec_id).trigger("change");
-					$("#other_section").val(sec_id);
-				}
+			$("#section").select2({ data: tempData })
+			.on("select2:select", function(e){
+				var tempSectionId = e.target.value;
+				$.ajax({
+					url: "<?php echo site_url("section/get_parent_section_by_id"); ?>"+"/"+tempSectionId,
+					dataType: "json",
+					success: function(json){
+						if(json.response){
+							$("#sub_section").select2({
+								width: "100%",
+								placeholder: "Select an option",
+								ajax: {
+									url: "<?php echo site_url("section/get_parent_section_data"); ?>",
+									global: false,
+									dataType: "json",
+									delay: "250",
+									data: function (params) {
+										params.parent_id = tempSectionId;
+										return params;
+									}
+								}
+							});
+							$("#sub_section").val("").trigger("change");
+						}else{
+							$("#sub_section")
+							.empty()
+							.select2()
+							.select2("destroy");
+						}
+					}
+				});
+			});
 
-				if($("#section option[value='"+sec_id+"']").length == 0){
-					$('#section').select2().val('other section').trigger("change");
-					$("#other_section").val(sec_id);
-				}
-			 },
-			 error: function(jqXHR, textStatus, errorThrown) {
-				 if(errorThrown){ toastr.error(errorThrown); }
-			 }
-		 });
+			$('#section').append($("<option value='other section'>Other Section</option>"));
+			if($("#section option[value='"+sec_id+"']").length > 0){
+				$('#section').select2().val(sec_id).trigger("change");
+				$("#other_section").val(sec_id);
+			}
+
+			if($("#section option[value='"+sec_id+"']").length == 0){
+				$('#section').select2().val('other section').trigger("change");
+				$("#other_section").val(sec_id);
+			}
+		},
+		error: function(jqXHR, textStatus, errorThrown) {
+			if(errorThrown){ toastr.error(errorThrown); }
+		}
+	});
 }
 
 	function section_change(){                

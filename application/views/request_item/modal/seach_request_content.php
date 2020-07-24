@@ -54,6 +54,18 @@
 		  </div>
 		</div>
 		<div class="form-group">
+		  <label for="section" class="col-md-3 control-label">Section</label>
+		  <div class="col-md-9">
+		  	<select class="form-control" id="section" name="section"></select>
+		  </div>
+		</div>
+		<div class="form-group">
+		  <label for="other_section" class="col-md-3 control-label">Sub Section</label>
+		  <div class="col-md-9">
+		  <select class="form-control" id="other_section" name="other_section"></select>
+		  </div>
+		</div>
+		<div class="form-group">
 		  <label for="itemStatus" class="col-md-3 control-label">Item Status</label>
 		  <div class="col-md-9">
 			<select class="form-control" id="itemStatus" name="itemStatus">

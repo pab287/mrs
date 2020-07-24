@@ -143,7 +143,9 @@ class Suppliers_m extends CI_Model {
 			$supplierName = (isset($post["form_content"]["supplier_name"]) && $post["form_content"]["supplier_name"])? $post["form_content"]["supplier_name"]:"";
 			$projectName = (isset($post["form_content"]["company"]) && $post["form_content"]["company"])? $post["form_content"]["company"]:"No Company";
 			$prRemarks = (isset($post["form_content"]["remarks"]) && $post["form_content"]["remarks"])? $post["form_content"]["remarks"]:"";
-
+			$qnePR = (isset($post["form_content"]["qne_prno"]) && $post["form_content"]["qne_prno"])? $post["form_content"]["qne_prno"]:"";
+			if($qnePR){ $qnePR = strtoupper($qnePR); }
+			
 			$sData = $this->db->get_where($this->table, array("supplier_name"=>$supplierName));
 			if($sData->num_rows() > 0){
 				$rowSupplier = $sData->row_array();
@@ -157,7 +159,8 @@ class Suppliers_m extends CI_Model {
 				$ndata["created_by"] = $this->session_data['id'];
 				$ndata['pr_status'] = "PR For Approval";
 				$ndata['remarks'] = $prRemarks;
-				
+				$ndata['qne_prno'] = $qnePR;
+	
 				$arrData["pr_head"] = $ndata;
 				
 				if(isset($post["selected_items"]) && $post["selected_items"]){
