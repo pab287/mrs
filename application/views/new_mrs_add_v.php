@@ -85,19 +85,21 @@
 					<input type="hidden" id="sec_id">
 				  	<select name="sectionx" class="form-control" id="section" onchange="section_change()" data-placeholder="Select Section"></select>
 					<select name="sub_section" id="sub_section" class="hidden form-control"></select>
-					<input type="text" name="other_section" id="other_section" class="hidden form-control">
+					<input type="text" name="other_section" id="other_section" class="hidden form-control" autocomplete="off" />
 				  <div id="requested_by_v"></div>
 				</div>
 			</div>
 			<div class="form-group">
 				<label class="control-label col-md-3">Delivery Location<font color="red">*</font></label>
 				<div class="col-md-6">
-				 <select name="deliverylocation" class="form-control" id="deliverylocation">
-											<option selected disabled>Select Delivery Location </option>
-										 <?php foreach($location as $row) { echo '<option value="'.$row->location.'">'.$row->location.'</option>'; } ?> 
-										   <option value="other">Other</option>
-										</select>
-				  <div id="requested_by_v"><input type="text" name="del_input" id="del_input" class="form-group hidden"></div>
+					<select name="deliverylocation" class="form-control" id="deliverylocation">
+						<option selected disabled>Select Delivery Location </option>
+						<?php foreach($location as $row) { echo '<option value="'.$row->location.'">'.$row->location.'</option>'; } ?> 
+						<option value="other">Other</option>
+					</select>
+					<div id="requested_by_v">
+				  		<input type="text" name="del_input" id="del_input" class="form-control hidden" autocomplete="off" />
+					</div>
 				</div>
 			</div>
 			<div class="form-group">
@@ -225,7 +227,17 @@ $(document).ready(function() {
 	$("#employee").select2({ width: "100%" });
 	$("#project").select2({ width: "100%" });
 	$("#section").select2({ width: "100%" });
-	$("#deliverylocation").select2({ width: "100%" });
+
+	$("#deliverylocation").select2({ width: "100%" })
+	.on("select2:select", function(e){
+		var currentValue = e.target.value;
+		if(currentValue == "other"){
+			$("#del_input").removeClass("hidden").val("");
+		}else{
+			$("#del_input").addClass("hidden").val("");
+		}
+	});
+
 	$("#purpose_item").select2({ width: "100%" });
 	$("#category_f").select2({ width: "100%" });
 	$("#urgency_f").select2({ width: "100%" });
@@ -389,7 +401,9 @@ $('#quantity_f').mask('#,##0.00', {reverse: true});
 					$("#sec_id").val(data.section);
 					section_id = data.section;
 					section_data();
-
+					if(typeof data.other_location !=="undefined" && data.delivery_location == "other"){
+						$("#del_input").removeClass("hidden").val(data.other_location);
+					}
 						  $("#other_purpose").val(data.purpose_reason);
 				   $('[name="purpose_item"]').select2({width:'100%'}).val(data.purpose).trigger("change");
 				   if (data.checked_by != null) {
@@ -551,7 +565,7 @@ function section_data(){
 	}
 
 	$.ajax({
-		url: "<?php echo site_url('Mrsdetails/get_section_by_project')?>"+"/"+grpCode,
+		url: "<?php echo site_url('Mrsdetails/get_section_by_project')?>"+"/"+grpCode+"/true",
 		type: "GET",
 		dataType: "JSON",
 		success: function(data) {

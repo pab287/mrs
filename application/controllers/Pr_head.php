@@ -678,8 +678,12 @@ class Pr_head extends CI_Controller
 		if($list){
 			foreach($list as $index => $lst){
 				$get_mrs_head = $this->test->get_by_mrsno($lst->mrsno);
-				$drLoc = ($get_mrs_head->delivery_location)? $get_mrs_head->delivery_location: "---";
-				
+                $tempLocation = ($get_mrs_head->delivery_location)? $get_mrs_head->delivery_location: "";
+                if($tempLocation == "other" && $get_mrs_head->other_location){
+                    $tempLocation = $get_mrs_head->other_location;
+                }
+                $drLoc = $tempLocation;
+                
 				$_currency = $this->canvassed->getCurrencyAwarded($lst->itemsupplier_id);
 				$ccx = ($_currency)? $_currency: "php";
 				$nscurrency = $this->canvassed->customCurrencies($ccx, false);

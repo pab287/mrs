@@ -437,8 +437,12 @@ class Add_supplier extends CI_Controller
 						$head = $this->mrs->get_by_id($detail->mrshead_id);
 						/*** $row["desc"] = $Mrslist->s1item; ***/
 						$row["desc"] = $tempDescription;
-						$row["section"] = $head->section;
-						$row["loc"] = $head->delivery_location;
+                        $row["section"] = $head->section;
+                        $tempLocation = $head->delivery_location;
+                        if($tempLocation == "other" && $head->other_location){
+                            $tempLocation = $head->other_location;
+                        }
+						$row["loc"] = $tempLocation;
 						/*** $row["qty"] = $Mrslist->s1qty; ***/
 
 						$row["qty"] = $Mrslist->requested_qty;
@@ -477,7 +481,11 @@ class Add_supplier extends CI_Controller
 						/*** $row["desc"] = $Mrslist->s2item; ***/
                         $row["desc"] = $tempDescription;
                         $row["section"] = $head->section;
-						$row["loc"] = $head->delivery_location;
+						$tempLocation = $head->delivery_location;
+                        if($tempLocation == "other" && $head->other_location){
+                            $tempLocation = $head->other_location;
+                        }
+						$row["loc"] = $tempLocation;
 						/*** $row["qty"] = $Mrslist->s2qty; ***/
 						
 						$row["qty"] = $Mrslist->requested_qty;
@@ -516,7 +524,11 @@ class Add_supplier extends CI_Controller
 						/*** $row["desc"] = $Mrslist->s3item; ***/
                         $row["desc"] = $tempDescription;
                         $row["section"] = $head->section;
-						$row["loc"] = $head->delivery_location;
+						$tempLocation = $head->delivery_location;
+                        if($tempLocation == "other" && $head->other_location){
+                            $tempLocation = $head->other_location;
+                        }
+						$row["loc"] = $tempLocation;
 						/*** $row["qty"] = $Mrslist->s3qty; ***/
 						
 						$row["qty"] = $Mrslist->requested_qty;
@@ -555,7 +567,11 @@ class Add_supplier extends CI_Controller
 						/*** $row["desc"] = $Mrslist->s4item; ***/
                         $row["desc"] = $tempDescription;
                         $row["section"] = $head->section;
-						$row["loc"] = $head->delivery_location;
+						$tempLocation = $head->delivery_location;
+                        if($tempLocation == "other" && $head->other_location){
+                            $tempLocation = $head->other_location;
+                        }
+						$row["loc"] = $tempLocation;
 						/*** $row["qty"] = $Mrslist->s4qty; ***/
 						
 						$row["qty"] = $Mrslist->requested_qty;
@@ -594,7 +610,11 @@ class Add_supplier extends CI_Controller
 						/*** $row["desc"] = $Mrslist->s5item; ***/
                         $row["desc"] = $tempDescription;
                         $row["section"] = $head->section;
-						$row["loc"] = $head->delivery_location;
+						$tempLocation = $head->delivery_location;
+                        if($tempLocation == "other" && $head->other_location){
+                            $tempLocation = $head->other_location;
+                        }
+						$row["loc"] = $tempLocation;
 						/*** $row["qty"] = $Mrslist->s5qty; ***/
 						
 						$row["qty"] = $Mrslist->requested_qty;

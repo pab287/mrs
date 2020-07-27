@@ -50,7 +50,7 @@ class Mrsdetails extends CI_Controller{
                 $passParam['suppliers'] = $this->Suppliers->get_datatables();
                 $passParam['location'] = $this->tblLocation->get_datatables();
                 $passParam['project'] = $this->tblProject->get_datatables();
-                $passParam['section'] = $this->tblSection->get_datatables();
+                $passParam['section'] = $this->tblSection->get_datatables(true);
                 $passParam['purpose'] = $this->tblPurpose->get_datatables();
                 $this->load->view('templates/header');
                 $this->load->view('templates/nav',$data);
@@ -1007,11 +1007,7 @@ class Mrsdetails extends CI_Controller{
         }
 
         $del_location = $this->input->post('deliverylocation');
-
-        if($this->input->post('del_input')!="")
-        {
-            $del_location = $this->input->post('del_input');
-        }
+        $otherLocation = $this->input->post('del_input');
 
         $mrsnumber = $this->generateReferenceNumber();
         $date=date_create($this->input->post('date_requested'));
@@ -1064,6 +1060,7 @@ class Mrsdetails extends CI_Controller{
             'created_by' => $session_data['id']
         );
         $data["other_section"] = ($otherSection)? $otherSection: "";
+        $data["other_location"] = ($otherLocation)? $otherLocation: "";
         
         $getGeneratedMrsNo = $mrsnumber;
         if($get_rs==null){
@@ -1081,16 +1078,14 @@ class Mrsdetails extends CI_Controller{
         ));
     }
     
-    public function ajax_updateMRS()
-    {
-         $session_data = $this->session->userdata('logged_in');   
+    public function ajax_updateMRS(){
+        $session_data = $this->session->userdata('logged_in');   
         $isUrgent = $this->input->post('isUrgent');
         $urgent;
         $budgeted;
-        date_default_timezone_set('Asia/Singapore');      
+        date_default_timezone_set('Asia/Singapore');
         $currDate  = date("Y-m-d H:i:s");
         $isBudgeted = $this->input->post('isBudgeted');
-
 
         $project = $this->input->post('project');
         if($this->input->post('other_project')!=null){
@@ -1143,6 +1138,8 @@ class Mrsdetails extends CI_Controller{
             $requisitor = $this->input->post('other_employee');
         }
 
+        $otherLocation = $this->input->post('del_input');
+
         $purpose = $this->input->post('purpose_item');
         if($this->input->post('other_purpose')!=null){
             $purpose = $this->input->post('other_purpose');
@@ -1184,6 +1181,7 @@ class Mrsdetails extends CI_Controller{
             'edited_by' => $session_data['id']
         );
         $data["other_section"] = ($otherSection)? $otherSection: "";
+        $data["other_location"] = ($otherLocation)? $otherLocation: "";
 
         $this->mrs_m->update(array('id' => $this->input->post('mrsheadid')), $data);
         echo json_encode(array(
@@ -2603,10 +2601,10 @@ class Mrsdetails extends CI_Controller{
 		echo json_encode($resultset);
 	}
 	
-    public function get_section_by_project($id)
+    public function get_section_by_project($id, $filtered=false, $parentId=0)
     {
         $a = str_replace("%20"," ",$id);
-        $data = $this->tblSection->get_by_project($a);
+        $data = $this->tblSection->get_by_project($a, $filtered, $parentId);
         echo json_encode($data);
     }  
     
