@@ -110,10 +110,11 @@ class Section_m extends CI_Model {
 		return $resultset;
 	}
 
-	function get_datatables(){
+	function get_datatables($filtered=false, $parentId=0){
 		$this->db->select("a.*, b.desc as parent_section");
 		$this->db->from($this->table." a");
 		$this->db->join($this->table." b", "b.id = a.parent_id", "LEFT");
+		if($filtered){ $this->db->where("a.parent_id", $parentId); }
 		$this->db->order_by("a.id", "ASC");
 		$query = $this->db->get();
 		/*** $query = $this->db->query('SELECT * FROM section ORDER BY id ASC'); //$this->db->get(); ***/
@@ -182,10 +183,11 @@ class Section_m extends CI_Model {
 		return $query->row();
 	}
 
-	public function get_by_project($id)
+	public function get_by_project($id, $filtered=false, $parentId=0)
 	{
 		$this->db->from($this->table);
 		$this->db->where('company',$id);
+		if($filtered){ $this->db->where('parent_id', $parentId); }
 		$query = $this->db->get();
 		return $query->result();
 	}
