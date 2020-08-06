@@ -167,7 +167,7 @@ class Pr_body_m extends CI_Model {
 
 	public function get_approved_pr($id=null, $itemStatus=null)
 	{
-		$this->db->select("a.*, b.description as item_description, b.uom as item_unit");
+		$this->db->select("a.*, b.description as item_description, b.uom as item_unit, b.specs");
 		$this->db->from('pr_body2 a');
 		$this->db->join("mrsdetails b", "b.id = a.mrsbody_id");
 		if($id){ $this->db->where('a.pr_id',$id); }

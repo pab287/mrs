@@ -13,7 +13,8 @@ $ci->load->model('itemsupplier_m');
 $ci->load->model('pr_head_m');
 $ci->load->model('canvassed_m', 'ccc');
 
-$get_pr_head = $ci->pr_head_m->get_by_id($id);  
+$get_pr_head = $ci->pr_head_m->get_by_id($id);
+$specifications = array();
 $get_total = 0;
 $directAccess = "e61a999de57725d7ce368a91ed87a7bd";
 ?>
@@ -167,6 +168,15 @@ tr.odd-row { background-color: #E7E7E7; }
 			</thead>
 			<tbody>
 			<?php foreach ($item_Detail as $index => $key){ ?> 
+			<?php
+				
+				if(isset($key->specs) && $key->specs){
+					$tempDatax = array();
+					$tempDatax["item"] = ($key->item_description)? strtoupper(wordwrap(html_entity_decode($key->item_description), 15, "\n")): "NO ITEM DESCRIPTION";
+					$tempDatax["specs"] = ($key->specs)? strtoupper(wordwrap(html_entity_decode($key->specs), 15, "\n")): "NO SPECIFICATION";
+					$specifications[] = $tempDatax;
+				}
+			?>
 			<?php $get_section = $ci->mrs_m->get_by_mrsno($key->mrsno); ?>
 			<?php $get_purpose = $ci->mrs_m->get_by_mrsno($key->mrsno); ?>
 			<?php $getmrsbody = $ci->mrsdetails->get_by_id($key->mrsbody_id); ?>
@@ -1157,6 +1167,33 @@ tr.odd-row { background-color: #E7E7E7; }
 					<td align="center">
 						<p style="font-family: 'Work Sans', Calibri, sans-serif; font-size:14px; text-transform: uppercase; font-weight: 600;">Note: </p>
 						<p style="font-family: 'Work Sans', Calibri, sans-serif; font-size:14px; text-transform: uppercase;"><?php echo $getMrsDet->remarks; ?></p>
+					</td>
+				</tr>
+				<tr>
+					<td align="center" height="25" style="font-size: 25px; line-height: 25px;">&nbsp;</td>
+				</tr>
+				<tr>
+					<td align="center" height="25" style="font-size: 12px; line-height: 25px; border-top: 1px dashed #2c2c2c;">&nbsp;</td>
+				</tr>
+				<?php endif; ?>
+				<?php if($specifications && count($specifications) > 0): ?>
+				<tr>
+					<td align="center">
+						<p style="font-family: 'Work Sans', Calibri, sans-serif; font-size:14px; text-transform: uppercase; font-weight: 600;">Specifications</p>
+					</td>
+				</tr>
+				<tr>
+					<td align="center">
+						<table border="0" align="center" width="1280" cellpadding="0" cellspacing="0" class="container1280">
+							<thead>
+							<?php foreach ($specifications as $key => $value): ?>
+								<tr>
+									<th width="640" align="right" style="color: #333333; font-size: 14px; font-family: 'Work Sans', Calibri, sans-serif; line-height: 24px; padding-right: 20px; padding-bottom: 15px; vertical-align: top;"><?php echo $value["item"]; ?></th>
+									<td width="640" align="left" style="color: #333333; font-size: 14px; font-family: 'Work Sans', Calibri, sans-serif; mso-line-height-rule: exactly; line-height: 23px; text-align: left; padding-bottom: 15px; vertical-align: top;"><?php echo $value["specs"]; ?></td>
+								</tr>
+							<?php endforeach; ?>
+							</thead>
+						</table>
 					</td>
 				</tr>
 				<tr>
