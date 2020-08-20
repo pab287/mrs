@@ -192,7 +192,7 @@ class Canvassing extends CI_Controller {
 	}
 	
 	function get_all_canvassed_item($jsonData=false){
-		$cc = array("php", "usd");
+		$cc = array("php", "usd", "eur");
 		$arrCurrency = $this->canvassed->customCurrencies($cc);
 		
 		$data = array();
