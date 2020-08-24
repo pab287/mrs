@@ -414,7 +414,7 @@ var dtTable = function(){
                 switch(data){
                     case "ONHAND": tempClass = "badge temp--badge badge-success"; break;
                     case "FOR CANVASSING": tempClass = "badge temp--badge badge-primary"; break;
-                    case "PENDING": tempClass = "badge temp--badge badge-warning"; break;
+                    case "FOR VERIFICATION": tempClass = "badge temp--badge badge-warning"; break;
                     default: tempClass = "badge temp--badge badge-warning"; break;
                 }
                 var html = "";
@@ -439,20 +439,20 @@ var dtTable = function(){
                 html += "<span class='drop-text'>Action</span>";
                 html += "<i class='fa fa-angle-down'></i></a>";
                 html += "<ul class='dropdown-menu'>";
-                if(typeof tempStatus !== "undefined" && tempStatus !== "PENDING"){
+                if(typeof tempStatus !== "undefined" && tempStatus !== "FOR VERIFICATION"){
                     _tempButton += "<li><a href='javascript:void(0);' onclick='updateModalTrigger("+row.id+")'><i class='fa fa-edit'></i> Update <small>Item</small></a></li>";
                 }
-                if(typeof tempStatus !== "undefined" && tempStatus == "PENDING"){
+                if(typeof tempStatus !== "undefined" && tempStatus == "FOR VERIFICATION"){
                     if(typeof isEditable !== "undefined" && isEditable == true){
                         /* user and requestor section */
                         _tempButton += "<li><a href='javascript:void(0);' onclick='attachmentImageTrigger("+row.id+")'><i class='fa fa-file-image-o'></i> Attachment <small>Image</small></a></li>";
                         _tempButton += "<li><a href='javascript:void(0);' onclick='updateModalTrigger("+row.id+")'><i class='fa fa-edit'></i> Update <small>Item</small></a></li>";
-                    }else if(_requestItemVerification && (typeof rowStatus !== "undefined" && rowStatus == "PENDING")){
+                    }else if(_requestItemVerification && (typeof rowStatus !== "undefined" && rowStatus == "FOR VERIFICATION")){
                         /* validator section */
                         _tempButton += "<li><a href='javascript:void(0);' onclick='onHandModalTrigger("+row.id+")'><i class='fa fa-thumbs-o-up'></i> On-hand <small>Item</small></a></li>";
                         _tempButton += "<li><a href='javascript:void(0);' onclick='verifyModalTrigger("+row.id+")'><i class='fa fa-edit'></i> Update <small>Item</small></a></li>";
                     }
-                    if(_requestItemVerification && (typeof rowStatus !== "undefined" && rowStatus == "PENDING")){
+                    if(_requestItemVerification && (typeof rowStatus !== "undefined" && rowStatus == "FOR VERIFICATION")){
                         _tempButton += "<li><a href='javascript:void(0);' onclick='confirmRemoveItem("+row.id+")'><i class='fa fa-trash'></i> Remove <small>Item</small></a></li>";
                     }
                 }
@@ -462,14 +462,14 @@ var dtTable = function(){
                 html += "</ul>";
                 html += "</div>";
 
-                if(_tempButton == "" || rowStatus !== "PENDING"){ html = "---"; }
+                if(_tempButton == "" || rowStatus !== "FOR VERIFICATION"){ html = "---"; }
                 return html;
             }
         }],
         drawCallback: function(){
             var isEditable = _tempData.is_editable;
             var tempStatus = _tempData.status;
-            if((typeof isEditable !== "undefined" && isEditable == true) && (typeof tempStatus !== "undefined" && tempStatus == "PENDING")){
+            if((typeof isEditable !== "undefined" && isEditable == true) && (typeof tempStatus !== "undefined" && tempStatus == "FOR VERIFICATION")){
                 var tempId = (typeof _tempData.id !== "undefined")? _tempData.id: 0;
                 var toolbar = jQuery("#toolbar-request_item");
                 toolbar.empty().append("<div class='toolbar-actions'><button type='button' class='btn btn-primary' onClick='modalAdditem("+tempId+")'><i class='fa fa-plus'></i> Add Item</button></div>");
@@ -531,7 +531,7 @@ var dtAttachmentTable = function(){
     var tempStatus = _tempData.status;
     var isEditable = _tempData.is_editable;
 
-    if((_requestItemVerification == true && isEditable == false) && (typeof tempStatus !== "undefined" && tempStatus == "PENDING")){
+    if((_requestItemVerification == true && isEditable == false) && (typeof tempStatus !== "undefined" && tempStatus == "FOR VERIFICATION")){
         _tempColumns = [
             { data: "filename", width: "100%", title: "Filename" }
         ];
@@ -548,7 +548,7 @@ var dtAttachmentTable = function(){
                 }
             },{ defaultContent: "", orderable: false }  
         ];
-    }else if(typeof tempStatus !== "undefined" && tempStatus !== "PENDING"){
+    }else if(typeof tempStatus !== "undefined" && tempStatus !== "FOR VERIFICATION"){
         _tempColumns = [
             { data: "filename", width: "100%", title: "Filename" }
         ];

@@ -12,6 +12,8 @@ class Dashboard extends CI_Controller {
 		$this->load->model('Dashboard_m');
 		$this->load->model('Mrs_detail_m');
 		$this->core_layout->setPageIdentifier("dashboard");
+		$this->core_layout->addJs("plugins/counterup/jquery.counterup.min.js");
+		$this->core_layout->addJs("plugins/counterup/jquery.waypoints.min.js");
 	}
 
 	public function index()
@@ -133,5 +135,10 @@ class Dashboard extends CI_Controller {
 			);
 		$this->Dashboard_m->update(array('id' => $id), $data);
 		echo json_encode(array("status" => "true"));			
+	}
+
+	function get_current_record_count(){
+		$data = $this->Dashboard_m->getCurrentRecordCount();
+		echo json_encode($data);
 	}
 }

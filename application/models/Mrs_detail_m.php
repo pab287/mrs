@@ -799,7 +799,7 @@ class Mrs_detail_m extends CI_Model {
 			if(isset($post["urgency"]) && $post["urgency"] == "Urgent"){
 				$arrData["urgent_type"] = $post["urgency_type"];
 			}
-			$arrData["itemStatus"] = "PENDING";
+			$arrData["itemStatus"] = "FOR CANVASSING";
 			$arrData["date_needed"] = $neededDate;
 			$arrData["specs"] = $post["specification"];
 			
@@ -852,7 +852,7 @@ class Mrs_detail_m extends CI_Model {
 				$post["date_needed"] = (isset($post["date_needed"]) && $post["date_needed"])? Date("M d, Y", strtotime($post["date_needed"])): Date("M d, Y");
 				$post["section"] = (isset($post["section"]) && $post["section"] !== "other")? $post["section"]: "other section";
 				$post["urgent_type"] = "Not Urgent";
-				$post["status"] = "PENDING";
+				$post["status"] = "FOR CANVASSING";
 	
 				$employeeData = $this->core_layout->getEmployeeData($post["prepared_by"]);
 				if(isset($employeeData["company_id"]) && $employeeData["company_id"]){
@@ -914,7 +914,7 @@ class Mrs_detail_m extends CI_Model {
 					}
 					$rowData["date_needed"] = Date("Y-m-d", strtotime($value->needed_date));
 					$rowData["specs"] = $value->specification;
-					$rowData["itemStatus"] = "PENDING";
+					$rowData["itemStatus"] = "FOR CANVASSING";
 
 					$data = $this->db->insert($this->table, $rowData);
 				}
@@ -1096,20 +1096,18 @@ class Mrs_detail_m extends CI_Model {
 		return $this->db->count_all_results();
 	}
 
-	public function get_receiving_items()
-	{
+	public function get_receiving_items(){
 		$this->db->from($this->table);
 		$this->db->where('itemStatus','PR APPROVED');	
 		$this->db->where('itempo !=',null);		
 		return $this->db->count_all_results();
 	}
 
-	public function get_pending_items()
-	{
+	public function get_pending_items(){
 		$this->db->from('mrsdetails b');		
 		$this->db->join('mrshead h', 'b.mrshead_id = h.id');	
 		$this->db->join('itemsupplier i', 'b.id = i.mrsdetailid', 'left');
-		$this->db->where('itemStatus','PENDING');
+		$this->db->where('itemStatus','FOR CANVASSING');
 		$this->db->group_by("b.id, h.id");
 		$query = $this->db->get();
 		return $query->num_rows();
@@ -1144,34 +1142,22 @@ class Mrs_detail_m extends CI_Model {
 		return $this->db->count_all_results();
 	}
 
-	public function get_pending_pr()
-	{
-		/*$this->db->from($this->table);
-		$this->db->where('itemStatus','PENDING PR');*/
-		/*$this->db->from('pr_head');
-		$this->db->where('pr_status','Pending PR');		
-		return $this->db->count_all_results();*/
-
+	public function get_pending_pr(){
 		$this->db->select('b.*,b.id as body_id,h.*,h.id as head_id');
 		$this->db->from('pr_body b');
 		$this->db->join('pr_head h', 'b.pr_id = h.id');
 		$this->db->where('h.pr_status','PR For Approval');
 		$query = $this->db->get();
-		//return $query->result();
 		return $this->db->count_all_results();
 	}
 
-	public function get_hold_pr()
-	{
-		//$this->db->from($this->table);
+	public function get_hold_pr(){
 		$this->db->from('pr_head');
-		$this->db->where('pr_status','PR HOLD');
-		//$this->db->where('itemStatus','PR HOLD');		
+		$this->db->where('pr_status','PR HOLD');	
 		return $this->db->count_all_results();
 	}
 
-	public function get_pending_pr2()
-	{
+	public function get_pending_pr2(){
 		$this->db->from('pr_head');
 		$this->db->where('pr_status','PR For Approval');
 		return $this->db->count_all_results();

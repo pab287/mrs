@@ -53,7 +53,7 @@ if($privileges){
 						<th data-field="served_qty" data-align="center" data-halign="center">Served QTY</th --->
 						<th data-field="requested_qty" data-width="95" data-align="center" data-halign="center">QTY</th>
 						<th data-field="uom" data-width="95" data-align="center" data-halign="center">UNIT</th>
-						<th data-field="project_desc" data-width="195" data-align="center" data-halign="center">PROJECT</th>
+						<th data-field="project_desc" data-width="195" data-align="center" data-halign="center">COMPANY</th>
 						<th data-field="category" data-align="center" data-halign="center" data-width="155">CATEGORY</th>
 						<th data-field="requested_date" data-align="center" data-halign="center" data-width="155">RS DATE</th>
 						<th data-field="status" data-align="center" data-halign="center" data-formatter="statusFormatter" data-width="155">STATUS</th>
@@ -82,11 +82,11 @@ var offsetParams = {};
 var _modalRequestItemSearch = $("#modal-request_item-search");
 
 var redirectNewRequest = function(){
-	window.open("<?php echo site_url('mrsdetails?id=0'); ?>", "_blank");
+	tempWindow = window.open("<?php echo site_url('mrsdetails?id=0'); ?>", "_blank");
 }
 
 var redirectRequest = function(id){
-	if(id){ window.open("<?php echo site_url('mrsdetails?id='); ?>"+id, "_blank"); }
+	if(id){ tempWindow = window.open("<?php echo site_url('mrsdetails?id='); ?>"+id, "_blank"); }
 }
 
 function detailFormatter(index, row) {
@@ -167,7 +167,7 @@ function rsActionFormatter(value, row, index){
 function statusFormatter(value, row, index){
 	var _htmlObject = "";
 	switch(value){
-		case "PENDING": _htmlObject = "<span class='label label-sm label-custom_status label-warning'>"+value+"</span>"; break;
+		case "FOR CANVASSING": _htmlObject = "<span class='label label-sm label-custom_status label-warning'>"+value+"</span>"; break;
 		case "CANVASSED": _htmlObject = "<span class='label label-sm label-custom_status label-success'>"+value+"</span>"; break;
 		case "AWARDED": _htmlObject = "<span class='label label-sm label-custom_status label-success'>"+value+"</span>"; break;
 		case "CANCELLED": _htmlObject = "<span class='label label-sm label-custom_status label-danger'>"+value+"</span>"; break;

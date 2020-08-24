@@ -1,5 +1,6 @@
-jQuery(document).ready(function () {
+var tempWindow;
 
+jQuery(document).ready(function () {
     if (typeof $.fn.dataTable.defaults !== "undefined") {
         $.extend($.fn.dataTable.defaults, {
             responsive: true,
@@ -16,7 +17,24 @@ jQuery(document).ready(function () {
             }
         });
     }
+	App.setAssetsPath("./assets/");
 });
 jQuery(document).on("keypress", ".m-input__decimal", function (evt) {
     return (/^[0-9]*\.?[0-9]*$/).test($(this).val() + evt.key);
 });
+
+(function ($) {
+    $.fn.donetyping = function (callback) {
+        var _this = $(this);
+        var x_timer;
+        _this.keyup(function () {
+            clearTimeout(x_timer);
+            x_timer = setTimeout(clear_timer, 500);
+        });
+
+        function clear_timer() {
+            clearTimeout(x_timer);
+            callback.call(_this);
+        }
+    }
+})(jQuery);

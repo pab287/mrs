@@ -1,5 +1,8 @@
 <?php defined('BASEPATH') OR exit('No direct script access allowed');
 class Pr_body_m extends CI_Model {
+	protected $itemsTable = 'gccmrs.inventoryitems';
+	protected $mrsdetailsTable = 'gccmrs.mrsdetails';
+	protected $supplierTable = 'gccmrs.itemsupplier';
 	protected $table = 'pr_body2';
 	protected $column = array('id','department_desc','department_code');
 	protected $order = array('id' => 'department_desc');
@@ -132,7 +135,6 @@ class Pr_body_m extends CI_Model {
 		$this->db->from("pr_body2 a");
 		$this->db->join("mrsdetails b", "b.id = a.mrsbody_id");
 		$this->db->join("mrshead c", "c.id = b.mrshead_id");
-		/*** $this->db->where('pr_status','PENDING PR'); ***/
 		$this->db->where('a.pr_id',$id);
 		$query = $this->db->get();
 		return $query->result();
@@ -296,7 +298,7 @@ class Pr_body_m extends CI_Model {
 		$post = $this->input->post();
 		$resultset = array();
 		$updateCode = "";
-		
+
 		if(isset($post["id"], $post["pr_id"], $post["qty"]) && ($post["pr_id"] && $post["qty"] && $post["id"])){
 			$id = (isset($post["id"]) && $post["id"])? $post["id"]: 0;
 			$countUpdates = 0;
@@ -307,17 +309,31 @@ class Pr_body_m extends CI_Model {
 			$qty = (isset($post["qty"]) && $post["qty"])? $post["qty"]: array();
 			$item_status = (isset($post["item_status"]) && $post["item_status"])? $post["item_status"]: array();
 			$item_remarks = (isset($post["remarks"]) && $post["remarks"])? $post["remarks"]: array();
+			$item_ids = (isset($post["item_id"]) && $post["item_id"])? $post["item_id"]: array();
+			$item_units = (isset($post["pr_unit"]) && $post["pr_unit"])? $post["pr_unit"]: array();
 			
 			$cancelCount = 0;
-			
 			foreach($ids as $index => $cId){
+				$tempItemRow = false;
+				if(isset($item_ids[$index]) && $item_ids[$index]){
+					$tempItem = $this->db->get_where($this->itemsTable, array("id"=>$item_ids[$index]));
+					$tempItemRow = ($tempItem->num_rows() == 1)? $tempItem->row(): false;
+				}
+
 				$cQty = (isset($qty[$index]) && $qty[$index])? str_replace(",","",$qty[$index]): 0;
+				$cUnit = (isset($item_units[$index]) && $item_units[$index])? $item_units[$index]: "";
 				$_ItemStatus = (isset($item_status[$index]) && $item_status[$index])? $item_status[$index]: "PR For Approval";
 				$_ItemRemarks = (isset($item_remarks[$index]) && $item_remarks[$index])? $item_remarks[$index]: "";
 				
 				$data = array();
-				$data["qty"] = floatval($cQty);
+
+				if($tempItemRow){
+					$data["code"] = ($tempItemRow->inventorycode)? $tempItemRow->inventorycode: "No Stock Code";
+					$data["item"] = ($tempItemRow->item_description)? $tempItemRow->item_description: "No Item Name";
+				}
 				
+				$data["qty"] = floatval($cQty);
+				if($cUnit){ $data["uom"] = $cUnit; }
 				$data["itemStatus"] = $_ItemStatus;
 				if($_ItemRemarks){
 					$data["remarks"] = $_ItemRemarks;					
@@ -333,9 +349,10 @@ class Pr_body_m extends CI_Model {
 				if($qq->num_rows() == 1){
 					$currentQty = $qq->row()->qty;
 					$mrsBody = $qq->row()->mrsbody_id;
+					$mrsSupplier = $qq->row()->itemsupplier_id;
 										
 					$mrsBodyItem = $this->db->get_where("gccmrs.mrsdetails", array("id"=>$mrsBody));
-					if($mrsBodyItem->num_rows() == 1){	
+					if($mrsBodyItem->num_rows() == 1){
 						$requestedQty = $mrsBodyItem->row()->requested_qty;
 					}
 				}
@@ -352,6 +369,27 @@ class Pr_body_m extends CI_Model {
 					$arrData["requested_qty"] = floatval($requestedQty);
 					$arrData["update_code"] = $updateCode;
 					
+					$tempDetails = array();					
+					if($tempItemRow){
+						$tempDetails["itemcode"] = ($tempItemRow->inventorycode)? $tempItemRow->inventorycode: "No Stock Code";
+						$tempDetails["description"] = ($tempItemRow->item_description)? $tempItemRow->item_description: "No Item Name";
+					}
+					if($cUnit){ $tempDetails["uom"] = $cUnit; }
+					if($tempDetails){ $arrData["temp_data"] = $tempDetails; }
+
+					if($mrsSupplier){
+						$arrData["temp_supplier"]["id"] = $mrsSupplier;
+						$tempSupplierItem = array();
+						for($ii=1; $ii<=5; $ii++){
+							if($tempItemRow){ $tempSupplierItem["s{$ii}item"] = ($tempItemRow->item_description)? $tempItemRow->item_description: "No Item Name"; }
+							if($cUnit){ $tempSupplierItem["s{$ii}uom"] = $cUnit; }
+							$tempSupplierItem["s{$ii}qty"]= floatval($cQty);
+						}
+						if($tempSupplierItem){
+							$arrData["temp_supplier"]["data"] = $tempSupplierItem;
+						}
+					}
+
 					$insertedQty = $this->updatePrQty($mrsBody, $arrData);
 					if($insertedQty){
 						if($_ItemStatus == "Recanvass PR"){
@@ -430,8 +468,24 @@ class Pr_body_m extends CI_Model {
 			$arrData["user_id"] = $userLogged["employee_id"];
 			
 			$editedQty = (isset($arrData["edited_qty"]) && $arrData["edited_qty"])? $arrData["edited_qty"]: 0;
-			$updateItem = $this->db->update("gccmrs.mrsdetails", array("edited_qty"=>$editedQty), array("id"=>$mrsBody));
+
+			$tempItemData = array();
+			$tempItemData["edited_qty"] = $editedQty;
+
+			$tempSupplierData = (isset($arrData["temp_supplier"]) && $arrData["temp_supplier"])? $arrData["temp_supplier"]: false;
+			if(isset($arrData["temp_data"]) && $arrData["temp_data"]){
+				foreach ($arrData["temp_data"] as $key => $value) {
+					$tempItemData[$key] = $value;
+				}
+			}
+			unset($arrData["temp_data"], $arrData["temp_supplier"]);
+
+			$updateItem = $this->db->update("gccmrs.mrsdetails", $tempItemData, array("id"=>$mrsBody));
 			if($updateItem){
+				if(isset($tempSupplierData["id"], $tempSupplierData["data"]) && ($tempSupplierData["id"] && $tempSupplierData["data"])){
+					$this->db->update($this->supplierTable, $tempSupplierData["data"], array("id"=>$tempSupplierData["id"]));
+				}
+
 				$added = $this->db->insert("gccmrs.pr_updated_qty", $arrData);
 				if($added){ return true; }
 				else{ return false; }		
@@ -502,9 +556,9 @@ class Pr_body_m extends CI_Model {
 				$row = $prBody->row();
 				if($row){
 					$itemData = array();
-					$itemData["itemStatus"] = "PENDING";
+					$itemData["itemStatus"] = "FOR CANVASSING";
 					
-					$itemSupplierUpdate = $this->db->update("gccmrs.itemsupplier", array("status"=>"PENDING"), array("id"=>$row->itemsupplier_id));
+					$itemSupplierUpdate = $this->db->update("gccmrs.itemsupplier", array("status"=>"FOR CANVASSING"), array("id"=>$row->itemsupplier_id));
 					if($itemSupplierUpdate){
 						$updateCount++;
 					}
@@ -528,9 +582,22 @@ class Pr_body_m extends CI_Model {
 		if($id){
 			$getMrsDet = $this->prheadtbl->get_by_id($id); 
 			$getMrsDetails = $this->prbodytbl->get_approved_pr($id);
+
+			$sections = array();
+			$projectData = $this->adm_supplier->getPurchaseRequestProjectSection($id);
+			if($projectData){
+				foreach ($projectData as $key => $value) {
+					if(isset($value->section) && $value->section){
+						$sections[] = strtoupper($value->section);
+					}
+				}
+			}
+
+			$hasSection = false;
+			if(in_array("DPWH", $sections) || in_array("ASPHALT PLANT", $sections)){ $hasSection = true; }
+
 			if($getMrsDetails){
 				$prno = $getMrsDet->prno;
-				
 				$ndata = array();
                 $ndata['id'] = $id;
                 $ndata['pass_id'] = $id;
@@ -539,6 +606,8 @@ class Pr_body_m extends CI_Model {
 				$ndata["mrs_data"] = $this->mrs_model;
 				$ndata["update_code"] = $updateCode;
 				
+				$tempCompanyLabel = ($getMrsDet->company)? strtoupper($getMrsDet->company): "GC&C";
+
 				$module = "mrs_pr_process";
 				
 				$email_title = "Procurement System | {$prno}";
@@ -555,7 +624,6 @@ class Pr_body_m extends CI_Model {
 				if(isset($getMrsDet->company) && strtoupper($getMrsDet->company) == "HWC" && $hasSection == true){
 					$module = "mrs_pr_asphalt_dpwh_process";
 				}
-				/*** $overrideMailer["send_bcc"] = array("jp01@gccph.com", "qmsassistant@gccph.com", "june1987paul@gmail.com"); ***/
 				/*** $overrideMailer["send_bcc"] = array("jonalieemaquilan@gmail.com"); ***/
 
                 $sent_mail = $this->core_layout->send_email($module, $email_title, $subject, $content, $overrideMailer);
@@ -666,8 +734,8 @@ class Pr_body_m extends CI_Model {
 					if($row){
 						$updatePrBody = $this->db->update("gccmrs.pr_body2", array("itemstatus"=>$itemStatus, "remarks"=>$remarks), array("id"=>$row["id"]));
 						if($updatePrBody){
-							$itemSupplierUpdate = $this->db->update("gccmrs.itemsupplier", array("status"=>"PENDING"), array("id"=>$row["itemsupplier_id"]));
-							$mrsBodyUpdate = $this->db->update("gccmrs.mrsdetails", array("itemStatus"=>"PENDING"), array("id"=>$row["mrsbody_id"]));
+							$itemSupplierUpdate = $this->db->update("gccmrs.itemsupplier", array("status"=>"FOR CANVASSING"), array("id"=>$row["itemsupplier_id"]));
+							$mrsBodyUpdate = $this->db->update("gccmrs.mrsdetails", array("itemStatus"=>"FOR CANVASSING"), array("id"=>$row["mrsbody_id"]));
 						}
 						
 						if($remarks){
@@ -748,8 +816,9 @@ class Pr_body_m extends CI_Model {
                 $ndata['mrs_detail'] = $getMrsDet;
                 $ndata['remarks'] = $remarks;
                 $ndata['item_status'] = $itemStatus;
-
-                $ndata["mrs_data"] = $this->test;
+				$ndata["mrs_data"] = $this->test;
+				
+				$tempCompanyLabel = ($getMrsDet->company)? strtoupper($getMrsDet->company): "GC&C";
 
                 $module = "mrs_pr_process";
                 $email_title = "Procurement System | {$prno}";
@@ -773,11 +842,6 @@ class Pr_body_m extends CI_Model {
 
 				if(isset($getMrsDet->company) && strtoupper($getMrsDet->company) == "HWC" && $hasSection == true){
 					$module = "mrs_pr_asphalt_dpwh_process";
-					/*** $overrideMailer["send_to"] = array("mbedang@gccph.com");
-					$overrideMailer["send_cc"] = array("esa@gccph.com", "busysanalyst@gccph.com", "canvasser03@gccph.com");
-					$overrideMailer["send_bcc"] = array("jp01@gccph.com", "qmsassistant@gccph.com", "june1987paul@gmail.com"); ***/
-					/*** $overrideMailer["send_to"] = array("jp01@gccph.com");
-					$overrideMailer["send_cc"] = array("jp03@gccph.com"); ***/
 				}
 
                 $sent_mail = $this->core_layout->send_email($module, $email_title, $subject, $content, $overrideMailer);

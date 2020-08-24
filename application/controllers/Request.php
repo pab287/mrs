@@ -52,4 +52,43 @@ class Request extends CI_Controller{
         ->set_content_type('json')
         ->set_output(json_encode($data));
 	}
+
+	function get_request_item_comments($id=null){
+		$data = $this->request_item->getCurrentRequestItemComments($id);
+		
+		$this->output
+        ->set_content_type('json')
+        ->set_output(json_encode($data));
+	}
+	
+	function set_request_item_comment($id=null){
+		$data = $this->request_item->setRequestItemComment($id);
+		
+		$this->output
+        ->set_content_type('json')
+        ->set_output(json_encode($data));
+	}
+
+	function update_request_item_comment_seen($id=null){
+		$data = $this->request_item->updateRequestItemCommentSeen($id);
+		
+		$this->output
+        ->set_content_type('json')
+        ->set_output(json_encode($data));
+	}
+	function remove_current_request_item_comment(){
+		$data = $this->request_item->removeCurrentRequestItemComment();
+		
+		$this->output
+        ->set_content_type('json')
+        ->set_output(json_encode($data));
+	}
+
+	function dashboard_unseen_comments_summary(){
+		$data = $this->request_item->dashboardUnseenCommentSummary();
+
+		$this->output
+        ->set_content_type('json')
+        ->set_output(json_encode($data));
+	}
 }

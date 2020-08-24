@@ -3,7 +3,7 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 
 class Pr_head extends CI_Controller
 {
-	private $editPrList, $managePr;
+	private $editPrList, $managePr, $cmdViewPr;
     public function __construct(){
         parent::__construct();
         $this->load->model('Mrs_m','test');
@@ -16,13 +16,16 @@ class Pr_head extends CI_Controller
         $this->load->model('Project_m', 'tblProject');
 		$this->load->model('canvassed_m', 'canvassed');		
         $this->load->model('itemsupplier_m', 'tblItemSupplier');
+        $this->load->model('inventoryitems_m', 'items_m');
         $this->load->helper('url');
         $this->load->database();
         $this->load->library('session');
 		
 		$this->core_layout->updateUserPrivileges("gccmrs");
 		$this->editPrList = $this->core_layout->getUserPrivilege("edit_pr_list");
-		$this->managePr = $this->core_layout->getUserPrivilege("manage_pr");
+        $this->managePr = $this->core_layout->getUserPrivilege("manage_pr");
+        $this->cmdViewPr = $this->core_layout->getUserPrivilege("cmd_view_pr_dt");
+        
     }
     
     public function index()
@@ -196,9 +199,6 @@ class Pr_head extends CI_Controller
 		}
 		
 		if($prId){ $this->prbodytbl->updatePrStatus($prId); }
-		/* $prActions = $this->prBodyPendingItems($prId);
-		$baseAction = $this->prHeadApproved($prId);
-		$actions = ($baseAction == false && $prActions == true)? true: false; */
 		$actions = true;
 		
 		$prPending = $this->prBodyPendingItems($prId);
@@ -489,9 +489,26 @@ class Pr_head extends CI_Controller
 		
 		echo json_encode($resultset);
 	}
-	
-    public function ajax_pr_list($status) 
-    {
+    
+    private function generateRsNumberByPrId($id=null){
+        $arrData = array();
+        if($id){
+            $this->db->select("rsno");
+            $this->db->order_by("rsno", "ASC");
+            $query = $this->db->get_where("gccmrs.pr_body2", array("pr_id"=>$id));
+            if($query->num_rows() > 0){
+                foreach($query->result() as $rs){
+                    if(!in_array($rs->rsno, $arrData)){
+                        $arrData[] = $rs->rsno;
+                    }
+                }
+            }
+        }
+
+        return $arrData;
+    }
+
+    public function ajax_pr_list($status){
         $session_data = $this->session->userdata('logged_in');
 		$privileges = $session_data['privileges'];
 		
@@ -509,8 +526,17 @@ class Pr_head extends CI_Controller
         }
 
         $data = array();        
-        foreach ($list as $myList)
-        {
+        foreach ($list as $myList){
+            $rsno = $this->generateRsNumberByPrId($myList->id);
+            $tempRsNo = "";
+            if($rsno){
+                foreach($rsno as $rs){
+                    $tempRsNo .= "<span class='custom-badge badge badge-info'>{$rs}</span>";
+                }
+            }else{
+                $tempRsNo = "No RS Number";
+            }
+
             $row = array();
             $sup  = $this->tblSuppliers->get_by_id($myList->supplier);
             $row[] = $myList->pr_status;
@@ -547,19 +573,12 @@ class Pr_head extends CI_Controller
 				case "cancelled pr": $st = "prCancelled"; break;
 				case "pr for approval": $st = "prRecanvassed"; break;
 			}
-			
-            /*** if($myList->pr_status=='PR CANCELLED'){ $st = 'cancelled'; } ***/
            
             for ($i=0; $i<sizeof($privileges); $i++) {
                 if ($privileges[$i]->privilege_name == "cmd_view_pr_dt") {
-                    /* $btn .= '<a class="btn btn-xs red" href="javascript:void(0);" title="View" onclick="check_pr(' . "'" . $myList->id . "','".$st."'".')"><i class="fa fa-eye"></i> View</a>'; */
                     $btn .= '<a class="btn btn-xs red" href="javascript:void(0);" title="View" onclick="check_pr(' . "'" . $myList->id . "','".$st."'".')"><i class="fa fa-eye"></i></a>';
                 }
-            }
-
-            for ($i=0; $i<sizeof($privileges); $i++) {
                 if ($privileges[$i]->privilege_name == "view_receiving") {
-                    /* $btn .= '<a class="btn btn-xs red" href="'.base_url().'pr_head/receiving?id='. $myList->id .'" title="Receive"><i class="fa fa-eye"></i> Receive</a>'; */
                     $btn .= '<a class="btn btn-xs red" href="'.base_url().'pr_head/receiving?id='. $myList->id .'" title="Receive"><i class="fa fa-inbox"></i></a>';
                 }
             }
@@ -579,7 +598,6 @@ class Pr_head extends CI_Controller
             "data" => $data,
             "status" =>$status
         );
-        //output to json format
         echo json_encode($output);
     }
 
@@ -673,7 +691,9 @@ class Pr_head extends CI_Controller
     }
 	
 	public function ajax_table_pr($id=null, $editable=false){
-		$data = array();
+        $data = array();
+        $tempItems = $this->items_m->getSelect2ItemsByCode();
+
 		$list = $this->prbodytbl->get_by_pr_head_id($id);
 		if($list){
 			foreach($list as $index => $lst){
@@ -708,14 +728,18 @@ class Pr_head extends CI_Controller
 				$remarks = ($lst->remarks)? $lst->remarks: "";
 				$state = ($remarks)? "btn-info": "";
 				$itemStatus = ($lst->itemstatus == "PR For Approval" || $lst->itemstatus == "Approved Item")? true: false;
-				$noData = true;
+                $htmlDescEntities = htmlentities($lst->item_description);
+                $noData = true;
+                
 				$qtyHtml = "";
-				
+                $unitHtml = "";
+                
+                $tempCode = "";
+                $tempStockCode = "";
 				$remarksHtml = "";
-				
 				$prStatus = "";
-				
-				$statusHtml = "";
+                $statusHtml = "";
+                
 				$statusHtml .= "<select id='item_status' name='item_status[]' class='form-control' data-id='{$lst->id}'>";
 				$statusHtml .= "<option value='PR For Approval'>PR FOR APPROVAL</option>";
 				$statusHtml .= "<option value='Recanvass PR'>RECANVASS ITEM</option>";
@@ -726,33 +750,50 @@ class Pr_head extends CI_Controller
 					$prStatus = $statusHtml;
 					$remarksHtml .= "<input type='hidden' class='pr_id' name='pr_id[]' value='{$lst->id}' />";
 					$remarksHtml .= "<input type='hidden' id='pr_remarks-{$lst->id}' class='pr_remarks' name='remarks[]' />";
-					$qtyHtml .= "<input type='text' class='pr_qty numeric-qty form-control' name='qty[]' value='{$qty}' data-index='{$index}' style='width: 100%; text-align: right; padding-right: 5px !important;' />";
+                    $qtyHtml .= "<input type='text' class='pr_qty numeric-qty form-control' name='qty[]' value='{$qty}' data-index='{$index}' data-validation='required' autocomplete='off' style='width: 100%; text-align: right; padding-right: 5px !important;' />";
+                    
+                    $tempStockCode .= "<div class='item-stock'><select id='item_id-{$index}' name='item_id[]' class='form-control select2 temp_stockcode' data-id='{$lst->id}' data-index='{$index}'>";
+                    /*** $tempStockCode .= "<option selected disabled>&nbsp;</option>";
+                    if($tempItems && count($tempItems) > 0){
+                        foreach ($tempItems as $key => $value) {
+                            $tempStockCode .= "<option value='{$value->id}'>{$value->text}</option>";
+                        }
+                    } ***/
+                    $tempStockCode .= "</select></div>";
+                    $tempCode = "<div id='pr_code-{$index}'>{$lst->code}</div>";
+                    $unitHtml = "<input id='pr_unit-{$index}' type='text' class='form-control' name='pr_unit[]' value='{$lst->item_unit}' data-validation='required' autocomplete='off' />";
 				}else{
 					$prStatus = $lst->itemstatus;
-					$qtyHtml .= $qty;
+                    $qtyHtml .= $qty;
+                    $unitHtml = $lst->item_unit;
+                    $tempCode = $lst->code;
 				}
 				
 				$remarksHtml .= "<button id='remarks-{$lst->id}' type='button' class='btn btn-sm btnRemarks {$state}' data-id='pr_remarks-{$lst->id}' data-pr_id='{$lst->id}' data-toggle='tooltip' data-placement='left' title='Edit / View Remarks'><i class='fa fa-comments-o'></i></button>";
                 
-                $htmlDescEntities = htmlentities($lst->item_description);
                 $tempDescription = "";
                 $tempDescription .= "<div class='custom-content'>";
-                $tempDescription .= "<p>{$htmlDescEntities}</p>";
-                $tempDescription .= "<p>RS: {$lst->mrscontrolno}</p>";
+                $tempDescription .= "<p id='pr_item-{$index}'>{$htmlDescEntities}</p>";
+                if($tempStockCode){ $tempDescription .= $tempStockCode; }
+                $tempDescription .= "<p><strong>RS# {$lst->mrscontrolno}</strong></p>";
                 $tempDescription .= "</div>";
 
 				$row = array();
 				$row["id"] = $lst->id;
-				$row["code"] = $lst->code;
+				/*** $row["code"] = $lst->code; ***/
+				$row["code"] = $tempCode;
 				$row["item"] = $tempDescription;
 				$row["delivery_location"] = $drLoc;
 				$row["qty"] = $qtyHtml;
-				$row["uom"] = $lst->item_unit;
+				$row["uom"] = $unitHtml;
 				$row["price"] = $price;
 				$row["total"] = $total;
 				$row["status"] = $prStatus;
 				$row["remarks"] = $remarksHtml;
 				$row["state"] = $itemStatus;
+				$row["temp_code"] = $lst->code;
+				$row["temp_unit"] = $lst->item_unit;
+				$row["temp_item"] = $htmlDescEntities;
 				
 				$data[] = $row;
 			}
@@ -934,29 +975,15 @@ class Pr_head extends CI_Controller
             $row[] = $Mrslist->itemstatus;//($Mrslist->itemstatus=="Pending PR"?"Pending PR":$Mrslist->itemstatus);
             $row[] = "ip_id_".$Mrslist->id;
             $btn2 = '';
-            /*for ($i=0; $i<sizeof($privileges); $i++) {
-                if ($privileges[$i]->privilege_name == "pr_actionbtn") {
-                    $btn2 .= ($Mrslist->itemstatus=="remove item"?'<a class="btn btn-xs btn-info"  title="Re Add" onclick="readd_item(' . "'" . $Mrslist->id . "'" . ')"><i class="fa fa-refresh"></i></a>':'<a class="btn btn-xs btn-danger"  title="Refresh" onclick="remove_item(' . "'" . $Mrslist->id . "'" . ')"><i class="fa fa-remove"></i></a>');
-                    $btn2 .=' <a class="btn btn-xs btn-primary"  title="Edit" onclick="edit_remarks(' . "'" . $Mrslist->id . "'" . ')">Save</i></a>';
-                  }
-            }*/
-            
-            /*$btn2 .= ($Mrslist->itemstatus=="remove item"?'<a class="btn btn-xs btn-info"  title="Re Add" onclick="readd_item(' . "'" . $Mrslist->id . "'" . ')"><i class="fa fa-refresh"></i></a>':'<a class="btn btn-xs btn-danger"  title="Remove" onclick="remove_item(' . "'" . $Mrslist->id . "'" . ')"><i class="fa fa-remove"></i></a>');*/
-
             $btn2 .= ($Mrslist->itemstatus=="remove item"?'<button type="button" title="Re Add" class="btn btn-xs btn-info" onclick="readd_item(' . "'" . $Mrslist->id . "'" . ')"><i class="fa fa-refresh"></i></button>':'<button type="button" title="Remove" class="btn btn-xs btn-danger" onclick="remove_item(' . "'" . $Mrslist->id . "'" . ')"><i class="fa fa-remove"></i></button>');
-
-       
-
-
-            //$btn2 .=' <a class="btn btn-xs btn-primary"  title="Save" onclick="edit_remarks(' . "'" . $Mrslist->id . "'" . ')">Save</i></a>';
             $btn2 .='<button type="button" title="Save" class="btn btn-xs btn-primary" onclick="edit_remarks(' . "'" . $Mrslist->id . "'" . ')">Save</button>';
+
+            $get_det = $this->test->get_items_pending_detail($Mrslist->mrsbody_id);
 
             $row[] = $btn2;
             $get_mrs_head = $this->test->get_by_mrsno($Mrslist->mrsno);
-            $row[] = $get_mrs_head->delivery_location;   
-            /* $row[] = $Mrslist->uom;      */
+            $row[] = $get_mrs_head->delivery_location;
             $row[] = $Mrslist->item_unit;     
-            $get_det = $this->test->get_items_pending_detail($Mrslist->mrsbody_id);
             $row[] = $get_det;
             $data[] = $row;
         }         
@@ -1129,7 +1156,7 @@ class Pr_head extends CI_Controller
                 $row[] = '<button type="button" class="btn btn-xs btn-primary"  title="Edit" onclick="edit_pr_body(' . "'" . $Mrslist->id . "'" . ')">Edit</button>
                             <button type="button" class="btn btn-xs btn-danger"  title="Delete" onclick="del_pr_body(' . "'" . $Mrslist->id . "'" . ')">Remove</button>';
                 $row[] = '<input type="checkbox" name="items[]" id="items" value="'.$Mrslist->id.'">';
-                $status = '<h4> <span class="label label-default">Pending</span></h4>';
+                $status = '<h4> <span class="label label-default">FOR CANVASSING</span></h4>';
                 if($Mrslist->pr_status=="HOLD PR"){
                     $status = '<h4> <span class="label label-warning">HOLD</span></h4>';
                 } if($Mrslist->pr_status=="DENY PR"){
@@ -1179,10 +1206,8 @@ class Pr_head extends CI_Controller
                     }
                 }
                 $row[] = $button;
-                /*$row[] = '<button type="button" class="btn btn-xs btn-primary"  title="Edit" onclick="edit_pr_body(' . "'" . $Mrslist->id . "'" . ')">Edit</button>
-                            <button type="button" class="btn btn-xs btn-danger"  title="Delete" onclick="del_pr_body(' . "'" . $Mrslist->id . "'" . ')">Remove</button>';*/
                 $row[] = '<input type="checkbox" name="items[]" id="items" value="'.$Mrslist->id.'">';
-                $status = '<h4> <span class="label label-default">Pending</span></h4>';
+                $status = '<h4> <span class="label label-default">FOR CANVASSING</span></h4>';
                 if($Mrslist->pr_status=="HOLD PR"){
                     $status = '<h4> <span class="label label-warning">Hold</span></h4>';
                 } if($Mrslist->pr_status=="DENY PR"){
@@ -1342,23 +1367,15 @@ class Pr_head extends CI_Controller
             'qty'=> $get_mrs_body->requested_qty,
             'uom' => $get_mrs_body->uom,
             'pr_status' => 'PR For Approval',
-            //'pr_status' => 'Pending PR Approval',
-            //'po_status' => 'Pending PO',
-            //supplier id
             'supplier' =>$get_supplier->supplierid,
-            //canvased id
             'canvased_id' =>$get_supplier->id,
             'brand' => $get_supplier->brand,
             'model' => $get_supplier->model
         );
         
         $insert = $this->prbodytbl->save($data);
-
-        $data2 = array(
-            'itemStatus' => 'PR For Approval',
-            //'itempr' => 'Ready PO'
-        ); 
-$this->mrsdetails->update(array('id' => $get_mrs_body->id), $data2);
+        $data2 = array('itemStatus' => 'PR For Approval'); 
+        $this->mrsdetails->update(array('id' => $get_mrs_body->id), $data2);
 
         echo json_encode(array(
             "status" => TRUE,
@@ -1651,7 +1668,7 @@ $this->mrsdetails->update(array('id' => $get_mrs_body->id), $data2);
             $row[] = $Mrslist->brand;
             $row[] = '<button type="button" class="btn btn-xs btn-primary"  title="Edit" onclick="edit_pr_body(' . "'" . $Mrslist->id . "'" . ')">Edit</button> <button type="button" class="btn btn-xs btn-danger"  title="Delete" onclick="del_pr_body(' . "'" . $Mrslist->id . "'" . ')">Remove</button>';
             $row[] = '<input type="checkbox" name="items[]" id="items" value="'.$Mrslist->id.'">';
-            $status = '<h4> <span class="label label-default">Pending</span></h4>';
+            $status = '<h4> <span class="label label-default">For Canvassing</span></h4>';
             if($Mrslist->pr_status=="HOLD PR item"){
                 $status = '<h4> <span class="label label-warning">Hold</span></h4>';
             } if($Mrslist->pr_status=="DENY PR item"){
@@ -1666,7 +1683,6 @@ $this->mrsdetails->update(array('id' => $get_mrs_body->id), $data2);
         $output = array(          
             "data" => $data
         );
-        //output to json format
         echo json_encode($output);
     }
 
@@ -1674,22 +1690,12 @@ $this->mrsdetails->update(array('id' => $get_mrs_body->id), $data2);
     {       
         $getMrsDet = $this->prheadtbl->get_by_id($id); 
         $getMrsDetails = $this->prbodytbl->get_approved_pr($id);
-        //$getMrsDetails = $this->prbodytbl->send_for_po($id);
-
 
         $pono = "PO".date("y-").str_pad($id, 5, "0", STR_PAD_LEFT);
         $data = array(
             'pono' => $pono,
         );        
         $this->prheadtbl->update(array('id' => $id), $data);
-        /*$get_mrs_ids = $this->prbodytbl->get_by_pr_id($id);
-        foreach ($get_mrs_ids as $key) {
-            $data = array(
-            'itempo' =>  $pono
-            ); 
-            $this->mrsdetails->update(array('id' => $key->mrsbody_id), $data);
-        }*/
-
 
         $config = Array(
            'protocol' => 'smtp',
