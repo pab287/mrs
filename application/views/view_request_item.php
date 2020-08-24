@@ -281,6 +281,7 @@ var _tempRegular = "";
 
 var _tempData = {};
 var tempTable, tempLogTable, tempProject;
+var hasOtherSection = false, isTextarea = false;
 
 <?php if(isset($data) && $data): ?>
 _tempData = <?php echo json_encode($data); ?>;
@@ -296,6 +297,8 @@ var vmData = new Vue({
         var item = this._data.item;
         tempProject = item.project;
         tempDeliveryLocation = item.delivery_location;
+        hasOtherSection = item.has_other_section;
+        isTextarea = item.is_textarea;
 
         var sectionId = item.section;
         var sectionDescription = item.section;
@@ -319,8 +322,8 @@ var vmData = new Vue({
 
         var requestedByOption = new Option(item.prepared_by_name, item.prepared_by, true, true);
         var purposeOption = new Option(item.purpose, item.purpose, true, true);
-        var projectOption = new Option(item.project, item.project_description, true, true);
-        var sectionOption = new Option(sectionId, sectionDescription, true, true);
+        var projectOption = new Option(item.project_description, item.project, true, true);
+        var sectionOption = new Option(sectionDescription, sectionId, true, true);
         var deliveryOption = new Option(item.delivery_location, item.delivery_location, true, true);
 
         var _tempRequest = leftColumnPane.find("select#requested_by").empty().html(requestedByOption);

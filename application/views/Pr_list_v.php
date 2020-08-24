@@ -181,68 +181,71 @@ function edit_pr (id) {
   window.location.replace("<?php echo site_url('Pr_head?id=')?>" + id);  
 }              
 
-function pr_list()
-{
-var getUrlParameter = function getUrlParameter(sParam) {
-  var sPageURL = decodeURIComponent(window.location.search.substring(1)),
-    sURLVariables = sPageURL.split('&'),
-    sParameterName,
-    i;
-  for (i = 0; i < sURLVariables.length; i++) {
-    sParameterName = sURLVariables[i].split('=');
-    if (sParameterName[0] === sParam) {
-      return sParameterName[1] === undefined ? true : sParameterName[1];
+function pr_list(){
+  var getUrlParameter = function getUrlParameter(sParam) {
+    var sPageURL = decodeURIComponent(window.location.search.substring(1)),
+      sURLVariables = sPageURL.split('&'),
+      sParameterName,
+      i;
+    for (i = 0; i < sURLVariables.length; i++) {
+      sParameterName = sURLVariables[i].split('=');
+      if (sParameterName[0] === sParam) {
+        return sParameterName[1] === undefined ? true : sParameterName[1];
+      }
     }
   }
-}
-var urls;
-if(getUrlParameter('status')=="approved"){
-  urls =  "<?php echo site_url('Pr_head/ajax_pr_list')?>/approved";                  
-}else if(getUrlParameter('status')=="hold"){                
-  urls =  "<?php echo site_url('Pr_head/ajax_pr_list')?>/hold";
-}else if(getUrlParameter('status')=="donepo"){                
-  urls =  "<?php echo site_url('Pr_head/ajax_pr_list')?>/donepo";
-  $("#MrsBtn").addClass('hidden');
-}else if(getUrlParameter('status')=="pending"){                
-  urls =  "<?php echo site_url('Pr_head/ajax_pr_list')?>/pending";
-}else{
-  urls =  "<?php echo site_url('Pr_head/ajax_pr_list')?>/all";
-}
+  var urls;
+  if(getUrlParameter('status')=="approved"){
+    urls =  "<?php echo site_url('Pr_head/ajax_pr_list')?>/approved";                  
+  }else if(getUrlParameter('status')=="hold"){                
+    urls =  "<?php echo site_url('Pr_head/ajax_pr_list')?>/hold";
+  }else if(getUrlParameter('status')=="donepo"){                
+    urls =  "<?php echo site_url('Pr_head/ajax_pr_list')?>/donepo";
+    $("#MrsBtn").addClass('hidden');
+  }else if(getUrlParameter('status')=="pending"){                
+    urls =  "<?php echo site_url('Pr_head/ajax_pr_list')?>/pending";
+  }else{
+    urls =  "<?php echo site_url('Pr_head/ajax_pr_list')?>/all";
+  }
 
-$.ajax({
-  url: urls,
-  type: "POST",
-  dataType: "JSON",
-  success: function(data) {
-    var a = new Array();
-    for (x = 0; x < data.data.length; x++) {
-      var $tempSupplier = "<p style='margin-bottom: 5px;'>"+data.data[x][2]+"</p>";
-      $tempSupplier += "<p style='margin: 0px;'><small><strong>RS </strong></small>"+data.data[x][13]+"</p>";
+  $.ajax({
+    url: urls,
+    type: "POST",
+    dataType: "JSON",
+    success: function(data) {
+      var a = new Array();
+      for (x = 0; x < data.data.length; x++) {
+        var $tempRs = data.data[x][13];
+        var $tempSupplier = "<p style='margin-bottom: 5px;'>"+data.data[x][2]+"</p>";
+        if(typeof $tempRs !== "undefined" && $tempRs !== ""){
+          $tempSupplier += "<p style='margin: 0px;'><small><strong>RS </strong></small>"+$tempRs+"</p>";
+        }
 
-      a[x] = {
-        "status": data.data[x][0],
-        "prno": data.data[x][1],
-        "supp": $tempSupplier,
-        "term": data.data[x][4],
-        "cp": data.data[x][5],
-        "action": data.data[x][6],
-        "pono": data.data[x][7],
-        "qne": data.data[x][8],
-        "company": data.data[x][9],
-        "ad": data.data[x][10],   
-        "item": data.data[x][11],   
-        "prdate": data.data[x][12],                    
+        a[x] = {
+          "status": data.data[x][0],
+          "prno": data.data[x][1],
+          "supp": $tempSupplier,
+          "term": data.data[x][4],
+          "cp": data.data[x][5],
+          "action": data.data[x][6],
+          "pono": data.data[x][7],
+          "qne": data.data[x][8],
+          "company": data.data[x][9],
+          "ad": data.data[x][10],   
+          "item": data.data[x][11],   
+          "prdate": data.data[x][12],                    
+          "qne_prno": data.data[x][14],                    
 
-      };
+        };
+      }
+      $('#table').bootstrapTable({ data: a });
+      $('#table').bootstrapTable('hideColumn', 'id');
     }
-    $('#table').bootstrapTable({ data: a });
-    $('#table').bootstrapTable('hideColumn', 'id');
-  }
-  ,
-  error: function(jqXHR, textStatus, errorThrown) {
-    alert('Error adding Items / update data');
-  }
-});
+    ,
+    error: function(jqXHR, textStatus, errorThrown) {
+      alert('Error adding Items / update data');
+    }
+  });
 
 }
 
@@ -278,39 +281,11 @@ function viewContent (id) {
             filter: {
                 type: "input"
             }
-          };
-
-          tech = getUrlParameter('status');
-
-          pr_list();
-
-          if(tech=="approved")
-          {
-            $("#MrsBtn").addClass('hidden');
-          }
-      });
-      
-      function add_Mrs() {
-        // save_method = 'add';
-        // $('#form')[0].reset(); // reset form on modals
-        //  $('#modal_form').modal('show'); // show bootstrap modal
-        //  $('.modal-title').text('New Material Request'); // Set Title to Bootstrap modal title
-      }
-
-          function canvas_report(id) {
-            $.ajax({
-              url: "<?php echo site_url('Mrsdetails/ajax_editMRS/')?>/" + id,
-              type: "GET",
-              dataType: "JSON",
-              success: function(data) {
-                console.log(data);
-                // var aa= 5;
-                window.location.replace("<?php echo site_url('Mrsdetails?id=')?>" + data.id);
-              }
-              ,
-              error: function(jqXHR, textStatus, errorThrown) {
-                alert('Error get data from ajax');
-              }
+          }, {
+            field: 'brand',
+            title: 'Brand',
+            filter: {
+                type: "input"
             }
           }, {
             field: 'price',
@@ -318,264 +293,34 @@ function viewContent (id) {
             filter: {
                 type: "input"
             }
-                  );
-          }
+          }],
+          data: row.id,
+          filter: true                     
+        });
+      }
+    });
+    $('#viewContenttbl').bootstrapTable('hideColumn', 'id');
+  },
+  error: function(jqXHR, textStatus, errorThrown) {
+    alert('Error get data from ajax');
+  }
+  });
+}
 
-          function save() {
-            var url;
-            if (save_method == 'add') {
-              url = "<?php echo site_url('Mrs/ajax_add')?>";
-            }
-            else {
-              url = "<?php echo site_url('Mrs/ajax_update')?>";
-            }
-            // ajax adding data to database
-            $.ajax({
-              url: url,
-              type: "POST",
-              data: $('#form').serialize(),
-              dataType: "JSON",
-              success: function(data) {
-                //if success close modal and reload ajax table
-                $('#modal_form').modal('hide');
-              }
-              ,
-              error: function(jqXHR, textStatus, errorThrown) {
-                alert('Error adding / update data');
-              }
-            }
-                  );
-          }
-
-          function delete_Mrs(id) {
-            if (confirm('Are you sure delete this data?')) {
-              // ajax delete data to database
-              $.ajax({
-                url: "<?php echo site_url('Mrs/ajax_delete')?>/" + id,
-                type: "GET",
-                dataType: "JSON",
-                success: function(data) {
-                  //if success reload ajax table
-                  //$('#modal_form').modal('hide');
-                  window.location.replace("<?php echo site_url('Mrs')?>");
-                }
-                ,
-                error: function(jqXHR, textStatus, errorThrown) {
-                  alert('Error adding / update data');
-                }
-              });
-            }
-          }
-
-          function print_Mrs(id) {
-            var win = window.open("<?php echo site_url('Mrsdetails/print_a_document')?>/"+id, '_blank');
-            win.focus();
-          }
-
-          function role() {
-            var role = "<?= $this->session->userdata('role_id') ?>";
-          
-            if (role == 1 || role == 2) {
-              $("#MrsBtn").addClass("hidden");
-            }
-          }
-
-          function edit_pr (id) {
-              window.location.replace("<?php echo site_url('Pr_head?id=')?>" + id);  
-          }              
-
-          function pr_list()
-          {
-            var getUrlParameter = function getUrlParameter(sParam) {
-              var sPageURL = decodeURIComponent(window.location.search.substring(1)),
-                  sURLVariables = sPageURL.split('&'),
-                  sParameterName,
-                  i;
-              for (i = 0; i < sURLVariables.length; i++) {
-                sParameterName = sURLVariables[i].split('=');
-                if (sParameterName[0] === sParam) {
-                  return sParameterName[1] === undefined ? true : sParameterName[1];
-                }
-              }
-            };
-             var urls;
-             if(getUrlParameter('status')=="approved")
-             {
-                  urls =  "<?php echo site_url('Pr_head/ajax_pr_list')?>/approved";                  
-             }
-
-             else if(getUrlParameter('status')=="hold")
-             {                
-                  urls =  "<?php echo site_url('Pr_head/ajax_pr_list')?>/hold";
-             }
-
-             else if(getUrlParameter('status')=="donepo")
-             {                
-                  urls =  "<?php echo site_url('Pr_head/ajax_pr_list')?>/donepo";
-                  $("#MrsBtn").addClass('hidden');
-
-             }
-
-
-            else if(getUrlParameter('status')=="pending")
-             {                
-                  urls =  "<?php echo site_url('Pr_head/ajax_pr_list')?>/pending";
-             }
-
-             else{
-                  urls =  "<?php echo site_url('Pr_head/ajax_pr_list')?>/all";
-             }
-
-             $.ajax({
-                  url: urls,
-                  type: "POST",
-                  dataType: "JSON",
-                  success: function(data) {
-                    var a = new Array();
-                    console.log(data);
-                    for (x = 0; x < data.data.length; x++) {
-                      a[x] = {
-                        "status": data.data[x][0],
-                        "prno": data.data[x][1],
-                        "supp": data.data[x][2],
-                        "term": data.data[x][4],
-                        "cp": data.data[x][5],
-                        "pono": data.data[x][7],
-                        "qne": data.data[x][8],
-                        "company": data.data[x][9],
-                        "ad": data.data[x][10],   
-                        "item": data.data[x][11],   
-                        "prdate": data.data[x][12],                    
-                        "qne_prno": data.data[x][13],                    
-                        "action": data.data[x][6],
-                      };
-                    }
-                    $('#table').bootstrapTable({ data: a });
-                    $('#table').bootstrapTable('hideColumn', 'id');
-                  }
-                  ,
-                  error: function(jqXHR, textStatus, errorThrown) {
-                    alert('Error adding Items / update data');
-                  }
-                });
-               
-          }
-
-          function viewContent (id) {
-
-            $("#modalViewContent").modal('show');
-            //$('#viewContenttbl').bootstrapTable('resetView');
-
-          
-
-
-            $.ajax({
-             url: "<?php echo site_url('Mrs/get_items')?>/" + id,
-             type: "POST",
-             dataType: "JSON",
-             success: function(data) {
-              //$('#viewContenttbl').bootstrapTable('removeAll');
-             $('#viewContenttbl').bootstrapTable('destroy');
-                 var a = new Array();
-                 for (x = 0; x < data.data.length; x++) {
-                     a[x] = {
-                         "qty": data.data[x][0],
-                         "uom": data.data[x][1],
-                         "item_code": data.data[x][2],
-                         "desc": data.data[x][3],
-                         "spec": data.data[x][4],
-                         "status": data.data[x][5],
-                         "id": data.data[x][8],
-                     };
-                 }
-                 console.log(a);
-                 $('#viewContenttbl').bootstrapTable({
-                     data: a,
-                    detailView: true,
-                    onExpandRow: function (index, row, $detail)
-                    {               
-                       $detail.html('<table></table>').find('table').bootstrapTable({
-                        columns: [{
-                          field: 'supplier_name',
-                          title: 'Supplier',
-                          filter: {
-                              type: "input"
-                          }
-                        }, {
-                          field: 'brand',
-                          title: 'Brand',
-                          filter: {
-                              type: "input"
-                          }
-                        }, {
-                          field: 'price',
-                          title: 'Price',
-                          filter: {
-                              type: "input"
-                          }
-                        }],
-                        data: row.id,
-                        filter: true                     
-                      });
-                    }
-                 });
-                 $('#viewContenttbl').bootstrapTable('hideColumn', 'id');
-             },
-             error: function(jqXHR, textStatus, errorThrown) {
-                 alert('Error get data from ajax');
-             }
-            });
-          }
-
-
-           function viewSuppliers  (id) {
-              $("#modalViewSupplier").modal('show');     
-                  $.ajax({
-                   url: "<?php echo site_url('Mrs/get_suppliers')?>/" + id,
-                   type: "POST",
-                   dataType: "JSON",
-                   success: function(data) {
-                   $('#viewSuppliertbl').bootstrapTable('destroy');
-                       var a = new Array();
-                       for (x = 0; x < data.data.length; x++) {
-                           a[x] = {
-                               "sup": data.data[x][0],
-                               "br": data.data[x][1],
-                               "price": data.data[x][2],
-                           };
-                       }
-                       $('#viewSuppliertbl').bootstrapTable({
-                           data: a
-                       });
-                       $('#viewSuppliertbl').bootstrapTable('hideColumn', 'id');
-                   },
-                   error: function(jqXHR, textStatus, errorThrown) {
-                       alert('Error get data from ajax');
-                   }
-               });
-           }
-
-           function openprdetail () {
-              location = "<?php echo base_url('Pr_head')?>";
-           }
-
-           function print_pr(id) {
-              var temp_location =  "<?php echo site_url('Pr_head/print_pr')?>/"+id;
-              window.open(temp_location, "_blank");
-           }
-
-           function view_pr(id) {
-            var getUrlParameter = function getUrlParameter(sParam) {
-              var sPageURL = decodeURIComponent(window.location.search.substring(1)),
-                  sURLVariables = sPageURL.split('&'),
-                  sParameterName,
-                  i;
-              for (i = 0; i < sURLVariables.length; i++) {
-                sParameterName = sURLVariables[i].split('=');
-                if (sParameterName[0] === sParam) {
-                  return sParameterName[1] === undefined ? true : sParameterName[1];
-                }
-              }
+function viewSuppliers  (id) {
+$("#modalViewSupplier").modal('show');     
+  $.ajax({
+    url: "<?php echo site_url('Mrs/get_suppliers')?>/" + id,
+    type: "POST",
+    dataType: "JSON",
+    success: function(data) {
+    $('#viewSuppliertbl').bootstrapTable('destroy');
+        var a = new Array();
+        for (x = 0; x < data.data.length; x++) {
+            a[x] = {
+                "sup": data.data[x][0],
+                "br": data.data[x][1],
+                "price": data.data[x][2],
             };
         }
         $('#viewSuppliertbl').bootstrapTable({

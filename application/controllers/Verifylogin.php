@@ -22,9 +22,7 @@ class VerifyLogin extends CI_Controller {
    {
      //Field validation failed.  User redirected to login page
      $this->load->view('login_v');
-   }
-   else
-   {
+   }else{
      /*$result = $this->Login_m->login($username, $password);
      foreach($result as $row)
      {
@@ -36,7 +34,7 @@ class VerifyLogin extends CI_Controller {
          return false;
        } else {*/
          //Go to private area
-         redirect('Dashboard', 'refresh');
+         redirect('dashboard', 'refresh');
        /*}
      }*/
    }

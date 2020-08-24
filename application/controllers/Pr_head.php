@@ -534,7 +534,7 @@ class Pr_head extends CI_Controller
                     $tempRsNo .= "<span class='custom-badge badge badge-info'>{$rs}</span>";
                 }
             }else{
-                $tempRsNo = "No RS Number";
+                $tempRsNo = "";
             }
 
             $row = array();
@@ -588,8 +588,9 @@ class Pr_head extends CI_Controller
             $row[] = $myList->qne_status;    
             $row[] = $myList->company;   
             $row[] = $myList->approved_dt;  
-            $row[] = '';//$myList->item;  
+            $row[] = '';
             $row[] = $myList->created_dt;   
+            $row[] = $tempRsNo;   
             $row[] = $myList->qne_prno;   
             $data[] = $row;
         }
