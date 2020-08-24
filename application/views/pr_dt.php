@@ -770,7 +770,6 @@ function pr_details(){
 				$('#qne_prno').append('<p style="padding: 0;"><b>---</b></p>');
 			}
 			prno = data.data.prno;
-<<<<<<< HEAD
 			$('#supplier').append('<p style="padding: 0;"><b>'+data.data.supplier_name+'</b></p>');
 			$('#address').append('<p style="padding: 0;"><b>'+_prAddress+'</b></p>');
 			$('#cp').append('<p style="padding: 0;"><b>'+data.data.contact_person+'</b></p>');
@@ -784,17 +783,6 @@ function pr_details(){
 			}else{
 				$('#term').append('<p style="padding: 0;"><b>---</b></p>');
 			}
-=======
-			$('#supplier').append('<p style="padding: 7px 0px 0px 0px;"><b>'+data.data.supplier_name+'</b></p>');
-			$('#term').append('<p style="padding: 7px 0px 0px 0px;"><b>'+data.data.term+'</b></p>');
-			$('#address').append('<p style="padding: 7px 0px 0px 0px;"><b>'+_prAddress+'</b></p>');
-			$('#cp').append('<p style="padding: 7px 0px 0px 0px;"><b>'+data.data.contact_person+'</b></p>');
-			$('#status').append('<p style="padding: 7px 0px 0px 0px;"><b><span class="label label-success">'+(data.data.pr_status=="PR For Approval"?"PR For Approval":data.data.pr_status)+'</span></b></p>');
-			$('#approved_by').append('<p style="padding: 7px 0px 0px 0px;"><b>'+data.data.approved_by+'</b></p>');
-			$('#approved_dt').append('<p style="padding: 7px 0px 0px 0px;"><b>'+data.data.approved_dt+'</b></p>');
-			$('#company').append('<p style="padding: 7px 0px 0px 0px;"><b>'+data.data.project_desc+'</b></p>');
-			$('#created_dt').append('<p style="padding: 7px 0px 0px 0px;"><b>'+_createdAt+'</b></p>');
->>>>>>> dbfed16f7d3ace753e464cc81519f03952c978e6
 			
 			/* view_items(getUrlParameter('id')); */
 			if(data.data.pr_status=='Approved PR'){

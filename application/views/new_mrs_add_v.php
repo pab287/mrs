@@ -83,21 +83,15 @@
 				<label class="control-label col-md-3">Project <font color="red">*</font></label>
 				<div class="col-md-6">
 					<input type="hidden" id="sec_id">
-<<<<<<< HEAD
 				  	<select name="sectionx" class="form-control" id="section" onchange="section_change()" data-placeholder="Select Section"></select>
 					<select name="sub_section" id="sub_section" class="hidden form-control"></select>
 					<input type="text" name="other_section" id="other_section" class="hidden form-control" autocomplete="off" />
-=======
-				  	<select name="sectionx" class="form-control select2" id="section" onchange="section_change()" data-placeholder="Select Project"></select>
-					<input type="text" name="other_section" id="other_section" class="hidden form-control">
->>>>>>> dbfed16f7d3ace753e464cc81519f03952c978e6
 				  <div id="requested_by_v"></div>
 				</div>
 			</div>
 			<div class="form-group">
 				<label class="control-label col-md-3">Delivery Location <font color="red">*</font></label>
 				<div class="col-md-6">
-<<<<<<< HEAD
 					<select name="deliverylocation" class="form-control" id="deliverylocation">
 						<option selected disabled>Select Delivery Location </option>
 						<?php foreach($location as $row) { echo '<option value="'.$row->location.'">'.$row->location.'</option>'; } ?> 
@@ -106,14 +100,6 @@
 					<div id="requested_by_v">
 				  		<input type="text" name="del_input" id="del_input" class="form-control hidden" autocomplete="off" />
 					</div>
-=======
-				 <select name="deliverylocation" class="form-control select2" id="deliverylocation" data-placeholder="Select Delivery Location">
-											<option selected disabled>&nbsp;</option>
-										 <?php foreach($location as $row) { echo '<option value="'.$row->location.'">'.$row->location.'</option>'; } ?> 
-										   <option value="other">Others</option>
-										</select>
-				  <div id="requested_by_v"><input type="text" name="del_input" id="del_input" class="form-group hidden"></div>
->>>>>>> dbfed16f7d3ace753e464cc81519f03952c978e6
 				</div>
 			</div>
 			<div class="form-group">
@@ -389,19 +375,9 @@ $(document).ready(function() {
 		 }
 	  };
 
-<<<<<<< HEAD
 detail(getUrlParameter('id')); 
 documents(getUrlParameter('id'));
 $('#quantity_f').mask('#,##0.00', {reverse: true});
-=======
-	detail(getUrlParameter('id')); 
-	documents(getUrlParameter('id'));
-	setTimeout(function(){
-		$(".form-control.select2").select2({ width: "100%", placeholder : "Choose an option" });
-		getCurrentSelect2Data();
-	}, 50);
-	getCurrentComments();
->>>>>>> dbfed16f7d3ace753e464cc81519f03952c978e6
 });
 
   function detail(id) {
@@ -492,17 +468,11 @@ $('#quantity_f').mask('#,##0.00', {reverse: true});
 					$("#sec_id").val(data.section);
 					section_id = data.section;
 					section_data();
-<<<<<<< HEAD
 					if(typeof data.other_location !=="undefined" && data.delivery_location == "other"){
 						$("#del_input").removeClass("hidden").val(data.other_location);
 					}
 						  $("#other_purpose").val(data.purpose_reason);
 				   $('[name="purpose_item"]').select2({width:'100%'}).val(data.purpose).trigger("change");
-=======
-
-					$("#other_purpose").val(data.purpose_reason);
-				   	$('[name="purpose_item"]').select2({width:'100%'}).val(data.purpose).trigger("change");
->>>>>>> dbfed16f7d3ace753e464cc81519f03952c978e6
 				   if (data.checked_by != null) {
 					   $("#isChecked").addClass("hidden");
 					   $("#isSaveMrs").addClass("hidden");
@@ -661,7 +631,6 @@ function section_data(){
 		$("#other_project").val('');
 	}
 
-<<<<<<< HEAD
 	$.ajax({
 		url: "<?php echo site_url('Mrsdetails/get_section_by_project')?>"+"/"+grpCode+"/true",
 		type: "GET",
@@ -723,35 +692,6 @@ function section_data(){
 			if(errorThrown){ toastr.error(errorThrown); }
 		}
 	});
-=======
-		 $.ajax({
-			 url: "<?php echo site_url('Mrsdetails/get_section_by_project')?>"+"/"+grpCode,
-			 type: "GET",
-			 dataType: "JSON",
-			 success: function(data) {
-				 $("#section").empty();
-				 $('#section').append($("<option selected disabled>&nbsp;</option>"));
-				 $.each(data, function(key, value) {
-					 var data = [{ id: value.id, text: value.desc }];
-					 $("#section").select2({ data: data });
-				 });
-
-				$('#section').append($("<option value='other'>Others</option>"));
-				if($("#section option[value='"+sec_id+"']").length > 0){
-					$('#section').select2().val(sec_id).trigger("change");
-					$("#other_section").val(sec_id);
-				}
-
-				if($("#section option[value='"+sec_id+"']").length == 0){
-					$('#section').select2().val('other').trigger("change");
-					$("#other_section").val(sec_id);
-				}
-			 },
-			 error: function(jqXHR, textStatus, errorThrown) {
-				 if(errorThrown){ toastr.error(errorThrown); }
-			 }
-		 });
->>>>>>> dbfed16f7d3ace753e464cc81519f03952c978e6
 }
 
 	function section_change(){        

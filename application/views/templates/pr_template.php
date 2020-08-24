@@ -208,39 +208,14 @@ tr.odd-row { background-color: #E7E7E7; }
 			<tr class="<?php echo ($index % 2)? "even-row ":"odd-row"; ?>" style="<?php echo ($index % 2)? "":"background-color: #E7E7E7;"; ?>" bgcolor="<?php echo ($index % 2)? "":"#E7E7E7"; ?>">
 			<td class="item_description" rowspan="2" align="left" style="vertical-align: top;">
 			<div class="custom-container" style="padding: 10px 5px;">
-<<<<<<< HEAD
 				<p><strong><?php echo strtoupper($key->code); ?></strong></p>
 				<p style="padding-bottom: 5px;"><strong><?php echo strtoupper(wordwrap(html_entity_decode($key->item_description), 15, "\n")); ?></strong></p>
 				<p style="padding-top: 5px;">SECTION</p>
 				<p><strong><?php echo ($get_section->section)? strtoupper($get_section->section): strtoupper("other section"); ?></strong></p>
-=======
-				<p><strong>RS <?php echo strtoupper($key->rsno); ?> - <?php echo strtoupper($key->code); ?></strong></p>
-				<?php 
-					$item_description = "";
-					if($key->item_description){
-						$item_description = preg_replace("/[^a-zA-Z0-9\s]/", "", $key->item_description);
-					}
-				?>
-
-				<p style="padding-bottom: 5px;"><strong><?php echo strtoupper(wordwrap(htmlentities($item_description), $tempWordWrap, "\n")); ?></strong></p>
-				<p style="padding-top: 5px;">PROJECT</p>
-				<p><strong><?php echo ($get_section->section)? strtoupper($get_section->section): strtoupper("others"); ?></strong></p>
->>>>>>> dbfed16f7d3ace753e464cc81519f03952c978e6
 				<p style="padding-top: 5px;">PURPOSE</p>
 				<?php if(strtolower($get_purpose->purpose) !== "others"): ?>
 				<p><strong><?php echo ($get_purpose->purpose)? strtoupper($get_purpose->purpose): ""; ?></strong></p>
-<<<<<<< HEAD
 				<p><strong><?php echo ($get_purpose->purpose_reason)? strtoupper(html_entity_decode($get_purpose->purpose_reason)): ""; ?></strong></p>
-=======
-				<?php endif; ?>
-				<?php 
-					$purpose_reason = "";
-					if($get_purpose->purpose_reason){
-						$purpose_reason = preg_replace("/[^a-zA-Z0-9\s]/", "", $get_purpose->purpose_reason);
-					}
-				?>
-				<p><strong><?php echo ($purpose_reason)? strtoupper($purpose_reason): ""; ?></strong></p>
->>>>>>> dbfed16f7d3ace753e464cc81519f03952c978e6
 			</div>
 			</td> 
 			<?php 
@@ -1036,11 +1011,7 @@ tr.odd-row { background-color: #E7E7E7; }
 
 						if($getMrsAwardedSuppliers->s3comment !== ""){
 							$s3Comment = strtoupper($getMrsAwardedSuppliers->s3comment);
-<<<<<<< HEAD
 							$html .= "<div style='margin: 2.5px; text-align: left'><p>REMARKS:</p>";
-=======
-							$html .= "<div style='margin: 2.5px; text-align: left'>";
->>>>>>> dbfed16f7d3ace753e464cc81519f03952c978e6
 							$html .= "<p style='margin: 0; padding: 0; line-height: 16px;'><small><i>{$s3Comment}</i></small></p></div>";
 						}
 

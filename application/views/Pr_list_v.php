@@ -22,7 +22,6 @@
 	</div>
 	<div class="portlet-body">
 <table id="table" class="table table-striped table-bordered" cellspacing="0" width="100%" 
-<<<<<<< HEAD
   data-mobile-responsive="true" 
   data-search="true" 
   data-toolbar="#toolbar-pr" 
@@ -35,19 +34,6 @@
   data-sort-order="desc">
 	<col width="7%">
 	<col width="17%">
-=======
-data-mobile-responsive="true" 
-data-search="true" 
-data-toolbar="#toolbar-pr" 
-data-pagination="true" 
-data-filter-control="true" 
-data-id-field="mrsnumber" 
-data-unique-id="id" 
-data-show-toggle="true" 
-data-page-list="[10, 25, 50, 100, ALL]" 
-data-sort-name="name" 
-data-sort-order="desc">
->>>>>>> dbfed16f7d3ace753e464cc81519f03952c978e6
 	<col width="8%">
 	<col width="8%">
 	<col width="8%">
@@ -292,7 +278,6 @@ function viewContent (id) {
             filter: {
                 type: "input"
             }
-<<<<<<< HEAD
           };
 
           tech = getUrlParameter('status');
@@ -326,13 +311,6 @@ function viewContent (id) {
               error: function(jqXHR, textStatus, errorThrown) {
                 alert('Error get data from ajax');
               }
-=======
-          }, {
-            field: 'brand',
-            title: 'Brand',
-            filter: {
-                type: "input"
->>>>>>> dbfed16f7d3ace753e464cc81519f03952c978e6
             }
           }, {
             field: 'price',
@@ -340,7 +318,6 @@ function viewContent (id) {
             filter: {
                 type: "input"
             }
-<<<<<<< HEAD
                   );
           }
 
@@ -599,36 +576,6 @@ function viewContent (id) {
                   return sParameterName[1] === undefined ? true : sParameterName[1];
                 }
               }
-=======
-          }],
-          data: row.id,
-          filter: true                     
-        });
-      }
-    });
-    $('#viewContenttbl').bootstrapTable('hideColumn', 'id');
-  },
-  error: function(jqXHR, textStatus, errorThrown) {
-    alert('Error get data from ajax');
-  }
-  });
-}
-
-function viewSuppliers  (id) {
-$("#modalViewSupplier").modal('show');     
-  $.ajax({
-    url: "<?php echo site_url('Mrs/get_suppliers')?>/" + id,
-    type: "POST",
-    dataType: "JSON",
-    success: function(data) {
-    $('#viewSuppliertbl').bootstrapTable('destroy');
-        var a = new Array();
-        for (x = 0; x < data.data.length; x++) {
-            a[x] = {
-                "sup": data.data[x][0],
-                "br": data.data[x][1],
-                "price": data.data[x][2],
->>>>>>> dbfed16f7d3ace753e464cc81519f03952c978e6
             };
         }
         $('#viewSuppliertbl').bootstrapTable({

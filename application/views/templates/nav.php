@@ -169,13 +169,8 @@ if($loggedIn){
 
 					</ul>
 				</li>
-<<<<<<< HEAD
 				<!-- li class="nav-item">
 					<a href='<?php echo "http://".$_SERVER["HTTP_HOST"]."/portal"; ?>' class="nav-link nav-toggle">
-=======
-				<li class="nav-item">
-					<a href='<?php echo site_url("verifylogin/redirect_portal"); ?>' class="nav-link nav-toggle">
->>>>>>> dbfed16f7d3ace753e464cc81519f03952c978e6
 						<i class="fa fa-globe"></i>
 						<span class="title">GC&C Webportal</span>
 					</a>
