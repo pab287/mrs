@@ -579,7 +579,7 @@
 
  }
 
-function addmultiple(){
+function addmultiple(send_email=false){
   var pr_note = "", qne_pr = "";
   var modalConfirm = $("#modalConfimation");
   if(typeof modalConfirm !== "undefined"){
@@ -610,9 +610,12 @@ function addmultiple(){
 			data: { selected_items: tableSelected, form_content: _ndata },
 			success: function(json){
 				if(json.response){
-					if(json.pr_id && json.pr_no){
+					if(send_email && json.pr_id && json.pr_no){
 						sendmail(json.pr_id, json.pr_no); 
-					}
+					}else{
+            clearBootstrapTable();
+            toastr.success('Purchase Request has been saved.','Add Purchase Request');
+          }
 				}
 				
 				/*** var _toastError = json.message.error;
@@ -869,8 +872,9 @@ var triggerModalConfirmation = function(){
     </div>
 	  </div>
     <div class="modal-footer">
-      <button type="button" class="btn btn-primary btn-submit btnSubmitNewPurchaseRequest" onclick="addmultiple()">Yes</button>
-      <button type="button" class="btn btn-danger" data-dismiss="modal">No</button>
+      <button type="button" class="btn btn-primary btn-submit btnSubmitNewPurchaseRequest" onclick="addmultiple(true)">Save and Send</button>
+      <button type="button" class="btn green-jungle btn-submit btnNewPurchaseRequest" onclick="addmultiple(false)">Save</button>
+      <button type="button" class="btn btn-danger" data-dismiss="modal">Close</button>
   </div>
 	</div><!-- /.modal-content -->
   </div><!-- /.modal-dialog -->
