@@ -285,7 +285,7 @@ class Request_item_m extends CI_Model {
 		}
 	}
 
-	function setRequestItemComment($id=null){
+	function setRequestItemComment($id=null, $mrsdetail_id=null){
 		$resultset = array();
 		$post = $this->input->post();
 		if($id){
@@ -293,13 +293,16 @@ class Request_item_m extends CI_Model {
 				$employeeId = $this->core_layout->getCurrentEmployeeId();
 				$data = array();
 				$data["mrshead_id"] = $id;
+				if($mrsdetail_id){
+					$data["mrsdetail_id"] = $mrsdetail_id;
+				}
 				$data["message"] = $post["comment"];
 				$data["created_by"] = $employeeId;
 
 				$added = $this->db->insert($this->conversationTable, $data);
 				if($added){
-					$commentCount = $this->getCommentCount($id);
-					$data = $this->getRequestItemComments($id);
+					$commentCount = $this->getCommentCount($id, $mrsdetail_id);
+					$data = $this->getRequestItemComments($id, $mrsdetail_id);
 					$tempData = array();
 					$tempData["rows"] = $data;
 					$tempData["count"] = count($data);
@@ -318,11 +321,11 @@ class Request_item_m extends CI_Model {
 		return $resultset;
 	}
 
-	function getCurrentRequestItemComments($id=null){
+	function getCurrentRequestItemComments($id=null, $mrsdetail_id=null){
 		$resultset = array();
-		$data = $this->getRequestItemComments($id);
+		$data = $this->getRequestItemComments($id, $mrsdetail_id);
 		if($data){
-			$commentCount = $this->getCommentCount($id);
+			$commentCount = $this->getCommentCount($id, $mrsdetail_id);
 			$tempData = array();
 			$tempData["rows"] = $data;
 			$tempData["count"] = count($data);
@@ -336,13 +339,17 @@ class Request_item_m extends CI_Model {
 		return $resultset;
 	}
 
-	function getRequestItemComments($id=null){
+	function getRequestItemComments($id=null, $mrsdetail_id=null){
 		$arrData = array();
 		if($id){
 			$employeeId = $this->core_layout->getCurrentEmployeeId();
 
 			$this->db->order_by("id", "DESC");
-			$query = $this->db->get_where($this->conversationTable, array("mrshead_id"=>$id));
+			$tempWhere = array();
+			$tempWhere["mrshead_id"] = $id;
+			if($mrsdetail_id){ $tempWhere["mrsdetail_id"] = $mrsdetail_id; }
+
+			$query = $this->db->get_where($this->conversationTable, $tempWhere);
 			if($query->num_rows() > 0){
 				foreach($query->result() as $rs){
 					$rs->has_action = (($rs->created_by == $employeeId) && (date("Y-m-d") == date("Y-m-d", strtotime($rs->created_at))))? true: false;
@@ -354,7 +361,7 @@ class Request_item_m extends CI_Model {
 					}else{
 						$rs->created_name = "No employee name";
 					}
-
+					$rs->temp_seen = ($rs->seen !== null || $employeeId == $rs->created_by)? true: false;
 					$arrData[] = $rs;
 				}
 			}
@@ -363,13 +370,14 @@ class Request_item_m extends CI_Model {
 		return $arrData;
 	}
 
-	function getCommentCount($mrsid=null){
+	function getCommentCount($mrsid=null, $mrsdetail_id=null){
 		$recordCount = 0;
 		if($mrsid){
 			$employeeId = $this->core_layout->getCurrentEmployeeId();
 
 			$this->db->from($this->conversationTable);
 			$this->db->where("mrshead_id", $mrsid);
+			if($mrsdetail_id){ $this->db->where("mrsdetail_id", $mrsdetail_id); }
 			$this->db->where("created_by !=", $employeeId);
 			$query = $this->db->get();
 			if($query->num_rows() > 0){
@@ -387,15 +395,15 @@ class Request_item_m extends CI_Model {
 		return $recordCount;
 	}
 
-	function updateRequestItemCommentSeen($id=null){
+	function updateRequestItemCommentSeen($id=null, $mrsdetail_id=null){
 		$resultset = array();
-
 		if($id){
 			$recordCount = 0;
 			$employeeId = $this->core_layout->getCurrentEmployeeId();
 
 			$this->db->from($this->conversationTable);
 			$this->db->where("mrshead_id", $id);
+			if($mrsdetail_id){ $this->db->where("mrsdetail_id", $mrsdetail_id); }
 			$this->db->where("created_by !=", $employeeId);
 			$query = $this->db->get();
 			if($query->num_rows() > 0){
@@ -419,8 +427,8 @@ class Request_item_m extends CI_Model {
 			}
 
 			if($recordCount > 0){
-				$commentCount = $this->getCommentCount($id);
-				$data = $this->getRequestItemComments($id);
+				$commentCount = $this->getCommentCount($id, $mrsdetail_id);
+				$data = $this->getRequestItemComments($id, $mrsdetail_id);
 
 				$tempData = array();
 				$tempData["rows"] = $data;
@@ -449,8 +457,8 @@ class Request_item_m extends CI_Model {
 				$query = $this->db->get_where($this->conversationTable, $post);
 				if($query->num_rows() == 1){
 					$row = $query->row();
-					$commentCount = $this->getCommentCount($row->mrshead_id);
-					$data = $this->getRequestItemComments($row->mrshead_id);
+					$commentCount = $this->getCommentCount($row->mrshead_id, $row->mrsdetail_id);
+					$data = $this->getRequestItemComments($row->mrshead_id, $row->mrsdetail_id);
 					
 					$tempData["rows"] = $data;
 					$tempData["count"] = count($data);

@@ -1,9 +1,7 @@
-<?php
-$privNames = array();
+<?php $privNames = array();
 if($privileges){
 	foreach($privileges as $priv){ $privNames[] = $priv->privilege_name; }
-}
-?>
+} ?>
 <div class="page-content-wrapper">
 <div class="page-content">
 <div class="page-bar"></div>
@@ -167,6 +165,7 @@ function rsActionFormatter(value, row, index){
 function statusFormatter(value, row, index){
 	var _htmlObject = "";
 	switch(value){
+		case "FOR VERIFICATION": _htmlObject = "<span class='label label-sm label-custom_status bg-orange bg-font-orange'>"+value+"</span>"; break;
 		case "FOR CANVASSING": _htmlObject = "<span class='label label-sm label-custom_status label-warning'>"+value+"</span>"; break;
 		case "CANVASSED": _htmlObject = "<span class='label label-sm label-custom_status label-success'>"+value+"</span>"; break;
 		case "AWARDED": _htmlObject = "<span class='label label-sm label-custom_status label-success'>"+value+"</span>"; break;

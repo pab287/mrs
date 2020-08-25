@@ -53,24 +53,24 @@ class Request extends CI_Controller{
         ->set_output(json_encode($data));
 	}
 
-	function get_request_item_comments($id=null){
-		$data = $this->request_item->getCurrentRequestItemComments($id);
+	function get_request_item_comments($id=null, $mrsdetail_id=null){
+		$data = $this->request_item->getCurrentRequestItemComments($id, $mrsdetail_id);
 		
 		$this->output
         ->set_content_type('json')
         ->set_output(json_encode($data));
 	}
 	
-	function set_request_item_comment($id=null){
-		$data = $this->request_item->setRequestItemComment($id);
+	function set_request_item_comment($id=null, $mrsdetail_id=null){
+		$data = $this->request_item->setRequestItemComment($id, $mrsdetail_id);
 		
 		$this->output
         ->set_content_type('json')
         ->set_output(json_encode($data));
 	}
 
-	function update_request_item_comment_seen($id=null){
-		$data = $this->request_item->updateRequestItemCommentSeen($id);
+	function update_request_item_comment_seen($id=null, $mrsdetail_id=null){
+		$data = $this->request_item->updateRequestItemCommentSeen($id, $mrsdetail_id);
 		
 		$this->output
         ->set_content_type('json')

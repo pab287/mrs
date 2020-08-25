@@ -2639,4 +2639,9 @@ class Mrsdetails extends CI_Controller{
         $data = $this->mrs_m->getParentSubSectionData();
         echo json_encode($data);
     }
+
+    public function get_modal_request_conversation($id=null){
+        $data = $this->mrs_m->getModalRequestConversation($id);
+        echo json_encode($data);
+    }
 }

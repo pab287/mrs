@@ -180,6 +180,13 @@ ul.mt-comment-actions.mt-comment-actions_float {
   top: 30px;
 }
 
+.bg-orange{
+  background-color: #ffa500;
+}
+
+span.select2-selection.select2-selection--single.font-control.temp-other_control {
+  margin-top: 1.5px;
+}
 @media (min-width: 992px){
 	.page-sidebar-menu.page-sidebar-menu-closed>li:hover {
 		/*** box-shadow: 5px 0px rgba(44,53,66,.2); ***/

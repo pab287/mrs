@@ -2,6 +2,7 @@
 class Mrs_m extends CI_Model {
 	var $table = 'mrshead';
 	var $sectionTable = 'gccmrs.section';
+	var $conversationTable = 'gccmrs.conversation';
 
 	var $column = array('mrsnumber',  
 						  'mrscontrolno',  
@@ -409,6 +410,23 @@ class Mrs_m extends CI_Model {
 		}
 		
 		$resultset["results"] = $arrData;
+		return $resultset;
+	}
+
+	function getModalRequestConversation($id=null){
+		$resultset = array();
+		if($id){
+			$queryConversation = $this->db->get_where($this->conversationTable, array("mrsdetail_id"=>$id));
+			if($queryConversation->num_rows() > 0){
+				$resultset["response"] = true;
+				$resultset["data"] = $queryConversation->result();
+			}else{
+				$resultset["response"] = false;
+			}
+		}else{
+			$resultset["response"] = false;
+		}
+
 		return $resultset;
 	}
 }
