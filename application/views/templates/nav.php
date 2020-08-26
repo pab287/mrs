@@ -169,6 +169,23 @@ if($loggedIn){
 
 					</ul>
 				</li>
+				<li class="nav-item">
+					<a href="javascript:void(0);" class="nav-link nav-toggle">
+						<i class="fa fa-clipboard"></i>
+						<span class="title">Reports</span>
+						<span class="selected"></span>
+						<span class="arrow"></span>
+					</a>
+					<ul class="sub-menu">
+					  <li class="nav-item request_item_report">
+					  	<a href="<?php echo site_url("request/reports"); ?>" class="nav-link">
+							<i class="fa fa-file-text"></i>
+							<span class="title">Request Items</span>
+							<span class="selected"></span>
+						</a>  
+					  </li>
+					</ul>
+				</li>
 				<!-- li class="nav-item">
 					<a href='<?php echo "http://".$_SERVER["HTTP_HOST"]."/portal"; ?>' class="nav-link nav-toggle">
 						<i class="fa fa-globe"></i>

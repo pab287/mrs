@@ -25,6 +25,7 @@ class Request_item_m extends CI_Model {
 		$limit = (isset($get["limit"]) && $get["limit"])? $get["limit"]: 10;
 		$offset = (isset($get["offset"]) && $get["offset"])? $get["offset"]: 0;
 		$filter = (isset($get["advanced_filter"]) && $get["advanced_filter"])? $get["advanced_filter"]: array();
+		$filter = (isset($get["search"]) && $get["search"])? array("all"=>$get["search"]): $filter;
 		
 		$resultset = array();
 		
@@ -91,33 +92,60 @@ class Request_item_m extends CI_Model {
 		$resultTotal = 0;
 		
 		if($filter){
-			$arrFields = array();
-			foreach($filter as $key => $value){
-				if(($key == "mrsnumber" || $key == "mrscontrolno" || $key == "pono" || $key == "prno") && $value){ $arrFields["h.{$key}"] = $value; }
-				if(($key == "description" || $key == "itemStatus" ||$key == "rr") && $value){ $arrFields["b.{$key}"] = $value; }
-				if($key == "project" && $value){ $arrFields["x.code"] = $value; }
-			}
-						
-			if($arrFields){
-				$arrLikeDescription = "";
-				if(isset($arrFields["b.description"]) && $arrFields["b.description"]){
-					$arrLikeDescription = $arrFields["b.description"];
-					unset($arrFields["b.description"]);					
-				}
-				
+			if(isset($filter["all"]) && $filter["all"]){
+				$tempSearch = $filter["all"];
+				$arrLikeFields = array("h.mrsnumber", "h.mrscontrolno", "h.pono", "h.prno", "b.description", "b.itemStatus", "b.rr", "x.code", "s1.desc", "r1.lastname", "r1.firstname", "e1.lastname", "e1.firstname");
 				$this->db->select("b.id");
 				$this->db->from('mrsdetails b');
 				$this->db->join('mrshead h', 'b.mrshead_id = h.id', 'left');	
 				$this->db->join('itemsupplier i', 'b.id = i.mrsdetailid', 'left');
-				$this->db->join('project x', 'x.code = h.project');
+				$this->db->join('project x', 'x.code = h.project', 'left');
+				$this->db->join('section s1', 's1.id = h.section AND s1.parent_id = 0', 'left');
+				$this->db->join('gccmaster.tblemployees r1', 'r1.id = h.prepared_by', 'left');
+				$this->db->join('gccmaster.tblemployees e1', 'e1.id = h.encoded_by', 'left');
+				
 				if(in_array("view_own_request", $this->privilegeNames)){
 					$this->db->where("h.created_by", $this->sessionId);
 				}
-				$this->db->where($arrFields);
-				if($arrLikeDescription){ $this->db->like("b.description", $arrLikeDescription); }
+
+				$this->db->group_start();
+				foreach ($arrLikeFields as $key => $value) {
+					if($key == 0){ $this->db->like($value, $tempSearch, "both"); }
+					else{ $this->db->or_like($value, $tempSearch, "both"); }
+				}
+				$this->db->group_end();
 				$query = $this->db->get();
-				
+					
 				$resultTotal = $query->num_rows();
+			}else{
+				$arrFields = array();
+				foreach($filter as $key => $value){
+					if(($key == "mrsnumber" || $key == "mrscontrolno" || $key == "pono" || $key == "prno") && $value){ $arrFields["h.{$key}"] = $value; }
+					if(($key == "description" || $key == "itemStatus" ||$key == "rr") && $value){ $arrFields["b.{$key}"] = $value; }
+					if($key == "project" && $value){ $arrFields["x.code"] = $value; }
+				}
+							
+				if($arrFields){
+					$arrLikeDescription = "";
+					if(isset($arrFields["b.description"]) && $arrFields["b.description"]){
+						$arrLikeDescription = $arrFields["b.description"];
+						unset($arrFields["b.description"]);					
+					}
+					
+					$this->db->select("b.id");
+					$this->db->from('mrsdetails b');
+					$this->db->join('mrshead h', 'b.mrshead_id = h.id', 'left');	
+					$this->db->join('itemsupplier i', 'b.id = i.mrsdetailid', 'left');
+					$this->db->join('project x', 'x.code = h.project');
+					if(in_array("view_own_request", $this->privilegeNames)){
+						$this->db->where("h.created_by", $this->sessionId);
+					}
+					$this->db->where($arrFields);
+					if($arrLikeDescription){ $this->db->like("b.description", $arrLikeDescription); }
+					$query = $this->db->get();
+					
+					$resultTotal = $query->num_rows();
+				}
 			}
 			
 		}
@@ -128,7 +156,7 @@ class Request_item_m extends CI_Model {
 	function get_all_searched_post($limit=10, $offset=0, $filter = array()){
 		$searchFilterIds = $this->search_filter($filter);
 		
-		if($searchFilterIds){		
+		if($searchFilterIds){
 			$sqlSelect = "b.served_qty, b.rr, h.cancelled_reason, b.date_needed, b.description, b.update_po_dt, IF(b.edited_qty = 0, b.requested_qty, b.edited_qty) as requested_qty, b.uom, b.itemStatus as status, ";
 			$sqlSelect .= "b.itempr, b.itempo, b.category, b.id as body_id, CONCAT(prep1.lastname, ', ',prep1.firstname, ' ', prep1.middlename) AS created_by, ";
 			$sqlSelect .= "x.desc as project_desc, h.domain_code, h.pono, h.prno, h.mrsnumber, ";
@@ -171,42 +199,75 @@ class Request_item_m extends CI_Model {
 		$ids = array();
 		
 		if($filter){
+			$arrLikeFields = array();
 			$arrFields = array();
-			foreach($filter as $key => $value){
-				if(($key == "mrsnumber" || $key == "mrscontrolno" || $key == "pono" || $key == "prno") && $value){ $arrFields["h.{$key}"] = $value; }
-				if(($key == "description" || $key == "itemStatus" || $key == "rr") && $value){ $arrFields["b.{$key}"] = $value; }
-				if($key == "project" && $value){ $arrFields["x.code"] = $value; }
-				if($key == "section" && $value && is_numeric($value)){ $arrFields["h.section"] = $value; }
-				if($key == "other_section" && $value && is_numeric($value)){ $arrFields["h.other_section"] = $value; }
-			}
-			
-			if($arrFields){
-				$arrLikeDescription = "";
-				if(isset($arrFields["b.description"]) && $arrFields["b.description"]){
-					$arrLikeDescription = $arrFields["b.description"];
-					unset($arrFields["b.description"]);					
-				}
-				
+			if(isset($filter["all"]) && $filter["all"]){
+				$tempSearch = $filter["all"];
+				$arrLikeFields = array("h.mrsnumber", "h.mrscontrolno", "h.pono", "h.prno", "b.description", "b.itemStatus", "b.rr", "x.code", "s1.desc", "r1.lastname", "r1.firstname", "e1.lastname", "e1.firstname");
 				$this->db->select("b.id");
 				$this->db->from('mrsdetails b');
 				$this->db->join('mrshead h', 'b.mrshead_id = h.id', 'left');	
 				$this->db->join('itemsupplier i', 'b.id = i.mrsdetailid', 'left');
 				$this->db->join('project x', 'x.code = h.project', 'left');
+				$this->db->join('section s1', 's1.id = h.section AND s1.parent_id = 0', 'left');
+				$this->db->join('gccmaster.tblemployees r1', 'r1.id = h.prepared_by', 'left');
+				$this->db->join('gccmaster.tblemployees e1', 'e1.id = h.created_by', 'left');
 				
 				if(in_array("view_own_request", $this->privilegeNames)){
 					$this->db->where("h.created_by", $this->sessionId);
 				}
-				
-				$this->db->where($arrFields);
-				if($arrLikeDescription){ $this->db->like("b.description", $arrLikeDescription); }
+
+				$this->db->group_start();
+				foreach ($arrLikeFields as $key => $value) {
+					if($key == 0){ $this->db->like($value, $tempSearch, "both"); }
+					else{ $this->db->or_like($value, $tempSearch, "both"); }
+				}
+				$this->db->group_end();
 				$query = $this->db->get();
-				
+					
 				if($query->num_rows() > 0){
 					foreach($query->result() as $rs){
 						$ids[] = $rs->id;
 					}
 				}
+			}else{
+				foreach($filter as $key => $value){
+					if(($key == "mrsnumber" || $key == "mrscontrolno" || $key == "pono" || $key == "prno") && $value){ $arrFields["h.{$key}"] = $value; }
+					if(($key == "description" || $key == "itemStatus" || $key == "rr") && $value){ $arrFields["b.{$key}"] = $value; }
+					if($key == "project" && $value){ $arrFields["x.code"] = $value; }
+					if($key == "section" && $value && is_numeric($value)){ $arrFields["h.section"] = $value; }
+					if($key == "other_section" && $value && is_numeric($value)){ $arrFields["h.other_section"] = $value; }
+				}
+				
+				if($arrFields){
+					$arrLikeDescription = "";
+					if(isset($arrFields["b.description"]) && $arrFields["b.description"]){
+						$arrLikeDescription = $arrFields["b.description"];
+						unset($arrFields["b.description"]);					
+					}
+					
+					$this->db->select("b.id");
+					$this->db->from('mrsdetails b');
+					$this->db->join('mrshead h', 'b.mrshead_id = h.id', 'left');	
+					$this->db->join('itemsupplier i', 'b.id = i.mrsdetailid', 'left');
+					$this->db->join('project x', 'x.code = h.project', 'left');
+					
+					if(in_array("view_own_request", $this->privilegeNames)){
+						$this->db->where("h.created_by", $this->sessionId);
+					}
+					
+					$this->db->where($arrFields);
+					if($arrLikeDescription){ $this->db->like("b.description", $arrLikeDescription); }
+					$query = $this->db->get();
+					
+					if($query->num_rows() > 0){
+						foreach($query->result() as $rs){
+							$ids[] = $rs->id;
+						}
+					}
+				}
 			}
+
 		}
 		
 		return $ids;

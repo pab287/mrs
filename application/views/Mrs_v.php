@@ -29,7 +29,9 @@ if($privileges){
 			</div>
 			<div class="portlet-body">
 				<table id="table_request" class="table"
-					data-toggle="table"
+					data-search="true"
+					data-search-on-enter-key="true"
+					data-show-search-clear-button="true"
 					data-toolbar="#toolbar-rs_item"
 					data-page-size="10"
 					data-url="<?php echo site_url("request/get_item_request"); ?>"
@@ -38,23 +40,25 @@ if($privileges){
 					data-id-field="mrsnumber" 
 					data-unique-id="id"
 					data-detail-view="true"
+					data-show-export="true"
+					data-export-types="['pdf', 'excel', 'xlsx']"
 					data-detail-formatter="detailFormatter"
 					data-page-list="[10, 20, 30, 50, 100, 500, ALL]" 
 					data-sort-order="desc"
 					data-query-params="postQueryParams">
 				<thead>
 					<tr>
-						<th data-field="mrsnumber" data-width="95" data-align="center" data-halign="center" data-formatter="rsActionFormatter">MRS NO</th>
-						<th data-field="mrscontrolno" data-width="125" data-align="center" data-halign="center">RS NO</th>
-						<th data-field="description">ITEM NAME</th>
+						<th data-field="mrsnumber" data-width="95" data-align="center" data-halign="center" data-class="text-uppercase" data-formatter="rsActionFormatter">MRS NO</th>
+						<th data-field="mrscontrolno" data-width="125" data-align="center" data-halign="center" data-class="text-uppercase">RS NO</th>
+						<th data-field="description" data-class="text-uppercase">ITEM NAME</th>
 						<!-- th data-field="rr" data-align="center" data-halign="center">REFERENCE NO</th>
 						<th data-field="served_qty" data-align="center" data-halign="center">Served QTY</th --->
 						<th data-field="requested_qty" data-width="95" data-align="center" data-halign="center">QTY</th>
-						<th data-field="uom" data-width="95" data-align="center" data-halign="center">UNIT</th>
-						<th data-field="project_desc" data-width="195" data-align="center" data-halign="center">COMPANY</th>
-						<th data-field="category" data-align="center" data-halign="center" data-width="155">CATEGORY</th>
-						<th data-field="requested_date" data-align="center" data-halign="center" data-width="155">RS DATE</th>
-						<th data-field="status" data-align="center" data-halign="center" data-formatter="statusFormatter" data-width="155">STATUS</th>
+						<th data-field="uom" data-width="95" data-align="center" data-class="text-uppercase" data-halign="center">UNIT</th>
+						<th data-field="project_desc" data-width="195" data-align="center" data-class="text-uppercase" data-halign="center">COMPANY</th>
+						<th data-field="category" data-align="center" data-halign="center" data-class="text-uppercase" data-width="155">CATEGORY</th>
+						<th data-field="requested_date" data-align="center" data-halign="center" data-class="text-uppercase" data-width="155">RS DATE</th>
+						<th data-field="status" data-align="center" data-halign="center" data-class="text-uppercase" data-formatter="statusFormatter" data-width="155">STATUS</th>
 					</tr>
 				</thead>
 				</table>
@@ -116,7 +120,7 @@ function detailFormatter(index, row) {
 	html.push("<td>"+row.prepared_by+"</td>");
 	html.push("<td>"+row.created_by+"</td>");
 	html.push("<td>"+moment(row.date_needed).format('MMM DD, YYYY')+"</td>");
-	html.push("<td>"+row.itempr+"</td>");
+	html.push("<td>"+row.prno+"</td>");
 	
 	var rowPO = (typeof row.pono !== "undefined" && row.pono)? row.pono: "---";
 	
@@ -275,6 +279,15 @@ jQuery(document).on("click", ".btnSearchNow", function(){
 	$('#table_request').bootstrapTable('refresh');
 });
 
+jQuery(document).ready(function(){
+	$('#table_request').bootstrapTable({
+		exportOptions: {
+			fileName: "RequestItems",
+			jspdf: { orientation: 'l' },
+			ignoreColumn: [0]
+		}
+	});
+});
 </script>
 <style type="text/css">
 .table td, .table th { font-size: 12px !important; }
@@ -290,5 +303,6 @@ jQuery(document).on("click", ".btnSearchNow", function(){
 	width: 100%;
 }
 tr.detail-view { background: #f3f4f6!important; }
-.bootstrap-table .bars.pull-left{ width: 100% !important; }
+/*** .bootstrap-table .bars.pull-left{ width: 100% !important; } ***/
+.bootstrap-table .bars.pull-left{ width: auto !important; }
 </style>
