@@ -583,6 +583,8 @@ class Pr_head extends CI_Controller
                 }
             }
 
+            $hasCheckbox = ($st == "ForApproved")? true: false;
+
             $row[] = $btn;   
             $row[] = $myList->pono;
             $row[] = $myList->qne_status;    
@@ -592,6 +594,8 @@ class Pr_head extends CI_Controller
             $row[] = $myList->created_dt;   
             $row[] = $tempRsNo;   
             $row[] = $myList->qne_prno;   
+            $row[] = $hasCheckbox;   
+            $row[] = $myList->id;   
             $data[] = $row;
         }
 

@@ -32,8 +32,9 @@
   data-page-list="[10, 25, 50, 100, ALL]" 
   data-sort-name="name" 
   data-sort-order="desc">
+	<col width="2%">
 	<col width="7%">
-	<col width="17%">
+	<col width="*">
 	<col width="8%">
 	<col width="8%">
 	<col width="8%">
@@ -44,6 +45,7 @@
 	<col width="10%">
 	<thead>
 	<tr>
+  <th data-checkbox="true" data-formatter="checkboxFormatter"></th>
 	<th data-field="company" data-filter-control="input">Company</th>
 	<th data-field="supp" data-filter-control="input">Supplier</th>
 	<th data-field="prno" data-filter-control="input">PR No</th>
@@ -235,7 +237,8 @@ function pr_list(){
           "item": data.data[x][11],   
           "prdate": data.data[x][12],                    
           "qne_prno": data.data[x][14],                    
-
+          "has_checkbox": data.data[x][15],                    
+          "pr_id": data.data[x][16],                    
         };
       }
       $('#table').bootstrapTable({ data: a });
@@ -417,6 +420,14 @@ $.ajax({
         alert('Error get data from ajax');
     }
 });
+}
+
+function checkboxFormatter(value, row, index){
+  if(row.has_checkbox == true){
+    return { disabled: false };
+  }else{
+    return { disabled: true, class: "hidden" };
+  }
 }
 </script>
 
