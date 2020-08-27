@@ -84,11 +84,13 @@ var offsetParams = {};
 var _modalRequestItemSearch = $("#modal-request_item-search");
 
 var redirectNewRequest = function(){
-	tempWindow = window.open("<?php echo site_url('mrsdetails?id=0'); ?>", "_blank");
+	/*** tempWindow = window.open("<?php echo site_url('mrsdetails?id=0'); ?>", "_blank"); ***/
+	tempWindow = window.open("<?php echo site_url('mrsdetails/rework'); ?>", "_blank");
 }
 
 var redirectRequest = function(id){
-	if(id){ tempWindow = window.open("<?php echo site_url('mrsdetails?id='); ?>"+id, "_blank"); }
+	/*** if(id){ tempWindow = window.open("<?php echo site_url('mrsdetails?id='); ?>"+id, "_blank"); } ***/
+	if(id){ tempWindow = window.open("<?php echo site_url('mrsdetails/request_item'); ?>"+"/"+id, "_blank"); }
 }
 
 function detailFormatter(index, row) {
