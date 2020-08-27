@@ -39,7 +39,8 @@ p#modal-item.custom-p_textarea { height: 250px; word-wrap: break-word; }
 /*** prview 083118 ***/
 
 .bootstrap-table{ margin: 0px 10px 10px; }
-.bootstrap-table .bars.pull-left { height: 38px; width: 350px; }
+/*** .bootstrap-table .bars.pull-left { height: 38px; width: 350px; } ***/
+.bootstrap-table .bars.pull-left { height: 38px; width: auto; }
 .custom-modal-p{ margin: 0; }
 div#toolbar { margin-top: 10px; margin-left: 10px; margin-right: 10px; }
 .table-striped>tbody>tr.row-disabled:nth-of-type(odd), .table-striped>tbody>tr.row-disabled{ background-color: #c6c6c6 !important; }

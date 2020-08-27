@@ -18,6 +18,11 @@
 		<?php if($this->core_layout->getUserPrivilege("Mrs_add")): ?>
 			<a href="<?php echo site_url("pr_head"); ?>" id="MrsBtn" class="btn btn-sm btn-info"><i class="fa fa-plus"></i> NEW PURCHASE REQUEST</a>
 		<?php endif; ?>
+    <?php if($this->core_layout->getUserPrivilege("approved_by_purchaser") || $this->core_layout->getUserPrivilege("manage_pr")): ?>
+      <a href="javascript:void(0);" id="MrsBtnApprove" class="btn btn-sm btn-primary" onclick="selectMassApprove()"><i class="fa fa-thumbs-o-up"></i> Mass - PR Approve</a>
+      <a href="javascript:void(0);" id="MrsBtnDisapprove" class="btn btn-sm btn-danger" onclick="selectMassDisapprove()"><i class="fa fa-thumbs-o-down"></i> Mass - PR Disapprove</a>
+      <a href="javascript:void(0);" id="MrsBtnCancel" class="btn btn-sm btn-warning" onclick="selectMassCancel()"><i class="fa fa-ban"></i> Mass - PR Cancel</a>
+		<?php endif; ?>
 		</div>
 	</div>
 	<div class="portlet-body">
@@ -165,6 +170,10 @@ function delete_Mrs(id) {
     }
     });
   }
+}
+
+function selectMassApprove(){
+
 }
 
 function print_Mrs(id) {
