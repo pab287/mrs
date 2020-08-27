@@ -19,10 +19,9 @@
 		<div id="toolbar-rs">
 		<div class="btn-group">
 		<?php
-		for ($i=0; $i<sizeof($privileges); $i++) { if ($privileges[$i]->privilege_name == "Mrs_add") {                
-			echo '<a href="'.site_url().'Mrsdetails?id=0"> <button class="btn btn-info" id="MrsBtn"><i class="glyphicon glyphicon-plus"></i> Add Request</button></a>';     
-			}
-		} ?>
+		for ($i=0; $i<sizeof($privileges); $i++) { if ($privileges[$i]->privilege_name == "Mrs_add") { ?>
+      <button class="btn btn-info" id="MrsBtn" onclick="redirectNewRequest()"><i class="glyphicon glyphicon-plus"></i> Add Request</button>
+    <?php }} ?>
 		</div>
 		</div>
 		<div class="portlet-body">
@@ -114,23 +113,24 @@
                   );
           }
 
+          var redirectNewRequest = function(){
+            tempWindow = window.open("<?php echo site_url('mrsdetails/rework'); ?>", "_blank");
+          }
+
           function edit_Mrs(id) {
             save_method = 'update';
            // $('#form')[0].reset();
             $.ajax({
-              url: "<?php echo site_url('Mrsdetails/ajax_editMRS/')?>/" + id,
+              url: "<?php echo site_url('Mrsdetails/ajax_editMRS')?>"+"/"+id,
               type: "GET",
               dataType: "JSON",
               success: function(data) {
-                //window.open("<?php echo site_url('Mrsdetails?id=')?>" + data.id,"_blank");  
-                location = "<?php echo site_url('Mrsdetails')?>?id="+data.id;           
-              }
-              ,
-              error: function(jqXHR, textStatus, errorThrown) {
+                /*** location = "<?php echo site_url('Mrsdetails')?>?id="+data.id; ***/
+                if(data.id){ tempWindow = window.open("<?php echo site_url('mrsdetails/request_item'); ?>"+"/"+data.id, "_blank"); }
+              }, error: function(jqXHR, textStatus, errorThrown) {
                 alert('Error get data from ajax');
               }
-            }
-                  );
+            });
           }
 
           function save() {
