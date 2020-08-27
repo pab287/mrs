@@ -35,6 +35,7 @@ $metaSelected = (isset($meta["s{$index}selected_brand"]) && $meta["s{$index}sele
 $currencyData = array();
 $currencyData["php"] = "&#8369; PHP";
 $currencyData["usd"] = "&#36; USD";
+$currencyData["eur"] = "&#8364; EUR";
 
 $isBackToPr = false;
 ?>

@@ -353,6 +353,8 @@ class Suppliers_m extends CI_Model {
                 $ndata['item_Detail'] = $getMrsDetails;
                 $ndata['getMrsDet'] = $getMrsDet;
 
+				$tempCompanyLabel = ($getMrsDet->company)? strtoupper($getMrsDet->company): "GC&C";
+
                 $message = "";
 				$message .= $this->load->view("templates/pr_template_updated", $ndata, true);
                 $module = "mrs_pr_new_resend";
@@ -366,11 +368,6 @@ class Suppliers_m extends CI_Model {
 				
 				if(isset($getMrsDet->company) && strtoupper($getMrsDet->company) == "HWC" && $hasSection == true){
 					$module = "mrs_pr_asphalt_dpwh_new_resend";
-					/*** $overrideMailer["send_to"] = array("cmdumancas@gmail.com");
-					$overrideMailer["send_cc"] = array("busysanalyst@gccph.com", "esa@gccph.com", "mbedang@gccph.com", "canvasser03@gccph.com");
-					$overrideMailer["send_bcc"] = array("jp01@gccph.com", "qmsassistant@gccph.com", "june1987paul@gmail.com"); ***/
-					/*** $overrideMailer["send_to"] = array("jp01@gccph.com");
-					$overrideMailer["send_cc"] = array("jp03@gccph.com"); ***/
 				}
 				
                 $sent = $this->core_layout->send_email($module, $email_title, $content_title, $content, $overrideMailer);

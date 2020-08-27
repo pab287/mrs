@@ -130,14 +130,17 @@ class Mrs_detail_m extends CI_Model {
 		$arrData = array();
 		if($id){
 			$currentId = $this->core_layout->getCurrentEmployeeId();
-			$this->db->select("a.*, b.desc as section_description, c.desc as project_description");
+			$this->db->select("a.*, b.desc as section_description, c.desc as project_description, d.desc as other_section_description");
 			$this->db->from("{$this->mrsHeadTable} a");
 			$this->db->join("{$this->mrsSectionTable} b", "b.id = a.section", "LEFT");
 			$this->db->join("{$this->mrsProjectTable} c", "c.code = a.project", "LEFT");
+			$this->db->join("{$this->mrsSectionTable} d", "d.id = a.other_section", "LEFT");
 			$this->db->where("a.id", $id);
 			$query = $this->db->get();
 			if($query->num_rows() == 1){
 				$rowData = $query->row();
+				$rowData->has_other_section = false;
+				$rowData->is_textarea = false;
 				$tempPreparedName = $this->core_layout->getEmployeeData($rowData->prepared_by);
 				$tempCreatedName = $this->core_layout->getEmployeeData($rowData->created_by);
 				$rowData->prepared_by_name = (isset($tempPreparedName["display_name_1"]) && $tempPreparedName["display_name_1"])? $tempPreparedName["display_name_1"]: "No Assigned Name";
@@ -148,6 +151,18 @@ class Mrs_detail_m extends CI_Model {
 				}
 				$rowData->section = strtolower($rowData->section);
 				$rowData->created_dt = Date("F d, Y", strtotime($rowData->created_dt));
+				if($rowData->section == "other section" || $rowData->section == "other"){
+					$rowData->has_other_section = true;
+					$rowData->is_textarea = true;
+				}else{
+					$querySubSection = $this->db->get_where($this->mrsSectionTable, array("parent_id"=>$rowData->section));
+					if($querySubSection->num_rows() > 0){
+						$rowData->has_other_section = true;
+						$rowData->is_textarea = false;
+					}else{
+						$rowData->has_other_section = false;
+					}
+				}
 				$arrData = $rowData;
 			}
 		}
@@ -533,7 +548,7 @@ class Mrs_detail_m extends CI_Model {
 					$nestedData['category'] = $pst->category;
 					$nestedData['urgency'] = $pst->urgent;
 					$nestedData['needed_date'] = Date("F d, Y", strtotime($pst->date_needed));
-					$nestedData['qty'] = $pst->requested_qty;
+					$nestedData['qty'] = number_format($pst->requested_qty, 2, ".", ",");
 					$nestedData['item_status'] = $pst->itemStatus;
 					$nestedData['unit'] = $pst->uom;
 					$nestedData['specs'] = $pst->specs;
@@ -687,7 +702,7 @@ class Mrs_detail_m extends CI_Model {
 
 				$data = array();
 				$data["requested_qty"] = $requestedQty;
-				$data["itemStatus"] = "For Canvassing";
+				$data["itemStatus"] = "FOR CANVASSING";
 
 				$updated = $this->db->update($this->table, $data, $where);
 				$affectedRow = $this->db->affected_rows();
@@ -799,7 +814,7 @@ class Mrs_detail_m extends CI_Model {
 			if(isset($post["urgency"]) && $post["urgency"] == "Urgent"){
 				$arrData["urgent_type"] = $post["urgency_type"];
 			}
-			$arrData["itemStatus"] = "PENDING";
+			$arrData["itemStatus"] = "FOR VERIFICATION";
 			$arrData["date_needed"] = $neededDate;
 			$arrData["specs"] = $post["specification"];
 			
@@ -850,9 +865,9 @@ class Mrs_detail_m extends CI_Model {
 				$post["date_requested"] = date("Y-m-d", strtotime($currentDate));
 				$post["created_dt"] = date("Y-m-d", strtotime($currentDate));
 				$post["date_needed"] = (isset($post["date_needed"]) && $post["date_needed"])? Date("M d, Y", strtotime($post["date_needed"])): Date("M d, Y");
-				$post["section"] = (isset($post["section"]) && $post["section"] !== "other")? $post["section"]: "other section";
+				$post["section"] = (isset($post["section"]) && $post["section"] !== "other section")? $post["section"]: "other section";
 				$post["urgent_type"] = "Not Urgent";
-				$post["status"] = "PENDING";
+				$post["status"] = "FOR VERIFICATION";
 	
 				$employeeData = $this->core_layout->getEmployeeData($post["prepared_by"]);
 				if(isset($employeeData["company_id"]) && $employeeData["company_id"]){
@@ -914,7 +929,7 @@ class Mrs_detail_m extends CI_Model {
 					}
 					$rowData["date_needed"] = Date("Y-m-d", strtotime($value->needed_date));
 					$rowData["specs"] = $value->specification;
-					$rowData["itemStatus"] = "PENDING";
+					$rowData["itemStatus"] = "FOR VERIFICATION";
 
 					$data = $this->db->insert($this->table, $rowData);
 				}
@@ -1096,20 +1111,18 @@ class Mrs_detail_m extends CI_Model {
 		return $this->db->count_all_results();
 	}
 
-	public function get_receiving_items()
-	{
+	public function get_receiving_items(){
 		$this->db->from($this->table);
 		$this->db->where('itemStatus','PR APPROVED');	
 		$this->db->where('itempo !=',null);		
 		return $this->db->count_all_results();
 	}
 
-	public function get_pending_items()
-	{
+	public function get_pending_items(){
 		$this->db->from('mrsdetails b');		
 		$this->db->join('mrshead h', 'b.mrshead_id = h.id');	
 		$this->db->join('itemsupplier i', 'b.id = i.mrsdetailid', 'left');
-		$this->db->where('itemStatus','PENDING');
+		$this->db->where('itemStatus','FOR VERIFICATION');
 		$this->db->group_by("b.id, h.id");
 		$query = $this->db->get();
 		return $query->num_rows();
@@ -1144,34 +1157,22 @@ class Mrs_detail_m extends CI_Model {
 		return $this->db->count_all_results();
 	}
 
-	public function get_pending_pr()
-	{
-		/*$this->db->from($this->table);
-		$this->db->where('itemStatus','PENDING PR');*/
-		/*$this->db->from('pr_head');
-		$this->db->where('pr_status','Pending PR');		
-		return $this->db->count_all_results();*/
-
+	public function get_pending_pr(){
 		$this->db->select('b.*,b.id as body_id,h.*,h.id as head_id');
 		$this->db->from('pr_body b');
 		$this->db->join('pr_head h', 'b.pr_id = h.id');
 		$this->db->where('h.pr_status','PR For Approval');
 		$query = $this->db->get();
-		//return $query->result();
 		return $this->db->count_all_results();
 	}
 
-	public function get_hold_pr()
-	{
-		//$this->db->from($this->table);
+	public function get_hold_pr(){
 		$this->db->from('pr_head');
-		$this->db->where('pr_status','PR HOLD');
-		//$this->db->where('itemStatus','PR HOLD');		
+		$this->db->where('pr_status','PR HOLD');	
 		return $this->db->count_all_results();
 	}
 
-	public function get_pending_pr2()
-	{
+	public function get_pending_pr2(){
 		$this->db->from('pr_head');
 		$this->db->where('pr_status','PR For Approval');
 		return $this->db->count_all_results();

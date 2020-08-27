@@ -112,7 +112,6 @@ jQuery(document).on("click", ".menu-toggler.sidebar-toggler", function () {
 var isToggleMenu = function () {
 	var menuToggled = sessionStorage.getItem("menu-toggle");
 	menuToggled = (typeof menuToggled !== "undefined" && menuToggled !== null) ? menuToggled : "true";
-	console.log(menuToggled);
 	var bool = (typeof menuToggled !== "undefined" && menuToggled == "true") ? true : false;
 	sidebarClose(bool);
 	return bool;

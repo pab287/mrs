@@ -150,9 +150,9 @@
 			<tr>
 			  <th data-field="code" data-width="10%" data-class="code">Stock Code</th>
 			  <th data-field="item" data-width="30%" data-class="item">Item Name</th>
-			  <th data-field="delivery_location" data-width="15%" data-class="location">Delivery Location</th>
+			  <th data-field="delivery_location" data-width="10%" data-class="location">Delivery Location</th>
 			  <th data-field="qty" data-width="10%" data-halign="center" data-align="center" data-class="qty">Qty</th>
-			  <th data-field="uom" data-width="5%" data-halign="center" data-align="center">Uom</th>
+			  <th data-field="uom" data-width="10%" data-halign="center" data-align="center">Uom</th>
 			  <th data-field="price" data-width="10%" data-halign="right" data-align="right" data-class="price">Price</th>
 			  <th data-field="total" data-width="10%" data-halign="right" data-align="right" data-class="total">Total</th>
 			  <th data-field="status" data-width="10%" data-halign="center" data-align="center" data-class="status">Status</th>
@@ -259,52 +259,62 @@ $(document).ready(function() {
 			var _data = result.data;
 			_modalRemarks();
 			returnNumeric();
-			doneTypingQty("pr_qty");
 			
 			$("#table_pr tfoot span#total_records").empty().text(_data.length);
 			
 			setTimeout(function(){
 				_disableCancelledItems(_data);
-			}, 200);
+				doneTypingQty("pr_qty");
+			}, 500);
 		},
 	});
 });
 
 jQuery(document).on("click", ".btnSaveChanges", function(){
-	var prId = $(this).data("id");
-	var _form = $("#frmPrItems");
-	var _editedContent = $(".edited-content").length;
-	
-	if(typeof _form !== "undefined"){
-		var _prQty = $(".pr_qty");
-		if(typeof _prQty !== "undefined" && _prQty.length > 0){
-			var _action = _form.attr("action");
-			if(typeof _action !== "undefined"){
-				var _formData = _form.serialize();
-				
-				if(_editedContent > 0){	_formData += "&id="+prId+"&edited_content=true"; }
-				else{ _formData += "&id="+prId+"&edited_content=false"; }
-				
-				$.ajax({
-					url: _action,
-					type: "post",
-					dataType: "json",
-					data: _formData,
-					success: function(json){
-						if(json.response){
-							location.reload();
-						}else{
-							/*** toastr.error("Purchase Request - View", "Error saving changes!"); ***/
-							toastr.error("Purchase Request - View", json.toastr_msg);
-						}
-					}
-				});
-			}			
-		}else{
-			location.reload();
-		}
-	}
+	$("#frmPrItems").submit();
 });
+
+var prFormValidation = function(){
+	$.validate({
+        form: "#frmPrItems",
+        lang: "en",
+        scrollToTopOnError : false,
+        onSuccess: function (form) {
+			var currentForm = form[0];
+			var formUrl = currentForm.action;
+			var formData = $(currentForm).serialize();
+
+			var prId = $(currentForm).data("id");
+			var _editedContent = $(currentForm).find(".edited-content").length;
+			
+			if(typeof $(currentForm) !== "undefined"){
+				var _prQty = $(currentForm).find(".pr_qty");
+
+				if(typeof _prQty !== "undefined" && _prQty.length > 0){
+					if(_editedContent > 0){	formData += "&id="+prId+"&edited_content=true"; }
+					else{ formData += "&id="+prId+"&edited_content=false"; }
+					
+					$.ajax({
+						url: formUrl,
+						type: "post",
+						dataType: "json",
+						data: formData,
+						success: function(json){
+							if(json.response){
+								location.reload();
+							}else{
+								toastr.error("Purchase Request - View", json.toastr_msg);
+							}
+						}
+					});	
+				}else{
+					location.reload();
+				}
+			}
+			return false;
+		}
+	})
+}
 
 jQuery(document).on("change", "#item_status", function(){
 	var _self = $(this);
@@ -312,14 +322,17 @@ jQuery(document).on("change", "#item_status", function(){
 	var _value = _self.val();
 	var _title = "";
 	
-	if(_value == "Recanvass Item"){
+	if(_value == "Recanvass PR"){
 		_title = "Purchase Request - Recanvass Item";
 	}
-	if(_value == "Cancelled Item"){
+	if(_value == "Cancelled PR"){
 		_title = "Purchase Request - Cancelled Item";	
 	}
 	
-	if(typeof _value !== "undefined" && _value !== "Pending Item"){
+	if(typeof _value !== "undefined" && _value !== "PR For Approval"){
+		console.log(_title);
+		console.log(_value);
+
 		var _htmlx = "<p>Leave your remarks?</p>";
 		_htmlx += "<textarea id='txtRemarks' class='form-control' rows='5' placeholder='Enter Remarks (Optional)'></textarea>";
 		swal({
@@ -357,9 +370,50 @@ jQuery(document).on("click", ".btnEditList", function(){
 						
 						_modalRemarks();
 						returnNumeric();
-						doneTypingQty("pr_qty");
 						_editableContent();
 						$("#table_pr tfoot span#total_records").empty().text(_data.length);
+						setTimeout(function(){
+							var tempSelect = $(".form-control.select2.temp_stockcode").select2({ 
+								width: "100%", 
+								placeholder: "Select an option",
+								ajax: {
+                                url: "<?php echo site_url("inventoryitems/get_item_select2_data"); ?>",
+                                dataType: "json",
+                                delay: 250,
+								global: false,
+                                processResults: function (data) {
+                                    return data;
+                                }
+                            }
+							});
+							tempSelect.on("select2:select", function (e) {
+								var currentSelect2 = $(e.target);
+								var dataIndex = currentSelect2.data("index");
+								var currentSelectedValue = currentSelect2.val();
+
+								$.ajax({
+									url: "<?php echo site_url("inventoryitems/get_current_select2"); ?>"+"/"+currentSelectedValue,
+									dataType: "json",
+									success: function(json){
+										if(json.response){
+											var tempSelect2Data = json.data;
+											var currentPrCode = $("#pr_code-"+dataIndex);
+											var currentPrItem = $("#pr_item-"+dataIndex);
+											var currentPrUnit = $("#pr_unit-"+dataIndex);
+
+											if(typeof currentPrCode !== "undefined"){ currentPrCode.empty().text(tempSelect2Data.inventorycode); }
+											if(typeof currentPrItem !== "undefined"){ currentPrItem.empty().text(tempSelect2Data.item_description); }
+											if(typeof currentPrUnit !== "undefined"){ currentPrUnit.val(tempSelect2Data.uom); }
+										}else{
+											toastr.error("Selected item not found!", "PR Item", 5000);
+										}
+									}
+								});
+							});
+
+							doneTypingQty("pr_qty");
+							prFormValidation();
+						}, 500);
 					},
 				});
 			}else{
@@ -1311,4 +1365,9 @@ alert('Error get data from ajax');
 .custom-content { padding: 5px; }
 .custom-content p:first-child { font-weight: bold; }
 .custom-content p { margin: 0; font-size: 12px; line-height: 16px; }
+.custom-content .item-stock{ margin: 10px 0px; }
+form.table-no_border .bootstrap-table {
+    border: none !important;
+    margin: 0;
+}
 </style>

@@ -440,8 +440,7 @@ class Mrsdetails extends CI_Controller{
         echo json_encode($data);
     }    
     
-    public function ajax_list_item()
-    {        
+    public function ajax_list_item(){        
         $data1 = $this->items->get_items();
         $data  = array();
         foreach ($data1 as $Item_list) {
@@ -453,65 +452,7 @@ class Mrsdetails extends CI_Controller{
         }
         echo json_encode($data);
     }
-    
-    /*public function ajax_list($last_id)
-    {        
-        $list  = $this->mrsdetails->get_datatables_list_mrshead($last_id);
-        $data  = array();
-        $mrsno = 0;  
-        foreach ($list as $Mrslist) {
-            $row = array();
-            $st = array();            
-            $itemname = $this->items->get_by_asset($Mrslist->itemcode);
-            $status = $this->canvas_model->get_datatables_supplier_canvased($Mrslist->id);
-            $getStat=null;
-            $dt = array();
-            $supplierStatus;          
 
-             foreach ($status as $stats) {
-                    $getStat = $stats->isAwarded;
-                    $st[] = $stats->isAwarded;                 
-                    $dt[] = $st;                    
-             }
-
-            //ITEM DETAIL IS ALREADY GETTING INFO IN ASSET DB
-            $uom      = $this->uom->get_by_id($Mrslist->uom);
-            $row[]    = $Mrslist->requested_qty;//qty
-            //$row[]    = $Mrslist->id;
-            
-            
-            $row[]    = "uom";//$itemname->uom;
-            $row[]    = "assetcode";//$itemname->assetacode;//itemcode
-            $row[]    = "description";//$itemname->assetname;//description
-            $row[]    = "specs";//$itemname->specs;//specification
-            
-            
-             if(in_array(true,$dt)){
-                $supplierStatus="CANVASED";
-             }else{
-                $supplierStatus="PENDING";
-             }
-
-            $row[]    = $supplierStatus;//status            
-            //add html for actions
-            $row[] = '<a class="btn btn-sm btn-primary" href="javascript:void(0);" title="Edit" onclick="edit_mrs(' . "'" . $Mrslist->id . "'" . ')"><i class="glyphicon glyphicon-pencil"></i></a>
-                      <a class="btn btn-sm btn-danger" href="javascript:void(0);" title="Delete" onclick="delete_mrs(' . "'" . $Mrslist->id . "'" . ')"><i class="glyphicon glyphicon-trash"></i> </a>
-                      <a class="btn btn-sm btn-info" href="javascript:void(0);"   title="Recommend" onclick="recommend_mrs(' . "'" . $Mrslist->id . "'" . ')"><i class="glyphicon glyphicon-edit"></i> </a>';
-                        
-            $mrsno  = $Mrslist->mrshead_id;
-            $data[] = $row;
-        }
-        
-        $output = array(
-            "recordsTotal" => $this->mrsdetails->count_all(),
-            "recordsFiltered" => $this->mrsdetails->count_filtered(),
-            "data" => $data,
-            "mrsno" => $mrsno,
-            "count" => $this->items->count_all()
-        );
-        //output to json format
-        echo json_encode($output);
-    }*/
     public function ajax_list($last_id){        
         $data  = array();
         $list  = $this->mrsdetails->get_by_id_2($last_id);
@@ -548,14 +489,14 @@ class Mrsdetails extends CI_Controller{
 				  $supplierStatus=$Mrslist->itemStatus;    
 				}
 			}else{
-				$supplierStatus="PENDING";
+				$supplierStatus="FOR CANVASSING";
 			}
 
             $row[] = $Mrslist->itemStatus;        
             $btn='';
 
 			for ($i=0; $i<sizeof($privileges); $i++) {
-				if ($privileges[$i]->privilege_name == "edit_item_detail"&&$Mrslist->itemStatus == "PENDING") {
+				if ($privileges[$i]->privilege_name == "edit_item_detail" && $Mrslist->itemStatus == "FOR CANVASSING") {
 					$btn.='<a class="btn btn-sm btn-primary" href="javascript:void(0);" title="Edit" onclick="edit_mrs(' . "'" . $Mrslist->id . "'" . ')"><i class="glyphicon glyphicon-pencil"></i></a>';
 				}
 			}
@@ -566,7 +507,7 @@ class Mrsdetails extends CI_Controller{
 				}
 			}
 
-			if($Mrslist->itemStatus == "PENDING"||$Mrslist->itemStatus == "CANVASSED") {
+			if($Mrslist->itemStatus == "FOR CANVASSING" || $Mrslist->itemStatus == "CANVASSED") {
 				$btn.='<a class="btn btn-sm btn-warning" href="javascript:void(0);" title="Cancel" onclick="cancel_mrs(' . "'" . $Mrslist->id . "'" . ')"><i class="glyphicon glyphicon-ban-circle"></i></a>';
 			}
 			if ($Mrslist->itemStatus == "Cancelled") {
@@ -666,25 +607,13 @@ class Mrsdetails extends CI_Controller{
        $data = $this->mrsdetails->get_by_id($id);
         echo json_encode($data);
     }
-    //MUST QUERY IN MRSDETAILS
+
     public function ajax_edit($id)
     {
-        //$data = $this->mrsdetails->get_by_id_in_assetdb($id);
-        //$items = $this->items->get_items($data->itemcode);
         $mrsdetails = $this->mrsdetails->get_by_id($id);
-        $str = null;
-        $item=null;
+        $output = array("data"=>$mrsdetails);
 
-       /* foreach ($items as $item) {
-            $str=substr($item->stockCode,0,3);
-        }
-*/
-        $output = array(
-            "data" => $mrsdetails,
-            //"itemcode" => $str,
-            //"item"=>$data->itemcode
-        );
-       echo json_encode($output);
+        echo json_encode($output);
     }
 
     public function ajax_recommend($id)
@@ -1046,7 +975,7 @@ class Mrsdetails extends CI_Controller{
             //'date_prepared' => $this->input->post('date_prepared'),
             'DateCancelled' => $this->input->post('date_cancelled'),
             'encoded_by' => $session_data['id'],
-            'status' => "PENDING",
+            'status' => "FOR CANVASSING",
             'purpose' => $this->input->post('purpose_item'),
             'purpose_reason' => $this->input->post('other_purpose'),
             'project' => $project,
@@ -1226,30 +1155,23 @@ class Mrsdetails extends CI_Controller{
         $data = array(
             'requested_qty' => $tempQty,
             'uom' => $this->input->post('uom_f'),
-            //'itemcode' => $this->input->post('assetItem'),            
-            //'brand' => $this->input->post('brand'),
-            'description' => $this->input->post('item_f'),
+            'description' => $this->input->post('item_name'),
             'specs' => $this->input->post('specs'),
-            //'main_cat' => $this->input->post('itemCategory'),
-            //'sub_cat' => $this->input->post('itemSubCategory'),
             'date_needed'=>$dneeded,
             'urgent'=>$urgent,
             'itempurpose'=>$this->input->post('purpose2'),
-            //'model'=>$this->input->post('model'),
-            'itemStatus' => "PENDING",
-            //'itempr' => "pending",
-            //'itempo' => "pending",
+            'itemStatus' => "FOR CANVASSING",
             'category' => $this->input->post('category_f'),
             'mrshead_id' => $this->input->post('last_id'),
         );
+        $data["item_id"] = $this->input->post('inventory_id');
+        $data["itemcode"] = $this->input->post('inventory_code')? $this->input->post('inventory_code'): null;
 
         $insert = $this->mrsdetails->save($data);
-        //$item_supplier = $this->itemaddsupplier($insert,$this->input->post('item_f'),$this->input->post('quantity_f'),$this->input->post('uom_f'));
         echo json_encode(array(
             "status" => TRUE,
             "datas" => $data,
             "lastInsertedId" => $insert,
-            //"items_supplier" => $item_supplier,
             "2days" =>$dneededx,
             "3days" =>$cd,
             "urdgent" => $this->input->post('urgency_type_f'),
@@ -1430,12 +1352,14 @@ class Mrsdetails extends CI_Controller{
             'itemStatus' => 'CANVASSED'
         );
         $data_awarded = array(
-               's1isawarded' => 0, 
-               's2isawarded' => 0, 
-               's3isawarded' => 0, 
-               's4isawarded' => 0, 
-               's5isawarded' => 0,          
-          );
+            's1isawarded' => 0, 
+            's2isawarded' => 0, 
+            's3isawarded' => 0, 
+            's4isawarded' => 0, 
+            's5isawarded' => 0,
+            'status'=>'CANVASSED'          
+        );
+        
         $this->mrsdetails->update(array('id' => $this->input->post('id')), $data);
         $this->tblItemSupplier->update(array('mrsdetailid' => $this->input->post('id')), $data_awarded);  
         echo json_encode(array(
@@ -1491,19 +1415,15 @@ class Mrsdetails extends CI_Controller{
         }
         $data = array(
             'requested_qty' => $this->input->post('requested_qty'),
-            'uom' => $get_item->uom,      
-            //'brand' => $this->input->post('brand'),
+            'uom' => $get_item->uom,
             'description' => $get_item->item_description,
             'specs' => $this->input->post('specs'),
             'purpose' => $this->input->post('purpose_item'),
             'category' => $this->input->post('item_cat'),
             'date_needed'=>$dneeded,
             'urgent'=>$this->input->post('urgent'),
-            'itemStatus' => "PENDING",            
+            'itemStatus' => "FOR CANVASSING",            
             'itempurpose'=>$this->input->post('purpose2'),
-            //'model'=>$this->input->post('model'),
-            //'itempr' => "pending",
-            //'itempo' => "pending",
             'stock_code' => $get_item->inventorycode,
             'mrshead_id' => $this->input->post('last_id'),
         );
@@ -1536,25 +1456,22 @@ class Mrsdetails extends CI_Controller{
             'requested_qty' => $this->input->post('requested_qty'),
             'uom' => $get_item->uom,      
             'itempo' => $this->input->post('ponum'),
-            //'brand' => $this->input->post('brand'),
             'description' => $get_item->item_description,
             'specs' => $this->input->post('specs'),
             'purpose' => $this->input->post('purpose_item'),
             'category' => $this->input->post('item_cat'),
             'date_needed'=>$dneeded,
             'urgent'=>$this->input->post('urgent'),
-            'itemStatus' => "PENDING",            
+            'itemStatus' => "FOR CANVASSING",            
             'itempurpose'=>$this->input->post('purpose2'),
-            //'model'=>$this->input->post('model'),
-            //'itempr' => "pending",
-            //'itempo' => "pending",
             'stock_code' => $get_item->inventorycode,
             'mrshead_id' => $this->input->post('last_id'),
         );
-       // $insert = $this->mrsdetails->save($data);   
+
        $update = $this->mrsdetails->update(array(
             'id' => $this->input->post('id')
         ), $data);     
+
         echo json_encode(array(
             "status" => TRUE,
             "datas" => $data,
@@ -1578,8 +1495,7 @@ class Mrsdetails extends CI_Controller{
         ));
     }
     
-    public function ajax_update()
-    {
+    public function ajax_update(){
         $a = new DateTime($this->input->post('date_needed2'));
         $timestamp = $a->getTimestamp(); // Unix timestamp
         $formatted_date = $a->format('Y-m-d'); // 2003-10-16
@@ -1592,10 +1508,10 @@ class Mrsdetails extends CI_Controller{
         }else{
             $dneeded = $formatted_date;
         }
+
         $urgent = $this->input->post('urgency_f');
 
-        if($urgent=="Urgent")
-        {
+        if($urgent=="Urgent"){
             $urgent = $this->input->post('urgency_type_f');
         }
 
@@ -1605,25 +1521,21 @@ class Mrsdetails extends CI_Controller{
         $data = array(
             'requested_qty' => $tempQty,
             'uom' => $this->input->post('uom_f'),
-            //'itemcode' => $this->input->post('assetItem'),            
-            //'brand' => $this->input->post('brand'),
-            'description' => $this->input->post('item_f'),
+            'description' => $this->input->post('item_name'),
             'specs' => $this->input->post('specs'),
-            //'main_cat' => $this->input->post('itemCategory'),
-            //'sub_cat' => $this->input->post('itemSubCategory'),
             'date_needed'=>$dneeded,
             'urgent'=>$urgent,
             'itempurpose'=>$this->input->post('purpose2'),
-            //'model'=>$this->input->post('model'),
-            //'itemStatus' => "PENDING",
-            //'itempr' => "pending",
-            //'itempo' => "pending",
             'category' => $this->input->post('category_f'),
             'mrshead_id' => $this->input->post('last_id'),
         );
+        $data["item_id"] = $this->input->post('inventory_id');
+        $data["itemcode"] = $this->input->post('inventory_code')? $this->input->post('inventory_code'): null;
+
         $this->mrsdetails->update(array(
             'id' => $this->input->post('id_item')
         ), $data);
+
         echo json_encode(array(
             "status" => TRUE
         ));
@@ -1771,24 +1683,12 @@ class Mrsdetails extends CI_Controller{
         ));    
     }
 
-    public function UpdateStatus($id)
-    {       
-      
+    public function UpdateStatus($id){
         $get_data = $this->mrsdetails->get_by_id($id); 
-        if($get_data->itemStatus=='PENDING')
-        {
-            $mrsdetails = array(
-                //'itemStatus' => 'CANVASED'
-                'itemStatus' => 'CANVASSED'
-            );   
+        if($get_data->itemStatus=='FOR CANVASSING'){
+            $mrsdetails = array('itemStatus' => 'CANVASSED');
             $this->mrsdetails->update(array('id' => $id), $mrsdetails);    
         }
-            
-
-        /*echo json_encode(array(
-            "status" => TRUE,
-        ));*/
-    
     }
 
     public function supplier_list($last_id)
@@ -2711,21 +2611,11 @@ class Mrsdetails extends CI_Controller{
         return substr(strrchr($file_name,'.'),1);
     }
 
-    public function remove_all_suppliers($id)
-    {
-        $data = array(
-            'itemStatus' => 'PENDING',
-        );
-        
-        $this->mrsdetails->update(array(
-            'id' => $id
-        ), $data);
-
-        //$this->tblItemSupplier->delete_by_mrsdetailid($id);
-        echo json_encode(array(
-            "status" => TRUE
-        ));
-
+    public function remove_all_suppliers($id){
+        $data = array('itemStatus' => 'FOR CANVASSING');
+        $this->mrsdetails->update(array('id' => $id), $data);
+        $this->tblItemSupplier->update(array('mrsdetailid' => $id), array("status"=> "FOR CANVASSING"));
+        echo json_encode(array("status" => TRUE));
     }
 
     public function test_section_render($id=null){
@@ -2747,6 +2637,11 @@ class Mrsdetails extends CI_Controller{
 
     public function get_parent_sub_section_data(){
         $data = $this->mrs_m->getParentSubSectionData();
+        echo json_encode($data);
+    }
+
+    public function get_modal_request_conversation($id=null){
+        $data = $this->mrs_m->getModalRequestConversation($id);
         echo json_encode($data);
     }
 }

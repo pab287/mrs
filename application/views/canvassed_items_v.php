@@ -7,7 +7,7 @@
 		  <h3>Canvass - <?php echo $stateLabel; ?></h3>
 		  <ol class="breadcrumb">
 			<li><a href="<?php echo site_url("dashboard"); ?>"><i class="fa fa-dashboard"></i> Dashboard</a></li>
-			<li><a href="javascript:void(0);">Canvass</a></li>
+			<li><a href="<?php echo site_url("canvassing/company_list/canvassed"); ?>">Canvass</a></li>
 			<li class="active"><?php echo $stateLabel; ?></li>
 		  </ol>
 		  <div class="content-notification"></div>
@@ -255,8 +255,8 @@ jQuery(document).on("click","#tbl_canvassed .btnBackToPending", function(){
 	var _dataId = _self.data("id");
 	var _redirect = "<?php echo site_url("mrsdetails/remove_all_suppliers"); ?>"+"/"+_dataId;
 	swal({
-		title: "Back to Pending",
-		text: "Are you sure you want to put this item into a pending status?",
+		title: "Back to For Canvassing",
+		text: "Are you sure you want to put this item into for canvassing status?",
 		type: "warning",
 		showCancelButton: true,
 		confirmButtonClass: "btn-danger",

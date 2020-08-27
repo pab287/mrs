@@ -41,9 +41,9 @@
 		  </div>
 		</div>
 		<div class="form-group">
-		  <label for="project" class="col-md-3 control-label">Project</label>
+		  <label for="project" class="col-md-3 control-label">Company</label>
 		  <div class="col-md-9">
-			<select class="form-control" id="project" name="project">
+			<select class="form-control select2" id="project" name="project">
 				<option value="" disabled selected>CHOOSE AN OPTION</option>
 				<?php if(isset($project) && $project): ?>
 				<?php foreach($project as $key => $value): ?>
@@ -68,7 +68,7 @@
 		<div class="form-group">
 		  <label for="itemStatus" class="col-md-3 control-label">Item Status</label>
 		  <div class="col-md-9">
-			<select class="form-control" id="itemStatus" name="itemStatus">
+			<select class="form-control select2" id="itemStatus" name="itemStatus">
 				<option value="" disabled selected>CHOOSE AN OPTION</option>
 				<?php if(isset($item_status) && $item_status): ?>
 				<?php foreach($item_status as $key => $value): ?>

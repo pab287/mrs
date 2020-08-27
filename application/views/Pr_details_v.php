@@ -114,7 +114,7 @@ foreach($suppliers as $row) {
         <div class="row"  id="tblforpr">
           
           <div class="col-md-6">
-  <h4><span class="label label-default">Pending PR</span></h4>
+  <h4><span class="label label-default">PR FOR APPROVAL</span></h4>
             <div class="table-responsive">
           <div class="table-responsive">
 

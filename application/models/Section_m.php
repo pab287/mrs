@@ -130,6 +130,7 @@ class Section_m extends CI_Model {
 			$this->db->select("*");
 			$this->db->from($this->table." as a");
 			$this->db->where("company", $get["project"]);
+			$this->db->where("parent_id", 0);
 			if(isset($get["term"]) && $get["term"]){
 				$this->db->like("a.desc", $get["term"], "both");
 			}
@@ -145,7 +146,10 @@ class Section_m extends CI_Model {
 				}
 			}
 		}
-		$data[] = array("id"=>"other section", "text"=>"other section");
+
+		if($data && count($data) > 0){
+			$data[] = array("id"=>"other section", "text"=>"other section");
+		}
 		
 		$arrData["results"] = $data;
 		return $arrData;

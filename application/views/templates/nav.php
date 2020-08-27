@@ -122,33 +122,6 @@ if($loggedIn){
 							</a>
 						</li>
 					</ul>
-					<?php /*** ?>
-					<ul class="sub-menu">
-						<li class="nav-item pending_items">
-							<a href="<?php echo site_url('mrs/view_canvassed/pending'); ?>" class="nav-link ">
-								<i class="fa fa-file-text"></i>
-								<span class="title">Canvassing Items</span>
-								<span class="selected"></span>
-							</a>
-						</li>
-						<?php if($this->core_layout->getUserPrivilege("view_awarding_items")): ?>
-						<li class="nav-item canvassed_items">
-							<a href="<?php echo site_url('mrs/view_canvassed/canvassed'); ?>" class="nav-link ">
-								<i class="fa fa-file-text"></i>
-								<span class="title">Awarding Items</span>
-								<span class="selected"></span>
-							</a>
-						</li>
-						<?php endif; ?>
-						<li class="nav-item awarded_items">
-							<a href="<?php echo site_url('mrs/view_canvassed/awarded'); ?>" class="nav-link ">
-								<i class="fa fa-file-text"></i>
-								<span class="title">Awarded Item List</span>
-								<span class="selected"></span>
-							</a>
-						</li>
-					</ul>
-					<?php ***/ ?>
 				</li>
 				<li class="nav-item pr_list">
 					<a href="<?php echo site_url("pr_head/pr_list"); ?>" class="nav-link nav-toggle">
@@ -160,7 +133,7 @@ if($loggedIn){
 				<li class="nav-item">
 					<a href="javascript:void(0);" class="nav-link nav-toggle">
 						<i class="fa fa-files-o"></i>
-						<span class="title">Master Files</span>
+						<span class="title">Masterfile</span>
 						<span class="selected"></span>
 						<span class="arrow"></span>
 					</a>
@@ -182,18 +155,35 @@ if($loggedIn){
 						<li class="nav-item mf_uom">
 							<a href="<?php echo site_url("uom"); ?>" class="nav-link ">
 								<i class="fa fa-file-text"></i>
-								<span class="title">UOM</span>
+								<span class="title">Units</span>
 								<span class="selected"></span>
 							</a>
 						</li>
 						<li class="nav-item mf_section">
 							<a href="<?php echo site_url("section"); ?>" class="nav-link ">
 								<i class="fa fa-file-text"></i>
-								<span class="title">Section</span>
+								<span class="title">Projects</span>
 								<span class="selected"></span>
 							</a>
 						</li>
 
+					</ul>
+				</li>
+				<li class="nav-item">
+					<a href="javascript:void(0);" class="nav-link nav-toggle">
+						<i class="fa fa-clipboard"></i>
+						<span class="title">Reports</span>
+						<span class="selected"></span>
+						<span class="arrow"></span>
+					</a>
+					<ul class="sub-menu">
+					  <li class="nav-item request_item_report">
+					  	<a href="<?php echo site_url("request/reports"); ?>" class="nav-link">
+							<i class="fa fa-file-text"></i>
+							<span class="title">Request Items</span>
+							<span class="selected"></span>
+						</a>  
+					  </li>
 					</ul>
 				</li>
 				<!-- li class="nav-item">

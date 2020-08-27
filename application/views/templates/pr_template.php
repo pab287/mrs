@@ -158,28 +158,62 @@ tr.odd-row { background-color: #E7E7E7; }
 			<table id="table-pr_pending" align="center" width="1280" cellpadding="0" cellspacing="0" border="1" class="container1280">
 			<thead>
 			<tr>
-				  <td width="220" bgcolor="#DDDDDD" align="left" style="padding: 5px; text-align: left;"><strong>ITEM DESCRIPTION</strong></td>
-				  <td width="910" colspan="5" bgcolor="#DDDDDD" align="center" style="padding: 5px; text-align: center;"><strong>CANVASSED PRICE</strong></td>
+				  <td bgcolor="#DDDDDD" align="left" style="padding: 5px; text-align: left;"><strong>ITEM DESCRIPTION</strong></td>
+				  <td colspan="5" bgcolor="#DDDDDD" align="center" style="padding: 5px; text-align: center;"><strong>CANVASSED PRICE</strong></td>
 				  <td width="50" bgcolor="#DDDDDD" align="center" style="padding: 5px; text-align: center;"><strong>QTY</strong></td>
 				  <td width="50" bgcolor="#DDDDDD" align="center" style="padding: 5px; text-align: center;"><strong>UOM</strong></td>
-				  <td width="100" bgcolor="#DDDDDD" align="right" style="padding: 5px; text-align: right;"><strong>TOTAL AMOUNT</strong></td>
+				  <td bgcolor="#DDDDDD" align="right" style="padding: 5px; text-align: right;"><strong>TOTAL AMOUNT</strong></td>
 			</tr>
 			</thead>
 			<tbody>
+			<?php $tempRows = array(); ?>
+			<?php foreach ($item_Detail as $index => $key){
+				$_getMrsAwardedSuppliers = $ci->itemsupplier_m->get_by_id($key->itemsupplier_id);
+				$_getMrsAwardedSuppliers = (array) $_getMrsAwardedSuppliers;
+				$colcount = 0;
+				$supplierCount = 0;
+				for($i=1; $i<=5; $i++){
+					$colname = $_getMrsAwardedSuppliers["s{$i}name"];
+					if($colname == ""){
+						$colcount++;
+					}else{
+						$supplierCount++;
+					}
+				}
+
+				$tempRows["empty_columns"][$index] = $colcount;
+				$tempRows["supplier_count"][$index] = $supplierCount;
+			}
+			?> 
 			<?php foreach ($item_Detail as $index => $key){ ?> 
+			<?php
+				$tempWidth0 = 546;
+				$tempWordWrap = 55;
+				$tempSupplierCounter = $tempRows["supplier_count"][$index];
+				switch ($tempSupplierCounter) {
+					case 1:	$tempWidth0 = 546; $tempWordWrap=55; break;
+					case 2:	$tempWidth0 = 290; $tempWordWrap=45; break;
+					case 3:	$tempWidth0 = 182; $tempWordWrap=35; break;
+					case 4:	$tempWidth0 = 162; $tempWordWrap=25; break;
+					case 5:	$tempWidth0 = 162; $tempWordWrap=15; break;
+					default: $tempWidth0 = 546; break;
+				}
+				$columnWidth = " width='{$tempWidth0}' ";
+			?>
 			<?php $get_section = $ci->mrs_m->get_by_mrsno($key->mrsno); ?>
 			<?php $get_purpose = $ci->mrs_m->get_by_mrsno($key->mrsno); ?>
 			<?php $getmrsbody = $ci->mrsdetails->get_by_id($key->mrsbody_id); ?>
 			<?php $getMrsAwardedSuppliers= $ci->itemsupplier_m->get_by_id($key->itemsupplier_id); ?>
 			<?php $getSupplierMeta = $ci->ccc->getItemSupplierMeta($key->itemsupplier_id); ?>
 			<tr class="<?php echo ($index % 2)? "even-row ":"odd-row"; ?>" style="<?php echo ($index % 2)? "":"background-color: #E7E7E7;"; ?>" bgcolor="<?php echo ($index % 2)? "":"#E7E7E7"; ?>">
-			<td width="220" class="item_description" rowspan="2" align="left" style="vertical-align: top;">
+			<td class="item_description" rowspan="2" align="left" style="vertical-align: top;">
 			<div class="custom-container" style="padding: 10px 5px;">
 				<p><strong><?php echo strtoupper($key->code); ?></strong></p>
 				<p style="padding-bottom: 5px;"><strong><?php echo strtoupper(wordwrap(html_entity_decode($key->item_description), 15, "\n")); ?></strong></p>
 				<p style="padding-top: 5px;">SECTION</p>
 				<p><strong><?php echo ($get_section->section)? strtoupper($get_section->section): strtoupper("other section"); ?></strong></p>
 				<p style="padding-top: 5px;">PURPOSE</p>
+				<?php if(strtolower($get_purpose->purpose) !== "others"): ?>
 				<p><strong><?php echo ($get_purpose->purpose)? strtoupper($get_purpose->purpose): ""; ?></strong></p>
 				<p><strong><?php echo ($get_purpose->purpose_reason)? strtoupper(html_entity_decode($get_purpose->purpose_reason)): ""; ?></strong></p>
 			</div>
@@ -187,40 +221,60 @@ tr.odd-row { background-color: #E7E7E7; }
 			<?php 
 				if($getMrsAwardedSuppliers->s1isawarded=='1'|| $getMrsAwardedSuppliers->s2isawarded=='1'|| $getMrsAwardedSuppliers->s3isawarded=='1'|| $getMrsAwardedSuppliers->s4isawarded=='1'|| $getMrsAwardedSuppliers->s5isawarded=='1'){
 					  if($getMrsAwardedSuppliers->s1isawarded=='1'){
-					  echo '<td width="182" bgcolor="#ff8b80" align="center"><div class="custom-container" style="padding: 10px 5px;">'.wordwrap($getMrsAwardedSuppliers->s1name,15,"<br>\n").'</div></td>';
+					  echo '<td '.$columnWidth.' bgcolor="#ff8b80" align="center"><div class="custom-container" style="padding: 10px 5px;">'.wordwrap($getMrsAwardedSuppliers->s1name, $tempWordWrap,"<br>\n").'</div></td>';
 						  $get_total += floatval($getMrsAwardedSuppliers->s1amount)*intval($getMrsAwardedSuppliers->s1qty);
 					  }
 					  if($getMrsAwardedSuppliers->s2isawarded=='1'){
-					  echo '<td width="182" bgcolor="#ff8b80" align="center"><div class="custom-container" style="padding: 10px 5px;">'.wordwrap($getMrsAwardedSuppliers->s2name,15,"<br>\n").'</div></td>';
+					  echo '<td '.$columnWidth.' bgcolor="#ff8b80" align="center"><div class="custom-container" style="padding: 10px 5px;">'.wordwrap($getMrsAwardedSuppliers->s2name, $tempWordWrap,"<br>\n").'</div></td>';
 						  $get_total += floatval($getMrsAwardedSuppliers->s2amount)*intval($getMrsAwardedSuppliers->s2qty);
 					  }
 					  if($getMrsAwardedSuppliers->s3isawarded=='1'){
-					  echo '<td width="182" bgcolor="#ff8b80" align="center"><div class="custom-container" style="padding: 10px 5px;">'.wordwrap($getMrsAwardedSuppliers->s3name,15,"<br>\n").'</div></td>';
+					  echo '<td '.$columnWidth.' bgcolor="#ff8b80" align="center"><div class="custom-container" style="padding: 10px 5px;">'.wordwrap($getMrsAwardedSuppliers->s3name, $tempWordWrap,"<br>\n").'</div></td>';
 						  $get_total += floatval($getMrsAwardedSuppliers->s3amount)*intval($getMrsAwardedSuppliers->s3qty);
 					  }
 					  if($getMrsAwardedSuppliers->s4isawarded=='1'){
-					  echo '<td width="182" bgcolor="#ff8b80" align="center"><div class="custom-container" style="padding: 10px 5px;">'.wordwrap($getMrsAwardedSuppliers->s4name,15,"<br>\n").'</div></td>';
+					  echo '<td '.$columnWidth.' bgcolor="#ff8b80" align="center"><div class="custom-container" style="padding: 10px 5px;">'.wordwrap($getMrsAwardedSuppliers->s4name, $tempWordWrap,"<br>\n").'</div></td>';
 						  $get_total += floatval($getMrsAwardedSuppliers->s4amount)*intval($getMrsAwardedSuppliers->s4qty);
 					  }
 					  if($getMrsAwardedSuppliers->s5isawarded=='1'){
-					  echo '<td width="182" bgcolor="#ff8b80" align="center"><div class="custom-container" style="padding: 10px 5px;">'.wordwrap($getMrsAwardedSuppliers->s5name,15,"<br>\n").'</div></td>';
+					  echo '<td '.$columnWidth.' bgcolor="#ff8b80" align="center"><div class="custom-container" style="padding: 10px 5px;">'.wordwrap($getMrsAwardedSuppliers->s5name, $tempWordWrap,"<br>\n").'</div></td>';
 						  $get_total += floatval($getMrsAwardedSuppliers->s5amount)*intval($getMrsAwardedSuppliers->s5qty);
 					  }
 				}
 				if($getMrsAwardedSuppliers->s1isawarded!='1'){
-				 echo '<td width="182" align="center"><div class="custom-container" style="padding: 10px 5px;">'.wordwrap($getMrsAwardedSuppliers->s1name,15,"<br>\n").'</div></td>';
+					if($getMrsAwardedSuppliers->s1name){
+						echo '<td '.$columnWidth.' align="center"><div class="custom-container" style="padding: 10px 5px;">'.wordwrap($getMrsAwardedSuppliers->s1name, $tempWordWrap,"<br>\n").'</div></td>';
+					}else{
+						echo '<td bgcolor="#808080">&nbsp;</td>';
+					}
 				}
 				if($getMrsAwardedSuppliers->s2isawarded!='1'){
-				  echo '<td width="182" align="center"><div class="custom-container" style="padding: 10px 5px;">'.wordwrap($getMrsAwardedSuppliers->s2name,15,"<br>\n").'</div></td>';
+					if($getMrsAwardedSuppliers->s2name){
+						echo '<td '.$columnWidth.' align="center"><div class="custom-container" style="padding: 10px 5px;">'.wordwrap($getMrsAwardedSuppliers->s2name, $tempWordWrap,"<br>\n").'</div></td>';
+					}else{
+						echo '<td bgcolor="#808080">&nbsp;</td>';
+					}
 				}
 				if($getMrsAwardedSuppliers->s3isawarded!='1'){
-				 echo '<td width="182" align="center"><div class="custom-container" style="padding: 10px 5px;">'.wordwrap($getMrsAwardedSuppliers->s3name,15,"<br>\n").'</div></td>';
+					if($getMrsAwardedSuppliers->s3name){
+						echo '<td '.$columnWidth.' align="center"><div class="custom-container" style="padding: 10px 5px;">'.wordwrap($getMrsAwardedSuppliers->s3name, $tempWordWrap,"<br>\n").'</div></td>';
+					}else{
+						echo '<td bgcolor="#808080">&nbsp;</td>';
+					}
 				}
 				if($getMrsAwardedSuppliers->s4isawarded!='1'){
-				  echo '<td width="182" align="center"><div class="custom-container" style="padding: 10px 5px;">'.wordwrap($getMrsAwardedSuppliers->s4name,15,"<br>\n").'</div></td>';
+					if($getMrsAwardedSuppliers->s4name){
+						echo '<td '.$columnWidth.' align="center"><div class="custom-container" style="padding: 10px 5px;">'.wordwrap($getMrsAwardedSuppliers->s4name, $tempWordWrap,"<br>\n").'</div></td>';
+					}else{
+						echo '<td bgcolor="#808080">&nbsp;</td>';
+					}
 				}
 				if($getMrsAwardedSuppliers->s5isawarded!='1'){                                      
-				  echo '<td width="182" align="center"><div class="custom-container" style="padding: 10px 5px;">'.wordwrap($getMrsAwardedSuppliers->s5name,15,"<br>\n").'</div></td>';
+					if($getMrsAwardedSuppliers->s5name){
+						echo '<td '.$columnWidth.' align="center"><div class="custom-container" style="padding: 10px 5px;">'.wordwrap($getMrsAwardedSuppliers->s5name, $tempWordWrap,"<br>\n").'</div></td>';
+					}else{
+						echo '<td bgcolor="#808080">&nbsp;</td>';
+					}
 				}                               
 			?>
 			<td width="50" rowspan="2" align="center" style="text-align: center; padding: 5px;"><?php echo ($key->qty)? $key->qty: "0"; ?></td>
@@ -233,7 +287,7 @@ tr.odd-row { background-color: #E7E7E7; }
 						$ns1currency = ($s1currency)? $s1currency: "&#x20B1;";
 						$get_currency = $ns1currency;
 						
-						echo '<td width="100" rowspan="2"  align="right" style="text-align: right; padding: 5px;">'.$ns1currency.''. number_format(floatval($getMrsAwardedSuppliers->s1amount)*floatval($getMrsAwardedSuppliers->s1qty), 2, '.', ',').'</td>';
+						echo '<td width="182" rowspan="2" align="right" style="text-align: right; padding: 5px;">'.$ns1currency.''. number_format(floatval($getMrsAwardedSuppliers->s1amount)*floatval($getMrsAwardedSuppliers->s1qty), 2, '.', ',').'</td>';
 					}
 					if($getMrsAwardedSuppliers->s2isawarded=='1'){
 						$cxc = ($getMrsAwardedSuppliers->s2currency)? $getMrsAwardedSuppliers->s2currency: "php";
@@ -241,7 +295,7 @@ tr.odd-row { background-color: #E7E7E7; }
 						$ns2currency = ($s2currency)? $s2currency: "&#x20B1;";
 						$get_currency = $ns2currency;
 						
-						echo '<td width="100" rowspan="2"  align="right" style="text-align: right; padding: 5px;">'.$ns2currency.''. number_format(floatval($getMrsAwardedSuppliers->s2amount)*floatval($getMrsAwardedSuppliers->s2qty), 2, '.', ',') .'</td>';
+						echo '<td width="182" rowspan="2" align="right" style="text-align: right; padding: 5px;">'.$ns2currency.''. number_format(floatval($getMrsAwardedSuppliers->s2amount)*floatval($getMrsAwardedSuppliers->s2qty), 2, '.', ',') .'</td>';
 					}
 					if($getMrsAwardedSuppliers->s3isawarded=='1'){
 						$cxc = ($getMrsAwardedSuppliers->s3currency)? $getMrsAwardedSuppliers->s3currency: "php";
@@ -249,7 +303,7 @@ tr.odd-row { background-color: #E7E7E7; }
 						$ns3currency = ($s3currency)? $s3currency: "&#x20B1;";
 						$get_currency = $ns3currency;
 						
-						echo '<td width="100" rowspan="2"  align="right" style="text-align: right; padding: 5px;">'.$ns3currency.''. number_format(floatval($getMrsAwardedSuppliers->s3amount)*floatval($getMrsAwardedSuppliers->s3qty), 2, '.', ',') .'</td>';
+						echo '<td width="182" rowspan="2" align="right" style="text-align: right; padding: 5px;">'.$ns3currency.''. number_format(floatval($getMrsAwardedSuppliers->s3amount)*floatval($getMrsAwardedSuppliers->s3qty), 2, '.', ',') .'</td>';
 					}
 					if($getMrsAwardedSuppliers->s4isawarded=='1'){
 						$cxc = ($getMrsAwardedSuppliers->s4currency)? $getMrsAwardedSuppliers->s4currency: "php";
@@ -257,7 +311,7 @@ tr.odd-row { background-color: #E7E7E7; }
 						$ns4currency = ($s4currency)? $s4currency: "&#x20B1;";
 						$get_currency = $ns4currency;
 						
-						echo '<td width="100" rowspan="2"  align="right" style="text-align: right; padding: 5px;">'.$ns4currency.''. number_format(floatval($getMrsAwardedSuppliers->s4amount)*floatval($getMrsAwardedSuppliers->s4qty), 2, '.', ',') .'</td>';
+						echo '<td width="182" rowspan="2" align="right" style="text-align: right; padding: 5px;">'.$ns4currency.''. number_format(floatval($getMrsAwardedSuppliers->s4amount)*floatval($getMrsAwardedSuppliers->s4qty), 2, '.', ',') .'</td>';
 					}
 					if($getMrsAwardedSuppliers->s5isawarded=='1'){
 						$cxc = ($getMrsAwardedSuppliers->s5currency)? $getMrsAwardedSuppliers->s5currency: "php";
@@ -265,7 +319,7 @@ tr.odd-row { background-color: #E7E7E7; }
 						$ns5currency = ($s5currency)? $s5currency: "&#x20B1;";
 						$get_currency = $ns5currency;
 						
-						echo '<td width="100" rowspan="2"  align="right" style="text-align: right; padding: 5px;">'.$ns5currency.''. number_format(floatval($getMrsAwardedSuppliers->s5amount)*floatval($getMrsAwardedSuppliers->s5qty), 2, '.', ',') .'</td>';
+						echo '<td width="182" rowspan="2" align="right" style="text-align: right; padding: 5px;">'.$ns5currency.''. number_format(floatval($getMrsAwardedSuppliers->s5amount)*floatval($getMrsAwardedSuppliers->s5qty), 2, '.', ',') .'</td>';
 					}   
 				}      
 			?> 
@@ -277,7 +331,7 @@ tr.odd-row { background-color: #E7E7E7; }
 						$sAmount = number_format($getMrsAwardedSuppliers->s1amount, 2, '.', ',');
 						
 						$html = "";
-						$html .= "<td width='182' bgcolor='#ff8b80' align='right' style='vertical-align: top;'>";
+						$html .= "<td width='100' bgcolor='#ff8b80' align='right' style='vertical-align: top;'>";
 						/*** $html .= "<p align='right' style='text-align: right; padding: 5px; margin: 0px;'>&#x20B1; {$sAmount}</p>"; ***/
 						$_brands = (isset($getSupplierMeta['s1brand']) && $getSupplierMeta['s1brand'])? $getSupplierMeta['s1brand']: array();
 						$_amounts = (isset($getSupplierMeta['s1amount']) && $getSupplierMeta['s1amount'])? $getSupplierMeta['s1amount']: array();
@@ -350,7 +404,7 @@ tr.odd-row { background-color: #E7E7E7; }
 						endif;
 						if($getMrsAwardedSuppliers->s1comment !== ""){
 							$s1Comment = strtoupper($getMrsAwardedSuppliers->s1comment);
-							$html .= "<div style='margin: 2.5px; text-align: left'><p>CANVASSING REMARKS:</p>";
+							$html .= "<div style='margin: 2.5px; text-align: left'>";
 							$html .= "<p style='margin: 0; padding: 0; line-height: 16px;'><small><i>{$s1Comment}</i></small></p></div>";
 						}
 						$html .= "</td>";
@@ -361,7 +415,7 @@ tr.odd-row { background-color: #E7E7E7; }
 						$sAmount = number_format($getMrsAwardedSuppliers->s2amount, 2, '.', ',');
 						
 						$html = "";
-						$html .= "<td width='182' bgcolor='#ff8b80' align='right' style='vertical-align: top;'>";
+						$html .= "<td width='100' bgcolor='#ff8b80' align='right' style='vertical-align: top;'>";
 						/*** $html .= "<p align='right' style='text-align: right; padding: 5px; margin: 0px;'>&#x20B1; {$sAmount}</p>"; ***/
 						$_brands = (isset($getSupplierMeta['s2brand']) && $getSupplierMeta['s2brand'])? $getSupplierMeta['s2brand']: array();
 						$_amounts = (isset($getSupplierMeta['s2amount']) && $getSupplierMeta['s2amount'])? $getSupplierMeta['s2amount']: array();
@@ -435,7 +489,7 @@ tr.odd-row { background-color: #E7E7E7; }
 
 						if($getMrsAwardedSuppliers->s2comment !== ""){
 							$s2Comment = strtoupper($getMrsAwardedSuppliers->s2comment);
-							$html .= "<div style='margin: 2.5px; text-align: left'><p>CANVASSING REMARKS:</p>";
+							$html .= "<div style='margin: 2.5px; text-align: left'>";
 							$html .= "<p style='margin: 0; padding: 0; line-height: 16px;'><small><i>{$s2Comment}</i></small></p></div>";
 						}
 
@@ -447,7 +501,7 @@ tr.odd-row { background-color: #E7E7E7; }
 						$sAmount = number_format($getMrsAwardedSuppliers->s3amount, 2, '.', ',');
 						
 						$html = "";
-						$html .= "<td width='182' bgcolor='#ff8b80' align='right' style='vertical-align: top;'>";
+						$html .= "<td width='100' bgcolor='#ff8b80' align='right' style='vertical-align: top;'>";
 						/*** $html .= "<p align='right' style='text-align: right; padding: 5px; margin: 0px;'>&#x20B1; {$sAmount}</p>"; ***/
 						$_brands = (isset($getSupplierMeta['s3brand']) && $getSupplierMeta['s3brand'])? $getSupplierMeta['s3brand']: array();
 						$_amounts = (isset($getSupplierMeta['s3amount']) && $getSupplierMeta['s3amount'])? $getSupplierMeta['s3amount']: array();
@@ -518,7 +572,7 @@ tr.odd-row { background-color: #E7E7E7; }
 							
 							if($getMrsAwardedSuppliers->s3comment !== ""){
 								$s3Comment = strtoupper($getMrsAwardedSuppliers->s3comment);
-								$html .= "<div style='margin: 2.5px; text-align: left'><p>CANVASSING REMARKS:</p>";
+								$html .= "<div style='margin: 2.5px; text-align: left'>";
 								$html .= "<p style='margin: 0; padding: 0; line-height: 16px;'><small><i>{$s3Comment}</i></small></p></div>";
 							}
 
@@ -532,7 +586,7 @@ tr.odd-row { background-color: #E7E7E7; }
 						$sAmount = number_format($getMrsAwardedSuppliers->s4amount, 2, '.', ',');
 						
 						$html = "";
-						$html .= "<td width='182' bgcolor='#ff8b80' align='right' style='vertical-align: top;'>";
+						$html .= "<td width='100' bgcolor='#ff8b80' align='right' style='vertical-align: top;'>";
 						/*** $html .= "<p align='right' style='text-align: right; padding: 5px; margin: 0px;'>&#x20B1; {$sAmount}</p>"; ***/
 						$_brands = (isset($getSupplierMeta['s4brand']) && $getSupplierMeta['s4brand'])? $getSupplierMeta['s4brand']: array();
 						$_amounts = (isset($getSupplierMeta['s4amount']) && $getSupplierMeta['s4amount'])? $getSupplierMeta['s4amount']: array();
@@ -606,7 +660,7 @@ tr.odd-row { background-color: #E7E7E7; }
 
 						if($getMrsAwardedSuppliers->s4comment !== ""){
 							$s4Comment = strtoupper($getMrsAwardedSuppliers->s4comment);
-							$html .= "<div style='margin: 2.5px; text-align: left'><p>CANVASSING REMARKS:</p>";
+							$html .= "<div style='margin: 2.5px; text-align: left'>";
 							$html .= "<p style='margin: 0; padding: 0; line-height: 16px;'><small><i>{$s4Comment}</i></small></p></div>";
 						}
 
@@ -618,7 +672,7 @@ tr.odd-row { background-color: #E7E7E7; }
 						$sAmount = number_format($getMrsAwardedSuppliers->s5amount, 2, '.', ',');
 						
 						$html = "";
-						$html .= "<td width='182' bgcolor='#ff8b80' align='right' style='vertical-align: top;'>";
+						$html .= "<td width='100' bgcolor='#ff8b80' align='right' style='vertical-align: top;'>";
 						/*** $html .= "<p align='right' style='text-align: right; padding: 5px; margin: 0px;'>&#x20B1; {$sAmount}</p>"; ***/
 						$_brands = (isset($getSupplierMeta['s5brand']) && $getSupplierMeta['s5brand'])? $getSupplierMeta['s5brand']: array();
 						$_amounts = (isset($getSupplierMeta['s5amount']) && $getSupplierMeta['s5amount'])? $getSupplierMeta['s5amount']: array();
@@ -692,7 +746,7 @@ tr.odd-row { background-color: #E7E7E7; }
 
 						if($getMrsAwardedSuppliers->s5comment !== ""){
 							$s5Comment = strtoupper($getMrsAwardedSuppliers->s5comment);
-							$html .= "<div style='margin: 2.5px; text-align: left'><p>CANVASSING REMARKS:</p>";
+							$html .= "<div style='margin: 2.5px; text-align: left'>";
 							$html .= "<p style='margin: 0; padding: 0; line-height: 16px;'><small><i>{$s5Comment}</i></small></p></div>";
 						}
 
@@ -705,7 +759,9 @@ tr.odd-row { background-color: #E7E7E7; }
 					$sAmount = number_format($getMrsAwardedSuppliers->s1amount, 2, '.', ',');
 						
 					$html = "";
-					$html .= "<td width='182' align='right' style='vertical-align: top;'>";
+					$tempWidth = ($getMrsAwardedSuppliers->s1name)? " width='100' ": "";
+					$tempColor = ($getMrsAwardedSuppliers->s1name)? "": " bgcolor='#808080' ";
+					$html .= "<td {$tempWidth} {$tempColor} align='right' style='vertical-align: top;'>";
 					/*** $html .= "<p align='right' style='text-align: right; padding: 5px; margin: 0px;'>&#x20B1; {$sAmount}</p>"; ***/
 					$_brands = (isset($getSupplierMeta['s1brand']) && $getSupplierMeta['s1brand'])? $getSupplierMeta['s1brand']: array();
 					$_amounts = (isset($getSupplierMeta['s1amount']) && $getSupplierMeta['s1amount'])? $getSupplierMeta['s1amount']: array();
@@ -779,7 +835,7 @@ tr.odd-row { background-color: #E7E7E7; }
 
 					if($getMrsAwardedSuppliers->s1comment !== ""){
 						$s1Comment = strtoupper($getMrsAwardedSuppliers->s1comment);
-						$html .= "<div style='margin: 2.5px; text-align: left'><p>REMARKS:</p>";
+						$html .= "<div style='margin: 2.5px; text-align: left'>";
 						$html .= "<p style='margin: 0; padding: 0; line-height: 16px;'><small><i>{$s1Comment}</i></small></p></div>";
 					}
 
@@ -791,7 +847,9 @@ tr.odd-row { background-color: #E7E7E7; }
 					$sAmount = number_format($getMrsAwardedSuppliers->s2amount, 2, '.', ',');
 						
 						$html = "";
-						$html .= "<td width='182' align='right' style='vertical-align: top;'>";
+						$tempWidth = ($getMrsAwardedSuppliers->s2name)? " width='100' ": "";
+						$tempColor = ($getMrsAwardedSuppliers->s2name)? "": " bgcolor='#808080' ";
+						$html .= "<td {$tempWidth} {$tempColor} align='right' style='vertical-align: top;'>";
 						/*** $html .= "<p align='right' style='text-align: right; padding: 5px; margin: 0px;'>&#x20B1; {$sAmount}</p>"; ***/
 						$_brands = (isset($getSupplierMeta['s2brand']) && $getSupplierMeta['s2brand'])? $getSupplierMeta['s2brand']: array();
 						$_amounts = (isset($getSupplierMeta['s2amount']) && $getSupplierMeta['s2amount'])? $getSupplierMeta['s2amount']: array();
@@ -865,7 +923,7 @@ tr.odd-row { background-color: #E7E7E7; }
 
 						if($getMrsAwardedSuppliers->s2comment !== ""){
 							$s2Comment = strtoupper($getMrsAwardedSuppliers->s2comment);
-							$html .= "<div style='margin: 2.5px; text-align: left'><p>REMARKS:</p>";
+							$html .= "<div style='margin: 2.5px; text-align: left'>";
 							$html .= "<p style='margin: 0; padding: 0; line-height: 16px;'><small><i>{$s2Comment}</i></small></p></div>";
 						}
 
@@ -877,7 +935,9 @@ tr.odd-row { background-color: #E7E7E7; }
 					$sAmount = number_format($getMrsAwardedSuppliers->s3amount, 2, '.', ',');
 						
 						$html = "";
-						$html .= "<td width='182' align='right' style='vertical-align: top;'>";
+						$tempWidth = ($getMrsAwardedSuppliers->s3name)? " width='100' ": "";
+						$tempColor = ($getMrsAwardedSuppliers->s3name)? "": " bgcolor='#808080' ";
+						$html .= "<td {$tempWidth} {$tempColor} align='right' style='vertical-align: top;'>";
 						/*** $html .= "<p align='right' style='text-align: right; padding: 5px; margin: 0px;'>&#x20B1; {$sAmount}</p>"; ***/
 						$_brands = (isset($getSupplierMeta['s3brand']) && $getSupplierMeta['s3brand'])? $getSupplierMeta['s3brand']: array();
 						$_amounts = (isset($getSupplierMeta['s3amount']) && $getSupplierMeta['s3amount'])? $getSupplierMeta['s3amount']: array();
@@ -963,7 +1023,9 @@ tr.odd-row { background-color: #E7E7E7; }
 					$sAmount = number_format($getMrsAwardedSuppliers->s4amount, 2, '.', ',');
 						
 						$html = "";
-						$html .= "<td width='182' align='right' style='vertical-align: top;'>";
+						$tempWidth = ($getMrsAwardedSuppliers->s4name)? " width='100' ": "";
+						$tempColor = ($getMrsAwardedSuppliers->s4name)? "": " bgcolor='#808080' ";
+						$html .= "<td {$tempWidth} {$tempColor} align='right' style='vertical-align: top;'>";
 						/*** $html .= "<p align='right' style='text-align: right; padding: 5px; margin: 0px;'>&#x20B1; {$sAmount}</p>"; ***/
 						$_brands = (isset($getSupplierMeta['s4brand']) && $getSupplierMeta['s4brand'])? $getSupplierMeta['s4brand']: array();
 						$_amounts = (isset($getSupplierMeta['s4amount']) && $getSupplierMeta['s4amount'])? $getSupplierMeta['s4amount']: array();
@@ -1037,7 +1099,7 @@ tr.odd-row { background-color: #E7E7E7; }
 
 						if($getMrsAwardedSuppliers->s4comment !== ""){
 							$s4Comment = strtoupper($getMrsAwardedSuppliers->s4comment);
-							$html .= "<div style='margin: 2.5px; text-align: left'><p>REMARKS:</p>";
+							$html .= "<div style='margin: 2.5px; text-align: left'>";
 							$html .= "<p style='margin: 0; padding: 0; line-height: 16px;'><small><i>{$s4Comment}</i></small></p></div>";
 						}
 
@@ -1049,7 +1111,9 @@ tr.odd-row { background-color: #E7E7E7; }
 					$sAmount = number_format($getMrsAwardedSuppliers->s5amount, 2, '.', ',');
 						
 						$html = "";
-						$html .= "<td width='182' align='right' style='vertical-align: top;'>";
+						$tempWidth = ($getMrsAwardedSuppliers->s5name)? " width='100' ": "";
+						$tempColor = ($getMrsAwardedSuppliers->s5name)? "": " bgcolor='#808080' ";
+						$html .= "<td {$tempWidth} {$tempColor} align='right' style='vertical-align: top;'>";
 						/*** $html .= "<p align='right' style='text-align: right; padding: 5px; margin: 0px;'>&#x20B1; {$sAmount}</p>"; ***/
 						$_brands = (isset($getSupplierMeta['s5brand']) && $getSupplierMeta['s5brand'])? $getSupplierMeta['s5brand']: array();
 						$_amounts = (isset($getSupplierMeta['s5amount']) && $getSupplierMeta['s5amount'])? $getSupplierMeta['s5amount']: array();
@@ -1123,7 +1187,7 @@ tr.odd-row { background-color: #E7E7E7; }
 
 						if($getMrsAwardedSuppliers->s5comment !== ""){
 							$s5Comment = strtoupper($getMrsAwardedSuppliers->s5comment);
-							$html .= "<div style='margin: 2.5px; text-align: left'><p>REMARKS:</p>";
+							$html .= "<div style='margin: 2.5px; text-align: left'>";
 							$html .= "<p style='margin: 0; padding: 0; line-height: 16px;'><small><i>{$s5Comment}</i></small></p></div>";
 						}
 
