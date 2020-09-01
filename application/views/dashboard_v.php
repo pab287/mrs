@@ -202,9 +202,18 @@
 		</div>
 	</section>
 	<!--END CONTENT-->
-	<script src="<?php echo base_url('node_modules/socket.io-client/dist/socket.io.js');?>"></script>
+	<script src="<?php echo base_url('node_modules/socket.io-client/dist/socket.io.js'); ?>"></script>
 	<script>
-	var socket = io.connect('http://'+window.location.hostname+':6996');
+	var tempSocket = false;
+	if(tempSocket){
+		var socket = io.connect('http://'+window.location.hostname+':6996');
+		socket.on( 'update_dashboard' , function( data ) {
+			if(data.reload == true){
+				console.log(data);
+				updateCurrentComments();
+			}
+		});
+	}
 
 	var _tempRecordCount = {};
 	var _tempComments = {};
@@ -294,14 +303,6 @@
 			height: "180px"
 		});
 	});
-
-	socket.on( 'update_dashboard' , function( data ) {
-			if(data.reload == true){
-				console.log(data);
-				updateCurrentComments();
-			}
-		});
-
 	</script>
 	</div>
 </div>

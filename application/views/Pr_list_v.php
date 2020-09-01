@@ -13,19 +13,27 @@
 </section>
 <section class="content">
 	<div class="portlet light bordered">
+	<div class="portlet-body">
 	<div id="toolbar-pr">
 		<div class="btn-group">
 		<?php if($this->core_layout->getUserPrivilege("Mrs_add")): ?>
 			<a href="<?php echo site_url("pr_head"); ?>" id="MrsBtn" class="btn btn-sm btn-info"><i class="fa fa-plus"></i> NEW PURCHASE REQUEST</a>
 		<?php endif; ?>
-    <?php if($this->core_layout->getUserPrivilege("approved_by_purchaser") || $this->core_layout->getUserPrivilege("manage_pr")): ?>
-      <a href="javascript:void(0);" id="MrsBtnApprove" class="btn btn-sm btn-primary" onclick="selectMassApprove()"><i class="fa fa-thumbs-o-up"></i> Mass - PR Approve</a>
-      <a href="javascript:void(0);" id="MrsBtnDisapprove" class="btn btn-sm btn-danger" onclick="selectMassDisapprove()"><i class="fa fa-thumbs-o-down"></i> Mass - PR Disapprove</a>
-      <a href="javascript:void(0);" id="MrsBtnCancel" class="btn btn-sm btn-warning" onclick="selectMassCancel()"><i class="fa fa-ban"></i> Mass - PR Cancel</a>
-		<?php endif; ?>
 		</div>
+    <?php if($this->core_layout->getUserPrivilege("approved_by_purchaser") || $this->core_layout->getUserPrivilege("manage_pr")): ?>
+    <div class="btn-group">
+      <button id="btnGroupVerticalDrop8" type="button" class="btn btn-sm yellow dropdown-toggle" data-toggle="dropdown"> ACTIONS
+          <i class="fa fa-angle-down"></i>
+      </button>
+      <ul class="dropdown-menu" role="menu" aria-labelledby="btnGroupVerticalDrop8">
+          <li><a href="javascript:void(0);" id="MrsBtnApprove" onclick="selectMassApprove()"><i class="fa fa-thumbs-o-up"></i> Mass - PR Approve</a></li>
+          <li><a href="javascript:void(0);" id="MrsBtnDisapprove" onclick="selectMassDisapprove()"><i class="fa fa-thumbs-o-down"></i> Mass - PR Disapprove</a></li>
+          <li class="divider"></li>
+          <li><a href="javascript:void(0);" id="MrsBtnCancel" onclick="selectMassCancel()"><i class="fa fa-ban"></i> Mass - PR Cancel</a></li>
+      </ul>
+    </div>
+		<?php endif; ?>
 	</div>
-	<div class="portlet-body">
 <table id="table" class="table table-striped table-bordered" cellspacing="0" width="100%" 
   data-mobile-responsive="true" 
   data-search="true" 
@@ -66,6 +74,39 @@
 	<tbody>
 	</tbody>
 	</table>
+  <!-- table id="temp_table" class="table table-striped table-bordered" cellspacing="0" width="100%" 
+  data-mobile-responsive="true" 
+  data-search="true" 
+  data-sort-name="name" 
+  data-sort-order="desc">
+	<col width="2%">
+	<col width="7%">
+	<col width="*">
+	<col width="8%">
+	<col width="8%">
+	<col width="8%">
+	<col width="10%">
+	<col width="10%">
+	<col width="10%">
+	<col width="11%">
+	<col width="10%">
+	<thead>
+    <tr>
+      <th data-checkbox="true" data-formatter="checkboxFormatter"></th>
+      <th data-field="company" data-filter-control="input">Company</th>
+      <th data-field="supp" data-filter-control="input">Supplier</th>
+      <th data-field="prno" data-filter-control="input">PR No</th>
+      <th data-field="qne_prno" data-filter-control="input">QNE PR #</th>
+      <th data-field="prdate" data-filter-control="select">PR Date</th>
+      <th data-field="qne" data-filter-control="input">PO No</th>
+      <th data-field="ad" data-filter-control="select">Approved Date</th>
+      <th data-field="status" data-filter-control="select">Status</th>
+      <th data-field="term">Terms</th>
+      <th data-field="action" style="width:125px;">Action</th>
+    </tr>
+	</thead>
+	<tbody></tbody>
+	</table -->
 	</div>
 	</div>
 </section>
@@ -77,48 +118,39 @@ var save_method;
 //for save method string
 var getId;
 var table;
-$(document).ready(function() {
-role();
-//join_mrs_detail_canvas
-
-  var getUrlParameter = function getUrlParameter(sParam) {
-var sPageURL = decodeURIComponent(window.location.search.substring(1)),
-sURLVariables = sPageURL.split('&'),
-sParameterName,
-i;
-for (i = 0; i < sURLVariables.length; i++) {
-sParameterName = sURLVariables[i].split('=');
-if (sParameterName[0] === sParam) {
-return sParameterName[1] === undefined ? true : sParameterName[1];
-}
-}
+var getUrlParameter = function getUrlParameter(sParam) {
+  var sPageURL = decodeURIComponent(window.location.search.substring(1)),
+  sURLVariables = sPageURL.split('&'), sParameterName, i;
+  for (i = 0; i < sURLVariables.length; i++) {
+    sParameterName = sURLVariables[i].split('=');
+    if (sParameterName[0] === sParam) {
+      return sParameterName[1] === undefined ? true : sParameterName[1];
+    }
+  }
 };
 
-tech = getUrlParameter('status');
-
-pr_list();
-
-if(tech=="approved")
-{
-$("#MrsBtn").addClass('hidden');
-}
-}//END OF READY
-);
+$(document).ready(function() {
+  role();
+  tech = getUrlParameter('status');
+  pr_list();
+  if(tech=="approved"){
+    $("#MrsBtn").addClass('hidden');
+  }
+  $("#temp_table").bootstrapTable();
+});
 
 function canvas_report(id) {
-$.ajax({
-url: "<?php echo site_url('Mrsdetails/ajax_editMRS/')?>/" + id,
-type: "GET",
-dataType: "JSON",
-success: function(data) {
-window.location.replace("<?php echo site_url('Mrsdetails?id=')?>" + data.id);
-}
-,
-error: function(jqXHR, textStatus, errorThrown) {
-alert('Error get data from ajax');
-}
-}
-  );
+  $.ajax({
+    url: "<?php echo site_url('mrsdetails/ajax_editMRS')?>"+"/"+id,
+    type: "GET",
+    dataType: "JSON",
+    success: function(data) {
+      window.location.replace("<?php echo site_url('mrsdetails?id=')?>" + data.id);
+    },
+    error: function(jqXHR, textStatus, errorThrown) {
+      alert('Error get data from ajax');
+    }
+  });
 }
 
 function edit_Mrs(id) {
@@ -173,7 +205,15 @@ function delete_Mrs(id) {
 }
 
 function selectMassApprove(){
-  $("#table").bootstrapTable("get")
+  var tempSelected = [];
+  var selected = $("#table").bootstrapTable("getSelections");
+  if(typeof selected == "object"){
+    console.log(selected);
+    $.each(selected, function(ii, vv){
+      tempSelected.push(vv.pr_id);
+    });
+    console.log(tempSelected);
+  }
 }
 
 function print_Mrs(id) {
@@ -252,8 +292,7 @@ function pr_list(){
       }
       $('#table').bootstrapTable({ data: a });
       $('#table').bootstrapTable('hideColumn', 'id');
-    }
-    ,
+    },
     error: function(jqXHR, textStatus, errorThrown) {
       alert('Error adding Items / update data');
     }
