@@ -173,7 +173,7 @@ function delete_Mrs(id) {
 }
 
 function selectMassApprove(){
-
+  $("#table").bootstrapTable("get")
 }
 
 function print_Mrs(id) {
