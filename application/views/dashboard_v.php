@@ -202,9 +202,13 @@
 		</div>
 	</section>
 	<!--END CONTENT-->
+	<script src="<?php echo base_url('node_modules/socket.io-client/dist/socket.io.js');?>"></script>
 	<script>
+	var socket = io.connect('http://'+window.location.hostname+':6996');
+
 	var _tempRecordCount = {};
 	var _tempComments = {};
+
 	var getCurrentRecordCount = function(){
 		$.ajax({
 			url: "<?php echo site_url("dashboard/get_current_record_count"); ?>",
@@ -228,6 +232,25 @@
 		$.ajax({
 			url: "<?php echo site_url("request/dashboard_unseen_comments_summary"); ?>",
 			dataType: "json",
+			beforeSend: function(){
+				App.blockUI({
+					target: "#dashboard-comment_block",
+					boxed: !0,
+					message: "Loading data, please wait..."
+				});
+			},
+			success: function(json){
+				tempCommentData.comments = Object.assign({}, json.data);
+				tempCommentData.comment_count = json.count;
+				App.unblockUI("#dashboard-comment_block");
+			}
+		});
+	}
+	var updateCurrentComments = function(){
+		$.ajax({
+			url: "<?php echo site_url("request/dashboard_unseen_comments_summary"); ?>",
+			dataType: "json",
+			global: false,
 			beforeSend: function(){
 				App.blockUI({
 					target: "#dashboard-comment_block",
@@ -271,7 +294,14 @@
 			height: "180px"
 		});
 	});
-	
+
+	socket.on( 'update_dashboard' , function( data ) {
+			if(data.reload == true){
+				console.log(data);
+				updateCurrentComments();
+			}
+		});
+
 	</script>
 	</div>
 </div>

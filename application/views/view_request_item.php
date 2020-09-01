@@ -84,7 +84,7 @@
                                         </div>
                                     </div>
                                     <div class="row">
-                                        
+
                                         <div class="col-12 col-md-12">
                                             <div class="form-group">
                                                 <label>Purpose Remarks *</label>
@@ -362,6 +362,7 @@
             </div><!-- /.modal-content -->
         </div><!-- /.modal-dialog -->
     </div><!-- /.modal -->
+<script src="<?php echo base_url('node_modules/socket.io-client/dist/socket.io.js'); ?>"></script>
 <script>
 var verifyRequestItemModalWindow = $("#modalVerifyRequestItem");
 var editRequestItemModalWindow = $("#modalUpdateRequestItem");
@@ -380,6 +381,8 @@ _requestItemVerification = (_tempData.allow_verification == true)? true: false;
 <?php endif; ?>
 
 var leftColumnPane = $("#col-left_pane");
+
+var socket = io.connect('http://'+window.location.hostname+':6996');
 
 var vmData = new Vue({
     el: "#form-request_item_form",
@@ -524,7 +527,7 @@ var dtTable = function(){
         },{
             data: "item_name",
             targets: 1,
-            orderable: false, 
+            orderable: false,
             defaultContent: "",
             render: function(data, type, row){
                 var tempItemCode = (typeof row.itemcode !== "undefined" && row.itemcode)? row.itemcode: "No stock code";
@@ -538,7 +541,7 @@ var dtTable = function(){
         },{
             data: "item_status",
             targets: 2,
-            orderable: false, 
+            orderable: false,
             defaultContent: "",
             render: function(data, type, row){
                 var tempClass = "badge temp--badge bg-orange";
@@ -628,7 +631,7 @@ var dtTable = function(){
             }
         }
     });
-    
+
     tempTable.on( 'draw', function () {
         $.each( detailRows, function ( i, id ) {
             $('#'+id+' td.details-control').trigger('click');
@@ -644,7 +647,7 @@ var dtAttachmentTable = function(){
     var _tempColumnDefs = [
         { defaultContent: "", orderable: false },
         {
-            targets: 0, 
+            targets: 0,
             data: "filename",
             render: function(data, type, row){
                 var html = "";
@@ -655,11 +658,11 @@ var dtAttachmentTable = function(){
                 return html;
             }
         },
-        { targets: -1, defaultContent: "", orderable: false, 
+        { targets: -1, defaultContent: "", orderable: false,
         render: function(data, type, row){
                 return "<button type='button' class='btn btn-sm btn-danger'><i class='fa fa-trash'></i></button>";
             }
-        }  
+        }
     ];
 
     var tempStatus = _tempData.status;
@@ -670,7 +673,7 @@ var dtAttachmentTable = function(){
             { data: "filename", width: "100%", title: "Filename" }
         ];
         _tempColumnDefs = [{
-                targets: 0, 
+                targets: 0,
                 data: "filename",
                 render: function(data, type, row){
                     var html = "";
@@ -680,14 +683,14 @@ var dtAttachmentTable = function(){
                     html += "</div>";
                     return html;
                 }
-            },{ defaultContent: "", orderable: false }  
+            },{ defaultContent: "", orderable: false }
         ];
     }else if(typeof tempStatus !== "undefined" && tempStatus !== "FOR VERIFICATION"){
         _tempColumns = [
             { data: "filename", width: "100%", title: "Filename" }
         ];
         _tempColumnDefs = [{
-                targets: 0, 
+                targets: 0,
                 data: "filename",
                 render: function(data, type, row){
                     var html = "";
@@ -697,10 +700,10 @@ var dtAttachmentTable = function(){
                     html += "</div>";
                     return html;
                 }
-            },{ 
-                defaultContent: "", 
+            },{
+                defaultContent: "",
                 orderable: false
-            }  
+            }
         ];
     }
 
@@ -745,7 +748,7 @@ var dtLogTable = function(){
             { data: "created_at", width: "15%", className: "text-center" },
         ],
         columnDefs: [
-          { defaultContent: "", orderable: false }  
+          { defaultContent: "", orderable: false }
         ]
     });
 }
@@ -853,11 +856,11 @@ var updateModalTrigger = function(mrsid){
             if(json.response){
                 var tempJsonData = json.data;
                 _tempRegular = (tempJsonData.urgent == "Regular")? tempJsonData.date_needed: "";
-                
+
                 vmUpdateRequestItem.items = Object.assign({}, tempJsonData);
                 update_search_item(editRequestItemModalWindow);
                 addItemModalDate(tempJsonData.date_needed, editRequestItemModalWindow);
-                
+
                 var modalContent = editRequestItemModalWindow.find(".modal-content");
                 if(typeof modalContent !== "undefined" && typeof tempJsonData.date_needed !== "undefined"){
                     var tempSelect2 = modalContent.find(".form-control.select2");
@@ -1025,7 +1028,7 @@ var search_item = function(){
             var uom = ui.item.unit;
             var itemCode = ui.item.item_code;
             itemCode = (itemCode)? itemCode: "";
-            
+
             var tempUom = tempModalWindow.find("#unit");
             var tempItemCode = tempModalWindow.find("#itemcode");
 
@@ -1072,7 +1075,7 @@ var update_search_item = function(modalWindow=null){
                 var uom = ui.item.unit;
                 var itemCode = ui.item.item_code;
                 itemCode = (itemCode)? itemCode: "";
-                
+
                 var tempUom = modalWindowObject.find("#uom");
                 var tempItemCode = modalWindowObject.find("#itemcode");
 
@@ -1102,7 +1105,7 @@ var validateUpdateRequestForm = function(){
         var currentForm = form[0];
         var formUrl = currentForm.action;
         var formData = $(currentForm).serialize();
-        
+
         var requestItemCount = tempTable.data().count();
         if(requestItemCount > 0){
             $.ajax({
@@ -1154,7 +1157,7 @@ var validateUpdateRequestItem = function(){
         var currentForm = form[0];
         var formUrl = currentForm.action;
         var formData = $(currentForm).serialize();
-        
+
             $.ajax({
                 url: formUrl,
                 type: "post",
@@ -1319,7 +1322,7 @@ var addItemModalDate = function(currentDate=null, modalWindow=null){
                 var nDatex = new Date();
                 var _tempMinDate = moment(nDatex);
                 var _currentDate = moment(currentDate);
-                
+
                 var _diffDays = _tempMinDate.diff(_currentDate, "days");
                 for(x=0; x<=_diffDays; x++){
                     var nDate = moment(currentDate).add(x, "days");
@@ -1547,13 +1550,13 @@ var inputFieldDoneTypingScript = function(){
             var _self = $(this);
             clearTimeout(typingTimer);
             typingTimer = setTimeout(function(){
-                var _fieldName = _self.attr("name"); 
+                var _fieldName = _self.attr("name");
                 var _fieldValue = _self.val();
                 vmUpdateRequestItem.items = Object.assign({}, vmUpdateRequestItem.items, { [_fieldName]: _fieldValue });
             }, doneTypingInterval);
         });
 
-        //on keydown, clear the countdown 
+        //on keydown, clear the countdown
         $input.on('keydown', function () {
             clearTimeout(typingTimer);
         });
@@ -1807,15 +1810,19 @@ var setRequestItemComment = function($id=0){
 				vmComments.rows = Object.assign({}, tempData.rows);
 				vmComments.count = tempData.count;
 				vmCommentCounter.counter = tempData.comment_count;
-				_tempComment.val("");
+                _tempComment.val("");
+
+                socket.emit('update_dashboard', { reload: true });
+                socket.emit('update_global_conversation', { reload: true });
 			}
 		}
 	});
 }
 
-function getCurrentComments($id){
+function getCurrentComments($id, is_global=true){
 	$.ajax({
-		url: "<?php echo site_url("request/get_request_item_comments"); ?>" + "/" + $id,
+        url: "<?php echo site_url("request/get_request_item_comments"); ?>" + "/" + $id,
+        global: is_global,
 		dataType: "json",
 		success: function(json){
 			if(json.response){
@@ -1888,6 +1895,14 @@ jQuery(document).ready(function(){
     setTimeout(function(){
         $("table tbody tr > td:first-child").removeAttr("tabindex");
     }, 500);
+
+});
+
+socket.on( 'update_global_conversation' , function( data ) {
+    console.log(data);
+    if(data.reload == true){
+        getCurrentComments(_tempData.id, false);
+    }
 });
 </script>
 <style>
