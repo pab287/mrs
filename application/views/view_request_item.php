@@ -1893,6 +1893,7 @@ jQuery(document).ready(function(){
     validateVerifyRequestItem();
 
     setTimeout(function(){
+        vmComments.mrs_head = _tempData.id;
         $("table tbody tr > td:first-child").removeAttr("tabindex");
     }, 500);
 
