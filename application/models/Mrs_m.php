@@ -313,10 +313,12 @@ class Mrs_m extends CI_Model {
 
 	public function get_by_mrsno($id)
 	{
-		$sqlSelect = "a.*, IFNULL(IF(a.section = 'other section', IFNULL(a.section, a.other_section), IF(a.section > 0, b.desc, a.section)), b.desc) as section";
+		$sqlSelect = "a.*, IFNULL(IF(a.section = 'other section', IFNULL(a.section, a.other_section), IF(a.section > 0, b.desc, a.section)), b.desc) as section, ";
+		$sqlSelect .= "IFNULL(IF(a.other_section = 'other section', IFNULL(a.other_section, a.other_section), IF(a.other_section > 0, c.desc, a.other_section)), c.desc) as other_section";
 		$this->db->select($sqlSelect);
 		$this->db->from("{$this->table} a");
 		$this->db->join("{$this->sectionTable} b", "b.id = a.section", "LEFT");
+		$this->db->join("{$this->sectionTable} c", "c.id = a.other_section", "LEFT");
 		$this->db->where('a.mrsnumber',$id);
 		$query = $this->db->get();
 		return $query->row();
