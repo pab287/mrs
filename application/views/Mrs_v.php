@@ -50,7 +50,7 @@ if($privileges){
 					<tr>
 						<th data-field="mrsnumber" data-width="95" data-align="center" data-halign="center" data-class="text-uppercase" data-formatter="rsActionFormatter">MRS NO</th>
 						<th data-field="mrscontrolno" data-width="125" data-align="center" data-halign="center" data-class="text-uppercase">RS NO</th>
-						<th data-field="description" data-class="text-uppercase">ITEM NAME</th>
+						<th data-field="description" data-class="text-uppercase" data-formatter="descActionFormatter">ITEM NAME</th>
 						<!-- th data-field="rr" data-align="center" data-halign="center">REFERENCE NO</th>
 						<th data-field="served_qty" data-align="center" data-halign="center">Served QTY</th --->
 						<th data-field="requested_qty" data-width="95" data-align="center" data-halign="center">QTY</th>
@@ -165,6 +165,14 @@ function rsActionFormatter(value, row, index){
 	_htmlObject += "<button type='button' class='btn btn-success btn-custom_container' onclick='redirectRequest("+row.id+")'>";
 	_htmlObject += ""+value+"";
 	_htmlObject += "</button>";
+	return _htmlObject;
+}
+
+function descActionFormatter(value, row, index){
+	var _htmlObject = "";
+	_htmlObject += "<a href='javascript:void(0);' class='bold' onclick='redirectRequest("+row.id+")'>";
+	_htmlObject += ""+value+"";
+	_htmlObject += "</a>";
 	return _htmlObject;
 }
 

@@ -508,6 +508,37 @@ class Pr_head extends CI_Controller
         return $arrData;
     }
 
+    /**** public function get_pr_listing($status=null){
+        $session_data = $this->session->userdata('logged_in');
+        $privileges = $session_data['privileges'];
+        
+        $list = array();
+        if($status=='approved'){            
+            $list = $this->prheadtbl->get_pr_approved2();
+        }else if($status=='hold'){
+            $list = $this->prheadtbl->get_pr_hold();
+        }else if($status=='pending'){
+            $list = $this->prheadtbl->get_pr_pending2();
+        }else if($status=='donepo'){
+            $list = $this->prheadtbl->get_donepo();
+        }else{
+            $list = $this->prheadtbl->get_datatables();
+        }
+
+        if($list && count($list) > 0){
+            $tempList = array();
+            foreach ($list as $key => $lst) {
+                $rsno = $this->generateRsNumberByPrId($lst->id);
+                $lst->rsno = ($rsno)? $rsno: "";
+                $lst->has_checkbox = (strtolower($lst->pr_status) == "pr for approval")? true: false;
+                $tempList[$key] = $lst;
+            }
+            $list = $tempList;
+        }
+
+        echo json_encode($list);
+    } ***/
+    
     public function ajax_pr_list($status){
         $session_data = $this->session->userdata('logged_in');
 		$privileges = $session_data['privileges'];

@@ -1,3 +1,8 @@
+<?php
+$tempStatus = (isset($_GET["status"]) && $_GET["status"])? $_GET["status"]: "";
+$tempUrl = site_url("pr_head/get_pr_listing");
+if($tempStatus){ $tempUrl .= "/{$tempStatus}"; }
+?>
 <div class="page-content-wrapper">
 <div class="page-content">
 <div class="page-bar"></div>
@@ -74,43 +79,32 @@
 	<tbody>
 	</tbody>
 	</table>
-  <!-- table id="temp_table" class="table table-striped table-bordered" cellspacing="0" width="100%" 
-  data-mobile-responsive="true" 
-  data-search="true" 
-  data-sort-name="name" 
-  data-sort-order="desc">
-	<col width="2%">
-	<col width="7%">
-	<col width="*">
-	<col width="8%">
-	<col width="8%">
-	<col width="8%">
-	<col width="10%">
-	<col width="10%">
-	<col width="10%">
-	<col width="11%">
-	<col width="10%">
-	<thead>
-    <tr>
-      <th data-checkbox="true" data-formatter="checkboxFormatter"></th>
-      <th data-field="company" data-filter-control="input">Company</th>
-      <th data-field="supp" data-filter-control="input">Supplier</th>
-      <th data-field="prno" data-filter-control="input">PR No</th>
-      <th data-field="qne_prno" data-filter-control="input">QNE PR #</th>
-      <th data-field="prdate" data-filter-control="select">PR Date</th>
-      <th data-field="qne" data-filter-control="input">PO No</th>
-      <th data-field="ad" data-filter-control="select">Approved Date</th>
-      <th data-field="status" data-filter-control="select">Status</th>
-      <th data-field="term">Terms</th>
-      <th data-field="action" style="width:125px;">Action</th>
-    </tr>
-	</thead>
-	<tbody></tbody>
-	</table -->
 	</div>
 	</div>
 </section>
 <!--END CONTENT-->
+
+<div class="modal fade" id="modal_form_mass_action" role="dialog">
+<div class="modal-dialog">
+<div class="modal-content" id="tempMassModal">
+  <div class="modal-header">
+    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+    <h3 class="modal-title">Test</h3>
+  </div>
+  <div class="modal-body">
+    <template v-if="has_selection === true">
+      <template v-for="(item, index) in selected">
+        <div v-html="item.supp"></div>
+      </template>
+    </template>
+  </div>
+  <div class="modal-footer">
+    <button type="button" class="btn btn-danger" data-dismiss="modal">Close</button>
+  </div>
+</div><!-- /.modal-content -->
+</div><!-- /.modal-dialog -->
+</div><!-- /.modal -->
+
 </div>
 </div>
   <script type="text/javascript">
@@ -136,7 +130,6 @@ $(document).ready(function() {
   if(tech=="approved"){
     $("#MrsBtn").addClass('hidden');
   }
-  $("#temp_table").bootstrapTable();
 });
 
 function canvas_report(id) {
@@ -207,14 +200,20 @@ function delete_Mrs(id) {
 function selectMassApprove(){
   var tempSelected = [];
   var selected = $("#table").bootstrapTable("getSelections");
-  if(typeof selected == "object"){
-    console.log(selected);
-    $.each(selected, function(ii, vv){
-      tempSelected.push(vv.pr_id);
-    });
-    console.log(tempSelected);
+  if(typeof selected == "object" && selected.length > 0){
+    vmTempSelected.selected = Object.assign({}, selected);
+    vmTempSelected.has_selection = true;
+    $("#modal_form_mass_action").modal("show");
+  }else{
+    vmTempSelected.selected = {};
+    vmTempSelected.has_selection = false;
   }
 }
+
+var vmTempSelected = new Vue({
+  el: "#tempMassModal",
+  data: { selected: {}, has_selection: false },
+});
 
 function print_Mrs(id) {
   var win = window.open("<?php echo site_url('Mrsdetails/print_a_document')?>/"+id, '_blank');

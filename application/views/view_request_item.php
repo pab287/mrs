@@ -154,7 +154,7 @@
                                     <a href="#tab_activity-log" data-toggle="tab">Activity Log</a>
                                 </li>
                                 <li id="comment_counter">
-                                    <a href="#tab_conversation" data-toggle="tab">
+                                    <a href="#tab_conversation" data-toggle="tab" @click="seenCommentTrigger">
                                         Conversation
                                         <span v-if="counter > 0" class="badge badge-warning" v-text="counter">0</span>
                                     </a>
@@ -573,24 +573,27 @@ var dtTable = function(){
                 html += "<span class='drop-text'>Action</span>";
                 html += "<i class='fa fa-angle-down'></i></a>";
                 html += "<ul class='dropdown-menu'>";
-                    _tempButton += "<li><a href='javascript:void(0);' onclick='getCurrentItemComments("+tempId+","+row.id+")'><i class='fa fa-comments-o'></i>Request Item <small>Conversation</small></a></li>";
+                    _tempButton += "<li><a href='javascript:void(0);' onclick='getCurrentItemComments("+tempId+","+row.id+")'><i class='fa fa-comments-o'></i> Comment</a></li>";
                 if(typeof tempStatus !== "undefined" && tempStatus !== "FOR VERIFICATION"){
-                    _tempButton += "<li><a href='javascript:void(0);' onclick='updateModalTrigger("+row.id+")'><i class='fa fa-edit'></i> Update <small>Item</small></a></li>";
+                    _tempButton += "<li><a href='javascript:void(0);' onclick='updateModalTrigger("+row.id+")'><i class='fa fa-edit'></i> Update</a></li>";
                 }
                 if(typeof tempStatus !== "undefined" && tempStatus == "FOR VERIFICATION"){
                     if(typeof isEditable !== "undefined" && isEditable == true){
                         /* user and requestor section */
-                        _tempButton += "<li><a href='javascript:void(0);' onclick='attachmentImageTrigger("+row.id+")'><i class='fa fa-file-image-o'></i> Attachment <small>Image</small></a></li>";
-                        _tempButton += "<li><a href='javascript:void(0);' onclick='updateModalTrigger("+row.id+")'><i class='fa fa-edit'></i> Update <small>Item</small></a></li>";
+                        _tempButton += "<li><a href='javascript:void(0);' onclick='attachmentImageTrigger("+row.id+")'><i class='fa fa-file-image-o'></i> Attach Image</a></li>";
+                        _tempButton += "<li><a href='javascript:void(0);' onclick='updateModalTrigger("+row.id+")'><i class='fa fa-edit'></i> Update</a></li>";
                     }
                     if(_requestItemVerification && (typeof rowStatus !== "undefined" && rowStatus == "FOR VERIFICATION")){
                         /* validator section */
-                        _tempButton += "<li><a href='javascript:void(0);' onclick='onHandModalTrigger("+row.id+")'><i class='fa fa-thumbs-o-up'></i> On-hand <small>Item</small></a></li>";
-                        _tempButton += "<li><a href='javascript:void(0);' onclick='verifyModalTrigger("+row.id+")'><i class='fa fa-edit'></i> For Canvassing <small>Item</small></a></li>";
+                        _tempButton += "<li><a href='javascript:void(0);' onclick='onHandModalTrigger("+row.id+")'><i class='fa fa-thumbs-o-up'></i> On-hand</a></li>";
+                        _tempButton += "<li><a href='javascript:void(0);' onclick='noStockModalTrigger("+row.id+")'><i class='fa fa-thumbs-o-down'></i> No Stock</a></li>";
+                    }
+                    if(_requestItemVerification && (typeof rowStatus !== "undefined" && rowStatus == "NO STOCK")){
+                        _tempButton += "<li><a href='javascript:void(0);' onclick='verifyModalTrigger("+row.id+")'><i class='fa fa-edit'></i> For Canvassing</a></li>";
                     }
                     if(_requestItemVerification && (typeof rowStatus !== "undefined" && rowStatus == "FOR VERIFICATION")){
                         _tempButton += "<li class='divider'></li>";
-                        _tempButton += "<li><a href='javascript:void(0);' onclick='confirmRemoveItem("+row.id+")'><i class='fa fa-trash'></i> Remove <small>Item</small></a></li>";
+                        _tempButton += "<li><a href='javascript:void(0);' onclick='confirmRemoveItem("+row.id+")'><i class='fa fa-trash'></i> Remove</a></li>";
                     }
                 }
                 if(_tempButton){
@@ -809,6 +812,24 @@ var onHandModalTrigger = function(id){
     if(id){
         $.ajax({
             url: "<?php echo site_url('mrsdetails/get_modal_onhand_request'); ?>"+"/"+id,
+            dataType: "json",
+            success: function(json){
+                if(json.response){
+                    var modalTempContent = tempModalWindow.find(".modal-content");
+                    if(typeof modalTempContent !== "undefined"){
+                        modalTempContent.empty().append(json.html);
+                        tempModalWindow.modal("show");
+                    }
+                }
+            }
+        });
+    }
+}
+
+var noStockModalTrigger = function(id){
+    if(id){
+        $.ajax({
+            url: "<?php echo site_url('mrsdetails/get_modal_no_stock_request'); ?>"+"/"+id,
             dataType: "json",
             success: function(json){
                 if(json.response){
@@ -1698,7 +1719,26 @@ var vmComments = new Vue({
 
 var vmCommentCounter = new Vue({
 	el: "#comment_counter",
-	data: { counter: 0 }
+	data: { counter: 0 },
+    methods: {
+        seenCommentTrigger: function(){
+            var _this = this;
+            if(_this.counter > 0){
+                var _tempUrl = "<?php echo site_url("request/update_request_item_comment_seen"); ?>"+"/"+_tempData.id;
+                $.ajax({
+                    url: _tempUrl,
+                    dataType: "json",
+                    global: false,
+                    success: function(json){
+                        if(json.response){
+                            var tempData = json.data;
+                            _this.counter = tempData.comment_count;
+                        }
+                    }
+                });
+            }
+        }
+    }
 });
 
 jQuery(document).on("click", ".setCurrentItemComment", function(){

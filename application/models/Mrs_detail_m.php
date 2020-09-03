@@ -645,6 +645,26 @@ class Mrs_detail_m extends CI_Model {
 		}
 	}
 
+	function getModalNoStockRequest($id=null){
+		$resultset = array();
+		if($id){
+			$query = $this->db->get_where($this->table, array("id"=>$id));
+			if($query->num_rows() == 1){
+				$row = $query->row();
+				$url = site_url("mrsdetails/set_nostock_request_item");
+				$html = $this->load->view("request_item/modal/nostock_request_item", array("form_url"=>$url, "id"=>$id, "data"=>$row), true);
+		
+				$resultset["response"] = true;
+				$resultset["html"] = $html;
+			}else{
+				$resultset["response"] = false;
+			}
+		}else{
+			$resultset["response"] = false;
+		}
+		return $resultset;
+	}
+
 	function getModalOnhandRequest($id=null){
 		$resultset = array();
 		if($id){
