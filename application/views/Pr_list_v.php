@@ -2,6 +2,7 @@
 $tempStatus = (isset($_GET["status"]) && $_GET["status"])? $_GET["status"]: "";
 $tempUrl = site_url("pr_head/get_pr_listing");
 if($tempStatus){ $tempUrl .= "/{$tempStatus}"; }
+$tempPrApprovalUrl = $tempUrl."/pending";
 ?>
 <div class="page-content-wrapper">
 <div class="page-content">
@@ -19,66 +20,101 @@ if($tempStatus){ $tempUrl .= "/{$tempStatus}"; }
 <section class="content">
 	<div class="portlet light bordered">
 	<div class="portlet-body">
-	<div id="toolbar-pr">
-		<div class="btn-group">
-		<?php if($this->core_layout->getUserPrivilege("Mrs_add")): ?>
-			<a href="<?php echo site_url("pr_head"); ?>" id="MrsBtn" class="btn btn-sm btn-info"><i class="fa fa-plus"></i> NEW PURCHASE REQUEST</a>
-		<?php endif; ?>
-		</div>
-    <?php if($this->core_layout->getUserPrivilege("approved_by_purchaser") || $this->core_layout->getUserPrivilege("manage_pr")): ?>
-    <div class="btn-group">
-      <button id="btnGroupVerticalDrop8" type="button" class="btn btn-sm yellow dropdown-toggle" data-toggle="dropdown"> ACTIONS
-          <i class="fa fa-angle-down"></i>
-      </button>
-      <ul class="dropdown-menu" role="menu" aria-labelledby="btnGroupVerticalDrop8">
-          <li><a href="javascript:void(0);" id="MrsBtnApprove" onclick="selectMassApprove()"><i class="fa fa-thumbs-o-up"></i> Mass - PR Approve</a></li>
-          <li><a href="javascript:void(0);" id="MrsBtnDisapprove" onclick="selectMassDisapprove()"><i class="fa fa-thumbs-o-down"></i> Mass - PR Disapprove</a></li>
-          <li class="divider"></li>
-          <li><a href="javascript:void(0);" id="MrsBtnCancel" onclick="selectMassCancel()"><i class="fa fa-ban"></i> Mass - PR Cancel</a></li>
-      </ul>
+  <div class="row">
+    <div class="col-md-3 col-lg-3">
+      <div class="mt-checkbox-list">
+        <label class="mt-checkbox mt-checkbox-outline" style="margin-bottom: 0;">Mass Action - PR for Approval
+        <input type="checkbox" id="toggle-mass_action" />
+        <span></span>
+        </label>
+      </div>
     </div>
-		<?php endif; ?>
-	</div>
-<table id="table" class="table table-striped table-bordered" cellspacing="0" width="100%" 
-  data-mobile-responsive="true" 
-  data-search="true" 
-  data-toolbar="#toolbar-pr" 
-  data-pagination="true" 
-  data-filter-control="true" 
-  data-id-field="mrsnumber" 
-  data-unique-id="id"
-  data-page-list="[10, 25, 50, 100, ALL]" 
-  data-sort-name="name" 
-  data-sort-order="desc">
-	<col width="2%">
-	<col width="7%">
-	<col width="*">
-	<col width="8%">
-	<col width="8%">
-	<col width="8%">
-	<col width="10%">
-	<col width="10%">
-	<col width="10%">
-	<col width="11%">
-	<col width="10%">
-	<thead>
-	<tr>
-  <th data-checkbox="true" data-formatter="checkboxFormatter"></th>
-	<th data-field="company" data-filter-control="input">Company</th>
-	<th data-field="supp" data-filter-control="input">Supplier</th>
-	<th data-field="prno" data-filter-control="input">PR No</th>
-	<th data-field="qne_prno" data-filter-control="input">QNE PR #</th>
-	<th data-field="prdate" data-filter-control="select">PR Date</th>
-	<th data-field="qne" data-filter-control="input">PO No</th>
-	<th data-field="ad" data-filter-control="select">Approved Date</th>
-	<th data-field="status" data-filter-control="select">Status</th>
-	<th data-field="term">Terms</th>
-	<th data-field="action" style="width:125px;">Action</th>
-	</tr>
-	</thead>
-	<tbody>
-	</tbody>
-	</table>
+  </div>
+    <div id="temp-pr">
+      <div id="toolbar-pr">
+        <div class="btn-group">
+        <?php if($this->core_layout->getUserPrivilege("Mrs_add")): ?>
+          <a href="<?php echo site_url("pr_head"); ?>" id="MrsBtn" class="btn btn-sm btn-info"><i class="fa fa-plus"></i> NEW PURCHASE REQUEST</a>
+        <?php endif; ?>
+        </div>
+      </div>
+    <table id="table" class="table table-striped table-bordered" cellspacing="0" width="100%"
+      data-mobile-responsive="true"
+      data-search="true"
+      data-toolbar="#toolbar-pr"
+      data-pagination="true"
+      data-filter-control="true"
+      data-id-field="mrsnumber"
+      data-unique-id="id"
+      data-page-list="[10, 25, 50, 100, ALL]"
+      data-sort-name="name"
+      data-sort-order="desc">
+      <thead>
+      <tr>
+      <th data-field="company" data-width="7%" data-filter-control="input">Company</th>
+      <th data-field="supp" data-width="*" data-filter-control="input">Supplier</th>
+      <th data-field="prno" data-width="8%" data-filter-control="input">PR No</th>
+      <th data-field="qne_prno" data-width="8%" data-filter-control="input">QNE PR #</th>
+      <th data-field="prdate" data-width="8%" data-filter-control="select">PR Date</th>
+      <th data-field="qne" data-width="10%" data-filter-control="input">PO No</th>
+      <th data-field="ad" data-width="10%" data-filter-control="select">Approved Date</th>
+      <th data-field="status" data-width="10%" data-filter-control="select">Status</th>
+      <th data-field="term" data-width="11%" >Terms</th>
+      <th data-field="action" data-width="10%">Action</th>
+      </tr>
+      </thead>
+      <tbody>
+      </tbody>
+      </table>
+    </div>
+    <div id="temp-pr_approval" class="hidden">
+      <div id="toolbar-pr_approval">
+        <div class="btn-group">
+        <?php if($this->core_layout->getUserPrivilege("Mrs_add")): ?>
+          <a href="<?php echo site_url("pr_head"); ?>" id="MrsBtn" class="btn btn-sm btn-info"><i class="fa fa-plus"></i> NEW PURCHASE REQUEST</a>
+        <?php endif; ?>
+        </div>
+        <?php if($this->core_layout->getUserPrivilege("approved_by_purchaser") || $this->core_layout->getUserPrivilege("manage_pr")): ?>
+        <div class="btn-group">
+          <button type="button" class="btn btn-sm yellow dropdown-toggle" data-toggle="dropdown"> ACTIONS
+              <i class="fa fa-angle-down"></i>
+          </button>
+          <ul class="dropdown-menu" role="menu">
+              <li><a href="javascript:void(0);" id="MrsBtnApprove" onclick="selectMassApproval('approve', 'Approved PR')"><i class="fa fa-thumbs-o-up"></i> Mass - PR Approve</a></li>
+              <li><a href="javascript:void(0);" id="MrsBtnDisapprove" onclick="selectMassApproval('disapprove', 'Disapproved PR')"><i class="fa fa-thumbs-o-down"></i> Mass - PR Disapprove</a></li>
+              <li class="divider"></li>
+              <li><a href="javascript:void(0);" id="MrsBtnCancel" onclick="selectMassApproval('cancel','Cancelled PR')"><i class="fa fa-ban"></i> Mass - PR Cancel</a></li>
+          </ul>
+        </div>
+        <?php endif; ?>
+      </div>
+      <table id="table-pr_approval" class="table table-striped table-bordered" cellspacing="0" width="100%"
+      data-mobile-responsive="true"
+      data-search="true"
+      data-toolbar="#toolbar-pr_approval"
+      data-height="640"
+      data-url="<?php echo $tempPrApprovalUrl; ?>"
+      data-filter-control="true"
+      data-id-field="mrsnumber"
+      data-unique-id="id"
+      data-sort-name="name"
+      data-sort-order="desc">
+      <thead>
+      <tr>
+      <th data-checkbox="true" data-width="2%" data-formatter="checkboxFormatter"></th>
+      <th data-field="company" data-width="10%" data-filter-control="input">Company</th>
+      <th data-field="supplier" data-width="*" data-filter-control="input" data-formatter="supplierContent">Supplier</th>
+      <th data-field="prno" data-width="8%" data-filter-control="input">PR No</th>
+      <th data-field="qne_prno" data-width="8%" data-filter-control="input">QNE PR #</th>
+      <th data-field="created_dt" data-width="8%" data-filter-control="input">PR Date</th>
+      <th data-field="term" data-width="11%" >Terms</th>
+      <th data-width="10%" data-field="actions">Action</th>
+      </tr>
+      </thead>
+      <tbody>
+      </tbody>
+      </table>
+    </div>
 	</div>
 	</div>
 </section>
@@ -89,18 +125,25 @@ if($tempStatus){ $tempUrl .= "/{$tempStatus}"; }
 <div class="modal-content" id="tempMassModal">
   <div class="modal-header">
     <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
-    <h3 class="modal-title">Test</h3>
+    <h3 class="modal-title">PR For Approval</h3>
   </div>
+  <form id="frmSubmitApproval" method="post" action="<?php echo site_url("pr_head/pr_mass_approval"); ?>">
   <div class="modal-body">
     <template v-if="has_selection === true">
-      <template v-for="(item, index) in selected">
-        <div v-html="item.supp"></div>
-      </template>
+      <input type="hidden" name="selected" v-model="selected" />
+      <input type="hidden" name="pr_status" v-model="pr_status" />
+      <p>Are you sure you want to <strong>{{status}}</strong> this purchase request?</p>
+      <div class="form-group">
+          <label>Remarks (optional)</label>
+          <textarea name="remarks" class="form-control" rows="5"></textarea>
+      </div>
     </template>
   </div>
   <div class="modal-footer">
-    <button type="button" class="btn btn-danger" data-dismiss="modal">Close</button>
+    <button type="submit" class="btn btn-primary">Yes</button>
+    <button type="button" class="btn btn-danger" data-dismiss="modal">No</button>
   </div>
+  </form>
 </div><!-- /.modal-content -->
 </div><!-- /.modal-dialog -->
 </div><!-- /.modal -->
@@ -123,6 +166,38 @@ var getUrlParameter = function getUrlParameter(sParam) {
   }
 };
 
+$(document).on("submit", "#frmSubmitApproval", function(e){
+  e.preventDefault();
+  $.ajax({
+    url: e.target.action,
+    type: e.target.method,
+    dataType: "json",
+    data: $(e.target).serialize(),
+    success: function(json){
+      if(json.response){
+        toastr.success(json.toastr_msg, "Mass Approval", {timeOut: 5000});
+        $("#modal_form_mass_action").modal("hide");
+        $("#table-pr_approval").bootstrapTable("refresh");
+      }else{
+        toastr.success("Failed to update PR Status!", "Mass Approval", {timeOut: 5000});
+      }
+    }
+  });
+});
+
+$(document).on("click", "#toggle-mass_action", function(){
+  var _self = $(this);
+  var isChecked = _self.is(":checked");
+  if(isChecked){
+    $("#temp-pr").addClass("hidden");
+    $("#temp-pr_approval").removeClass("hidden");
+    $("#table-pr_approval").bootstrapTable("refresh");
+  }else{
+    $("#temp-pr_approval").addClass("hidden");
+    $("#temp-pr").removeClass("hidden");
+  }
+});
+
 $(document).ready(function() {
   role();
   tech = getUrlParameter('status');
@@ -130,6 +205,7 @@ $(document).ready(function() {
   if(tech=="approved"){
     $("#MrsBtn").addClass('hidden');
   }
+  $("#table-pr_approval").bootstrapTable();
 });
 
 function canvas_report(id) {
@@ -154,7 +230,7 @@ function edit_Mrs(id) {
     type: "GET",
     dataType: "JSON",
     success: function(data) {
-      window.location.replace("<?php echo site_url('Mrsdetails?id=')?>" + data.id);             
+      window.location.replace("<?php echo site_url('Mrsdetails?id=')?>" + data.id);
     }, error: function(jqXHR, textStatus, errorThrown) {
       alert('Error get data from ajax');
     }
@@ -197,13 +273,25 @@ function delete_Mrs(id) {
   }
 }
 
-function selectMassApprove(){
+function selectMassApproval(status='approve', pr_status='Approved PR'){
   var tempSelected = [];
-  var selected = $("#table").bootstrapTable("getSelections");
+  var selected = $("#table-pr_approval").bootstrapTable("getSelections");
   if(typeof selected == "object" && selected.length > 0){
-    vmTempSelected.selected = Object.assign({}, selected);
-    vmTempSelected.has_selection = true;
-    $("#modal_form_mass_action").modal("show");
+    if(typeof status !== "undefined" && typeof pr_status !== "undefined"){
+      var tempSelected = [];
+      $.each(selected, function(i, v){
+        tempSelected.push(v.id);
+      });
+
+      vmTempSelected.selected = tempSelected;
+      vmTempSelected.has_selection = true;
+      vmTempSelected.status = status.toUpperCase();
+      vmTempSelected.pr_status = pr_status;
+      $("#modal_form_mass_action").modal("show");
+    }else{
+      vmTempSelected.selected = {};
+      vmTempSelected.has_selection = false;
+    }
   }else{
     vmTempSelected.selected = {};
     vmTempSelected.has_selection = false;
@@ -212,7 +300,7 @@ function selectMassApprove(){
 
 var vmTempSelected = new Vue({
   el: "#tempMassModal",
-  data: { selected: {}, has_selection: false },
+  data: { selected: [], has_selection: false, status: "APPROVE", pr_status: "Approved PR" },
 });
 
 function print_Mrs(id) {
@@ -228,8 +316,8 @@ function role() {
 }
 
 function edit_pr (id) {
-  window.location.replace("<?php echo site_url('Pr_head?id=')?>" + id);  
-}              
+  window.location.replace("<?php echo site_url('Pr_head?id=')?>" + id);
+}
 
 function pr_list(){
   var getUrlParameter = function getUrlParameter(sParam) {
@@ -246,13 +334,13 @@ function pr_list(){
   }
   var urls;
   if(getUrlParameter('status')=="approved"){
-    urls =  "<?php echo site_url('Pr_head/ajax_pr_list')?>/approved";                  
-  }else if(getUrlParameter('status')=="hold"){                
+    urls =  "<?php echo site_url('Pr_head/ajax_pr_list')?>/approved";
+  }else if(getUrlParameter('status')=="hold"){
     urls =  "<?php echo site_url('Pr_head/ajax_pr_list')?>/hold";
-  }else if(getUrlParameter('status')=="donepo"){                
+  }else if(getUrlParameter('status')=="donepo"){
     urls =  "<?php echo site_url('Pr_head/ajax_pr_list')?>/donepo";
     $("#MrsBtn").addClass('hidden');
-  }else if(getUrlParameter('status')=="pending"){                
+  }else if(getUrlParameter('status')=="pending"){
     urls =  "<?php echo site_url('Pr_head/ajax_pr_list')?>/pending";
   }else{
     urls =  "<?php echo site_url('Pr_head/ajax_pr_list')?>/all";
@@ -281,14 +369,15 @@ function pr_list(){
           "pono": data.data[x][7],
           "qne": data.data[x][8],
           "company": data.data[x][9],
-          "ad": data.data[x][10],   
-          "item": data.data[x][11],   
-          "prdate": data.data[x][12],                    
-          "qne_prno": data.data[x][14],                    
-          "has_checkbox": data.data[x][15],                    
-          "pr_id": data.data[x][16],                    
+          "ad": data.data[x][10],
+          "item": data.data[x][11],
+          "prdate": data.data[x][12],
+          "qne_prno": data.data[x][14],
+          "has_checkbox": data.data[x][15],
+          "pr_id": data.data[x][16],
         };
       }
+
       $('#table').bootstrapTable({ data: a });
       $('#table').bootstrapTable('hideColumn', 'id');
     },
@@ -323,7 +412,7 @@ function viewContent (id) {
         data: a,
       detailView: true,
       onExpandRow: function (index, row, $detail)
-      {               
+      {
           $detail.html('<table></table>').find('table').bootstrapTable({
           columns: [{
             field: 'supplier_name',
@@ -345,7 +434,7 @@ function viewContent (id) {
             }
           }],
           data: row.id,
-          filter: true                     
+          filter: true
         });
       }
     });
@@ -358,7 +447,7 @@ function viewContent (id) {
 }
 
 function viewSuppliers  (id) {
-$("#modalViewSupplier").modal('show');     
+$("#modalViewSupplier").modal('show');
   $.ajax({
     url: "<?php echo site_url('Mrs/get_suppliers')?>/" + id,
     type: "POST",
@@ -437,14 +526,14 @@ $.ajax({
     type: "POST",
     data: $('#form_qne').serialize(),
     dataType: "JSON",
-    success: function(data) {                
+    success: function(data) {
     $("#qne_remarks").val(data.data.qne_remarks);
 if(data.data.qne_status == "Pending"){
 $("#qne_stat").val("");
 }else{
-$("#qne_stat").val(data.data.qne_status);						
+$("#qne_stat").val(data.data.qne_status);
 }
-        
+
     },
     error: function(jqXHR, textStatus, errorThrown) {
         alert('Error get data from ajax');
@@ -458,7 +547,7 @@ $.ajax({
     type: "POST",
     data: $('#form_qne').serialize(),
     dataType: "JSON",
-    success: function(data) {                
+    success: function(data) {
   //  location = location;
         $("#modal_form_qne").modal("hide");
         location = location;
@@ -475,6 +564,21 @@ function checkboxFormatter(value, row, index){
   }else{
     return { disabled: true, class: "hidden" };
   }
+}
+
+function supplierContent(value, row, index){
+  var tempRs = row.rsno;
+  var _tempHtml = "";
+  console.log(tempRs);
+  _tempHtml += "<div class='custom-details'><p>"+value+"</p>";
+  if(typeof tempRs == "object" && tempRs.length > 0){
+    _tempHtml += "<small><strong>RS </strong></small>";
+    $.each(tempRs, function(i,v){
+      _tempHtml += "<span class='custom-badge badge badge-info'>"+v+"</span>";
+    });
+  }
+  _tempHtml +="</div>";
+  return _tempHtml;
 }
 </script>
 
@@ -514,5 +618,9 @@ function checkboxFormatter(value, row, index){
 <style>
 span.custom-badge.badge:nth-child(odd) {
     margin: 0px 1.5px;
+}
+.custom-details > p {
+  margin: 0;
+  font-weight: 600;
 }
 </style>

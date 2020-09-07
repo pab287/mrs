@@ -19,8 +19,8 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 | environments.
 |
 */
-$config['base_url'] = "http://".$_SERVER['HTTP_HOST']."/mrs_rework/";
-$config['login_url'] = "http://".$_SERVER['HTTP_HOST']."/mrs_rework/login/";
+$config['base_url'] = "http://".$_SERVER['HTTP_HOST']."/mrs/";
+$config['login_url'] = "http://".$_SERVER['HTTP_HOST']."/mrs/login/";
 $config['root_url'] = "http://".$_SERVER['HTTP_HOST']."/";
 $config['portal_url'] = "http://dev.gccph.com";
 
@@ -515,4 +515,3 @@ $config['rewrite_short_tags'] = FALSE;
 | Array:		array('10.0.1.200', '192.168.5.0/24')
 */
 $config['proxy_ips'] = '';
-

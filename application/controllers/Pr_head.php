@@ -1,6 +1,4 @@
-<?php
-defined('BASEPATH') OR exit('No direct script access allowed');
-
+<?php defined('BASEPATH') OR exit('No direct script access allowed');
 class Pr_head extends CI_Controller
 {
 	private $editPrList, $managePr, $cmdViewPr;
@@ -14,20 +12,20 @@ class Pr_head extends CI_Controller
         $this->load->model('Suppliers_m', 'tblSuppliers');
         $this->load->model('Users_m', 'tblusers');
         $this->load->model('Project_m', 'tblProject');
-		$this->load->model('canvassed_m', 'canvassed');		
+		$this->load->model('canvassed_m', 'canvassed');
         $this->load->model('itemsupplier_m', 'tblItemSupplier');
         $this->load->model('inventoryitems_m', 'items_m');
         $this->load->helper('url');
         $this->load->database();
         $this->load->library('session');
-		
+
 		$this->core_layout->updateUserPrivileges("gccmrs");
 		$this->editPrList = $this->core_layout->getUserPrivilege("edit_pr_list");
         $this->managePr = $this->core_layout->getUserPrivilege("manage_pr");
         $this->cmdViewPr = $this->core_layout->getUserPrivilege("cmd_view_pr_dt");
-        
+
     }
-    
+
     public function index()
     {
         if($this->session->userdata('logged_in'))
@@ -55,25 +53,25 @@ class Pr_head extends CI_Controller
                 $this->load->view('new_pr_v',$datas);
                 $this->load->view('templates/footer');
             //} else if ($viewpage == "") {
-            //    redirect('dashboard', 'refresh');   
+            //    redirect('dashboard', 'refresh');
             //}
         }
         else
         {
           //If no session, redirect to login page
           redirect('login', 'refresh');
-        }   
+        }
     }
-	
+
 	function email_settings(){
 		$from = "procureaide@gccph.com";
 		$to = "jclucasan@gccph.com";
-		
+
 		$cccSender = array();
 		$cccSender[] = "procureaide@gccph.com";
 		$cccSender[] = "jclucasan@gccph.com";
 		$ccData = serialize($cccSender);
-		
+
 		$arrData = array();
 		$arrData["from"] = $from;
 		$arrData["to"] = $to;
@@ -81,7 +79,7 @@ class Pr_head extends CI_Controller
 		echo "<pre>";
 		var_dump($arrData);
 		echo "</pre>";
-		
+
 		$temp = $this->getEmailTemplate("procurement_system");
 		if($temp){
 			echo "<pre>";
@@ -89,7 +87,7 @@ class Pr_head extends CI_Controller
 			echo "</pre>";
 		}
 	}
-	
+
 	function getEmailTemplate($name=null){
 		if($name){
 			$query = $this->db->get_where("gccmrs.email_to",array("name"=>$name));
@@ -109,7 +107,14 @@ class Pr_head extends CI_Controller
 			return false;
 		}
 	}
-	
+
+    function pr_mass_approval(){
+        $data = $this->prheadtbl->updatePrStatus();
+        $this->output
+            ->set_content_type('json')
+            ->set_output(json_encode($data));
+    }
+
 	function email_pr(){
 		$session_data = $this->session->userdata('logged_in');
 		$data['id'] = $session_data['id'];
@@ -118,13 +123,13 @@ class Pr_head extends CI_Controller
 		$data['group_id'] = $session_data['group_id'];
 		$privileges = $session_data['privileges'];
 		$viewpage = "";
-		
+
 		$itemStatus = "Disapproved Item";
 		$id = 187;
 		$remarks = "test";
-		$getMrsDet = $this->prheadtbl->get_by_id($id); 
+		$getMrsDet = $this->prheadtbl->get_by_id($id);
 		$getMrsDetails = $this->prbodytbl->get_approved_pr($id, $itemStatus);
-		
+
 		$ndata = array();
 		$ndata['id'] = $id;
 		$ndata['pass_id'] = $id;
@@ -132,14 +137,14 @@ class Pr_head extends CI_Controller
 		$ndata['mrs_detail'] = $getMrsDet;
 		$ndata['remarks'] = $remarks;
 		$ndata['item_status'] = $itemStatus;
-		
+
 		$ndata["mrs_data"] = $this->test;
 		/* $this->load->view('templates/header');
 		$this->load->view('templates/nav',$data); */
 		$this->load->view('templates/email-pr_template2', $ndata);
 		/* $this->load->view('templates/footer'); */
 	}
-	
+
     public function pr_edit_dt($id=null){
 		$session_data = $this->session->userdata('logged_in');
 		if($session_data){
@@ -148,21 +153,21 @@ class Pr_head extends CI_Controller
 			$data['username'] = $session_data['firstname'].' '.$session_data['lastname'];
 			$data['privileges'] = $session_data['privileges'];
 			$data['group_id'] = $session_data['group_id'];
-			
+
 			$this->load->view('templates/header');
 			$this->load->view('templates/nav',$data);
 			$this->load->view('pr_edit_items');
-			$this->load->view('templates/footer');			
+			$this->load->view('templates/footer');
 		}else{
 			redirect(login_url(), "refresh");
 		}
 	}
-	
+
     public function pr_dt(){
 		$this->core_layout->addCss("plugins/bootstrap-table-mobile/bootstrap-table.min.css");
 		$this->core_layout->addJs("plugins/bootstrap-table-mobile/bootstrap-table.min.js");
 		$this->core_layout->addJs("js/maskMoney/jquery.maskMoney.js");
-		
+
 		$session_data = $this->session->userdata('logged_in');
 		$data['id'] = $session_data['id'];
 		$data['username'] = $session_data['firstname'].' '.$session_data['lastname'];
@@ -170,16 +175,16 @@ class Pr_head extends CI_Controller
 		$data['group_id'] = $session_data['group_id'];
 		$privileges = $session_data['privileges'];
 		$viewpage = "";
-		
+
 		$get = $this->input->get();
 		$prId = (isset($get["id"]) && $get["id"])? $get["id"]: 0;
 		$prStatusRenderer = (isset($get["status"]) && $get["status"])? $get["status"]: "undefined";
-		
+
 		if($prStatusRenderer == "ForApproved" && $prId){
 			$prQuery = $this->db->get_where("gccmrs.pr_head", array("id"=>$prId));
 			if($prQuery->num_rows() == 1){
 				$row = $prQuery->row();
-				
+
 				if($row->pr_status !== "PR For Approval" && $row->pr_status == "DONE PO"){
 					redirect(site_url("pr_head/pr_dt?id={$prId}&status=prDonePO"), "refresh");
 				}
@@ -197,32 +202,32 @@ class Pr_head extends CI_Controller
 				}
 			}
 		}
-		
+
 		if($prId){ $this->prbodytbl->updatePrStatus($prId); }
 		$actions = true;
-		
+
 		$prPending = $this->prBodyPendingItems($prId);
 		$prPendingRecanvass = $this->prBodyRecanvassItems($prId);
 		$prCancelled = $this->prBodyCancelledItems($prId);
-		
+
 		$prPendingHead = $this->prHeadPending($prId);
 		$_prPending = ($prPendingHead && $prPending)? true: false;
-		
+
 		$prApproved = $this->prHeadApproved($prId);
 		$prDonePo = $this->prHeadDonePo($prId);
 		$approvedPR = ($prApproved || $prDonePo)? true: false;
-		
+
 		$prDisapproved = $this->prHeadDisapproved($prId);
-		
+
 		$data["_state"] = array("pending"=>$_prPending, "recanvass"=>$prPendingRecanvass, "cancelled"=>$prCancelled,"approved"=>$approvedPR, "disapproved"=>$prDisapproved);
-		
+
 		$astate = ($prDisapproved == false && $prApproved == false)? true: false;
-		
+
 		$data["enable_top_action"] = $astate;
 		$data["enable_approve"] = $astate;
 		$data["disapproved"] = $prDisapproved;
 		$data["pending_pr"] = $prPendingHead;
-		
+
 		$data["enable_actions"] = $actions;
 		$data["pr_approve_disapprove"] = $this->prApproveDisapprove($prId);
 		$this->load->view('templates/header');
@@ -230,7 +235,7 @@ class Pr_head extends CI_Controller
 		$this->load->view('pr_dt');
 		$this->load->view('templates/footer');
     }
-	
+
 	private function prApproveDisapprove($id=null){
 		$this->db
 		->from("gccmrs.pr_head")
@@ -239,68 +244,68 @@ class Pr_head extends CI_Controller
 			->where("pr_status", "approved pr")
 			->or_where("pr_status", "disapproved pr")
 		->group_end();
-		
+
 		$query = $this->db->get();
-		
+
 		if($query->num_rows() == 1){
 			return true;
 		}else{
 			return false;
 		}
 	}
-	
+
 	private function prBodyPendingItems($prId=null){
 		if($prId){
 			$where = array(
 				"pr_id"=> $prId,
 				"itemstatus"=> "PR For Approval"
 			);
-			
+
 			$prBody = $this->db->get_where("gccmrs.pr_body2", $where);
 			if($prBody->num_rows() > 0){ return true; }
 			else{ return false; }
 		}else{ return false; }
 	}
-	
+
 	private function prBodyRecanvassItems($prId=null){
 		if($prId){
 			$where = array(
 				"pr_id"=> $prId,
 				"itemstatus"=> "Recanvass PR",
-				"itemstatus !="=> "PR For Approval", 
+				"itemstatus !="=> "PR For Approval",
 			);
-			
+
 			$prBody = $this->db->get_where("gccmrs.pr_body2", $where);
 			if($prBody->num_rows() > 0){ return true; }
 			else{ return false; }
 		}else{ return false; }
 	}
-	
+
 	private function prBodyCancelledItems($prId=null){
 		if($prId){
 			$where = array(
 				"pr_id"=> $prId,
 				"itemstatus"=> "Cancelled PR"
 			);
-			
+
 			$prBody = $this->db->get_where("gccmrs.pr_body2", $where);
 			if($prBody->num_rows() > 0){ return true; }
 			else{ return false; }
 		}else{ return false; }
 	}
-	
+
 	private function prHeadPending($prId=null){
 		if($prId){
 			$this->db->where("id", $prId);
 			$this->db->where("pr_status", "PR For Approval");
 			$this->db->from("gccmrs.pr_head");
 			$prHead = $this->db->get();
-			
+
 			if($prHead->num_rows() > 0){ return true; }
 			else{ return false; }
 		}else{ return false; }
 	}
-	
+
 	private function prHeadApproved($prId=null){
 		if($prId){
 			$this->db->where("id", $prId);
@@ -308,12 +313,12 @@ class Pr_head extends CI_Controller
 			$this->db->where("pr_status", "Approved PR");
 			$this->db->from("gccmrs.pr_head");
 			$prHead = $this->db->get();
-			
+
 			if($prHead->num_rows() > 0){ return true; }
 			else{ return false; }
 		}else{ return false; }
 	}
-	
+
 	private function prHeadDonePo($prId=null){
 		if($prId){
 			$this->db->where("id", $prId);
@@ -321,19 +326,19 @@ class Pr_head extends CI_Controller
 			$this->db->where("pr_status", "DONE PO");
 			$this->db->from("gccmrs.pr_head");
 			$prHead = $this->db->get();
-			
+
 			if($prHead->num_rows() > 0){ return true; }
 			else{ return false; }
 		}else{ return false; }
 	}
-	
+
 	private function prHeadDisapproved($prId=null){
 		if($prId){
 			$where = array(
 				"id"=> $prId,
 				"pr_status"=> "Disapproved PR"
 			);
-			
+
 			$prHead = $this->db->get_where("gccmrs.pr_head", $where);
 			if($prHead->num_rows() > 0){
 				$updatedCount = 0;
@@ -342,27 +347,27 @@ class Pr_head extends CI_Controller
 					foreach($prBody->result() as $rs){
 						$dataBody = array();
 						$dataBody["itemstatus"] = "Disapproved Item";
-						
+
 						$whereBody = array();
 						$whereBody["id"] = $rs->id;
-						
+
 						$updated = $this->db->update("gccmrs.pr_body2", $dataBody, $whereBody);
 						if($updated){
 							$updatedCount++;
 						}
 					}
 				}
-				
+
 				if($updatedCount == $prBody->num_rows()){ return true; }
 				else{ return false;	}
 			}
 			else{ return false; }
 		}else{ return false; }
 	}
-	
+
     public function receiving()
     {
-     
+
        if($this->session->userdata('logged_in'))
         {
             $session_data = $this->session->userdata('logged_in');
@@ -385,7 +390,7 @@ class Pr_head extends CI_Controller
                 $this->load->view('receving_v');
                 $this->load->view('templates/footer');
             } else if ($viewpage == "") {
-                redirect('dashboard', 'refresh');   
+                redirect('dashboard', 'refresh');
             }
         }
         else
@@ -416,17 +421,17 @@ class Pr_head extends CI_Controller
             if ($viewpage) {
                 $this->load->view('templates/header');
                 $this->load->view('templates/nav',$data);
-                $this->load->view('Pr_list_v');               
+                $this->load->view('Pr_list_v');
                 $this->load->view('templates/footer');
             } else if ($viewpage == "") {
-                redirect('dashboard', 'refresh');   
+                redirect('dashboard', 'refresh');
             }
         }
         else
         {
           //If no session, redirect to login page
           redirect('login', 'refresh');
-        }   
+        }
     }
 
     public function pr_body()
@@ -452,16 +457,16 @@ class Pr_head extends CI_Controller
                 $this->load->view('Pr_body_item_v');
                 $this->load->view('templates/footer');
             } else if ($viewpage == "") {
-                redirect('dashboard', 'refresh');   
+                redirect('dashboard', 'refresh');
             }
         }
         else
         {
           //If no session, redirect to login page
           redirect('login', 'refresh');
-        }   
+        }
     }
-	
+
 	function get_pr_status(){
 		$resultset = array();
 		$post = $this->input->post();
@@ -471,12 +476,12 @@ class Pr_head extends CI_Controller
 				$row = $query->row();
 				$approvedDate = date("F d, Y", strtotime($row->approved_dt));
 				$prStatus = strtolower($row->pr_status);
-				
+
 				$message = "Current status of purchase request is `{$row->pr_status}`.";
-				
+
 				switch($prStatus){
-					case "approved pr": $message = "You have approved this purchase request last `{$approvedDate}`."; break; 
-					case "disapproved pr": $message = "You have disapproved this purchase request last `{$approvedDate}`."; break; 
+					case "approved pr": $message = "You have approved this purchase request last `{$approvedDate}`."; break;
+					case "disapproved pr": $message = "You have disapproved this purchase request last `{$approvedDate}`."; break;
 				}
 				$resultset["response"] = true;
 				$resultset["toastr_msg"] = $message;
@@ -484,12 +489,12 @@ class Pr_head extends CI_Controller
 				$resultset["response"] = false;
 			}
 		}else{
-			$resultset["response"] = false;			
+			$resultset["response"] = false;
 		}
-		
+
 		echo json_encode($resultset);
 	}
-    
+
     private function generateRsNumberByPrId($id=null){
         $arrData = array();
         if($id){
@@ -508,12 +513,12 @@ class Pr_head extends CI_Controller
         return $arrData;
     }
 
-    /**** public function get_pr_listing($status=null){
+    public function get_pr_listing($status=null){
         $session_data = $this->session->userdata('logged_in');
         $privileges = $session_data['privileges'];
-        
+
         $list = array();
-        if($status=='approved'){            
+        if($status=='approved'){
             $list = $this->prheadtbl->get_pr_approved2();
         }else if($status=='hold'){
             $list = $this->prheadtbl->get_pr_hold();
@@ -528,23 +533,50 @@ class Pr_head extends CI_Controller
         if($list && count($list) > 0){
             $tempList = array();
             foreach ($list as $key => $lst) {
+                $st = 'undefined';
+                $btn = "";
+                switch(strtolower($lst->pr_status)){
+                    case "done po": $st = "prDonePO"; break;
+                    case "approved pr": $st = "prApproved"; break;
+                    case "disapproved pr": $st = "prDisapproved"; break;
+                    case "pr for approval": $st = "ForApproved"; break;
+                    case "cancelled pr": $st = "prCancelled"; break;
+                    case "pr for approval": $st = "prRecanvassed"; break;
+                }
+
+                for ($i=0; $i<sizeof($privileges); $i++) {
+                    if($privileges[$i]->privilege_name == "pr_view_only" || $privileges[$i]->privilege_name == "purchasers_action"){
+                        $btn .='<a class="btn btn-xs btn-warning" href="javascript:void()" title="View" onclick="view_pr(' . "'" . $lst->id . "'" . ')"><i class="fa fa-eye"></i></a>';
+                    }
+                    if ($privileges[$i]->privilege_name == "purchasers_action") {
+                        $btn .='<a class="btn btn-xs yellow-soft" href="javascript:void()" title="Print" onclick="print_pr(' . "'" . $lst->id . "'" . ')"><i class="fa fa-print"></i></a>';
+                        $btn .='<a class="btn btn-xs green-dark" href="javascript:void()" title="QNE Status" onclick="qne_stat(' . "'" . $lst->id . "'" . ')"><i class="fa fa-file"></i></a>';
+                    }
+                    if ($privileges[$i]->privilege_name == "cmd_view_pr_dt") {
+                        $btn .= '<a class="btn btn-xs red" href="javascript:void(0);" title="View" onclick="check_pr(' . "'" . $lst->id . "','".$st."'".')"><i class="fa fa-eye"></i></a>';
+                    }
+                    if ($privileges[$i]->privilege_name == "view_receiving") {
+                        $btn .= '<a class="btn btn-xs red" href="'.base_url().'pr_head/receiving?id='. $lst->id .'" title="Receive"><i class="fa fa-inbox"></i></a>';
+                    }
+                }
                 $rsno = $this->generateRsNumberByPrId($lst->id);
                 $lst->rsno = ($rsno)? $rsno: "";
                 $lst->has_checkbox = (strtolower($lst->pr_status) == "pr for approval")? true: false;
+                $lst->actions = $btn;
                 $tempList[$key] = $lst;
             }
             $list = $tempList;
         }
 
         echo json_encode($list);
-    } ***/
-    
+    }
+
     public function ajax_pr_list($status){
         $session_data = $this->session->userdata('logged_in');
 		$privileges = $session_data['privileges'];
-		
+
         $list = array();
-        if($status=='approved'){            
+        if($status=='approved'){
             $list = $this->prheadtbl->get_pr_approved2();
         }else if($status=='hold'){
             $list = $this->prheadtbl->get_pr_hold();
@@ -556,7 +588,7 @@ class Pr_head extends CI_Controller
             $list = $this->prheadtbl->get_datatables();
         }
 
-        $data = array();        
+        $data = array();
         foreach ($list as $myList){
             $rsno = $this->generateRsNumberByPrId($myList->id);
             $tempRsNo = "";
@@ -571,13 +603,13 @@ class Pr_head extends CI_Controller
             $row = array();
             $sup  = $this->tblSuppliers->get_by_id($myList->supplier);
             $row[] = $myList->pr_status;
-            $row[] = $myList->prno;   
+            $row[] = $myList->prno;
             $row[] = $myList->supplier;
-            $row[] = $myList->delivery;  
+            $row[] = $myList->delivery;
             $row[] = $myList->term;
-            $row[] = $myList->contact_person; 
+            $row[] = $myList->contact_person;
             $btn = '';
-           
+
             for ($i=0; $i<sizeof($privileges); $i++) {
                 if($privileges[$i]->privilege_name == "pr_view_only" || $privileges[$i]->privilege_name == "purchasers_action"){
                     $btn .='<a class="btn btn-xs btn-warning" href="javascript:void()" title="View" onclick="view_pr(' . "'" . $myList->id . "'" . ')"><i class="fa fa-eye"></i></a>';
@@ -587,15 +619,15 @@ class Pr_head extends CI_Controller
 					<a class="btn btn-xs btn-primary hidden" href="javascript:void()" title="Edit" onclick="edit_pr(' . "'" . $myList->id . "'" . ')"><i class="fa fa-edit"></i> Edit</a>
 					<a class="btn btn-xs yellow-soft" href="javascript:void()" title="Print" onclick="print_pr(' . "'" . $myList->id . "'" . ')"><i class="fa fa-print"></i> Print</a>
 					<a class="btn btn-xs green-dark" href="javascript:void()" title="QNE Status" onclick="qne_stat(' . "'" . $myList->id . "'" . ')"><i class="fa fa-file"></i> QNE</a>'; ***/
-					
+
                     /*** $btn .='<a class="btn btn-xs purple" href="javascript:void()" title="View" onclick="view_pr(' . "'" . $myList->id . "'" . ')"><i class="fa fa-eye"></i></a>'; ***/
 					$btn .='<a class="btn btn-xs yellow-soft" href="javascript:void()" title="Print" onclick="print_pr(' . "'" . $myList->id . "'" . ')"><i class="fa fa-print"></i></a>';
 					$btn .='<a class="btn btn-xs green-dark" href="javascript:void()" title="QNE Status" onclick="qne_stat(' . "'" . $myList->id . "'" . ')"><i class="fa fa-file"></i></a>';
                 }
             }
-            
+
             $st = 'undefined';
-			
+
 			switch(strtolower($myList->pr_status)){
 				case "done po": $st = "prDonePO"; break;
 				case "approved pr": $st = "prApproved"; break;
@@ -604,7 +636,7 @@ class Pr_head extends CI_Controller
 				case "cancelled pr": $st = "prCancelled"; break;
 				case "pr for approval": $st = "prRecanvassed"; break;
 			}
-           
+
             for ($i=0; $i<sizeof($privileges); $i++) {
                 if ($privileges[$i]->privilege_name == "cmd_view_pr_dt") {
                     $btn .= '<a class="btn btn-xs red" href="javascript:void(0);" title="View" onclick="check_pr(' . "'" . $myList->id . "','".$st."'".')"><i class="fa fa-eye"></i></a>';
@@ -616,17 +648,17 @@ class Pr_head extends CI_Controller
 
             $hasCheckbox = ($st == "ForApproved")? true: false;
 
-            $row[] = $btn;   
+            $row[] = $btn;
             $row[] = $myList->pono;
-            $row[] = $myList->qne_status;    
-            $row[] = $myList->company;   
-            $row[] = $myList->approved_dt;  
+            $row[] = $myList->qne_status;
+            $row[] = $myList->company;
+            $row[] = $myList->approved_dt;
             $row[] = '';
-            $row[] = $myList->created_dt;   
-            $row[] = $tempRsNo;   
-            $row[] = $myList->qne_prno;   
-            $row[] = $hasCheckbox;   
-            $row[] = $myList->id;   
+            $row[] = $myList->created_dt;
+            $row[] = $tempRsNo;
+            $row[] = $myList->qne_prno;
+            $row[] = $hasCheckbox;
+            $row[] = $myList->id;
             $data[] = $row;
         }
 
@@ -639,10 +671,10 @@ class Pr_head extends CI_Controller
 
     public function ajax_list($id)
     {
-        $data = array();    
-        $list = $this->canvas_model->canvased_items($id);              
+        $data = array();
+        $list = $this->canvas_model->canvased_items($id);
         foreach ($list as $Mrslist)
-        {                    
+        {
             $row   = array();
             $row[] = '<a class="" >'.$Mrslist->description.'</a>';
             $row[] = '<h4> <span class="label label-success">'.$Mrslist->mrsnumber.'</span></h4>';
@@ -656,23 +688,23 @@ class Pr_head extends CI_Controller
             $row[] = $sup->supplier_name;//'<a class="btn btn-xs btn-primary" href="javascript:void()" title="View" onclick="viewSuppliers(' . "'" . $Mrslist->body_id . "'" . ')">View Suppliers</a>';
             //TAKE NOTE THAT IT COULD PASS SAME ID BECAUSE IT IT QUERY AS SUPPLIER WITH SAME ITEM
             //SAMPLE NUTS-NIKKO,NUTS-GAISANO,NUTS,REPUBLICc
-            $row[] = $Mrslist->mrscontrolno;    
+            $row[] = $Mrslist->mrscontrolno;
             $supplier_status="<h4> <span class='label label-danger'>Drop</span></h4>";
             if($Mrslist->isAwarded==1){
                 $supplier_status = "<h4> <span class='label label-primary'>Awarded</span></h4>";
             }
-            $row[] =  $supplier_status;//$Mrslist->status;       
+            $row[] =  $supplier_status;//$Mrslist->status;
             $row[] = '<button type="button" class="btn btn-xs btn-warning" title="Add" onclick="additem(' . "'" . $Mrslist->body_id . "','".$Mrslist->supplier_id."','".$Mrslist->supplier_id."'" .')">ADD</button>';
             //mrs body id
             $row[] = $Mrslist->body_id;
-            $row[] = $Mrslist->brand;       
-            $row[] = $Mrslist->price;   
+            $row[] = $Mrslist->brand;
+            $row[] = $Mrslist->price;
             //supplier_id is unique row id of canvasedsuppliers table to be used to remove by unique value in table
             $row[] = $Mrslist->supplier_id;
             $data[] = $row;
-        }         
-        
-        $output = array(          
+        }
+
+        $output = array(
             "data" => $data
         );
         //output to json format
@@ -681,8 +713,8 @@ class Pr_head extends CI_Controller
 
     public function ajax_list_item_status($status)
     {
-        $data = array();    
-        $list = '';   
+        $data = array();
+        $list = '';
         if($status=='Hold')
         {
            $list =  $this->prbodytbl->view_hold_items($status);
@@ -691,18 +723,18 @@ class Pr_head extends CI_Controller
         if($status=='Disapproved')
         {
             $list =  $this->prbodytbl->view_disapproved_items($status);
-        }   
+        }
 
         foreach ($list as $arr)
-        {                    
+        {
             $row   = array();
             $row[] = $arr->mrsno;
-            $row[] = $arr->rsno;            
+            $row[] = $arr->rsno;
             $row[] = $arr->code;
             $row[] = $arr->item;
-            $row[] = $arr->price;         
+            $row[] = $arr->price;
             $row[] = $arr->uom;
-            $row[] = $arr->qty;    
+            $row[] = $arr->qty;
             $sup  = $this->tblSuppliers->get_by_id($arr->supplier);
             $row[] = $sup->supplier_name;
 
@@ -714,18 +746,18 @@ class Pr_head extends CI_Controller
             if($status=='Disapproved')
             {
                $row[] = '<button type="button" class="btn btn-xs btn-primary" title="Approved Item" onclick="updateitemstatus(' ."'".$arr->id."', 'Approved'".')">Approved</button> <button type="button" class="btn btn-xs btn-warning" title="Disapproved Item" onclick="updateitemstatus(' ."'".$arr->id."','Hold'".')">Hold</button>';
-            } 
-               
+            }
+
             $row[] = $arr->id;
             $row[] = $arr->itempr;
             $data[] = $row;
-        } 
-        $output = array(          
+        }
+        $output = array(
             "data" => $data
         );
         echo json_encode($output);
     }
-	
+
 	public function ajax_table_pr($id=null, $editable=false){
         $data = array();
         $tempItems = $this->items_m->getSelect2ItemsByCode();
@@ -739,55 +771,55 @@ class Pr_head extends CI_Controller
                     $tempLocation = $get_mrs_head->other_location;
                 }
                 $drLoc = $tempLocation;
-                
+
 				$_currency = $this->canvassed->getCurrencyAwarded($lst->itemsupplier_id);
 				$ccx = ($_currency)? $_currency: "php";
 				$nscurrency = $this->canvassed->customCurrencies($ccx, false);
 				$nscurrency = ($nscurrency)? $nscurrency: "&#8369;";
-				
+
 				$price = ($lst->price)? $lst->price: 0;
 				/*** $qty = ($lst->qty)? $lst->qty: 0; ***/
 				$qty = ($lst->item_qty)? $lst->item_qty: 0;
 				$total = floatval($qty) * floatval($price);
-				
+
 				$temp1 = number_format($price, 2, ".", ",");
 				$temp2 = number_format($total, 2, ".", ",");
-				
+
 				if($editable){
 					$price = "{$temp1}";
-					$total = "{$temp2}";					
-				}else{					
+					$total = "{$temp2}";
+				}else{
 					$price = "{$nscurrency}{$temp1}";
 					$total = "{$nscurrency}{$temp2}";
 				}
-				
+
 				$remarks = ($lst->remarks)? $lst->remarks: "";
 				$state = ($remarks)? "btn-info": "";
 				$itemStatus = ($lst->itemstatus == "PR For Approval" || $lst->itemstatus == "Approved Item")? true: false;
                 $htmlDescEntities = htmlentities($lst->item_description);
                 $noData = true;
-                
+
 				$qtyHtml = "";
                 $unitHtml = "";
-                
+
                 $tempCode = "";
                 $tempStockCode = "";
 				$remarksHtml = "";
 				$prStatus = "";
                 $statusHtml = "";
-                
+
 				$statusHtml .= "<select id='item_status' name='item_status[]' class='form-control' data-id='{$lst->id}'>";
 				$statusHtml .= "<option value='PR For Approval'>PR FOR APPROVAL</option>";
 				$statusHtml .= "<option value='Recanvass PR'>RECANVASS ITEM</option>";
 				$statusHtml .= "<option value='Cancelled PR'>CANCEL ITEM</option>";
 				$statusHtml .= "</select>";
-				
+
 				if($editable && $itemStatus && ($this->editPrList || $this->managePr)){
 					$prStatus = $statusHtml;
 					$remarksHtml .= "<input type='hidden' class='pr_id' name='pr_id[]' value='{$lst->id}' />";
 					$remarksHtml .= "<input type='hidden' id='pr_remarks-{$lst->id}' class='pr_remarks' name='remarks[]' />";
                     $qtyHtml .= "<input type='text' class='pr_qty numeric-qty form-control' name='qty[]' value='{$qty}' data-index='{$index}' data-validation='required' autocomplete='off' style='width: 100%; text-align: right; padding-right: 5px !important;' />";
-                    
+
                     $tempStockCode .= "<div class='item-stock'><select id='item_id-{$index}' name='item_id[]' class='form-control select2 temp_stockcode' data-id='{$lst->id}' data-index='{$index}'>";
                     /*** $tempStockCode .= "<option selected disabled>&nbsp;</option>";
                     if($tempItems && count($tempItems) > 0){
@@ -804,9 +836,9 @@ class Pr_head extends CI_Controller
                     $unitHtml = $lst->item_unit;
                     $tempCode = $lst->code;
 				}
-				
+
 				$remarksHtml .= "<button id='remarks-{$lst->id}' type='button' class='btn btn-sm btnRemarks {$state}' data-id='pr_remarks-{$lst->id}' data-pr_id='{$lst->id}' data-toggle='tooltip' data-placement='left' title='Edit / View Remarks'><i class='fa fa-comments-o'></i></button>";
-                
+
                 $tempDescription = "";
                 $tempDescription .= "<div class='custom-content'>";
                 $tempDescription .= "<p id='pr_item-{$index}'>{$htmlDescEntities}</p>";
@@ -830,17 +862,17 @@ class Pr_head extends CI_Controller
 				$row["temp_code"] = $lst->code;
 				$row["temp_unit"] = $lst->item_unit;
 				$row["temp_item"] = $htmlDescEntities;
-				
+
 				$data[] = $row;
 			}
 		}
-		
+
 		$output = array();
 		$output["data"] = $data;
-		
+
 		echo json_encode($output);
 	}
-	
+
 	public function ajax_update_pr_remarks(){
 		$post = $this->input->post();
 		$resultset = array();
@@ -859,12 +891,12 @@ class Pr_head extends CI_Controller
 				$resultset["response"] = false;
 			}
 		}else{
-			$resultset["response"] = false;	
+			$resultset["response"] = false;
 		}
-		
+
 		echo json_encode($resultset);
 	}
-	
+
 	public function get_ajax_pr_remarks(){
 		$post = $this->input->post();
 		$resultset = array();
@@ -872,7 +904,7 @@ class Pr_head extends CI_Controller
 			$qPrBody = $this->db->get_where("gccmrs.pr_body2", $post);
 			if($qPrBody->num_rows() > 0){
 				$row = $qPrBody->row_array();
-				
+
 				$html = $this->load->view("purchase_request/modal/remarks_content", array("row"=>$row), true);
 				$resultset["html"] = $html;
 				$resultset["response"] = true;
@@ -880,12 +912,12 @@ class Pr_head extends CI_Controller
 				$resultset["response"] = false;
 			}
 		}else{
-			$resultset["response"] = false;			
+			$resultset["response"] = false;
 		}
-		
+
 		echo json_encode($resultset);
 	}
-	
+
 	public function update_prlist_items(){
 		$data = $this->prbodytbl->updatePrListItems();
 		echo json_encode($data);
@@ -894,7 +926,7 @@ class Pr_head extends CI_Controller
 		$data = $this->prbodytbl->getPrList();
 		echo json_encode($data);
 	}
-	
+
 	public function cancel_pritems(){
 		$data = $this->prbodytbl->cancelPrItems();
 		echo json_encode($data);
@@ -903,19 +935,19 @@ class Pr_head extends CI_Controller
 		$data = $this->prbodytbl->recanvassPrItems();
 		echo json_encode($data);
 	}
-	
+
     public function ajax_get_pr_body($id)
     {
-        $data = array();    
-        $list = $this->prbodytbl->get_by_pr_head_id($id);              
+        $data = array();
+        $list = $this->prbodytbl->get_by_pr_head_id($id);
         foreach ($list as $Mrslist)
-        {                   
+        {
             $row   = array();
             /*** $row[] = '<h4> <span class="label label-success">'.$Mrslist->mrsno.'</span></h4>'; ***/
             $row[] = $Mrslist->id;
             $row[] = $Mrslist->code;
-            $row[] = htmlentities($Mrslist->item_description);       
-            $row[] = $Mrslist->price;   
+            $row[] = htmlentities($Mrslist->item_description);
+            $row[] = $Mrslist->price;
             $row[] = $Mrslist->brand;
             $row[] = '<a class="btn btn-xs btn-primary"  title="Edit" onclick="edit_pr_body(' . "'" . $Mrslist->id . "'" . ')">Edit</a><button type="button" class="btn btn-xs btn-danger"  title="Delete" onclick="del_pr_body(' . "'" . $Mrslist->id . "'" . ')">Remove</button>';
             $row[] = $Mrslist->model;
@@ -935,14 +967,14 @@ class Pr_head extends CI_Controller
             $row[] = $Mrslist->price;
             $row[] = $Mrslist->qty;
             $row[] = floatval($Mrslist->qty)*floatval($Mrslist->price);
-            $getmrs_details = $this->mrsdetails->get_by_id($Mrslist->price); 
+            $getmrs_details = $this->mrsdetails->get_by_id($Mrslist->price);
             $row[] = ($getmrs_details!=null?$getmrs_details->purpose:'').'<br>'.($getmrs_details!=null?$getmrs_details->itempurpose:'');
             $row[] = $Mrslist->itemstatus;
             $row[] = $Mrslist->remarks;
             $get_mrs_head = $this->test->get_by_mrsno($Mrslist->mrsno);
-            $row[] = $get_mrs_head->delivery_location;       
+            $row[] = $get_mrs_head->delivery_location;
             /* $row[] = $Mrslist->uom;      */
-            $row[] = $Mrslist->item_unit;     
+            $row[] = $Mrslist->item_unit;
             $get_det = $this->test->get_items_pending_detail($Mrslist->mrsbody_id);
             $row[] = $get_det;
             $row[] = '<input type="number" value="'.$Mrslist->served.'" id="served_qty'.$Mrslist->id.'" class="form-control" />';
@@ -965,9 +997,9 @@ class Pr_head extends CI_Controller
             }
             $row[] = '<textarea width="150px" id="served_rr'.$Mrslist->id.'" class="form-control" style="resize: none;">'.$Mrslist->served_rr.'</textarea>';
             $data[] = $row;
-        }         
-        
-        $output = array(          
+        }
+
+        $output = array(
             "data" => $data
         );
         //output to json format
@@ -976,14 +1008,14 @@ class Pr_head extends CI_Controller
 
     public function ajax_get_pr_body3($id)
     {
-        $data = array();    
-        $list = $this->prbodytbl->get_by_pr_head_id($id);              
+        $data = array();
+        $list = $this->prbodytbl->get_by_pr_head_id($id);
         foreach ($list as $Mrslist)
-        {                    
+        {
             $row   = array();
             $row[] = '<h4> <span class="label label-success">'.$Mrslist->mrsno.'</span></h4>';//$Mrslist->mrsno;
             $row[] = $Mrslist->code;
-            $row[] = htmlentities($Mrslist->item_description);       
+            $row[] = htmlentities($Mrslist->item_description);
             $row[] = "PHP ".number_format($Mrslist->price,2);
             $row[] = $Mrslist->brand;
             $row[] = '<a class="btn btn-xs btn-primary"  title="Edit" onclick="edit_pr_body(' . "'" . $Mrslist->id . "'" . ')">Edit</a><button type="button" class="btn btn-xs btn-danger"  title="Delete" onclick="del_pr_body(' . "'" . $Mrslist->id . "'" . ')">Remove</button>';
@@ -1004,7 +1036,7 @@ class Pr_head extends CI_Controller
             $row[] = "PHP ".number_format($Mrslist->price,2);
             $row[] = $Mrslist->qty;
             $row[] = "PHP ".number_format(floatval($Mrslist->qty)*floatval($Mrslist->price),2);
-            $getmrs_details = $this->mrsdetails->get_by_id($Mrslist->price); 
+            $getmrs_details = $this->mrsdetails->get_by_id($Mrslist->price);
             $row[] = ($getmrs_details!=null?$getmrs_details->purpose:'').'<br>'.($getmrs_details!=null?$getmrs_details->itempurpose:'');
             $row[] = '<input type="checkbox" name="cb_id_'.$Mrslist->id.'" />';
             $row[] = '<input type="text" name="ip_id_'.$Mrslist->id.'" value="'.$Mrslist->remarks.'" id="ip_id_'.$Mrslist->id.'" class="form-control"/> ';
@@ -1019,12 +1051,12 @@ class Pr_head extends CI_Controller
             $row[] = $btn2;
             $get_mrs_head = $this->test->get_by_mrsno($Mrslist->mrsno);
             $row[] = $get_mrs_head->delivery_location;
-            $row[] = $Mrslist->item_unit;     
+            $row[] = $Mrslist->item_unit;
             $row[] = $get_det;
             $data[] = $row;
-        }         
-        
-        $output = array(          
+        }
+
+        $output = array(
             "data" => $data
         );
         //output to json format
@@ -1034,9 +1066,9 @@ class Pr_head extends CI_Controller
     public function ajax_item_pono()
     {
         $data = array(
-            'itempo' => $this->input->post('pono'),     
+            'itempo' => $this->input->post('pono'),
         );
-       $update = $this->prbodytbl->update(array('mrsbody_id' => $this->input->post('mrsdetailid')), $data);     
+       $update = $this->prbodytbl->update(array('mrsbody_id' => $this->input->post('mrsdetailid')), $data);
         echo json_encode(array(
             "status" => TRUE,
         ));
@@ -1045,9 +1077,9 @@ class Pr_head extends CI_Controller
     public function ajax_update_item_status($id,$status)
     {
         $data = array(
-            'itemstatus' => $status,     
+            'itemstatus' => $status,
         );
-       $update = $this->prbodytbl->update(array('id' => $id), $data);     
+       $update = $this->prbodytbl->update(array('id' => $id), $data);
         echo json_encode(array(
             "status" => TRUE,
         ));
@@ -1056,31 +1088,31 @@ class Pr_head extends CI_Controller
     public function ajax_done_po($id)
     {
         $currDate  = date("Y-m-d");
-        $session_data = $this->session->userdata('logged_in');  
+        $session_data = $this->session->userdata('logged_in');
         $data = array(
-            'pr_status' => "DONE PO", 
+            'pr_status' => "DONE PO",
             'done_po_dt' => $this->input->post('pono'),
-            'done_po_by' => $session_data['firstname'].' '.$session_data['lastname'],    
+            'done_po_by' => $session_data['firstname'].' '.$session_data['lastname'],
         );
-        $update = $this->prheadtbl->update(array('id' => $id), $data);     
-       
+        $update = $this->prheadtbl->update(array('id' => $id), $data);
+
         echo json_encode(array(
             "status" => TRUE,
         ));
-    } 
+    }
 
 
     public function ajax_get_pr_body2($id)
     {
-        $data = array();    
-        $list = $this->prbodytbl->get_by_pr_head_id($id);              
+        $data = array();
+        $list = $this->prbodytbl->get_by_pr_head_id($id);
         foreach ($list as $Mrslist)
-        {                    
+        {
             $row   = array();
             $row[] = '<h4> <span class="label label-success">'.$Mrslist->mrsno.'</span></h4>';
             $row[] = $Mrslist->code;
-            $row[] = htmlentities($Mrslist->item_description);       
-            $row[] = $Mrslist->price;   
+            $row[] = htmlentities($Mrslist->item_description);
+            $row[] = $Mrslist->price;
             $row[] = $Mrslist->brand;
             $row[] = '<button type="button" class="btn btn-xs btn-success"  title="Select" onclick="sel_pr_body(' . "'" . $Mrslist->id . "'" . ')">ADD</button>';
             $row[] = '<input type="checkbox" name="pr_items[]" id="pr_items" class="pr_items" value="'.$Mrslist->id.'">';
@@ -1090,10 +1122,10 @@ class Pr_head extends CI_Controller
             if($canvased_det->isAwarded==1){
                 $supplier_status = "<h4> <span class='label label-primary'>Awarded</span></h4>";
             }
-            $row[] = $supplier_status;// $Mrslist->canvased_id;//$Mrslist->status;   
+            $row[] = $supplier_status;// $Mrslist->canvased_id;//$Mrslist->status;
             $data[] = $row;
-        }                 
-        $output = array(          
+        }
+        $output = array(
             "data" => $data
         );
         //output to json format
@@ -1102,17 +1134,17 @@ class Pr_head extends CI_Controller
 
     public function get_approved_pr($id)
     {
-        $data = array();    
-        $list = $this->prbodytbl->get_approved_pr($id);              
+        $data = array();
+        $list = $this->prbodytbl->get_approved_pr($id);
         foreach ($list as $Mrslist)
-        {                    
+        {
             if($Mrslist->pr_status=="APPROVED PR"||$Mrslist->pr_status=="HOLD PR"||$Mrslist->pr_status=="DENY PR")
             {
                 $row   = array();
                 $row[] = '<h4> <span class="label label-success">'.$Mrslist->mrsno.'</span></h4>';
                 $row[] = $Mrslist->code;
-                $row[] = $Mrslist->item;       
-                $row[] = $Mrslist->price;   
+                $row[] = $Mrslist->item;
+                $row[] = $Mrslist->price;
                 $row[] = $Mrslist->brand;
                 $row[] = '<button type="button" class="btn btn-xs btn-danger"  title="Delete" onclick="del_pr_body(' . "'" . $Mrslist->id . "'" . ')">Remove</button>';
                 $row[] = '<input type="checkbox" name="items[]" id="items" value="'.$Mrslist->id.'">';
@@ -1127,9 +1159,9 @@ class Pr_head extends CI_Controller
                 }
                 $row[] = $status;
                 $data[] = $row;
-            }            
-        } 
-        $output = array(          
+            }
+        }
+        $output = array(
             "data" => $data
         );
         //output to json format
@@ -1138,17 +1170,17 @@ class Pr_head extends CI_Controller
 
      public function finance_filter($id)
     {
-        $data = array();    
-        $list = $this->prbodytbl->get_approved_pr($id);              
+        $data = array();
+        $list = $this->prbodytbl->get_approved_pr($id);
         foreach ($list as $Mrslist)
-        {                    
+        {
             if($Mrslist->pr_status=="APPROVED PR"||$Mrslist->pr_status=="HOLD PR"||$Mrslist->pr_status=="DENY PR")
             {
                 $row   = array();
                 $row[] = '<h4> <span class="label label-success">'.$Mrslist->mrsno.'</span></h4>';
                 $row[] = $Mrslist->code;
-                $row[] = $Mrslist->item;       
-                $row[] = $Mrslist->price;   
+                $row[] = $Mrslist->item;
+                $row[] = $Mrslist->price;
                 $row[] = $Mrslist->brand;
                 $row[] = '<button type="button" class="btn btn-xs btn-danger"  title="Delete" onclick="del_pr_body(' . "'" . $Mrslist->id . "'" . ')">Remove</button>';
                 $row[] = '<input type="checkbox" name="items[]" id="items" value="'.$Mrslist->id.'">';
@@ -1166,9 +1198,9 @@ class Pr_head extends CI_Controller
                 $row[] = '<button type="button" class="btn btn-xs btn-primary"  title="Edit" onclick="edit_pr_body(' . "'" . $Mrslist->id . "'" . ')">Edit</button>
                             <button type="button" class="btn btn-xs btn-danger"  title="Delete" onclick="del_pr_body(' . "'" . $Mrslist->id . "'" . ')">Remove</button>';
                 $data[] = $row;
-            }            
-        } 
-        $output = array(          
+            }
+        }
+        $output = array(
             "data" => $data
         );
         //output to json format
@@ -1177,17 +1209,17 @@ class Pr_head extends CI_Controller
 
     public function get_approved_pr2($id)
     {
-        $data = array();    
-        $list = $this->prbodytbl->get_approved_pr($id);              
+        $data = array();
+        $list = $this->prbodytbl->get_approved_pr($id);
         foreach ($list as $Mrslist)
-        {                
+        {
             if($Mrslist->pr_status=="APPROVED PR"||$Mrslist->pr_status=="HOLD PR"||$Mrslist->pr_status=="DENY PR")
-            {    
+            {
                 $row   = array();
                 $row[] = '<h4> <span class="label label-success">'.$Mrslist->mrsno.'</span></h4>';
                 $row[] = $Mrslist->code;
-                $row[] = $Mrslist->item;       
-                $row[] = $Mrslist->price;   
+                $row[] = $Mrslist->item;
+                $row[] = $Mrslist->price;
                 $row[] = $Mrslist->brand;
                 $row[] = '<button type="button" class="btn btn-xs btn-primary"  title="Edit" onclick="edit_pr_body(' . "'" . $Mrslist->id . "'" . ')">Edit</button>
                             <button type="button" class="btn btn-xs btn-danger"  title="Delete" onclick="del_pr_body(' . "'" . $Mrslist->id . "'" . ')">Remove</button>';
@@ -1204,8 +1236,8 @@ class Pr_head extends CI_Controller
                 $row[] = $Mrslist->id;
                 $data[] = $row;
             }
-        } 
-        $output = array(          
+        }
+        $output = array(
             "data" => $data
         );
         //output to json format
@@ -1214,29 +1246,29 @@ class Pr_head extends CI_Controller
 
     public function display_approved_po($id)
     {
-        $data = array();    
-        $list = $this->prbodytbl->get_approved_pr($id);        
-        $session_data = $this->session->userdata('logged_in');      
+        $data = array();
+        $list = $this->prbodytbl->get_approved_pr($id);
+        $session_data = $this->session->userdata('logged_in');
         foreach ($list as $Mrslist)
-        {                
+        {
             if($Mrslist->pr_status=="APPROVED PO")
-            {    
+            {
                 $row   = array();
                 $row[] = '<h4> <span class="label label-success">'.$Mrslist->mrsno.'</span></h4>';
                 $row[] = $Mrslist->code;
-                $row[] = $Mrslist->item;       
-                $row[] = $Mrslist->price;   
+                $row[] = $Mrslist->item;
+                $row[] = $Mrslist->price;
                 $row[] = $Mrslist->brand;
 
                 $privileges = $session_data['privileges'];
                 $button = '';
-                for ($i=0; $i<sizeof($privileges); $i++) { 
+                for ($i=0; $i<sizeof($privileges); $i++) {
                     if ($privileges[$i]->privilege_name == "auth_to_edit") {
                         $button = $button.'<button type="button" class="btn btn-xs btn-primary"  title="Edit" onclick="edit_pr_body(' . "'" . $Mrslist->id . "'" . ')">Edit</button>';
                     }
                 }
 
-                for ($i=0; $i<sizeof($privileges); $i++) { 
+                for ($i=0; $i<sizeof($privileges); $i++) {
                     if ($privileges[$i]->privilege_name == "auth_to_delete") {
                         $button = $button.'<button type="button" class="btn btn-xs btn-danger"  title="Delete" onclick="del_pr_body(' . "'" . $Mrslist->id . "'" . ')">Remove</button>';
                     }
@@ -1255,8 +1287,8 @@ class Pr_head extends CI_Controller
                 $row[] = $Mrslist->id;
                 $data[] = $row;
             }
-        } 
-        $output = array(          
+        }
+        $output = array(
             "data" => $data
         );
         //output to json format
@@ -1266,7 +1298,7 @@ class Pr_head extends CI_Controller
     public function ajax_add()
     {
         $currDate  = date("Y-m-d H:i:s");
-        $session_data = $this->session->userdata('logged_in'); 
+        $session_data = $this->session->userdata('logged_in');
         $a = new DateTime('Apr 21, 2017');
         $timestamp = $a->getTimestamp(); // Unix timestamp
         $formatted_date = $a->format('Y-m-d'); // 2003-10-16
@@ -1282,7 +1314,7 @@ class Pr_head extends CI_Controller
             'created_by' => $session_data['id'],
             'pr_status' => 'PR For Approval' ,
             'company' =>  $this->input->post('company') ,
-        );        
+        );
         $insert = $this->prheadtbl->save($data);
         echo json_encode(array(
             "status" => TRUE,
@@ -1293,7 +1325,7 @@ class Pr_head extends CI_Controller
     public function ajax_update()
     {
         $currDate  = date("Y-m-d H:i:s");
-        $session_data = $this->session->userdata('logged_in'); 
+        $session_data = $this->session->userdata('logged_in');
         $a = new DateTime($this->input->post('date_required'));
         $timestamp = $a->getTimestamp(); // Unix timestamp
         $formatted_date = $a->format('Y-m-d'); // 2003-10-16
@@ -1307,7 +1339,7 @@ class Pr_head extends CI_Controller
             'update_dt' => $currDate ,
             'update_by' => $session_data['id'],
             'company' =>  $this->input->post('company') ,
-        );        
+        );
         $this->prheadtbl->update(array('id' => $this->input->post('id')), $data);
         echo json_encode(array(
             "status" => TRUE,
@@ -1317,7 +1349,7 @@ class Pr_head extends CI_Controller
     public function update_qne()
     {
         $currDate  = date("Y-m-d H:i:s");
-        $session_data = $this->session->userdata('logged_in'); 
+        $session_data = $this->session->userdata('logged_in');
         $pr_po = $this->input->post('qne_stat');
         $pr_stat = "PR APPROVED";
         if($pr_po!=null)
@@ -1331,45 +1363,45 @@ class Pr_head extends CI_Controller
             'pr_status' => $pr_stat,
             'qne_dt' => $currDate,
             'qne_by' => $session_data['firstname'].' '.$session_data['lastname'],
-        );        
+        );
         $this->prheadtbl->update(array('id' => $this->input->post('qne_id')), $data);
 
-        $getbypr = $this->prheadtbl->get_pr_id($this->input->post('qne_id'));     
+        $getbypr = $this->prheadtbl->get_pr_id($this->input->post('qne_id'));
 
         foreach ($getbypr as $key)
         {
             $data2 = array(
                 'update_po_dt' => $currDate,
-                'update_po_by' => $session_data['firstname'].' '.$session_data['lastname'],      
+                'update_po_by' => $session_data['firstname'].' '.$session_data['lastname'],
                 'itempo' => $this->input->post('qne_stat'),
                 'itemStatus' => "DONE PO",
             );
             if($pr_po!=null)
             {
-              $update = $this->mrsdetails->update(array('id' => $key->mrsbody_id), $data2);   
+              $update = $this->mrsdetails->update(array('id' => $key->mrsbody_id), $data2);
             }
-               
+
         }
 
         foreach ($getbypr as $key)
         {
             $data2 = array(
                 'update_po_dt' => $currDate,
-                'update_po_by' => $session_data['firstname'].' '.$session_data['lastname'],      
+                'update_po_by' => $session_data['firstname'].' '.$session_data['lastname'],
                 'itempo' => $this->input->post('qne_stat'),
             );
-            $update = $this->prbodytbl->update(array('mrsbody_id' => $key->mrsbody_id), $data2);    
+            $update = $this->prbodytbl->update(array('mrsbody_id' => $key->mrsbody_id), $data2);
         }
         echo json_encode(array(
             "status" => TRUE,
             "qne" => $getbypr,
-            "dsf" => $pr_stat 
+            "dsf" => $pr_stat
         ));
     }
 
     public function ajax_edit($id)
     {
-        $data = $this->prheadtbl->get_by_id($id);         
+        $data = $this->prheadtbl->get_by_id($id);
         $output = array(
             "data" => $data,
         );
@@ -1378,7 +1410,7 @@ class Pr_head extends CI_Controller
 
     public function ajax_edit_get_po_body($id)
     {
-        $data = $this->prbodytbl->get_by_id($id);         
+        $data = $this->prbodytbl->get_by_id($id);
         $output = array(
             "data" => $data,
         );
@@ -1388,7 +1420,7 @@ class Pr_head extends CI_Controller
 
     public function ajax_add_item_pr($id,$pr_id,$canvased_id)
     {
-        
+
         $get_mrs_body = $this->mrsdetails->get_by_id($id);
         $get_mrs_head = $this->test->get_by_id($get_mrs_body->mrshead_id);
         $get_supplier = $this->canvas_model->get_awareded($id,$canvased_id);
@@ -1408,9 +1440,9 @@ class Pr_head extends CI_Controller
             'brand' => $get_supplier->brand,
             'model' => $get_supplier->model
         );
-        
+
         $insert = $this->prbodytbl->save($data);
-        $data2 = array('itemStatus' => 'PR For Approval'); 
+        $data2 = array('itemStatus' => 'PR For Approval');
         $this->mrsdetails->update(array('id' => $get_mrs_body->id), $data2);
 
         echo json_encode(array(
@@ -1434,41 +1466,41 @@ class Pr_head extends CI_Controller
         echo json_encode(array(
             "status" => TRUE
         ));
-    } 
+    }
 
   public function ajax_send_email1($id)
-    {      
+    {
          $config = Array(
             'protocol' => 'smtp',
-            'smtp_host' => 'ssl://smtp.googlemail.com',  
-            'smtp_port' => 465, 
+            'smtp_host' => 'ssl://smtp.googlemail.com',
+            'smtp_port' => 465,
             'smtp_user' => 'procureaide@gmail.com',
             'smtp_pass' => 'user!234',
-            'mailtype'  => 'html', 
+            'mailtype'  => 'html',
             'charset'   => 'iso-8859-1'
          );
 
 
-       
+
                 $this->load->library('email', $config);
-                
+
      $this->email->set_newline("\r\n");
                 $this->email->from("procureaide@gccph.com", "Procurement System");
                 $this->email->to('jclucasan@gccph.com');
                 $this->email->cc('procureaide@gmail.com');
-               
-            
+
+
                  $message='test';
 
-           
+
                 $this->email->subject("PR No:");
 
-               
+
                 $this->email->message(nl2br($message));
-                
-                $aa= $this->email->send(); 
+
+                $aa= $this->email->send();
                 // $this->email->print_debugger();
-               
+
 
                  echo json_encode(array(
                     "debugger" => $aa,
@@ -1483,11 +1515,11 @@ class Pr_head extends CI_Controller
             //'pr_status' => 'Approved PR item',
             'pr_status' => 'APPROVED PR',
             //'po_status' => 'Ready PO'
-        );        
+        );
         $data2 = array(
             'itemStatus' => 'APPROVED PR',
             //'itempr' => 'Ready PO'
-        );     
+        );
         $get = $this->prbodytbl->get_by_id($id);
         $this->prbodytbl->update(array('id' => $id), $data);
         $this->mrsdetails->update(array('id' => $get->mrsbody_id), $data2);
@@ -1502,11 +1534,11 @@ class Pr_head extends CI_Controller
         $data = array(
             'pr_status' => 'HOLD PR',
             //'po_status' => 'Hold PO'
-        );        
+        );
         $data2 = array(
             'itemStatus' => 'HOLD PR',
             //'itempr' => 'Ready PO'
-        );     
+        );
         $get = $this->prbodytbl->get_by_id($id);
         $this->prbodytbl->update(array('id' => $id), $data);
         $this->mrsdetails->update(array('id' => $get->mrsbody_id), $data2);
@@ -1521,11 +1553,11 @@ class Pr_head extends CI_Controller
         $data = array(
             'pr_status' => 'DENY PR',
             //'po_status' => 'Deny PO'
-        );        
+        );
         $data2 = array(
             'itemStatus' => 'DENY PR',
             //'itempr' => 'Ready PO'
-        );     
+        );
         $get = $this->prbodytbl->get_by_id($id);
         $this->prbodytbl->update(array('id' => $id), $data);
         $this->mrsdetails->update(array('id' => $get->mrsbody_id), $data2);
@@ -1538,7 +1570,7 @@ class Pr_head extends CI_Controller
     {
         $data = array(
             'remarks' => $this->input->post('pr_head_remarks'),
-        );        
+        );
         $this->prheadtbl->update(array('id' => $id), $data);
         echo json_encode(array(
             "status" => TRUE,
@@ -1551,14 +1583,14 @@ class Pr_head extends CI_Controller
             //'qty' =>$this->input->post('pr_qty'),
             'price' => $this->input->post('pr_price'),
             'brand' => $this->input->post('pr_brand')
-        );        
+        );
         $this->prbodytbl->update(array('id' => $this->input->post('pr_body_id')), $data);
         $get_pr_body_det = $this->prbodytbl->get_by_id($this->input->post('pr_body_id'));
         $data2 = array(
             //'qty' =>$this->input->post('pr_qty'),
             'Price' => $this->input->post('pr_price'),
             'brand' => $this->input->post('pr_brand')
-        );   
+        );
         $this->canvas_model->update(array('id' => $get_pr_body_det->canvased_id), $data2);
         echo json_encode(array(
             "status" => TRUE,
@@ -1566,22 +1598,22 @@ class Pr_head extends CI_Controller
     }
 
     public function ajax_update_po_for_approval($id,$pr_head_id)
-    {      
+    {
         $data = array(
             'pr_status' => "PENDING PO"
-        );   
+        );
         $this->prbodytbl->update(array('id' => $id), $data);
 
         $data3 = array(
             'pr_status' => "PENDING PO"
-        );   
+        );
         $this->prheadtbl->update(array('id' => $pr_head_id), $data3);
 
          $get_mrs_body = $this->prbodytbl->get_by_id($id);
           $data2 = array(
             'itemStatus' => 'PENDING PO',
             //'itempr' => 'Ready PO'
-        ); 
+        );
         $this->mrsdetails->update(array('id' => $get_mrs_body->mrsbody_id), $data2);
         echo json_encode(array(
             "status" => TRUE,
@@ -1592,26 +1624,26 @@ class Pr_head extends CI_Controller
 
     //PASS URL ID:PR_HEAD_ID
     public function ajax_send_email($id)
-    {       
-        $getMrsDet = $this->prheadtbl->get_by_id($id); 
+    {
+        $getMrsDet = $this->prheadtbl->get_by_id($id);
         $getMrsDetails = $this->prbodytbl->get_approved_pr($id);
         //$getMrsDetails = $this->mrsdetails->get_datatables_list_mrshead($id);
         $datas['item_Detail'] = $getMrsDetails;
         $datas['item_Detail1'] = $this->load->model('Mrs_detail_m');
         $datas['item_Detail1'] = $this->load->model('Mrs_detail_m');
         $datas['id'] = $id;
-        
+
         $prno = "PR".date("y-").str_pad($id, 5, "0", STR_PAD_LEFT);
         $data = array(
             'prno' => $prno,
-        );        
+        );
         $this->prheadtbl->update(array('id' => $id), $data);
         $this->test->update(array('id' => $id), $data);
-        $get_mrs_ids = $this->prbodytbl->get_by_pr_id($id);        
+        $get_mrs_ids = $this->prbodytbl->get_by_pr_id($id);
         foreach ($get_mrs_ids as $key) {
             $data2 = array(
             'itempr' =>  $prno
-            ); 
+            );
             $this->mrsdetails->update(array('id' => $key->mrsbody_id), $data2);
             $this->prbodytbl->update(array('mrsbody_id' => $key->mrsbody_id), $data2);
             $this->test->update(array('mrsnumber' => $key->mrsno), $data);
@@ -1619,13 +1651,13 @@ class Pr_head extends CI_Controller
 
         $config = Array(
            'protocol' => 'smtp',
-           'smtp_host' => 'ssl://smtp.googlemail.com',  
-           'smtp_port' => 465, 
+           'smtp_host' => 'ssl://smtp.googlemail.com',
+           'smtp_port' => 465,
            'smtp_user' => 'procureaide@gmail.com',
            'smtp_pass' => 'user!234',
-           'mailtype'  => 'html', 
+           'mailtype'  => 'html',
            'charset'   => 'utf-8',//'iso-8859-1'
-        );   
+        );
 
         $this->load->library('email', $config);
         $this->email->set_newline("\r\n");
@@ -1643,11 +1675,11 @@ class Pr_head extends CI_Controller
         $message.="Term: ".$getMrsDet->term."<br>";
         $message.="Request Date: ".$getMrsDet->req_date."<br>";
 
-       
+
                 $this->email->subject("PR No:".$prno);
                 $message.=$this->input->post('content');
                 $message.= $this->load->view('templates/pr',$datas,TRUE);
-                $this->email->message($message);                
+                $this->email->message($message);
                 /*$at = '';
                 $bt = '';
                 $g = $this->input->post('attachment');
@@ -1662,14 +1694,14 @@ class Pr_head extends CI_Controller
                               }
                         }
                             }*/
-                        
-                    
-               
-  
-                
-                $aa= $this->email->send(); 
+
+
+
+
+
+                $aa= $this->email->send();
                  $this->email->print_debugger();
-               
+
 
                  echo json_encode(array(
                     "debugger" => $aa,
@@ -1683,8 +1715,8 @@ class Pr_head extends CI_Controller
                /* $this->email->subject("PR No:");
                 $message = $this->load->view('templates/pr',$getMrsDet,TRUE);
                 $this->email->message($message);
-                $this->email->send(); 
- 
+                $this->email->send();
+
                  echo json_encode(array(
                     "status" => TRUE
                 ));*/
@@ -1692,15 +1724,15 @@ class Pr_head extends CI_Controller
 
     public function get_approved_po($id)
     {
-        $data = array();    
-        $list = $this->prbodytbl->get_by_po_head_id($id);              
+        $data = array();
+        $list = $this->prbodytbl->get_by_po_head_id($id);
         foreach ($list as $Mrslist)
-        {                    
+        {
             $row   = array();
             $row[] = '<h4> <span class="label label-success">'.$Mrslist->mrsno.'</span></h4>';
             $row[] = $Mrslist->code;
-            $row[] = $Mrslist->item;       
-            $row[] = $Mrslist->price;   
+            $row[] = $Mrslist->item;
+            $row[] = $Mrslist->price;
             $row[] = $Mrslist->brand;
             $row[] = '<button type="button" class="btn btn-xs btn-primary"  title="Edit" onclick="edit_pr_body(' . "'" . $Mrslist->id . "'" . ')">Edit</button> <button type="button" class="btn btn-xs btn-danger"  title="Delete" onclick="del_pr_body(' . "'" . $Mrslist->id . "'" . ')">Remove</button>';
             $row[] = '<input type="checkbox" name="items[]" id="items" value="'.$Mrslist->id.'">';
@@ -1715,39 +1747,39 @@ class Pr_head extends CI_Controller
             $row[] = $status;
             $row[] = $Mrslist->id;
             $data[] = $row;
-        } 
-        $output = array(          
+        }
+        $output = array(
             "data" => $data
         );
         echo json_encode($output);
     }
 
     public function ajax_send_email_po($id)
-    {       
-        $getMrsDet = $this->prheadtbl->get_by_id($id); 
+    {
+        $getMrsDet = $this->prheadtbl->get_by_id($id);
         $getMrsDetails = $this->prbodytbl->get_approved_pr($id);
 
         $pono = "PO".date("y-").str_pad($id, 5, "0", STR_PAD_LEFT);
         $data = array(
             'pono' => $pono,
-        );        
+        );
         $this->prheadtbl->update(array('id' => $id), $data);
 
         $config = Array(
            'protocol' => 'smtp',
-           'smtp_host' => 'ssl://smtp.googlemail.com',  
-           'smtp_port' => 465, 
+           'smtp_host' => 'ssl://smtp.googlemail.com',
+           'smtp_port' => 465,
            'smtp_user' => 'procureaide@gmail.com',
            'smtp_pass' => 'user!234',
-           'mailtype'  => 'html', 
+           'mailtype'  => 'html',
            'charset'   => 'utf-8',//'iso-8859-1'
-        );       
+        );
         $rec = (explode(",",$this->input->post('recepient')));
         $img[] = $this->input->post('images');
         $r='';
         foreach ($rec as $key ) {
             $r.=$key.',';
-        }           
+        }
         $this->load->library('email', $config);
         $this->email->set_newline("\r\n");
         $this->email->from("procureaide@gccph.com", "Procurement System");
@@ -1772,12 +1804,12 @@ class Pr_head extends CI_Controller
                     //$getPreparedBy = $this->emp->get_by_id($getMrs->prepared_by);
 
 
-                    //$getMrsAwardedSuppliers= $this->canvas_model->get_datatables_supplier_list($val->id);   
-                      $getmrshead = $this->test->get_by_mrsno($val->mrsno);    
-                    $getmrsbody = $this->mrsdetails->get_by_id($val->mrsbody_id);    
+                    //$getMrsAwardedSuppliers= $this->canvas_model->get_datatables_supplier_list($val->id);
+                      $getmrshead = $this->test->get_by_mrsno($val->mrsno);
+                    $getmrsbody = $this->mrsdetails->get_by_id($val->mrsbody_id);
                     $getuserdata = $this->tblusers->check_employee($getmrshead->prepared_by);
 
-                    $getMrsAwardedSuppliers= $this->canvas_model->get_datatables_supplier_list($val->mrsbody_id);      
+                    $getMrsAwardedSuppliers= $this->canvas_model->get_datatables_supplier_list($val->mrsbody_id);
                             $message.='<tr style="background: #eee;">';
                             $message.='<td>'.$getuserdata->firstname.' '.$getuserdata->lastname.'</td>';
                             $message.='<td>'.$getmrsbody->purpose.'</td>';
@@ -1789,7 +1821,7 @@ class Pr_head extends CI_Controller
                             $approved_price ='';
                             $currency = '₱';
                             foreach($getMrsAwardedSuppliers as $match)
-                            {                   
+                            {
                                     $getSupllierName = $this->tblSuppliers->get_by_id($match->supplierid);
 
                                     if($match->isAwarded=='1'){
@@ -1798,18 +1830,18 @@ class Pr_head extends CI_Controller
                                     }else{
 
                                     $message.='<td>'.$getSupllierName->supplier_name.' - Php'.$match->Price.'</td>';
-                                    } 
+                                    }
                                     $approved_price = $match->Price;
-                                   
+
                             }
                                  if(count($getMrsAwardedSuppliers)==3){
-                                          
+
                                               $message.='<td></td>';
                                     }else if(count($getMrsAwardedSuppliers)==2){
                                         $message.='<td></td>';
                                             $message.='<td></td>';
                                     }else if(count($getMrsAwardedSuppliers)==1){
-                                         
+
                                             $message.='<td></td>';
                                              $message.='<td></td>';
                                               $message.='<td></td>';
@@ -1829,9 +1861,9 @@ class Pr_head extends CI_Controller
                 //$getMrsNumber = $this->mrs_m->get_by_id($getMrsDet->mrshead_id);
                 $this->email->subject("PO No:".$pono);
                 $message.=$this->input->post('content');
-                $this->email->message(nl2br($message));                
-                $aa= $this->email->send(); 
-                 $this->email->print_debugger();              
+                $this->email->message(nl2br($message));
+                $aa= $this->email->send();
+                 $this->email->print_debugger();
 
                  echo json_encode(array(
                     "debugger" => $aa,
@@ -1846,24 +1878,24 @@ class Pr_head extends CI_Controller
             'finance_approved_dt' => date('Y-m-d'),
             'finance_approved_by' => $session_data['firstname'].' '.$session_data['lastname'],
             'finance_approved_remarks' => $this->input->post('finance_remarks')
-        );   
-        $this->prheadtbl->update(array('id' => $id), $data); 
+        );
+        $this->prheadtbl->update(array('id' => $id), $data);
         //$get = $this->prbodytbl->get_mrsbody_id($id);
         /*foreach ($get as $key)
         {
             $data2 = array(
                 'itemStatus' => "FINANCE APPROVED",
-            );     
+            );
             $this->mrsdetails->update(array('id' => $key->mrsbody_id), $data2);
         }*/
         echo json_encode(array(
-            "status" => TRUE,   
+            "status" => TRUE,
             "id"=>$id
         ));
     }
 
     public function print_pr($id)
-    {       
+    {
         $datas['id'] = $id;
         $session_data = $this->session->userdata('logged_in');
             $data['username'] = $session_data['firstname'].' '.$session_data['lastname'];
@@ -1885,7 +1917,7 @@ class Pr_head extends CI_Controller
         $this->load->view('print_pr',$datas);
                 $this->load->view('templates/footer');
         //$this->load->view('templates/nav',$data);
-        //$this->load->view('templates/footer');       
+        //$this->load->view('templates/footer');
     }
 
     public function update_pr()
@@ -1894,15 +1926,15 @@ class Pr_head extends CI_Controller
       //  {
                  //update pr_body
         if($this->input->post('type')=="approve")
-        {      
+        {
                     $data = array(
                         'itemStatus' => 'Approved Item',
-                    );    
+                    );
                     $array = array('itemStatus !=' => 'remove item', 'pr_id' => $this->input->post('id'));
-                    $this->prbodytbl->update($array, $data); 
+                    $this->prbodytbl->update($array, $data);
                     $pr_head = array(
                         'pr_status' => 'Approved PR',
-                    );    
+                    );
                     $this->prheadtbl->update(array('id' => $this->input->post('id')), $pr_head);
 
                     $get_pr_head = $this->prbodytbl->get_by_pr_head_id($this->input->post('id'));
@@ -1911,12 +1943,12 @@ class Pr_head extends CI_Controller
                     {
                         $update_mrsdetail = array(
                             'itemStatus' => 'Approved Item',
-                        ); 
+                        );
                         $this->mrsdetails->update(array('id' => $key->mrsbody_id), $update_mrsdetail);
 
                         $update_itemsupplier = array(
                             'status' => 'Approved Item',
-                        ); 
+                        );
                         $this->tblItemSupplier->update(array('id' => $key->itemsupplier_id), $update_itemsupplier);
                     }
         }
@@ -1925,71 +1957,71 @@ class Pr_head extends CI_Controller
         {
             $data = array(
                         'itemStatus' => 'Hold Item',
-                    );    
+                    );
                     $array = array('itemStatus !=' => 'remove item', 'pr_id' => $this->input->post('id'));
-                    $this->prbodytbl->update($array, $data); 
+                    $this->prbodytbl->update($array, $data);
                     $pr_head = array(
                         'pr_status' => 'Hold PR',
-                    );    
+                    );
                     $this->prheadtbl->update(array('id' => $this->input->post('id')), $pr_head);
 
                     foreach ($get_pr_head as $key)
                     {
                         $update_mrsdetail = array(
                             'itemStatus' => 'Hold Item',
-                        ); 
+                        );
                         $this->mrsdetails->update(array('id' => $key->mrsbody_id), $update_mrsdetail);
 
                         $update_itemsupplier = array(
                             'status' => 'Hold Item',
-                        ); 
+                        );
                         $this->tblItemSupplier->update(array('id' => $key->itemsupplier_id), $update_itemsupplier);
                     }
         }
-        
+
         if($this->input->post('type')=="disapprove")
         {
             $data = array(
                         'itemStatus' => 'Disapproved Item',
-                    );    
+                    );
                     $array = array('itemStatus !=' => 'remove item', 'pr_id' => $this->input->post('id'));
-                    $this->prbodytbl->update($array, $data); 
+                    $this->prbodytbl->update($array, $data);
                     $pr_head = array(
                         'pr_status' => 'Disapproved PR',
-                    );    
-                    $this->prheadtbl->update(array('id' => $this->input->post('id')), $pr_head);  
+                    );
+                    $this->prheadtbl->update(array('id' => $this->input->post('id')), $pr_head);
 
                     foreach ($get_pr_head as $key)
                     {
                         $update_mrsdetail = array(
                             'itemStatus' => 'Disapproved Item',
-                        ); 
+                        );
                         $this->mrsdetails->update(array('id' => $key->mrsbody_id), $update_mrsdetail);
 
                         $update_itemsupplier = array(
                             'status' => 'Disapproved Item',
-                        ); 
+                        );
                         $this->tblItemSupplier->update(array('id' => $key->itemsupplier_id), $update_itemsupplier);
                     }
         }
 
     echo json_encode(array(
-            "status" => TRUE, 
+            "status" => TRUE,
         ));
        // }
 
-   
-        
+
+
     }
 
     public function remove_item($id)
     {
         $data = array(
                             'itemStatus' => 'remove item',
-                        ); 
+                        );
                         $this->prbodytbl->update(array('id' => $id), $data);
                         echo json_encode(array(
-            "status" => TRUE, 
+            "status" => TRUE,
         ));
     }
 
@@ -1997,10 +2029,10 @@ class Pr_head extends CI_Controller
     {
         $data = array(
                             'remarks' => $this->input->post('field'),
-                        ); 
+                        );
                         $this->prbodytbl->update(array('id' => $this->input->post('id')), $data);
                         echo json_encode(array(
-            "status" => TRUE, 
+            "status" => TRUE,
         ));
     }
 
@@ -2013,57 +2045,57 @@ class Pr_head extends CI_Controller
                             'served_status' => $this->input->post('status'),
                             'served_rr' => $this->input->post('rr'),
                             'served_dt' => $served_dt,
-                        ); 
+                        );
                         $this->prbodytbl->update(array('id' => $this->input->post('id')), $data);
-        
+
 
         $data2 = array(
             'prbody' => $this->input->post('id'),
             'qty' => $this->input->post('qty'),
             'date' => $served_dt,
-        ); 
+        );
 
         $get_pr_body = $this->prbodytbl->get_by_id($this->input->post('id'));
 
          $update_data = array(
-                            'served_qty' => $this->input->post('qty'),                            
+                            'served_qty' => $this->input->post('qty'),
                             'rr' => $this->input->post('rr'),
                             'itemStatus' => $this->input->post('status'),
-                        ); 
+                        );
                         $this->mrsdetails->update(array('id' => $get_pr_body->mrsbody_id), $update_data);
 
 
 
 
 
-       $insert = $this->prbodytbl->save_qty_history($data2); 
+       $insert = $this->prbodytbl->save_qty_history($data2);
 
 
         echo json_encode(array(
-            "status" => TRUE, 
+            "status" => TRUE,
         ));
 
-                        
+
     }
-    
+
     public function readd_item($id)
     {
         $data = array(
                             //'itemStatus' => 'Approved Item',
                             'itemStatus' => 'PR For Approval',
-                        ); 
+                        );
                         $this->prbodytbl->update(array('id' => $id), $data);
                         echo json_encode(array(
-            "status" => TRUE, 
+            "status" => TRUE,
         ));
     }
-	
+
 	/*** new Code 090418 ***/
 	function test_email(){
 		$result = $this->sendEmailTemplate();
 		var_dump($result);
 	}
-	
+
 	private function sendEmailTemplate(){
 		/* $post = $this->input->post(); */
 		$resultset = array();
@@ -2071,36 +2103,36 @@ class Pr_head extends CI_Controller
 		$post["pr_no"] = "PR18-00070";
 		$post["status"] = "PR For Approval";
 		$post["remarks"] = "Resend PR For Approval";
-		
+
 		if(isset($post['id'], $post['pr_no'], $post["status"]) && $post['id'] && $post['pr_no'] && $post["status"]){
 			$id = $post["id"];
 			$prno = $post["pr_no"];
 			$itemStatus = (isset($post["status"]) && $post["status"])? $post["status"]: "";
 			$remarks = (isset($post["remarks"]) && $post["remarks"])? $post["remarks"]: "";
-			
-			$getMrsDet = $this->prheadtbl->get_by_id($id); 
+
+			$getMrsDet = $this->prheadtbl->get_by_id($id);
 			$getMrsDetails = $this->prbodytbl->get_approved_pr($id, $itemStatus);
-			
+
 			$ndata = array();
 			$ndata['id'] = $id;
 			$ndata['item_detail'] = $getMrsDetails;
 			$ndata['mrs_detail'] = $getMrsDet;
 			$ndata['remarks'] = $remarks;
 			$ndata['item_status'] = $itemStatus;
-			
+
 			$ndata["mrs_data"] = $this->test;
-			
+
 			$config = Array(
 			   'protocol' => 'smtp',
-			   'smtp_host' => 'ssl://smtp.googlemail.com',  
-			   'smtp_port' => 465, 
+			   'smtp_host' => 'ssl://smtp.googlemail.com',
+			   'smtp_port' => 465,
 			   'smtp_user' => 'procureaide@gmail.com',
 			   'smtp_pass' => 'user!234',
-			   'mailtype'  => 'html', 
+			   'mailtype'  => 'html',
 			   'charset'   => 'iso-8859-1',
 			   'wordwrap' => TRUE
 			);
-			
+
 			$this->load->library('email', $config);
 			$this->email->set_newline("\r\n");
 			$this->email->from("procureaide@gccph.com", "Procurement System");
@@ -2108,7 +2140,7 @@ class Pr_head extends CI_Controller
 			$this->email->cc('jp01@gccph.com');
 			/*** $this->email->to("julie.tolosa516@gmail.com");
 			$this->email->cc('procureaide@gmail.com, qmsassistant@gccph.com, julie.tolosa516@gmail.com'); ***/
-			
+
 			$subject = "PR No: {$prno}";
 			$message = "";
 			/* $message .= $this->load->view("templates/pr3", $ndata, true); */
@@ -2117,24 +2149,24 @@ class Pr_head extends CI_Controller
 			$this->email->subject($subject);
 			$this->email->message($message);
 			$sent = $this->email->send();
-			
+
 			if($sent){
 				$resultset["response"] = true;
 			}else{
 				$resultset["response"] = false;
-			}	
+			}
 		}else{
 			$resultset["response"] = false;
 		}
-		
+
 		return $resultset;
 	}
 	/*** new Code 090418 ***/
-	
+
 	function test_data($id=null, $code=null){
 		$updateCode = ($code)? $code: "60d3f0e2dd567df2982d37da14b4634e";
 		$id = ($id)? $id: "581";
-		
+
 		$this->prbodytbl->sendEditedPrEmailTemplate($id, $updateCode);
 	}
 }
