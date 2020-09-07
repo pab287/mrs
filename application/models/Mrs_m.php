@@ -4,24 +4,24 @@ class Mrs_m extends CI_Model {
 	var $sectionTable = 'gccmrs.section';
 	var $conversationTable = 'gccmrs.conversation';
 
-	var $column = array('mrsnumber',  
-						  'mrscontrolno',  
-						  'date_requested',  
-						  'date_needed',  
-						  'date_encoded',  
-						  'department_code',  
-						  'domain_code',  
-						  'prepared_by',  
-						  'recommend_by', 
-						  'approved_by',  
-						  'date_prepared',  
-						  'date_recommend',  
-						  'date_approved',  
-						  'urgent',  
-						  'purpose', 
-						  'ischecked',  
-						  'isapproved',  
-						  'iscancelled', 
+	var $column = array('mrsnumber',
+						  'mrscontrolno',
+						  'date_requested',
+						  'date_needed',
+						  'date_encoded',
+						  'department_code',
+						  'domain_code',
+						  'prepared_by',
+						  'recommend_by',
+						  'approved_by',
+						  'date_prepared',
+						  'date_recommend',
+						  'date_approved',
+						  'urgent',
+						  'purpose',
+						  'ischecked',
+						  'isapproved',
+						  'iscancelled',
 						  'DateCancelled',
 						  'status',
 						  'Remarks');
@@ -37,7 +37,7 @@ class Mrs_m extends CI_Model {
 		$this->db->join('mrsdetails d', 'd.mrshead_id = h.id', 'left');
 		$this->db->where('d.canvas_number =',NULL);
 		$this->db->where('h.status =', 2);
-		$query = $this->db->get(); 
+		$query = $this->db->get();
 		return $query->result();
 
 	}
@@ -46,10 +46,10 @@ class Mrs_m extends CI_Model {
 	{
 		$this->db->select('b.description,b.itemStatus as status,b.itempr,b.itempo,b.category,b.id as body_id,h.project,h.section,h.domain_code,h.pono,h.prno,h.mrsnumber,h.prepared_by,h.id,h.date_requested,h.mrscontrolno,i.s1amount,i.s2amount,i.s3amount,i.s4amount,i.s5amount,b.update_po_dt');
 		$this->db->from('mrsdetails b');
-		$this->db->join('mrshead h', 'b.mrshead_id = h.id', 'left');	
-		$this->db->join('itemsupplier i', 'b.id = i.mrsdetailid', 'left');		
+		$this->db->join('mrshead h', 'b.mrshead_id = h.id', 'left');
+		$this->db->join('itemsupplier i', 'b.id = i.mrsdetailid', 'left');
 		$this->db->order_by('h.id','asc');
-		$query = $this->db->get(); 
+		$query = $this->db->get();
 		return $query->result();
 	}
 
@@ -57,11 +57,11 @@ class Mrs_m extends CI_Model {
 	{
 		$this->db->select('b.description,b.itemStatus as status,b.itempr,b.itempo,b.category,b.id as body_id,h.project,h.section,h.domain_code,h.pono,h.prno,h.mrsnumber,h.prepared_by,h.id,h.date_requested,h.mrscontrolno');
 		$this->db->from('mrsdetails b');
-		$this->db->join('mrshead h', 'b.mrshead_id = h.id');	
-		$this->db->where('b.itemStatus','PR APPROVED');	
-		$this->db->where('b.itempo',null);	
+		$this->db->join('mrshead h', 'b.mrshead_id = h.id');
+		$this->db->where('b.itemStatus','PR APPROVED');
+		$this->db->where('b.itempo',null);
 		$this->db->order_by('h.id','asc');
-		$query = $this->db->get(); 
+		$query = $this->db->get();
 		return $query->result();
 	}
 
@@ -69,11 +69,11 @@ class Mrs_m extends CI_Model {
 	{
 		$this->db->select('b.description,b.itemStatus as status,b.itempr,b.itempo,b.category,b.id as body_id,h.project,h.section,h.domain_code,h.pono,h.prno,h.mrsnumber,h.prepared_by,h.id,h.date_requested,h.mrscontrolno');
 		$this->db->from('mrsdetails b');
-		$this->db->join('mrshead h', 'b.mrshead_id = h.id');	
+		$this->db->join('mrshead h', 'b.mrshead_id = h.id');
 		$this->db->where('b.itemStatus','PR APPROVED');
-		$this->db->where('b.itempo!=',null);	
+		$this->db->where('b.itempo!=',null);
 		$this->db->order_by('h.id','asc');
-		$query = $this->db->get(); 
+		$query = $this->db->get();
 		return $query->result();
 	}
 
@@ -81,10 +81,10 @@ class Mrs_m extends CI_Model {
 	{
 		$this->db->select('b.description,b.itemStatus as status,b.itempr,b.itempo,b.category,b.id as body_id,h.project,h.section,h.domain_code,h.pono,h.prno,h.mrsnumber,h.prepared_by,h.id,h.date_requested,h.mrscontrolno');
 		$this->db->from('mrsdetails b');
-		$this->db->join('mrshead h', 'b.mrshead_id = h.id');	
-		$this->db->or_where('b.itemStatus','Receive');	
+		$this->db->join('mrshead h', 'b.mrshead_id = h.id');
+		$this->db->or_where('b.itemStatus','Receive');
 		$this->db->order_by('h.id','asc');
-		$query = $this->db->get(); 
+		$query = $this->db->get();
 		return $query->result();
 	}
 
@@ -93,9 +93,9 @@ class Mrs_m extends CI_Model {
 		$this->db->distinct();
 		$this->db->select('h.created_by,b.served_qty,b.rr,h.cancelled_reason,b.date_needed,b.description,b.update_po_dt,b.requested_qty,b.uom,b.itemStatus as status,b.itempr,b.itempo,b.category,b.id as body_id,h.project,h.section,h.domain_code,h.pono,h.prno,h.mrsnumber,h.prepared_by,h.id,h.date_requested,h.mrscontrolno, h.date_needed as date_needed2, i.s1amount,i.s2amount,i.s3amount,i.s4amount,i.s5amount');
 		$this->db->from('mrsdetails b');
-		$this->db->join('mrshead h', 'b.mrshead_id = h.id');	
+		$this->db->join('mrshead h', 'b.mrshead_id = h.id');
 		$this->db->join('itemsupplier i', 'b.id = i.mrsdetailid', 'left');
-		$this->db->order_by('h.mrscontrolno','desc');	
+		$this->db->order_by('h.mrscontrolno','desc');
 		$query = $this->db->get();
 		return $query->result();
 	}
@@ -104,25 +104,25 @@ class Mrs_m extends CI_Model {
 	function get_items_pending_detail($id){
 		$this->db->select('b.description,b.update_po_dt,b.itemStatus as status,b.itempr,b.itempo,b.category,b.id as body_id,h.project,h.section,h.domain_code,h.pono,h.prno,h.mrsnumber,h.prepared_by,h.id,h.date_requested,h.mrscontrolno,i.id as itemsupp_id,i.*,CONCAT("Php ", FORMAT(i.s1amount, 2)) as s1amount,CONCAT("Php ", FORMAT(i.s2amount, 2)) as s2amount,CONCAT("Php ", FORMAT(i.s3amount, 2)) as s3amount,CONCAT("Php ", FORMAT(i.s4amount, 2)) as s4amount,CONCAT("Php ", FORMAT(i.s5amount, 2)) as s5amount');
 		$this->db->from('mrsdetails b');
-		$this->db->join('mrshead h', 'b.mrshead_id = h.id');	
+		$this->db->join('mrshead h', 'b.mrshead_id = h.id');
 		$this->db->join('itemsupplier i', 'b.id = i.mrsdetailid', 'left');
-		$this->db->where('b.id',$id);	
+		$this->db->where('b.id',$id);
 		$this->db->order_by('h.id','asc');
 		$this->db->limit('1');
-		$query = $this->db->get(); 
+		$query = $this->db->get();
 		return $query->result();
 	}
 
 	function get_overdue_item($id){
 		$this->db->select('b.description,b.update_po_dt,b.itemStatus as status,b.itempr,b.itempo,b.category,b.id as body_id,h.project,h.section,h.domain_code,h.pono,h.prno,h.mrsnumber,h.prepared_by,h.id,h.date_requested,h.mrscontrolno,i.s1amount,i.s2amount,i.s3amount,i.s4amount,i.s5amount,i.id as itemsupp_id,i.*');
 		$this->db->from('mrsdetails b');
-		$this->db->join('mrshead h', 'b.mrshead_id = h.id');	
+		$this->db->join('mrshead h', 'b.mrshead_id = h.id');
 		$this->db->join('itemsupplier i', 'b.id = i.mrsdetailid', 'left');
-		$this->db->where('b.id',$id);	
-		$this->db->where('b.date_needed<',date("Y-m-d"));	
+		$this->db->where('b.id',$id);
+		$this->db->where('b.date_needed<',date("Y-m-d"));
 		$this->db->where('b.itempr', null);
 		$this->db->order_by('h.id','asc');
-		$query = $this->db->get(); 
+		$query = $this->db->get();
 		return $query->result();
 	}
 
@@ -130,11 +130,11 @@ class Mrs_m extends CI_Model {
 	{
 		$this->db->select('b.description,b.itemStatus as status,b.itempr,b.itempo,b.category,b.id as body_id,h.project,h.section,h.domain_code,h.pono,h.prno,h.mrsnumber,h.prepared_by,h.id,h.date_requested,h.mrscontrolno,i.s1name,i.s2name,i.s3name,i.s4name,i.s5name,i.s1amount,i.s2amount,i.s3amount,i.s4amount,i.s5amount');
 		$this->db->from('mrsdetails b');
-		$this->db->join('mrshead h', 'b.mrshead_id = h.id');	
-		$this->db->join('itemsupplier i', 'b.id = i.mrsdetailid', 'left');	
-		$this->db->where('b.itemStatus','CANVASSED');	
+		$this->db->join('mrshead h', 'b.mrshead_id = h.id');
+		$this->db->join('itemsupplier i', 'b.id = i.mrsdetailid', 'left');
+		$this->db->where('b.itemStatus','CANVASSED');
 		$this->db->order_by('h.id','asc');
-		$query = $this->db->get(); 
+		$query = $this->db->get();
 		return $query->result();
 	}
 
@@ -142,10 +142,10 @@ class Mrs_m extends CI_Model {
 	{
 		$this->db->select('b.description,b.itemStatus as status,b.itempr,b.itempo,b.category,b.id as body_id,h.project,h.section,h.domain_code,h.pono,h.prno,h.mrsnumber,h.prepared_by,h.id,h.date_requested,h.mrscontrolno');
 		$this->db->from('mrsdetails b');
-		$this->db->join('mrshead h', 'b.mrshead_id = h.id');	
-		$this->db->where('b.itemStatus','awarded');	
+		$this->db->join('mrshead h', 'b.mrshead_id = h.id');
+		$this->db->where('b.itemStatus','awarded');
 		$this->db->order_by('h.id','asc');
-		$query = $this->db->get(); 
+		$query = $this->db->get();
 		return $query->result();
 	}
 
@@ -153,10 +153,10 @@ class Mrs_m extends CI_Model {
 	{
 		$this->db->select('b.description,b.itemStatus as status,b.itempr,b.itempo,b.category,b.id as body_id,h.project,h.section,h.domain_code,h.pono,h.prno,h.mrsnumber,h.prepared_by,h.id,h.date_requested,h.mrscontrolno');
 		$this->db->from('mrsdetails b');
-		$this->db->join('mrshead h', 'b.mrshead_id = h.id');	
-		$this->db->where('b.itemStatus','PR For Approval');	
+		$this->db->join('mrshead h', 'b.mrshead_id = h.id');
+		$this->db->where('b.itemStatus','PR For Approval');
 		$this->db->order_by('h.id','asc');
-		$query = $this->db->get(); 
+		$query = $this->db->get();
 		return $query->result();
 	}
 
@@ -164,10 +164,10 @@ class Mrs_m extends CI_Model {
 	{
 		$this->db->select('b.description,b.itemStatus as status,b.itempr,b.itempo,b.category,b.id as body_id,h.project,h.section,h.domain_code,h.pono,h.prno,h.mrsnumber,h.prepared_by,h.id,h.date_requested,h.mrscontrolno');
 		$this->db->from('mrsdetails b');
-		$this->db->join('mrshead h', 'b.mrshead_id = h.id');	
-		$this->db->where('b.itemStatus','PR HOLD');	
+		$this->db->join('mrshead h', 'b.mrshead_id = h.id');
+		$this->db->where('b.itemStatus','PR HOLD');
 		$this->db->order_by('h.id','asc');
-		$query = $this->db->get(); 
+		$query = $this->db->get();
 		return $query->result();
 	}
 
@@ -175,10 +175,10 @@ class Mrs_m extends CI_Model {
 		$this->db->select('h.created_by,b.served_qty,h.cancelled_reason,b.rr,b.description,b.date_needed,b.update_po_dt,b.requested_qty,b.uom,b.itemStatus as status,b.itempr,b.itempo,b.category,b.id as body_id,h.project,h.section,h.domain_code,h.pono,h.prno,h.mrsnumber,h.prepared_by,h.id,h.date_requested,h.mrscontrolno, h.date_needed as date_needed2, i.s1amount,i.s2amount,i.s3amount,i.s4amount,i.s5amount');
 		$this->db->from('mrsdetails b');
 		$this->db->join('mrshead h', 'b.mrshead_id = h.id', 'left');
-		$this->db->join('itemsupplier i', 'i.mrsdetailid  = b.id', 'left');	
+		$this->db->join('itemsupplier i', 'i.mrsdetailid  = b.id', 'left');
 		$this->db->where('h.created_by',$id);
-		$this->db->order_by('h.mrscontrolno','desc');	
-		$query = $this->db->get(); 
+		$this->db->order_by('h.mrscontrolno','desc');
+		$query = $this->db->get();
 		return $query->result();
 	}
 
@@ -187,9 +187,9 @@ class Mrs_m extends CI_Model {
 		$this->db->select('h.created_by,b.served_qty,b.date_needed,h.cancelled_reason,b.rr,h.purpose,b.description,b.update_po_dt,b.requested_qty,b.uom,b.itemStatus as status,b.itempr,b.itempo,b.category,b.id as body_id,h.project,h.section,h.domain_code,h.pono,h.prno,h.mrsnumber,h.prepared_by,h.id,h.date_requested,h.mrscontrolno,i.s1name,i.s2name,i.s3name,i.s4name,i.s5name,i.s1amount,i.s2amount,i.s3amount,i.s4amount,i.s5amount,i.s1isawarded,i.s2isawarded,i.s3isawarded,i.s4isawarded,i.s5isawarded,i.id as itemid,i.s1comment,i.s2comment,i.s3comment,i.s4comment,i.s5comment');
 		$this->db->from('mrsdetails b');
 		$this->db->join('mrshead h', 'b.mrshead_id = h.id', 'left');
-		$this->db->join('itemsupplier i', 'i.mrsdetailid  = b.id', 'left');	
+		$this->db->join('itemsupplier i', 'i.mrsdetailid  = b.id', 'left');
 		$this->db->where('b.itemStatus',$id);
-		$query = $this->db->get(); 
+		$query = $this->db->get();
 		return $query->result();
 	}
 
@@ -200,17 +200,17 @@ class Mrs_m extends CI_Model {
 		$this->db->from('mrsdetails b');
 		$this->db->join('mrshead h', 'b.mrshead_id = h.id', 'left');
 		$this->db->join('itemsupplier i', 'i.mrsdetailid  = b.id', 'left');
-		$query = $this->db->get(); 
+		$query = $this->db->get();
 		return $query->result();
 	}
-	
+
 
 	function for_canvass_items_all2(){
 		$query = $this->db->query('CALL getItemCanvass()');
 		$res = $query->result();
 		$query->next_result();
 		$query->free_result();
-		
+
 		return $res;
 	}
 
@@ -226,7 +226,7 @@ class Mrs_m extends CI_Model {
 		$this->db->select('gccmrs.canvasedsuppliers.*');
     	$this->db->from('canvasedsuppliers');
 		$query = $this->db->get();
-		$this->db->group_by("mrsdetailid"); 
+		$this->db->group_by("mrsdetailid");
 		return $query->result();
 	}
 
@@ -240,7 +240,7 @@ class Mrs_m extends CI_Model {
 	{
 		/*** $sqlSelect = "a.*, IFNULL(IF(a.section = 'other section', IFNULL(a.section, a.other_section), IF(a.section > 0, b.desc, a.section)), b.desc) as section"; ***/
 		$sqlSelect = "a.*, IFNULL(IF(a.section = 'other section', IFNULL(a.section, a.other_section), IF(a.section > 0, a.section, b.desc)), a.section) as section, ";
-		$sqlSelect .= "IFNULL(c.desc, '') as parent_section";
+		$sqlSelect .= "IFNULL(c.desc, '') as other_section";
 		$this->db->select($sqlSelect);
 		$this->db->from("{$this->table} a");
 		$this->db->join("{$this->sectionTable} b", "b.id = a.section", "LEFT");
@@ -257,7 +257,7 @@ class Mrs_m extends CI_Model {
 		$query = $this->db->get();
 		return $query->result();
 	}
-	
+
 	public function delete_by_id($id)
 	{
 		$this->db->where('id', $id);
@@ -289,48 +289,48 @@ class Mrs_m extends CI_Model {
 		$this->db->update($this->table, $data, $where);
 		return $this->db->affected_rows();
 	}
-	
+
 	public function Approved(){
 		$this->db->from($this->table);
-		$this->db->where('status',"APPROVED");		
+		$this->db->where('status',"APPROVED");
 		return $this->db->count_all_results();
 	}
 
 	public function Pending(){
 		$this->db->from($this->table);
-		$this->db->where('status',"FOR CANVASSING");		
+		$this->db->where('status',"FOR CANVASSING");
 		return $this->db->count_all_results();
 	}
 
 	public function Cancel()
 	{
 		$this->db->from($this->table);
-		$this->db->where('status',"CANCELLED");		
+		$this->db->where('status',"CANCELLED");
 		return $this->db->count_all_results();
 	}
 
 	public function Hold()
 	{
 		$this->db->from($this->table);
-		$this->db->where('status',"HOLD");		
+		$this->db->where('status',"HOLD");
 		return $this->db->count_all_results();
 	}
 
 	public function Urgent()
 	{
 		$this->db->from($this->table);
-		$this->db->where('isUrgent',1);		
+		$this->db->where('isUrgent',1);
 		return $this->db->count_all_results();
 	}
 
 	public function Budgeted()
 	{
 		$this->db->from($this->table);
-		$this->db->where('isBudgeted',1);		
+		$this->db->where('isBudgeted',1);
 		return $this->db->count_all_results();
 	}
 
-	public function updateStatus($where,$data){		
+	public function updateStatus($where,$data){
 		$this->db->set('h.status', '1');
 		$this->db->where($where);
 		$this->db->where('h.id = d.mrshead_id');
@@ -338,7 +338,7 @@ class Mrs_m extends CI_Model {
 		$query = $this->db->get();
 		return $query->row();
 	}
-	
+
 	public function getUpdatedQuantityByBodyId($bodyId=null, $updateCode=null){
 		$resultset = array();
 		if($bodyId && $updateCode){
@@ -349,7 +349,7 @@ class Mrs_m extends CI_Model {
 		}
 		return $resultset;
 	}
-	
+
 	public function getRemarksByBodyId($bodyId=null, $updateCode=null){
 		$remarks = "";
 		if($bodyId && $updateCode){
@@ -359,7 +359,7 @@ class Mrs_m extends CI_Model {
 				$remarks = $row->remarks;
 			}
 		}
-		
+
 		return $remarks;
 	}
 
@@ -383,7 +383,7 @@ class Mrs_m extends CI_Model {
 				$arrData = $query->result();
 			}
 		}
-		
+
 		$resultset["results"] = $arrData;
 		return $resultset;
 	}
@@ -408,7 +408,7 @@ class Mrs_m extends CI_Model {
 				$arrData = $query->result();
 			}
 		}
-		
+
 		$resultset["results"] = $arrData;
 		return $resultset;
 	}
