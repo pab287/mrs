@@ -440,7 +440,7 @@ var vmData = new Vue({
                     success: function(json){
                         if(json.response){
                             if(typeof tempSelectSubSection !== "undefined" && tempSelectSubSection.length == 0){
-                                parentDivSection.append("<select id='sub_section' name='other_section' class='form-control' />");
+                                parentDivSection.append("<select id='sub_section' name='other_section[]' class='form-control' multiple data-validation='required' />");
                             }
                             parentDivSection.find("select#sub_section").select2({
                                 containerCssClass: "font-control temp-other_control",
@@ -457,8 +457,18 @@ var vmData = new Vue({
                                     }
                                 }
                             });
-                            var subSectionOption = new Option(item.other_section_description, item.other_section, true, true);
-                            var _tempSubSection = leftColumnPane.find("select#sub_section").empty().html(subSectionOption).trigger("change");
+                            if(item.arr_sub_section == true){
+                                var subId = item.other_section;
+                                var subDesc = item.other_section_description;
+                                var _tempSubSection = leftColumnPane.find("select#sub_section");
+                                _tempSubSection.empty();
+                                $.each(subId, function(i, v){
+                                    var subSectionOption = new Option(subDesc[i], v, true, true);
+                                    _tempSubSection.append(subSectionOption);
+                                });
+                                _tempSubSection.trigger("change");
+                            }
+
                         }else{
                             parentDivSection.find("select#sub_section")
                             .empty()

@@ -8,8 +8,8 @@ class Mrs_detail_m extends CI_Model {
 	private $mrsProjectTable = 'gccmrs.project';
 	private $attachmentTable = 'gccmrs.tblattachments';
 
-	private $column = array('mrshead_id', 'itemcode', 'uom', 'requested_qty',  
-		'served_qty', 'budgeted', 'rfqnumber', 'mrs_number',  
+	private $column = array('mrshead_id', 'itemcode', 'uom', 'requested_qty',
+		'served_qty', 'budgeted', 'rfqnumber', 'mrs_number',
 		'canvas_number', 'description');
 
 	private $order = array('id' => 'id');
@@ -28,7 +28,10 @@ class Mrs_detail_m extends CI_Model {
 			$id = $post["id"];
 			unset($post["id"]);
 			$employeeId = $this->core_layout->getCurrentEmployeeId();
-
+			$otherSection = $post["other_section"];
+			if(is_array($otherSection)){
+				$post["other_section"] = serialize($post["other_section"]);
+			}
 			$update = $this->db->update($this->mrsHeadTable, $post, array("id"=>$id));
 			$affectedRows = $this->db->affected_rows();
 			if($affectedRows == 1){
@@ -38,7 +41,7 @@ class Mrs_detail_m extends CI_Model {
 				$ndata["type"] = "update";
 				$ndata["employee_id"] = $employeeId;
 				$this->db->insert($this->requestLogTable, $ndata);
-				
+
 				$resultset["response"] = true;
 				$resultset["toastr_msg"] = "Request form data has been updated.";
 			}else{
@@ -151,6 +154,25 @@ class Mrs_detail_m extends CI_Model {
 				}
 				$rowData->section = strtolower($rowData->section);
 				$rowData->created_dt = Date("F d, Y", strtotime($rowData->created_dt));
+
+				$rowData->arr_sub_section = false;
+				$tempSubSection = unserialize($rowData->other_section);
+				if(is_array($tempSubSection)){
+					$rowData->arr_sub_section = true;
+					$this->db->from($this->mrsSectionTable);
+					$this->db->where_in("id", $tempSubSection);
+					$qSection = $this->db->get();
+					if($qSection->num_rows() > 0){
+						$tempSectionId = array();
+						$tempSectionDesc = array();
+						foreach($qSection->result() as $kk => $vv){
+							$tempSectionId[$kk] = $vv->id;
+							$tempSectionDesc[$kk] = $vv->desc;
+						}
+						$rowData->other_section = $tempSectionId;
+						$rowData->other_section_description = $tempSectionDesc;
+					}
+				}
 				if($rowData->section == "other section" || $rowData->section == "other"){
 					$rowData->has_other_section = true;
 					$rowData->is_textarea = true;
@@ -354,7 +376,7 @@ class Mrs_detail_m extends CI_Model {
 				$dir = $orderx[0]["dir"];
 				$order = $columns[$orderx[0]["column"]];
 			}
-				
+
 			$draw = (isset($post['draw']) && $post['draw'])? $post['draw']: 0;
 			$start = (isset($post["start"]) && $post["start"])? $post["start"]: 0;
 			$limit = (isset($post["length"]) && $post["length"])? $post["length"]: 0;
@@ -362,21 +384,21 @@ class Mrs_detail_m extends CI_Model {
 			$dtTemp = $this->dt_model->dataTable();
 			$dtTemp->setTable($this->requestLogTable);
 			$dtTemp->setParameterFields($columns);
-			
+
 			$parameters = array();
             $parameters["mrshead_id"] = $id;
 			$dtTemp->setWhereParameters($parameters);
-			
+
 			$totalData = $dtTemp->dtAllPostsCount();
 			$totalFiltered = $totalData;
-			
+
 			if(empty($searchValue)){
 				$posts = $dtTemp->dtAllPosts($limit, $start, $order, $dir);
 			}else {
 				$posts = $dtTemp->dtSearch($limit, $start, $searchValue, $order, $dir);
 				$totalFiltered = $dtTemp->dtPostSearchCount($searchValue);
 			}
-			
+
 			$data = array();
 			if(!empty($posts)){
 				foreach ($posts as $pst){
@@ -393,13 +415,13 @@ class Mrs_detail_m extends CI_Model {
 			}
 
 			$json_data = array(
-                    "draw" => intval($draw),  
-                    "recordsTotal" => intval($totalData),  
-                    "recordsFiltered" => intval($totalFiltered), 
+                    "draw" => intval($draw),
+                    "recordsTotal" => intval($totalData),
+                    "recordsFiltered" => intval($totalFiltered),
 					"data"            => $data,
 					"user_id"=>$employeeId,
                     );
-            
+
 			return $json_data;
 		}else{
 			return array(
@@ -425,7 +447,7 @@ class Mrs_detail_m extends CI_Model {
 				$dir = $orderx[0]["dir"];
 				$order = $columns[$orderx[0]["column"]];
 			}
-				
+
 			$draw = (isset($post['draw']) && $post['draw'])? $post['draw']: 0;
 			$start = (isset($post["start"]) && $post["start"])? $post["start"]: 0;
 			$limit = (isset($post["length"]) && $post["length"])? $post["length"]: 0;
@@ -434,29 +456,29 @@ class Mrs_detail_m extends CI_Model {
 			$dtTemp->setTable($this->attachmentTable);
 			$dtTemp->setTableAlias("a");
 			$dtTemp->setParameterFields($columns);
-			
+
 			$joinTable = array();
 			$joinTable["table"][$this->table] = "b";
 			$joinTable["fields"][] = "b.id=a.mrsdetail_id";
 			$joinTable["field_loc"][] = "LEFT";
-			
+
 			$dtTemp->setJoinTable($joinTable);
 			$dtTemp->setWhereInField("a.id");
 
 			$parameters = array();
             $parameters["b.mrshead_id"] = $id;
 			$dtTemp->setWhereParameters($parameters);
-			
+
 			$totalData = $dtTemp->dtAllPostsCount();
 			$totalFiltered = $totalData;
-			
+
 			if(empty($searchValue)){
 				$posts = $dtTemp->dtAllPosts($limit, $start, $order, $dir);
 			}else {
 				$posts = $dtTemp->dtSearch($limit, $start, $searchValue, $order, $dir);
 				$totalFiltered = $dtTemp->dtPostSearchCount($searchValue);
 			}
-			
+
 			$data = array();
 			if(!empty($posts)){
 				foreach ($posts as $pst){
@@ -485,13 +507,13 @@ class Mrs_detail_m extends CI_Model {
 			}
 
 			$json_data = array(
-                    "draw" => intval($draw),  
-                    "recordsTotal" => intval($totalData),  
-                    "recordsFiltered" => intval($totalFiltered), 
+                    "draw" => intval($draw),
+                    "recordsTotal" => intval($totalData),
+                    "recordsFiltered" => intval($totalFiltered),
 					"data"            => $data,
 					"user_id"=>$employeeId,
                     );
-            
+
 			return $json_data;
 		}else{
 			return array(
@@ -517,7 +539,7 @@ class Mrs_detail_m extends CI_Model {
 				$dir = $orderx[0]["dir"];
 				$order = $columns[$orderx[0]["column"]];
 			}
-				
+
 			$draw = (isset($post['draw']) && $post['draw'])? $post['draw']: 0;
 			$start = (isset($post["start"]) && $post["start"])? $post["start"]: 0;
 			$limit = (isset($post["length"]) && $post["length"])? $post["length"]: 0;
@@ -525,21 +547,21 @@ class Mrs_detail_m extends CI_Model {
 			$dtTemp = $this->dt_model->dataTable();
 			$dtTemp->setTable($this->table);
 			$dtTemp->setParameterFields($columns);
-			
+
 			$parameters = array();
             $parameters["mrshead_id"] = $id;
 			$dtTemp->setWhereParameters($parameters);
-			
+
 			$totalData = $dtTemp->dtAllPostsCount();
 			$totalFiltered = $totalData;
-			
-			if(empty($searchValue)){    
+
+			if(empty($searchValue)){
 				$posts = $dtTemp->dtAllPosts($limit, $start, $order, $dir);
 			}else {
 				$posts = $dtTemp->dtSearch($limit, $start, $searchValue, $order, $dir);
 				$totalFiltered = $dtTemp->dtPostSearchCount($searchValue);
 			}
-			
+
 			$data = array();
 			if(!empty($posts)){
 				foreach ($posts as $pst){
@@ -559,13 +581,13 @@ class Mrs_detail_m extends CI_Model {
 			}
 
 			$json_data = array(
-                    "draw" => intval($draw),  
-                    "recordsTotal" => intval($totalData),  
-                    "recordsFiltered" => intval($totalFiltered), 
+                    "draw" => intval($draw),
+                    "recordsTotal" => intval($totalData),
+                    "recordsFiltered" => intval($totalFiltered),
 					"data"            => $data,
 					"user_id"=>$employeeId,
                     );
-            
+
 			return $json_data;
 		}else{
 			return array(
@@ -590,7 +612,7 @@ class Mrs_detail_m extends CI_Model {
 				$dir = $orderx[0]["dir"];
 				$order = $columns[$orderx[0]["column"]];
 			}
-				
+
 			$draw = (isset($post['draw']) && $post['draw'])? $post['draw']: 0;
 			$start = (isset($post["start"]) && $post["start"])? $post["start"]: 0;
 			$limit = (isset($post["length"]) && $post["length"])? $post["length"]: 0;
@@ -598,21 +620,21 @@ class Mrs_detail_m extends CI_Model {
 			$dtTemp = $this->dt_model->dataTable();
 			$dtTemp->setTable($this->tempTable);
 			$dtTemp->setParameterFields($columns);
-			
+
 			$parameters = array();
             $parameters["user_id"] = $employeeId;
 			$dtTemp->setWhereParameters($parameters);
-			
+
 			$totalData = $dtTemp->dtAllPostsCount();
 			$totalFiltered = $totalData;
-			
-			if(empty($searchValue)){            
+
+			if(empty($searchValue)){
 				$posts = $dtTemp->dtAllPosts($limit, $start, $order, $dir);
 			}else {
 				$posts = $dtTemp->dtSearch($limit, $start, $searchValue, $order, $dir);
 				$totalFiltered = $dtTemp->dtPostSearchCount($searchValue);
 			}
-			
+
 			$data = array();
 			if(!empty($posts)){
 				foreach ($posts as $pst){
@@ -626,13 +648,13 @@ class Mrs_detail_m extends CI_Model {
 				}
 			}
 			$json_data = array(
-                    "draw" => intval($draw),  
-                    "recordsTotal" => intval($totalData),  
-                    "recordsFiltered" => intval($totalFiltered), 
+                    "draw" => intval($draw),
+                    "recordsTotal" => intval($totalData),
+                    "recordsFiltered" => intval($totalFiltered),
 					"data"            => $data,
 					"user_id"=>$employeeId,
                     );
-            
+
 			return $json_data;
 		}else{
 			return array(
@@ -653,7 +675,7 @@ class Mrs_detail_m extends CI_Model {
 				$row = $query->row();
 				$url = site_url("mrsdetails/set_nostock_request_item");
 				$html = $this->load->view("request_item/modal/nostock_request_item", array("form_url"=>$url, "id"=>$id, "data"=>$row), true);
-		
+
 				$resultset["response"] = true;
 				$resultset["html"] = $html;
 			}else{
@@ -673,7 +695,7 @@ class Mrs_detail_m extends CI_Model {
 				$row = $query->row();
 				$url = site_url("mrsdetails/set_onhand_request_item");
 				$html = $this->load->view("request_item/modal/onhand_request_item", array("form_url"=>$url, "id"=>$id, "data"=>$row), true);
-		
+
 				$resultset["response"] = true;
 				$resultset["html"] = $html;
 			}else{
@@ -795,7 +817,7 @@ class Mrs_detail_m extends CI_Model {
 
 			$post["needed_date"] = date("Y-m-d", strtotime($neededDate));
 			$post["user_id"] = $employeeId;
-			
+
 			$inserted = $this->db->insert($this->tempTable, $post);
 			if($inserted){
 				$resultset["response"] = true;
@@ -837,7 +859,7 @@ class Mrs_detail_m extends CI_Model {
 			$arrData["itemStatus"] = "FOR VERIFICATION";
 			$arrData["date_needed"] = $neededDate;
 			$arrData["specs"] = $post["specification"];
-			
+
 			$inserted = $this->db->insert($this->table, $arrData);
 			if($inserted){
 				$lastId = $this->db->insert_id();
@@ -888,7 +910,12 @@ class Mrs_detail_m extends CI_Model {
 				$post["section"] = (isset($post["section"]) && $post["section"] !== "other section")? $post["section"]: "other section";
 				$post["urgent_type"] = "Not Urgent";
 				$post["status"] = "FOR VERIFICATION";
-	
+
+				$otherSection = $post["other_section"];
+				if(is_array($otherSection)){
+					$post["other_section"] = serialize($post["other_section"]);
+				}
+
 				$employeeData = $this->core_layout->getEmployeeData($post["prepared_by"]);
 				if(isset($employeeData["company_id"]) && $employeeData["company_id"]){
 					$post["domain_code"] = $employeeData["company_id"];
@@ -996,19 +1023,19 @@ class Mrs_detail_m extends CI_Model {
 		$this->db->from('mrsdetails d');
 		$this->db->join('uom u', 'd.uom = u.id', 'left');
 		$this->db->join('inventoryitems i', 'i.id = d.itemcode', 'left');
-		$this->db->where('mrshead_id',$id);	
-		$query = $this->db->get(); 
+		$this->db->where('mrshead_id',$id);
+		$query = $this->db->get();
 		return $query->result();
 	}
-	
+
 
 	function get_by_id_in_assetdb($id)
 	{
 		$this->db->select('d.*,d.id as mrsdetails_id,a.*,a.id as assetid, d.specs as mrs_specs,a.specs as asset_specs');
 		$this->db->from('mrsdetails d');
 		$this->db->join('gccasset.assets a', 'd.itemcode = a.assetacode', 'left');
-		$this->db->where('d.id',$id);	
-		$query = $this->db->get(); 
+		$this->db->where('d.id',$id);
+		$query = $this->db->get();
 		return $query->row();
 	}
 
@@ -1054,11 +1081,11 @@ class Mrs_detail_m extends CI_Model {
 		$this->db->from('mrshead');
 		$this->db->where('mrscontrolno',$id);
 		$query = $this->db->get();
-		return $query->row();		
+		return $query->row();
 	}
 
 	public function get_by_id_2($id)
-	{		
+	{
 		$this->db->from('mrsdetails');
 		$this->db->where('mrshead_id',$id);
 		$query = $this->db->get();
@@ -1069,8 +1096,8 @@ class Mrs_detail_m extends CI_Model {
 		$this->db->from('mrsdetails m');
 		$this->db->join('canvasedsuppliers c', 'm.id = c.mrsdetailid', 'left');
 		$this->db->join('suppliers s', 'c.supplierid = s.id', 'left');
-		$this->db->where('m.mrshead_id',$id);	
-		$query = $this->db->get(); 
+		$this->db->where('m.mrshead_id',$id);
+		$query = $this->db->get();
 		return $query->result();*/
 	}
 
@@ -1095,32 +1122,32 @@ class Mrs_detail_m extends CI_Model {
 	public function Hold()
 	{
 		$this->db->from($this->table);
-		$this->db->where('itemStatus',"hold");		
+		$this->db->where('itemStatus',"hold");
 		return $this->db->count_all_results();
 	}
 
 	public function Cancel()
 	{
 		$this->db->from($this->table);
-		$this->db->where('itemStatus',"cancel");		
+		$this->db->where('itemStatus',"cancel");
 		return $this->db->count_all_results();
 	}
 
 	public function Award()
 	{
 		$this->db->from($this->table);
-		$this->db->where('itemStatus',"approved");		
+		$this->db->where('itemStatus',"approved");
 		return $this->db->count_all_results();
 	}
 
 	public function get_approved_pr()
 	{
 		/*$this->db->from($this->table);
-		$this->db->where('itemStatus','PR APPROVED');	
+		$this->db->where('itemStatus','PR APPROVED');
 		$this->db->where('itempo',null);*/
 
 		/*$this->db->from('pr_head');
-		$this->db->where('pr_status','PR APPROVED');	
+		$this->db->where('pr_status','PR APPROVED');
 		return $this->db->count_all_results();*/
 
 		$this->db->select('b.*,b.id as body_id,h.*,h.id as head_id');
@@ -1133,14 +1160,14 @@ class Mrs_detail_m extends CI_Model {
 
 	public function get_receiving_items(){
 		$this->db->from($this->table);
-		$this->db->where('itemStatus','PR APPROVED');	
-		$this->db->where('itempo !=',null);		
+		$this->db->where('itemStatus','PR APPROVED');
+		$this->db->where('itempo !=',null);
 		return $this->db->count_all_results();
 	}
 
 	public function get_pending_items(){
-		$this->db->from('mrsdetails b');		
-		$this->db->join('mrshead h', 'b.mrshead_id = h.id');	
+		$this->db->from('mrsdetails b');
+		$this->db->join('mrshead h', 'b.mrshead_id = h.id');
 		$this->db->join('itemsupplier i', 'b.id = i.mrsdetailid', 'left');
 		$this->db->where('itemStatus','FOR VERIFICATION');
 		$this->db->group_by("b.id, h.id");
@@ -1150,8 +1177,8 @@ class Mrs_detail_m extends CI_Model {
 
 	public function get_canvassed_items()
 	{
-		$this->db->from('mrsdetails b');		
-		$this->db->join('mrshead h', 'b.mrshead_id = h.id');	
+		$this->db->from('mrsdetails b');
+		$this->db->join('mrshead h', 'b.mrshead_id = h.id');
 		$this->db->join('itemsupplier i', 'b.id = i.mrsdetailid', 'left');
 		$this->db->where('itemStatus','CANVASSED');
 		$this->db->group_by("b.id, h.id");
@@ -1161,8 +1188,8 @@ class Mrs_detail_m extends CI_Model {
 
 	public function get_awarded_items()
 	{
-		$this->db->from('mrsdetails b');		
-		$this->db->join('mrshead h', 'b.mrshead_id = h.id');	
+		$this->db->from('mrsdetails b');
+		$this->db->join('mrshead h', 'b.mrshead_id = h.id');
 		$this->db->join('itemsupplier i', 'b.id = i.mrsdetailid', 'left');
 		$this->db->where('itemStatus','AWARDED');
 		$this->db->group_by("b.id, h.id");
@@ -1173,7 +1200,7 @@ class Mrs_detail_m extends CI_Model {
 	public function get_cancelled_items()
 	{
 		$this->db->from($this->table);
-		$this->db->where('itemStatus','CANCELLED');	
+		$this->db->where('itemStatus','CANCELLED');
 		return $this->db->count_all_results();
 	}
 
@@ -1188,7 +1215,7 @@ class Mrs_detail_m extends CI_Model {
 
 	public function get_hold_pr(){
 		$this->db->from('pr_head');
-		$this->db->where('pr_status','PR HOLD');	
+		$this->db->where('pr_status','PR HOLD');
 		return $this->db->count_all_results();
 	}
 
@@ -1215,39 +1242,39 @@ class Mrs_detail_m extends CI_Model {
 	public function get_received_items()
 	{
 		$this->db->from($this->table);
-		$this->db->where('itemStatus','Receive');		
+		$this->db->where('itemStatus','Receive');
 		return $this->db->count_all_results();
 	}
 
 	public function get_hold_items()
 	{
 		$this->db->from('gccmrs.pr_body');
-		$this->db->where('itemstatus','Hold');		
+		$this->db->where('itemstatus','Hold');
 		return $this->db->count_all_results();
 	}
 
 	public function get_disapproved_items()
 	{
 		$this->db->from('gccmrs.pr_body');
-		$this->db->where('itemstatus','Disapproved');		
+		$this->db->where('itemstatus','Disapproved');
 		return $this->db->count_all_results();
 	}
 
 	public function get_overdue_items()
 	{
 		$cdate = date("Y-m-d");
-		
+
 		$this->db->from($this->table);
-		$this->db->where('itemStatus !=',"CANCELLED");		
+		$this->db->where('itemStatus !=',"CANCELLED");
 		$this->db->where('date_needed <', $cdate);
 		$this->db->where('itempr', NULL);
 		$query = $this->db->get();
-		
+
 		return $query->num_rows();
 	}
 
 	public function getLastSupplierx($supplier)
-	{	
+	{
 		/*$this->db->limit(1);
 		$this->db->from('itemsupplier');
 		$this->db->like('s1item',$supplier);
@@ -1276,7 +1303,7 @@ class Mrs_detail_m extends CI_Model {
         $dr;
         $getrefno = '';
 
-        if($data1==null){                    
+        if($data1==null){
 			$last_month_of_the_day = date('l jS F', strtotime("next month last day + 1 day"));
 			$newDateReset = date("Y-m-d", strtotime($last_month_of_the_day));
 			$today = date("Y-m-");
@@ -1300,12 +1327,12 @@ class Mrs_detail_m extends CI_Model {
             }
 
 			date_default_timezone_set('Asia/Singapore');
-			
+
             $today       = date("y-m-");
             $currentDate = date("y-m-d");
             $currentDate2 = date("Y-m-d");
             $last_saturday_this_month = date('l jS F', strtotime("next month last day + 1 day"));
-            
+
             $x = $nv;
             $x++;
 
@@ -1333,8 +1360,8 @@ class Mrs_detail_m extends CI_Model {
                     $getrefno = $unique;
                     $this->refno->update(array('id' => '1'), $updateEntry);
             }
-            
+
             return $getrefno;
-        }        
-    }   
+        }
+    }
 }
