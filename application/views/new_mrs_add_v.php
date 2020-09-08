@@ -32,7 +32,7 @@
 				<label class="control-label col-md-3">MRS No</label>
 				<div class="col-md-6">
 				  <input type="text" class="form-control" name="mrs_no" placeholder="" readonly="" id="mrs_no" maxlength="150" />
-				</div> 
+				</div>
 			</div>
 			<div class="form-group">
 				<label class="control-label col-md-3">RS Date:</label>
@@ -51,7 +51,7 @@
 					<select name="employee" class="form-control" id="employee">
 						<option selected disabled>Select Employee</option>
 						<?php foreach($employee as $row){
-							($row->employee_status=="Active" ? print('<option value="'.$row->id.'">'.$row->employee_name.'</option>'):''); 
+							($row->employee_status=="Active" ? print('<option value="'.$row->id.'">'.$row->employee_name.'</option>'):'');
 						} ?>
 						<option value="other">Other</option>
 					</select>
@@ -84,7 +84,7 @@
 				<div class="col-md-6">
 					<input type="hidden" id="sec_id">
 				  	<select name="sectionx" class="form-control" id="section" onchange="section_change()" data-placeholder="Select Section"></select>
-					<select name="sub_section" id="sub_section" class="hidden form-control"></select>
+					<select name="sub_section[]" id="sub_section" class="hidden form-control" multiple></select>
 					<input type="text" name="other_section" id="other_section" class="hidden form-control" autocomplete="off" />
 				  <div id="requested_by_v"></div>
 				</div>
@@ -94,7 +94,7 @@
 				<div class="col-md-6">
 					<select name="deliverylocation" class="form-control" id="deliverylocation">
 						<option selected disabled>Select Delivery Location </option>
-						<?php foreach($location as $row) { echo '<option value="'.$row->location.'">'.$row->location.'</option>'; } ?> 
+						<?php foreach($location as $row) { echo '<option value="'.$row->location.'">'.$row->location.'</option>'; } ?>
 						<option value="other">Other</option>
 					</select>
 					<div id="requested_by_v">
@@ -122,7 +122,7 @@
 			 <button type="button" class="btn btn-lg btn-success" onclick="save_mrshead()" style="" id="SaveBtn"> <i class="fa fa-save"></i> Save</button>
 			 <button type="button" class="btn btn-lg btn-danger" id="isCancel" onclick="close_req()" style=""><i class="fa fa-close"></i> Close</button>&nbsp;
 			<div class="row">
-				<div class=" col-md-9t">                                                                      
+				<div class=" col-md-9t">
 				</div>
 			</div>
 		</div>
@@ -145,9 +145,9 @@
 					<div id="toolbar-pr_new">
 						<button type="button" class="btn btn-sm btn-info hidden" id="isAddDetails" onclick="new_item()" style=""><i class="fa fa-plus"></i> Add Item</button>
 					</div>
-					<table id="table" class="table table-striped table-bordered table-hover" 
-						   data-toolbar="#toolbar-pr_new" 
-						  data-search="true" 
+					<table id="table" class="table table-striped table-bordered table-hover"
+						   data-toolbar="#toolbar-pr_new"
+						  data-search="true"
 						  data-pagination="true"
 						  data-mobile-responsive="true"
 						  data-check-on-init="true"
@@ -195,9 +195,9 @@
 							<input id="fileupload" type="file" name="files[]" multiple>
 						</span>
 					</div>
-					<table id="table2" class="table table-striped table-bordered table-hover" 
+					<table id="table2" class="table table-striped table-bordered table-hover"
 						data-pagination="true"
-						data-toolbar="#toolbar-add_file" 
+						data-toolbar="#toolbar-add_file"
 						data-mobile-responsive="true"
 						data-check-on-init="true"
 						data-page-list="[10, 25, 50, 100, ALL]"
@@ -251,17 +251,17 @@ $(document).ready(function() {
 	configCalendarControl();
 
 	$('#employee').select2().val(<?php echo $emp_id; ?>).trigger("change");
-	$('#employee').prop('disabled',true);   
+	$('#employee').prop('disabled',true);
 	$("#emp_val").val(<?php echo $emp_id; ?>);
 
 	 <?php
-	  for ($i=0; $i<sizeof($privileges); $i++) { 
-		if ($privileges[$i]->privilege_name == "is_admin") 
-		{                
+	  for ($i=0; $i<sizeof($privileges); $i++) {
+		if ($privileges[$i]->privilege_name == "is_admin")
+		{
 	?>
-		$('#employee').prop('disabled',false);    
+		$('#employee').prop('disabled',false);
 	<?php
-		}               
+		}
 	?>
 	<?php
 	}
@@ -287,7 +287,7 @@ $(document).ready(function() {
 		 console.log(data);
 		 if(typeof data !== "undefined" && data){
 			 $("#dep_code").val(data.department_code);
-			 $("#domain_code").val(data.domain_code);			 
+			 $("#domain_code").val(data.domain_code);
 		 }
 		},
 		error: function(jqXHR, textStatus, errorThrown) {
@@ -308,7 +308,7 @@ $(document).ready(function() {
 		 }
 	  };
 
-detail(getUrlParameter('id')); 
+detail(getUrlParameter('id'));
 documents(getUrlParameter('id'));
 $('#quantity_f').mask('#,##0.00', {reverse: true});
 });
@@ -327,7 +327,7 @@ $('#quantity_f').mask('#,##0.00', {reverse: true});
 		 $('#btnComment').removeClass('hidden');
 		 $('#btnApprovedByFinance').removeClass('hidden');
 		 $("#SaveBtn").addClass('hidden');
-	   
+
 
 		 $.ajax({
 			 url: "<?php echo site_url('Mrsdetails/ajax_list')?>"+"/"+id,
@@ -370,10 +370,10 @@ $('#quantity_f').mask('#,##0.00', {reverse: true});
 				   $('#mrs_controlno').val(data.mrscontrolno);
 				   $('#deliverylocation').val(data.delivery_location);
 				   $('[name="dep_code"]').val(data.department_code).trigger("chosen:updated");
-				   $('[name="domain_code"]').val(data.domain_code).trigger("chosen:updated");                
-				   $('#recommendedby').val(data.recommend_by);               
+				   $('[name="domain_code"]').val(data.domain_code).trigger("chosen:updated");
+				   $('#recommendedby').val(data.recommend_by);
 					if($("#employee option[value='"+data.prepared_by+"']").length > 0)
-					{ 
+					{
 					   $('#employee').select2().val(data.prepared_by).trigger("change");
 					}else{
 					   $('#employee').select2().val("other").trigger("change");
@@ -396,7 +396,7 @@ $('#quantity_f').mask('#,##0.00', {reverse: true});
 					   $("#del_input").removeClass('hidden');
 					   $("#del_input").val(data.delivery_location);
 					}
-					$("#other_section").val(data.section);                
+					$("#other_section").val(data.section);
 				   $('#urgent').select2().val(data.urgent_type).trigger("change");
 					$("#sec_id").val(data.section);
 					section_id = data.section;
@@ -424,7 +424,7 @@ $('#quantity_f').mask('#,##0.00', {reverse: true});
 				   }
 
 
-				  <?php for ($i=0; $i<sizeof($privileges); $i++) { 
+				  <?php for ($i=0; $i<sizeof($privileges); $i++) {
 					  if ($privileges[$i]->privilege_name == "approved_by_purchaser"){ ?>
 					 if(data.status=="Approved by Head"){
 					   $('#btnApprovedByPurchaser').prop('disabled', false);
@@ -432,7 +432,7 @@ $('#quantity_f').mask('#,##0.00', {reverse: true});
 				  <?php } } ?>
 
 
-				   
+
 				   if (data.isUrgent == 1) {
 					   $('#isUrgent').bootstrapSwitch('state', true);
 				   } else {
@@ -447,9 +447,9 @@ $('#quantity_f').mask('#,##0.00', {reverse: true});
 				   $('#purpose').val(data.purpose);
 				   $('#remarks').val(data.Remarks);
 				<?php
-					for ($i=0; $i<sizeof($privileges); $i++) { 
-					  if ($privileges[$i]->privilege_name == "Mrs_edit") 
-					  {                
+					for ($i=0; $i<sizeof($privileges); $i++) {
+					  if ($privileges[$i]->privilege_name == "Mrs_edit")
+					  {
 				?>
 				 $("#SaveBtn").removeClass('hidden');
 	   <?php }  }?>
@@ -470,13 +470,54 @@ $('#quantity_f').mask('#,##0.00', {reverse: true});
 								}
 							}
 						});
-						var tempSection = new Option(data.parent_section, data.other_section, false, true);
-						$("#sub_section").empty().append(tempSection).trigger("change");
+
+						if(data.arr_other_section == true){
+							var xTempSubSection = $("#sub_section");
+							if(typeof xTempSubSection !== "undefined"){
+								var tempSectionId = data.other_section;
+								var tempSectionDesc = data.parent_section;
+								xTempSubSection.empty();
+								$.each(tempSectionId, function(i,v){
+									var tempSection = new Option(tempSectionDesc[i], v, false, true);
+									xTempSubSection.append(tempSection);
+								});
+								xTempSubSection.trigger("change");
+							}
+						}
 					}else{
 						$("#sub_section")
 						.empty()
 						.select2()
 						.select2("destroy");
+					}
+
+					if(data.has_other_section == true){
+						if(data.is_textarea == true){
+							$("input#other_section").removeClass("hidden");
+							$("select#sub_section")
+								.addClass("hidden")
+								.empty()
+								.select2()
+								.select2("destroy");
+						}else{
+							$("select#sub_section")
+								.removeClass("hidden")
+								.select2({
+									width: "100%",
+									placeholder: "Select an option",
+									ajax: {
+										url: "<?php echo site_url("section/get_parent_section_data"); ?>",
+										global: false,
+										dataType: "json",
+										delay: "250",
+										data: function (params) {
+											params.parent_id = data.section;
+											return params;
+										}
+									}
+								});
+							$("input#other_section").addClass("hidden");
+						}
 					}
 			   } else {
 				   $("#mrs_no").attr("disabled", true);
@@ -488,7 +529,7 @@ $('#quantity_f').mask('#,##0.00', {reverse: true});
 	   });
 	}else{
 		$("#table").bootstrapTable();
-	}                
+	}
   }
 
   function documents (id) {
@@ -502,7 +543,7 @@ $('#quantity_f').mask('#,##0.00', {reverse: true});
 			for (x = 0; x < data.data.length; x++) {
 				a[x] = {
 					"file": data.data[x][0],
-					"action": data.data[x][1], 
+					"action": data.data[x][1],
 				};
 			}
 			$('#table2').bootstrapTable({ data: a });
@@ -627,8 +668,8 @@ function section_data(){
 	});
 }
 
-	function section_change(){                
-		$("#other_section").val($("#section").val());     
+	function section_change(){
+		$("#other_section").val($("#section").val());
 		if($("#section").val()=="other section"){
 			$("#other_section").removeClass('hidden');
 			$("#other_section").val('');
@@ -683,7 +724,7 @@ function section_data(){
 				  window.location.replace("<?php echo site_url('Mrsdetails?id=')?>" + data.lastInsertedId);
 
 				}
-				
+
 			 },
 			 error: function(jqXHR, textStatus, errorThrown) {
 				 if(errorThrown){ toastr.error(errorThrown); }
@@ -730,35 +771,35 @@ function new_item(){
   $("#item_tbl").addClass('hidden');
   $("#searchItemBtn").prop('disabled',true);
   $(".item_result").removeClass('hidden');
-  $("#requested_qty").val(""); 
+  $("#requested_qty").val("");
   $(".footer-supp").removeClass("hidden");
   $("#description").val("");
   $("#uomitem").val("");
   $("#brand").val("");
   $("#specs").val("");
   save_method = 'add';
-  
+
   $("#detailDiv :input[type='text']").attr("disabled", false);
   $("#detailDiv :input").attr("disabled", false);
   $('#modal_form_item').modal('show');
   $("#supplierDiv").addClass("hidden");
-  
+
   /*** $("#purpose_item").val(""); ***/
-  
+
   $("#ponum").val("");
   $("#ponum").attr("readonly",true);
   $("#purpose2").val("");
   $('[name="uomitem"]').select2({width:'100%'}).val("").trigger("change");
   $('[name="item_cat"]').select2({width:'100%'}).val("").trigger("change");
   $('[name="urgent"]').select2({width:'100%'}).val("").trigger("change");
-  
+
   /*** $('[name="purpose_item"]').select2({width:'100%'}).val("").trigger("change"); ***/
-  
+
   $('[name="urgency_f"]').select2({width:'100%'}).val("Regular").trigger("change");
   $('[name="urgency_type_f"]').select2({width:'100%'}).val("").trigger("change");
   $('[name="category_f"]').select2({width:'100%'}).val("").trigger("change");
   $('#form_detils')[0].reset();
-  
+
   if(save_method == 'add'){
 	  var _modalFooter = $("#modal_form_item").find(".modal-footer");
 	  if(typeof _modalFooter !== "undefined"){
@@ -766,7 +807,7 @@ function new_item(){
 		  if(_btnSaveContinue.length == 0){
 			  var _buttonSaveContinue = "<button type='button' class='btn btn-warning btnSaveContinue'>Save and Continue</button>";
 			  _modalFooter.prepend(_buttonSaveContinue);
-		  }  
+		  }
 	  }
   }
 }
@@ -776,7 +817,7 @@ $(document).on("click", ".btnSaveContinue", function(){
 		var getUrlParameter = function getUrlParameter(sParam) {
 			var sPageURL = decodeURIComponent(window.location.search.substring(1)),
 			sURLVariables = sPageURL.split('&'), sParameterName, i;
-			
+
 			for (i = 0; i < sURLVariables.length; i++) {
 				sParameterName = sURLVariables[i].split('=');
 				if (sParameterName[0] === sParam) {
@@ -787,7 +828,7 @@ $(document).on("click", ".btnSaveContinue", function(){
 
 		var form = $("form#form_detils");
 		var url = "<?php echo site_url('Mrsdetails/ajax_addMRSDetails')?>";
-		
+
 		if (requiredFields() !== "empty") {
 		 $.ajax({
 			 url: url,
@@ -818,13 +859,13 @@ $(document).on("click", ".btnSaveContinue", function(){
 						$('#table').bootstrapTable('hideColumn', 'st');
 						$('#table').bootstrapTable({ data: a });
 						$('#table').bootstrapTable('load', a);
-					 
+
 						toastr.success('Request item has been added', 'Request Item');
 						form.get(0).reset();
-						
+
 						var _category = $("#category_f");
 						var _urgency = $("#urgency_f");
-						
+
 						if(typeof _category !== "undefined"){
 							var select2 = _category.select2();
 							select2.val("").trigger("change");
@@ -833,7 +874,7 @@ $(document).on("click", ".btnSaveContinue", function(){
 							var select2 = _urgency.select2();
 							select2.val("").trigger("change");
 						}
-						
+
 					}, error: function(jqXHR, textStatus, errorThrown) {
 						if(errorThrown){ toastr.error(errorThrown); }
 					}
@@ -849,7 +890,7 @@ $(document).on("click", ".btnSaveContinue", function(){
 });
 
 function rowStyle(row, index) {
-	var classes = ['active', 'success', 'info', 'warning', 'danger','default'];                
+	var classes = ['active', 'success', 'info', 'warning', 'danger','default'];
 	if ( row.st=="CANCELLED") {
 		return { classes: classes[0] };
 	}
@@ -969,9 +1010,9 @@ function requiredFields(){
 	 var description = $("#item_f").val();
 	 var urgent = $("#urgency_f").val();
 	 var uom = $("#uom_f").val();
-	 
+
 	 if(requested_qty == "" ||  category == null  || uom == null || date == "" || description == "" || urgent == null){
-		return "empty";                  
+		return "empty";
 	}else{
 		return true;
 	}
@@ -980,9 +1021,9 @@ function requiredFields(){
 function edit_mrs(id){
 	save_method = 'update';
 	if(save_method == 'update'){
-		$("#modal_form_item").find(".btnSaveContinue").remove();	  
+		$("#modal_form_item").find(".btnSaveContinue").remove();
 	}
-	
+
 	$('#modal_form_item').modal('show');
 	$.ajax({
 		 url: "<?php echo site_url('Mrsdetails/ajax_edit')?>"+"/"+id,
@@ -995,7 +1036,7 @@ function edit_mrs(id){
 			if(data.data.urgent=="Regular"){
 			  $("#urgency_f").select2({width:'100%'}).val("Regular").trigger("change");
 			  $("#urgency_type_f").select2({width:'100%'}).val('').trigger("change");
-			}else{                 
+			}else{
 			  $("#urgency_f").select2({width:'100%'}).val("Urgent").trigger("change");
 			  $("#urgency_type_f").select2({width:'100%'}).val(data.data.urgent).trigger("change");
 			}
@@ -1024,7 +1065,7 @@ function urgent(){
 	var new_date4 = moment(moment(), "MMM DD, YYYY").add('days', 7);
 	if($("#urgency_f").val()=="Not Urgent"){
 		$("#date_needed2").val( new_date4.format("MMM DD, YYYY"));
-	}   
+	}
 }
 
 function purpose(){
@@ -1049,7 +1090,7 @@ function cancel_request(){
 			 }
 		 }
 	  };
-	  
+
 	$.ajax({
 		url: "<?php echo site_url('mrs/ajax_cancel_request')?>"+"/"+getUrlParameter('id'),
 		type: "GET",
@@ -1065,7 +1106,7 @@ function cancel_request(){
 
 function cancel_modal(){ $("#modal_form_cancel").modal('show'); }
 
-function SetDate(){  
+function SetDate(){
 	var new_date1 = moment(moment(), "MMM DD, YYYY").add('days', 1);
 	var new_date2 = moment(moment(), "MMM DD, YYYY").add('days', 2);
 	if($("#urgency_type_f").val()=="Safety"||$("#urgency_type_f").val()=="Stop Operation"){
@@ -1210,7 +1251,7 @@ $('#fileupload').fileupload({
 		  mrsdetailid: getUrlParameter('id'),
 		},
 		dataType: "JSON",
-		success: function(data){           
+		success: function(data){
 			upload_docus = [];
 			documents(getUrlParameter('id'));
 		}, error: function (jqXHR, textStatus, errorThrown){
@@ -1269,14 +1310,14 @@ var new_request = function(){ location.href = "<?php echo site_url("Mrsdetails?i
 			<button type="button" class="close" data-dismiss="modal" aria-hidden="true"></button>
 			<h4 class="modal-title">Add Item</h4>
 		</div>
-		<div class="modal-body"> 
+		<div class="modal-body">
 			<form action="#" id="form_detils" class="form-horizontal">
 			<input name="id_item" id="id_item" type="hidden">
 			<div class="form-body">
 				<div class="form-group">
 					<label class="control-label col-md-2">Item*</label>
-					<div class="col-md-10" id="prefetch">          
-					<input type="text" name="item_f" id="item_f" onchange="" class="form-control" autocomplete="off">                                
+					<div class="col-md-10" id="prefetch">
+					<input type="text" name="item_f" id="item_f" onchange="" class="form-control" autocomplete="off">
 					<div id="items_v"></div>
 					</div>
 				</div>
@@ -1381,7 +1422,7 @@ var new_request = function(){ location.href = "<?php echo site_url("Mrsdetails?i
 			  <label class="col-md-12">Please indicate the  reason for cancelling this Request.</label>
 			</div>
 			<div class="form-group">
-			  <div class="col-md-12"> 
+			  <div class="col-md-12">
 				<textarea name="reason" id="reason" placeholder="" class="form-control" rows="6"></textarea>
 				<div name="last_edited_remarks_v"></div>
 			  </div>
