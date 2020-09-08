@@ -12,8 +12,6 @@ class Dashboard extends CI_Controller {
 		$this->load->model('Dashboard_m');
 		$this->load->model('Mrs_detail_m');
 		$this->core_layout->setPageIdentifier("dashboard");
-		$this->core_layout->addJs("plugins/counterup/jquery.counterup.min.js");
-		$this->core_layout->addJs("plugins/counterup/jquery.waypoints.min.js");
 	}
 
 	public function index()
@@ -37,7 +35,7 @@ class Dashboard extends CI_Controller {
 	    {
 	      //If no session, redirect to login page
 	      //redirect('Login', 'refresh');
-	    	redirect(site_url("login"), 'refresh');
+	    	redirect("http://".$_SERVER["HTTP_HOST"]."/mrs/login", 'refresh');
 	    }
 	}
 
@@ -72,7 +70,7 @@ class Dashboard extends CI_Controller {
 	{
 		$this->session->unset_userdata('logged_in');
 		session_destroy();
-		redirect(site_url('login'), 'refresh');
+		redirect('login', 'refresh');
 	}
 
 	public function ajax_change_pw($id)
@@ -135,10 +133,5 @@ class Dashboard extends CI_Controller {
 			);
 		$this->Dashboard_m->update(array('id' => $id), $data);
 		echo json_encode(array("status" => "true"));			
-	}
-
-	function get_current_record_count(){
-		$data = $this->Dashboard_m->getCurrentRecordCount();
-		echo json_encode($data);
 	}
 }

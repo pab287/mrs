@@ -107,7 +107,7 @@
 									<div class="col-xs-4 col-sm-4 col-md-6">Change Status</div>
 									<div class="col-xs-8 col-sm-8 col-md-6">
 										<select name="item_status[]" class="form-control">
-											<option value="pending">For Canvassing</option>
+											<option value="pending">Pending Item</option>
 											<option value="recanvass">Recanvass Item</option>
 											<option value="cancel">Cancel Item</option>
 										</select>
@@ -152,7 +152,7 @@
 									<div class="col-xs-4 col-sm-4 col-md-6">Change Status</div>
 									<div class="col-xs-8 col-sm-8 col-md-6">
 										<select name="item_status[]" class="form-control">
-											<option value="pending">For Canvassing</option>
+											<option value="pending">Pending Item</option>
 											<option value="recanvass">Recanvass Item</option>
 											<option value="cancel">Cancel Item</option>
 										</select>
@@ -177,7 +177,7 @@
 								</div>
 								<div class="form-group row">
 									<div class="col-xs-4 col-sm-4 col-md-6">Item Status</div>
-									<div class="col-xs-8 col-sm-8 col-md-6 text-right"><span class="label label-info">PR For Approval</span></div>
+									<div class="col-xs-8 col-sm-8 col-md-6 text-right"><span class="label label-info">Pending Item</span></div>
 								</div>
 								<div class="form-group row">
 									<div class="col-xs-4 col-sm-4 col-md-6">UNIT</div>

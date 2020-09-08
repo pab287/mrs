@@ -20,7 +20,6 @@ class Canvassing extends CI_Controller {
 		$tempIdentifier = "pending_items";
 		if($state == "pending"){
 			$tempIdentifier = "pending_items";
-			$state = "FOR CANVASSING";
 		}else if($state == "canvassed"){
 			$tempIdentifier = "canvassed_items";
 		}else if($state == "awarded"){
@@ -112,8 +111,6 @@ class Canvassing extends CI_Controller {
 	function get_canvassing_data(){
 		$post = $this->input->post();
 		$state = (isset($post["status"]) && $post["status"])? $post["status"]: "pending";
-		$state = ($state == "pending")? "FOR CANVASSING": $state;
-		
 		$project = (isset($post["adv_company"]) && $post["adv_company"])? $post["adv_company"]: "";
 		$section = (isset($post["adv_section"]) && $post["adv_section"])? $post["adv_section"]: "";
 		$sort = (isset($post["adv_sort"]) && $post["adv_sort"])? $post["adv_sort"]: "DESC";

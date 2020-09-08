@@ -36,7 +36,7 @@
                                         <div class="col-2 col-md-2">
                                             <div class="form-group">
                                                 <label>RS Number *</label>
-                                                <input type="text" name="mrscontrolno" class="form-control" size="20" maxlength="20" autocomplete="off" />
+                                                <input type="text" name="mrscontrolno" class="form-control" autocomplete="off" />
                                             </div>
                                         </div>
                                         <div class="col-2 col-md-2">
@@ -62,20 +62,20 @@
                                         <div class="col-12 col-md-12">
                                             <div class="form-group">
                                                 <label>Purpose Remarks *</label>
-                                                <input id="other_purpose" name="purpose_reason"  type="text" class="form-control" autocomplete="off" size="255" maxlength="255" data-validation="required" />
+                                                <input id="other_purpose" name="purpose_reason"  type="text" class="form-control" autocomplete="off" data-validation="required" />
                                             </div>
                                         </div>
                                     </div>
                                     <div class="row">
                                         <div class="col-4 col-md-4">
                                             <div class="form-group">
-                                                <label>Company *</label>
+                                                <label>Project *</label>
                                                 <select id="project" name="project" class="form-control select2" data-validation="required"></select>
                                             </div>
                                         </div>
                                         <div class="col-4 col-md-4">
                                             <div class="form-group">
-                                                <label>Project *</label>
+                                                <label>Section *</label>
                                                 <select id="section" name="section" class="form-control select2" data-validation="required"></select>
                                             </div>
                                         </div>
@@ -270,54 +270,14 @@
                 }
             }).on('select2:select', function (e) {
                 var data = e.params.data;
-                var tempSectionId = e.target.value;
-                var parentDiv = $(e.target).parent("div");
-                var tempTextArea = parentDiv.find("textarea#other_section");
-                var tempSubSection = parentDiv.find("select#sub_section");
-                if($.isNumeric(tempSectionId) && tempSectionId !== "other section"){
-                    if(typeof tempTextArea !== "undefined" && tempTextArea.length > 0){ tempTextArea.remove(); }
-                    $.ajax({
-                        url: "<?php echo site_url("section/get_parent_section_by_id"); ?>"+"/"+tempSectionId,
-                        dataType: "json",
-                        success: function(json){
-                            if(json.response){
-                                if(typeof tempSubSection !== "undefined" && tempSubSection.length == 0){
-                                    parentDiv.append("<select id='sub_section' name='other_section' class='form-control' />");
-                                }
-                                $("#sub_section").select2({
-                                    width: "100%",
-                                    placeholder: "Select an option",
-                                    ajax: {
-                                        url: "<?php echo site_url("section/get_parent_section_data"); ?>",
-                                        global: false,
-                                        dataType: "json",
-                                        delay: "250",
-                                        data: function (params) {
-                                            params.parent_id = tempSectionId;
-                                            return params;
-                                        }
-                                    }
-                                });
-                                $("#sub_section").val("").trigger("change");
-                            }else{
-                                parentDiv.find("select#sub_section")
-                                .empty()
-                                .select2()
-                                .select2("destroy")
-                                .remove();
-                            }
-                        }
-                    });
-                }else{
-                    if(typeof tempSubSection !== "undefined" && tempSubSection.length == 1){
-                        parentDiv.find("select#sub_section")
-                            .empty()
-                            .select2()
-                            .select2("destroy")
-                            .remove();
-                    }
-                    if(tempTextArea.length == 0){
+                if(typeof data.id !== "undefined"){
+                    var tempSection = data.id;
+                    var parentDiv = $(e.target).parent("div");
+                    var tempTextArea = parentDiv.find("textarea#other_section");
+                    if(tempSection == "other" && tempTextArea.length == 0){
                         parentDiv.append("<textarea id='other_section' name='other_section' class='form-control temp-other_control' style='resize: vertical;' rows='5' data-validation='required'></textarea>");
+                    }else{
+                        tempTextArea.remove();
                     }
                 }
             });
