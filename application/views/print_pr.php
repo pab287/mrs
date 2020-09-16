@@ -207,6 +207,8 @@ table .test2{
                                         <tbody class="">
                                            <?php
                                            $get_purposes = "";
+                                           $get_sec = "";
+                                           $get_proj = "";
           $get_pr_body = $ci->Pr_body_m->get_approved_pr($id);  
             $total = 0;
             $cnt =1;
@@ -221,6 +223,8 @@ $get_mrs = $ci->Mrs_m->get_by_mrsno($key->mrsno);
                         <td class="table1">'.$key->price.'</td>
                         <td class="table1">'.number_format(floatval($key->qty)*floatval($key->price), 2, '.', ',').'</td></tr>';
                         $get_purposes.="<br>".$cnt.") ".$get_mrs->purpose_reason." </br>";
+                        $get_sec.="<br>".$cnt.") ".$get_mrs->section." </br>";
+                        $get_proj.="<br>".$cnt.") ".$get_mrs->project." </br>";
                         $cnt++;
             }
 
@@ -354,6 +358,8 @@ echo '<u style="font-size: 12px !important">'.strtoupper(convert_number_to_words
         <div class="col-sm-6 invoice-col" style="font-size: 12px !important">
            Delivery Term :<?php echo  $get_pr_head->delivery; ?> <br> 
            Purpose: <?php echo /* $get_pr_head->delivery;*/   $get_purposes;?> 
+           Section: <?php echo /* $get_pr_head->delivery;*/   $get_sec;?> 
+           Project: <?php echo /* $get_pr_head->delivery;*/   $get_proj;?> 
         </div>
       </div>
       <div class="col-md-6 pull-right">
