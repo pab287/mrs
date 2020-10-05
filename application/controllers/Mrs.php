@@ -12,13 +12,13 @@ class Mrs extends CI_Controller{
         $this->load->model('Mrs_detail_m', 'mrsdetails');
         $this->load->model('Section_m', 'tblSection');
         $this->load->model('Users_m','tblUsers');
-		
+
         $this->load->model('Canvassed_m','canvassed');
         $this->load->library('session');
-		
+
 		$this->sessionData = $this->session->userdata('logged_in');
     }
-    
+
     public function index(){
 		$this->core_layout->setPageIdentifier("request_item");
 		if($this->session->userdata('logged_in')){
@@ -42,7 +42,7 @@ class Mrs extends CI_Controller{
 				$this->load->view('Mrs_v');
 				$this->load->view('templates/footer');
 			} else if ($viewpage == "") {
-				redirect('dashboard', 'refresh');   
+				redirect('dashboard', 'refresh');
 			}
 		}
 		else
@@ -51,7 +51,7 @@ class Mrs extends CI_Controller{
 		  redirect('login', 'refresh');
 		}
     }
-	
+
 	public function request_item(){
 		$this->core_layout->setPageIdentifier("request_item");
 		if($this->session->userdata('logged_in')){
@@ -75,7 +75,7 @@ class Mrs extends CI_Controller{
 				$this->load->view('Mrs_v');
 				$this->load->view('templates/footer');
 			} else if ($viewpage == "") {
-				redirect('dashboard', 'refresh');   
+				redirect('dashboard', 'refresh');
 			}
 		}
 		else
@@ -84,7 +84,7 @@ class Mrs extends CI_Controller{
 		  redirect('login', 'refresh');
 		}
 	}
-	
+
     public function ViewMrs(){
 		$this->core_layout->setPageIdentifier("request_rs");
        if($this->session->userdata('logged_in')){
@@ -109,26 +109,26 @@ class Mrs extends CI_Controller{
           redirect('login', 'refresh');
         }
     }
-	
+
 	public function back_topr_canvass(){
 		$data = $this->canvassed->backToPrCanvass();
-		
+
 		$this->output
         ->set_content_type('json')
         ->set_output(json_encode($data));
 	}
-	
+
 	public function save_canvassed_modal(){
 		$data = $this->canvassed->saveCanvassedModal();
-		
+
 		$this->output
         ->set_content_type('json')
         ->set_output(json_encode($data));
 	}
-	
+
 	public function get_canvassed_modal(){
 		$data = $this->canvassed->getCanvassedModal();
-		
+
 		$this->output
         ->set_content_type('json')
         ->set_output(json_encode($data));
@@ -152,9 +152,9 @@ class Mrs extends CI_Controller{
 					$this->core_layout->setPageIdentifier("pending_items");
 					break;
 			endswitch;
-			
+
 			$session_data = $this->sessionData;
-			
+
             $data['id'] = $session_data['id'];
             $data['username'] = $session_data['firstname'].' '.$session_data['lastname'];
             $data['privileges'] = $session_data['privileges'];
@@ -166,17 +166,17 @@ class Mrs extends CI_Controller{
             }
             if ($viewpage){
 				$cc = array("php", "usd");
-				
+
 				$_data = array();
 				$_data["state"]= $state;
 				$_data["currencies"] = $this->canvassed->customCurrencies($cc);
-				
+
                 $this->load->view('templates/header');
                 $this->load->view('templates/nav',$data);
                 $this->load->view('canvass_sheet_v2', $_data);
                 $this->load->view('templates/footer');
             } else{
-                redirect('dashboard', 'refresh');   
+                redirect('dashboard', 'refresh');
             }
         }
         else{
@@ -184,10 +184,10 @@ class Mrs extends CI_Controller{
           redirect('login', 'refresh');
         }
 	}
-	
+
     public function ViewCanvass()
     {
-     
+
        if($this->session->userdata('logged_in'))
         {
             $session_data = $this->session->userdata('logged_in');
@@ -210,7 +210,7 @@ class Mrs extends CI_Controller{
                 $this->load->view('canvass_sheet_v');
                 $this->load->view('templates/footer');
             } else if ($viewpage == "") {
-                redirect('dashboard', 'refresh');   
+                redirect('dashboard', 'refresh');
             }
         }
         else
@@ -219,10 +219,10 @@ class Mrs extends CI_Controller{
           redirect('login', 'refresh');
         }
     }
-    
+
     public function receiving()
     {
-     
+
        if($this->session->userdata('logged_in'))
         {
             $session_data = $this->session->userdata('logged_in');
@@ -245,7 +245,7 @@ class Mrs extends CI_Controller{
                 $this->load->view('Mrs_receiving_v');
                 $this->load->view('templates/footer');
             } else if ($viewpage == "") {
-                redirect('dashboard', 'refresh');   
+                redirect('dashboard', 'refresh');
             }
         }
         else
@@ -254,10 +254,10 @@ class Mrs extends CI_Controller{
           redirect('login', 'refresh');
         }
     }
-    
+
     public function pending_request_list()
     {
-     
+
        if($this->session->userdata('logged_in'))
         {
             $session_data = $this->session->userdata('logged_in');
@@ -280,7 +280,7 @@ class Mrs extends CI_Controller{
                 $this->load->view('Mrs_pending_list_v');
                 $this->load->view('templates/footer');
             } else if ($viewpage == "") {
-                redirect('dashboard', 'refresh');   
+                redirect('dashboard', 'refresh');
             }
         }
         else
@@ -292,7 +292,7 @@ class Mrs extends CI_Controller{
 
     public function canvassed_request_list()
     {
-     
+
        if($this->session->userdata('logged_in'))
         {
             $session_data = $this->session->userdata('logged_in');
@@ -315,7 +315,7 @@ class Mrs extends CI_Controller{
                 $this->load->view('Mrs_canvassed_list_v');
                 $this->load->view('templates/footer');
             } else if ($viewpage == "") {
-                redirect('dashboard', 'refresh');   
+                redirect('dashboard', 'refresh');
             }
         }
         else
@@ -327,7 +327,7 @@ class Mrs extends CI_Controller{
 
     public function receiving_dt()
     {
-     
+
        if($this->session->userdata('logged_in'))
         {
             $session_data = $this->session->userdata('logged_in');
@@ -350,7 +350,7 @@ class Mrs extends CI_Controller{
                 $this->load->view('receving_dt');
                 $this->load->view('templates/footer');
             } else if ($viewpage == "") {
-                redirect('dashboard', 'refresh');   
+                redirect('dashboard', 'refresh');
             }
         }
         else
@@ -381,9 +381,9 @@ class Mrs extends CI_Controller{
             $list = $this->test->join_mrs_detail_canvas();
         }
 
-      
+
         foreach ($list as $Mrslist) {
-         
+
             $status;
             //1 - check 2 - approv 3 - cancel 0 - pending
             /*if ($Mrslist->status == 1) {
@@ -399,7 +399,7 @@ class Mrs extends CI_Controller{
             date_default_timezone_set('Asia/Singapore');
             $date=date_create($Mrslist->date_requested);
             $date_reuqested = date_format($date,"m/d/Y");
-            
+
             $row   = array();
             $emp   = $this->emp->get_by_id($Mrslist->prepared_by);
             $row[] = $Mrslist->domain_code;
@@ -412,12 +412,12 @@ class Mrs extends CI_Controller{
             //$row[] = $Mrslist->purpose;
             $row[] = ($emp!=""?$emp->firstname.' '.$emp->lastname:$Mrslist->prepared_by);
             $row[] = '<button type="button" class="btn btn-warning">'.$Mrslist->status.'</button>';
-            
+
             $session_data = $this->session->userdata('logged_in');
             $privileges = $session_data['privileges'];
-            //add html for action  
-            $btns = '';         
-                    
+            //add html for action
+            $btns = '';
+
             for ($i=0; $i<sizeof($privileges); $i++) {
                 if ($privileges[$i]->privilege_name == "Mrs_print" && $Mrslist->status == "Approved") {
                     $btns .= '<a class="btn btn-xs btn-success" href="javascript:void()" title="Print" onclick="print_Mrs(' . "'" . $Mrslist->id . "'" . ')"><i class="glyphicon glyphicon-print"></i> </a> ';
@@ -435,7 +435,7 @@ class Mrs extends CI_Controller{
                     $btns .= ' <a class="btn btn-xs btn-danger" href="javascript:void()" title="Delete" onclick="delete_Mrs(' . "'" . $Mrslist->id . "'" . ')"><i class="glyphicon glyphicon-trash"></i> </a>';
                 }
             }
-            
+
             $row[] = $btns;
             $row[] = $Mrslist->project;
             $get_section = $this->tblSection->get_by_id($Mrslist->section);
@@ -463,10 +463,10 @@ class Mrs extends CI_Controller{
             }else if($Mrslist->status=="PR DISAPPROVED"){
                  $mrs_status = '<h4> <span class="label label-danger">'. strtoupper($Mrslist->status).'</span></h4>';
             }else if($Mrslist->status=="FINANCE APPROVED"){
-              //mrs_status = '<h4> <span class="label label-pending"><i class="fa fa-star" aria-hidden="true"></i> '. strtoupper($Mrslist->status).'</span></h4>'; 
+              //mrs_status = '<h4> <span class="label label-pending"><i class="fa fa-star" aria-hidden="true"></i> '. strtoupper($Mrslist->status).'</span></h4>';
                 $mrs_status = '<h4> <span class="label label-warning"><i class="fa fa-star" aria-hidden="true"></i> '. strtoupper($Mrslist->status).'</span></h4>';
             }else if($Mrslist->status=="PENDING PO"){
-                $mrs_status = '<h4> <span class="label label-primary"><i class="fa fa-gavel" aria-hidden="true"></i> '. strtoupper($Mrslist->status).'</span></h4>'; 
+                $mrs_status = '<h4> <span class="label label-primary"><i class="fa fa-gavel" aria-hidden="true"></i> '. strtoupper($Mrslist->status).'</span></h4>';
             }else if($Mrslist->status=="APPROVED PO"){
                 $mrs_status = '<h4> <span class="label label-success"><i class="fa fa-thumbs-o-up" aria-hidden="true"></i> '. strtoupper($Mrslist->status).'</span></h4>';
             }else if($Mrslist->status=="CANCELLED"){
@@ -477,24 +477,24 @@ class Mrs extends CI_Controller{
 
             $row[] = $mrs_status;
             $row[] = '<a title="View Content" onclick="viewSuppliers('. "'" .$Mrslist->body_id. "'" .')">'.$Mrslist->description.'</a>';
-           
+
             /*$row[] = $Mrslist->prno;
             $row[] = $Mrslist->pono;*/
             $row[] = $Mrslist->itempr;
             $row[] = $Mrslist->itempo;
-            $row[] = $Mrslist->category;            
+            $row[] = $Mrslist->category;
             $row[] = $Mrslist->mrscontrolno;
 
 
              $view_supp  = $this->canvas_model->get_item_supplier($Mrslist->body_id);
             $get_supp = '';
-     
+
             foreach ($view_supp as $Mrslist)
             {
-                //$row = array(); 
+                //$row = array();
                 //$row[] = $Mrslist->supplier_name;
                 //$row[] = $Mrslist->brand;
-                //$row[] = $Mrslist->price;   
+                //$row[] = $Mrslist->price;
                 $supplier_status="<h6> <span class='label label-danger'>Drop</span></h6>";
                 if($Mrslist->isAwarded==1){
                     $supplier_status = "<h6> <span class='label label-primary'>Awarded</span></h6>";
@@ -503,8 +503,8 @@ class Mrs extends CI_Controller{
                 //$data[] = $row;
 
                 $get_supp .= $Mrslist->supplier_name.'- ₱'.$Mrslist->price.'-'.$supplier_status."\n";
-             }        
-             
+             }
+
              $row[] = $get_supp;
 
             $row[]  = $Mrslist->s1amount;
@@ -514,13 +514,13 @@ class Mrs extends CI_Controller{
             $row[]  = $Mrslist->s5amount;
 
             $data[] = $row;
-        } 
-        
-        
-        $output = array(          
-            'own'=>     $own, 
+        }
+
+
+        $output = array(
+            'own'=>     $own,
             "data" => $data,
-            "list " => $list 
+            "list " => $list
         );
         //output to json format
         echo json_encode($output);
@@ -533,12 +533,12 @@ class Mrs extends CI_Controller{
         $session_data = $this->session->userdata('logged_in');
 
         $privileges = $session_data['privileges'];
-         
-        $list = $this->test->get_approved_pr();      
 
-      
+        $list = $this->test->get_approved_pr();
+
+
         foreach ($list as $Mrslist) {
-         
+
             $status;
             //1 - check 2 - approv 3 - cancel 0 - pending
             /*if ($Mrslist->status == 1) {
@@ -554,7 +554,7 @@ class Mrs extends CI_Controller{
             date_default_timezone_set('Asia/Singapore');
             $date=date_create($Mrslist->date_requested);
             $date_reuqested = date_format($date,"m/d/Y");
-            
+
             $row   = array();
             $emp   = $this->emp->get_by_id($Mrslist->prepared_by);
             $row[] = $Mrslist->domain_code;
@@ -567,12 +567,12 @@ class Mrs extends CI_Controller{
             //$row[] = $Mrslist->purpose;
             $row[] = ($emp!=""?$emp->firstname.' '.$emp->lastname:$Mrslist->prepared_by);
             $row[] = '<button type="button" class="btn btn-warning">'.$Mrslist->status.'</button>';
-            
+
             $session_data = $this->session->userdata('logged_in');
             $privileges = $session_data['privileges'];
-            //add html for action  
-            $btns = '';         
-                    
+            //add html for action
+            $btns = '';
+
             for ($i=0; $i<sizeof($privileges); $i++) {
                 if ($privileges[$i]->privilege_name == "Mrs_print" && $Mrslist->status == "Approved") {
                     $btns .= '<a class="btn btn-xs btn-success" href="javascript:void()" title="Print" onclick="print_Mrs(' . "'" . $Mrslist->id . "'" . ')"><i class="glyphicon glyphicon-print"></i> </a> ';
@@ -590,7 +590,7 @@ class Mrs extends CI_Controller{
                     $btns .= ' <a class="btn btn-xs btn-danger" href="javascript:void()" title="Delete" onclick="delete_Mrs(' . "'" . $Mrslist->id . "'" . ')"><i class="glyphicon glyphicon-trash"></i> </a>';
                 }
             }
-            
+
             $row[] = $btns;
             $row[] = $Mrslist->project;
             $get_section = $this->tblSection->get_by_id($Mrslist->section);
@@ -618,10 +618,10 @@ class Mrs extends CI_Controller{
             }else if($Mrslist->status=="PR DISAPPROVED"){
                  $mrs_status = '<h4> <span class="label label-danger">'. strtoupper($Mrslist->status).'</span></h4>';
             }else if($Mrslist->status=="FINANCE APPROVED"){
-                //mrs_status = '<h4> <span class="label label-pending"><i class="fa fa-star" aria-hidden="true"></i> '. strtoupper($Mrslist->status).'</span></h4>'; 
+                //mrs_status = '<h4> <span class="label label-pending"><i class="fa fa-star" aria-hidden="true"></i> '. strtoupper($Mrslist->status).'</span></h4>';
                 $mrs_status = '<h4> <span class="label label-warning"><i class="fa fa-star" aria-hidden="true"></i> '. strtoupper($Mrslist->status).'</span></h4>';
             }else if($Mrslist->status=="PENDING PO"){
-                $mrs_status = '<h4> <span class="label label-primary"><i class="fa fa-gavel" aria-hidden="true"></i> '. strtoupper($Mrslist->status).'</span></h4>'; 
+                $mrs_status = '<h4> <span class="label label-primary"><i class="fa fa-gavel" aria-hidden="true"></i> '. strtoupper($Mrslist->status).'</span></h4>';
             }else if($Mrslist->status=="APPROVED PO"){
                 $mrs_status = '<h4> <span class="label label-success"><i class="fa fa-thumbs-o-up" aria-hidden="true"></i> '. strtoupper($Mrslist->status).'</span></h4>';
             }else if($Mrslist->status=="CANCELLED"){
@@ -632,21 +632,21 @@ class Mrs extends CI_Controller{
 
             $row[] = $mrs_status;
             $row[] = '<a title="View Content" onclick="viewSuppliers('. "'" .$Mrslist->body_id. "'" .')">'.$Mrslist->description.'</a>';
-           
+
             $row[] = $Mrslist->itempr;
             $row[] = $Mrslist->itempo;
-            $row[] = $Mrslist->category;            
+            $row[] = $Mrslist->category;
             $row[] = $Mrslist->mrscontrolno;
 
              $view_supp  = $this->canvas_model->get_item_supplier($Mrslist->body_id);
             $get_supp = '';
-     
+
             foreach ($view_supp as $Mrslist)
             {
-                //$row = array(); 
+                //$row = array();
                 //$row[] = $Mrslist->supplier_name;
                 //$row[] = $Mrslist->brand;
-                //$row[] = $Mrslist->price;   
+                //$row[] = $Mrslist->price;
                 $supplier_status="<h6> <span class='label label-danger'>Drop</span></h6>";
                 if($Mrslist->isAwarded==1){
                     $supplier_status = "<h6> <span class='label label-primary'>Awarded</span></h6>";
@@ -655,17 +655,17 @@ class Mrs extends CI_Controller{
                 //$data[] = $row;
 
                 $get_supp .= $Mrslist->supplier_name.'- ₱'.$Mrslist->price.'-'.$supplier_status."\n";
-             }        
-             
+             }
+
              $row[] = $get_supp;
 
             $data[] = $row;
-        } 
-        
-        
-        $output = array(          
+        }
+
+
+        $output = array(
             "data" => $data,
-            "list " => $list 
+            "list " => $list
         );
         //output to json format
         echo json_encode($output);
@@ -679,13 +679,13 @@ class Mrs extends CI_Controller{
         $session_data = $this->session->userdata('logged_in');
 
             $privileges = $session_data['privileges'];
-    
 
-       $list = $this->test->get_items_for_receving();  
 
-      
+       $list = $this->test->get_items_for_receving();
+
+
         foreach ($list as $Mrslist) {
-         
+
             $status;
             //1 - check 2 - approv 3 - cancel 0 - pending
             /*if ($Mrslist->status == 1) {
@@ -701,7 +701,7 @@ class Mrs extends CI_Controller{
             date_default_timezone_set('Asia/Singapore');
             $date=date_create($Mrslist->date_requested);
             $date_reuqested = date_format($date,"m/d/Y");
-            
+
             $row   = array();
             $emp   = $this->emp->get_by_id($Mrslist->prepared_by);
             $row[] = $Mrslist->domain_code;
@@ -714,19 +714,19 @@ class Mrs extends CI_Controller{
             //$row[] = $Mrslist->purpose;
             $row[] = ($emp!=""?$emp->firstname.' '.$emp->lastname:$Mrslist->prepared_by);
             $row[] = '<button type="button" class="btn btn-warning">'.$Mrslist->status.'</button>';
-            
+
             $session_data = $this->session->userdata('logged_in');
             $privileges = $session_data['privileges'];
-            //add html for action  
-            $btns = '';         
-                    
-           
+            //add html for action
+            $btns = '';
+
+
             for ($i=0; $i<sizeof($privileges); $i++) {
                 if ($privileges[$i]->privilege_name == "mrs_receving") {
                     $btns .= ' <a class="btn btn-xs bg-purple" href="javascript:void()" title="Receive" onclick="receive_items(' . "'" . $Mrslist->id . "','".$Mrslist->body_id."'" . ')"><i class="glyphicon glyphicon-hand-right"></i> </a>';
                 }
             }
-            
+
             $row[] = $btns;
             $row[] = $Mrslist->project;
             $get_section = $this->tblSection->get_by_id($Mrslist->section);
@@ -754,10 +754,10 @@ class Mrs extends CI_Controller{
             }else if($Mrslist->status=="PR DISAPPROVED"){
                  $mrs_status = '<h4> <span class="label label-danger">'. strtoupper($Mrslist->status).'</span></h4>';
             }else if($Mrslist->status=="FINANCE APPROVED"){
-                //mrs_status = '<h4> <span class="label label-pending"><i class="fa fa-star" aria-hidden="true"></i> '. strtoupper($Mrslist->status).'</span></h4>'; 
+                //mrs_status = '<h4> <span class="label label-pending"><i class="fa fa-star" aria-hidden="true"></i> '. strtoupper($Mrslist->status).'</span></h4>';
                 $mrs_status = '<h4> <span class="label label-warning"><i class="fa fa-star" aria-hidden="true"></i> '. strtoupper($Mrslist->status).'</span></h4>';
             }else if($Mrslist->status=="PENDING PO"){
-                $mrs_status = '<h4> <span class="label label-primary"><i class="fa fa-gavel" aria-hidden="true"></i> '. strtoupper($Mrslist->status).'</span></h4>'; 
+                $mrs_status = '<h4> <span class="label label-primary"><i class="fa fa-gavel" aria-hidden="true"></i> '. strtoupper($Mrslist->status).'</span></h4>';
             }else if($Mrslist->status=="APPROVED PO"){
                 $mrs_status = '<h4> <span class="label label-success"><i class="fa fa-thumbs-o-up" aria-hidden="true"></i> '. strtoupper($Mrslist->status).'</span></h4>';
             }else if($Mrslist->status=="CANCELLED"){
@@ -770,23 +770,23 @@ class Mrs extends CI_Controller{
 
             $row[] = $mrs_status;
             $row[] = '<a title="View Content" onclick="viewSuppliers('. "'" .$Mrslist->body_id. "'" .')">'.$Mrslist->description.'</a>';
-           
+
             /*$row[] = $Mrslist->prno;
             $row[] = $Mrslist->pono;*/
             $row[] = $Mrslist->itempr;
             $row[] = $Mrslist->itempo;
-            $row[] = $Mrslist->category;            
+            $row[] = $Mrslist->category;
             $row[] = $Mrslist->mrscontrolno;
 
              $view_supp  = $this->canvas_model->get_item_supplier($Mrslist->body_id);
             $get_supp = '';
-     
+
             foreach ($view_supp as $Mrslist)
             {
-                //$row = array(); 
+                //$row = array();
                 //$row[] = $Mrslist->supplier_name;
                 //$row[] = $Mrslist->brand;
-                //$row[] = $Mrslist->price;   
+                //$row[] = $Mrslist->price;
                 $supplier_status="<h6> <span class='label label-danger'>Drop</span></h6>";
                 if($Mrslist->isAwarded==1){
                     $supplier_status = "<h6> <span class='label label-primary'>Awarded</span></h6>";
@@ -795,17 +795,17 @@ class Mrs extends CI_Controller{
                 //$data[] = $row;
 
                 $get_supp .= $Mrslist->supplier_name.'- ₱'.$Mrslist->price.'-'.$supplier_status."\n";
-             }        
-             
+             }
+
              $row[] = $get_supp;
 
             $data[] = $row;
-        } 
-        
-        
-        $output = array(        
+        }
+
+
+        $output = array(
             "data" => $data,
-            "list " => $list 
+            "list " => $list
         );
         //output to json format
         echo json_encode($output);
@@ -816,7 +816,7 @@ class Mrs extends CI_Controller{
         $list = '';
         $data = array();
         $session_data = $this->session->userdata('logged_in');
-        $privileges = $session_data['privileges']; 
+        $privileges = $session_data['privileges'];
         //$list = $this->test->get_items_pending();
 
         $own = false;
@@ -833,13 +833,13 @@ class Mrs extends CI_Controller{
             $list = $this->test->get_items_pending();
         }
 
-        foreach ($list as $Mrslist) {         
+        foreach ($list as $Mrslist) {
             $status;
             date_default_timezone_set('Asia/Singapore');
             $date=date_create($Mrslist->date_needed2);
             /* $date=date_create($Mrslist->date_requested); */
-            $date_reuqested = date_format($date,"m/d/Y"); 
-            $date_reuqested2 = date_format($date,"Y-m-d");            
+            $date_reuqested = date_format($date,"m/d/Y");
+            $date_reuqested2 = date_format($date,"Y-m-d");
             $row   = array();
             $row2   = array();
             $status = $this->input->post('status');
@@ -886,7 +886,7 @@ class Mrs extends CI_Controller{
                 else if($Mrslist->status=="Complete"){
                     $row[] = '<button type="button" class="btn" style="background-color:#99ffff  !important; width: 100%; font-size: 12px;">COMPLETE</button>';
                     //$row[] = '<button type="button" class="btn" style="background:#69ff96">COMPLETE</button>';
-                }    
+                }
                 else if($Mrslist->status=="PR For Approval"){
                     $row[] = '<button type="button" class="btn" style="background-color:#99ff99 !important; width: 100%; font-size: 12px;">PR For Approval</button>';
                     //$row[] = '<button type="button" class="btn" style="background:#ff6161">PR For Approval</button>';
@@ -907,13 +907,13 @@ class Mrs extends CI_Controller{
                     $row[] =$Mrslist->status;
                 }
 
-                
-                
+
+
                 $session_data = $this->session->userdata('logged_in');
                 $privileges = $session_data['privileges'];
-                //add html for action  
-                $btns = '';         
-                 
+                //add html for action
+                $btns = '';
+
                 $row[] = '';//$btns;
                 $row[] = $Mrslist->project;
                 //$get_section = $this->tblSection->get_by_id($Mrslist->section);
@@ -922,27 +922,27 @@ class Mrs extends CI_Controller{
 
                 $count_supplier = $this->canvas_model->get_datatables_supplier_list($Mrslist->body_id);
                 $mrs_status = '';
-                
+
                 $row[] = '';//$mrs_status;
                 //$row[] = '<a title="View Content" onclick="viewSuppliers('. "'" .$Mrslist->body_id. "'" .')">'.$Mrslist->description.'</a>';
                 $row[] = $Mrslist->description;//'<a title="View Content" target="_blank" onclick="award_supplier('. "'" .$Mrslist->body_id. "'" .')">'.$Mrslist->description.'</a>';
-               
+
                 /*$row[] = $Mrslist->prno;
                 $row[] = $Mrslist->pono;*/
                 $row[] = $Mrslist->itempr;
                 $row[] = $Mrslist->itempo;
-                $row[] = $Mrslist->category;            
+                $row[] = $Mrslist->category;
                 $row[] = $Mrslist->mrscontrolno;
 
                  $view_supp  = $this->canvas_model->get_item_supplier($Mrslist->body_id);
                 $get_supp = '';
-         
+
                 foreach ($view_supp as $Mrslist2)
                 {
-                    //$row = array(); 
+                    //$row = array();
                     //$row[] = $Mrslist->supplier_name;
                     //$row[] = $Mrslist->brand;
-                    //$row[] = $Mrslist->price;   
+                    //$row[] = $Mrslist->price;
                     $supplier_status="<h6> <span class='label label-danger'>Drop</span></h6>";
                     if($Mrslist2->isAwarded==1)
                     {
@@ -951,10 +951,10 @@ class Mrs extends CI_Controller{
                     //$row[] = $supplier_status;
                     //$data[] = $row;
                     $get_supp .= $Mrslist2->supplier_name.'- ₱'.$Mrslist2->price.'-'.$supplier_status."\n";
-                 }        
-                 
+                 }
+
                 $row[] = $get_supp;
-                 
+
                 $row[]  = '';//($Mrslist!=null?$Mrslist->s1amount:'');
                 $row[]  = '';//($Mrslist->s2amount);
                 $row[]  = '';//($Mrslist->s3amount);
@@ -1015,7 +1015,7 @@ class Mrs extends CI_Controller{
                 else if($Mrslist->status=="Complete"){
                     $row[] = '<button type="button" class="btn" style="background-color:#99ffff  !important; width: 100%; font-size: 12px;">COMPLETE</button>';
                     //$row[] = '<button type="button" class="btn" style="background:#69ff96">COMPLETE</button>';
-                }    
+                }
                 else if($Mrslist->status=="PR For Approval"){
                     $row[] = '<button type="button" class="btn" style="background-color:#99ff99 !important; width: 100%; font-size: 12px;">PR For Approval</button>';
                     //$row[] = '<button type="button" class="btn" style="background:#ff6161">PR For Approval</button>';
@@ -1035,13 +1035,13 @@ class Mrs extends CI_Controller{
                 }else{
                     $row[] =$Mrslist->status;
                 }
-                
-                
+
+
                 $session_data = $this->session->userdata('logged_in');
                 $privileges = $session_data['privileges'];
-                //add html for action  
+                //add html for action
                 $btns = '';
-                
+
                 $row[] = '';//$btns;
                 $row[] = $Mrslist->project;
                 //$get_section = $this->tblSection->get_by_id($Mrslist->section);
@@ -1050,22 +1050,22 @@ class Mrs extends CI_Controller{
 
                 $count_supplier = $this->canvas_model->get_datatables_supplier_list($Mrslist->body_id);
                 $mrs_status = '';
-               
+
                 $row[] = '';//$mrs_status;
                 //$row[] = '<a title="View Content" onclick="viewSuppliers('. "'" .$Mrslist->body_id. "'" .')">'.$Mrslist->description.'</a>';
                 $row[] =  $Mrslist->description;//'<a title="View Content" target="_blank" onclick="award_supplier('. "'" .$Mrslist->body_id. "'" .')">'.$Mrslist->description.'</a>';
-               
+
                 /*$row[] = $Mrslist->prno;
                 $row[] = $Mrslist->pono;*/
                 $row[] = $Mrslist->itempr;
                 $row[] = $Mrslist->itempo;
-                $row[] = $Mrslist->category;            
+                $row[] = $Mrslist->category;
                 $row[] = $Mrslist->mrscontrolno;
 
                  $view_supp  = $this->canvas_model->get_item_supplier($Mrslist->body_id);
                 $get_supp = '';
-         
-                foreach ($view_supp as $Mrslist2){  
+
+                foreach ($view_supp as $Mrslist2){
                     $supplier_status="<h6> <span class='label label-danger'>Drop</span></h6>";
                     if($Mrslist2->isAwarded==1)
                     {
@@ -1074,10 +1074,10 @@ class Mrs extends CI_Controller{
                     //$row[] = $supplier_status;
                     //$data[] = $row;
                     $get_supp .= $Mrslist2->supplier_name.'- ₱'.$Mrslist2->price.'-'.$supplier_status."\n";
-                 }        
-                 
+                 }
+
                 $row[] = $get_supp;
-                 
+
                 $row[]  = '';//($Mrslist!=null?$Mrslist->s1amount:'');
                 $row[]  = '';//($Mrslist->s2amount);
                 $row[]  = '';//($Mrslist->s3amount);
@@ -1138,7 +1138,7 @@ class Mrs extends CI_Controller{
                 else if($Mrslist->status=="Complete"){
                     $row[] = '<button type="button" class="btn" style="background-color:#99ffff  !important; width: 100%; font-size: 12px;">COMPLETE</button>';
                     //$row[] = '<button type="button" class="btn" style="background:#69ff96">COMPLETE</button>';
-                }    
+                }
                 else if($Mrslist->status=="PR For Approval"){
                     $row[] = '<button type="button" class="btn" style="background-color:#99ff99 !important; width: 100%; font-size: 12px;">PR For Approval</button>';
                     //$row[] = '<button type="button" class="btn" style="background:#ff6161">PR For Approval</button>';
@@ -1159,13 +1159,13 @@ class Mrs extends CI_Controller{
                     $row[] =$Mrslist->status;
                 }
 
-                
-                
+
+
                 $session_data = $this->session->userdata('logged_in');
                 $privileges = $session_data['privileges'];
-                //add html for action  
+                //add html for action
                 $btns = '';
-                
+
                 $row[] = '';//$btns;
                 $row[] = $Mrslist->project;
                 //$get_section = $this->tblSection->get_by_id($Mrslist->section);
@@ -1178,23 +1178,23 @@ class Mrs extends CI_Controller{
                 $row[] = '';//$mrs_status;
                 //$row[] = '<a title="View Content" onclick="viewSuppliers('. "'" .$Mrslist->body_id. "'" .')">'.$Mrslist->description.'</a>';
                 $row[] = $Mrslist->description;//'<a title="View Content" target="_blank" onclick="award_supplier('. "'" .$Mrslist->body_id. "'" .')">'.$Mrslist->description.'</a>';
-               
+
                 /*$row[] = $Mrslist->prno;
                 $row[] = $Mrslist->pono;*/
                 $row[] = $Mrslist->itempr;
                 $row[] = $Mrslist->itempo;
-                $row[] = $Mrslist->category;            
+                $row[] = $Mrslist->category;
                 $row[] = $Mrslist->mrscontrolno;
 
                  $view_supp  = $this->canvas_model->get_item_supplier($Mrslist->body_id);
                 $get_supp = '';
-         
+
                 foreach ($view_supp as $Mrslist2)
                 {
-                    //$row = array(); 
+                    //$row = array();
                     //$row[] = $Mrslist->supplier_name;
                     //$row[] = $Mrslist->brand;
-                    //$row[] = $Mrslist->price;   
+                    //$row[] = $Mrslist->price;
                     $supplier_status="<h6> <span class='label label-danger'>Drop</span></h6>";
                     if($Mrslist2->isAwarded==1)
                     {
@@ -1203,10 +1203,10 @@ class Mrs extends CI_Controller{
                     //$row[] = $supplier_status;
                     //$data[] = $row;
                     $get_supp .= $Mrslist2->supplier_name.'- ₱'.$Mrslist2->price.'-'.$supplier_status."\n";
-                 }        
-                 
+                 }
+
                 $row[] = $get_supp;
-                 
+
                 $row[]  = '';//($Mrslist!=null?$Mrslist->s1amount:'');
                 $row[]  = '';//($Mrslist->s2amount);
                 $row[]  = '';//($Mrslist->s3amount);
@@ -1223,7 +1223,7 @@ class Mrs extends CI_Controller{
                 $row[] = $Mrslist->rr;
                 $data[] = $row;
             }
-            
+
             if($status=='ALL')
             {
                 $emp   = $this->emp->get_by_id($Mrslist->prepared_by);
@@ -1235,7 +1235,7 @@ class Mrs extends CI_Controller{
                 $row[] = '<a class="btn btn-xs btn-success" title="Edit" onclick="edit_Mrs(' . "'" . $Mrslist->id . "'" . ')">'.$Mrslist->mrsnumber.'</a>';
                 $row[] = ($date_reuqested2<date('Y-m-d')&&$Mrslist->itempr==null?'<font color="red">'.$date_reuqested.'</font>':$date_reuqested);
                 $row[] = ($emp!=""?$emp->firstname.' '.$emp->lastname:$Mrslist->prepared_by);
-                
+
                 if($Mrslist->status=="PENDING" || $Mrslist->status=="Pending"){
                     $row[] = '<button type="button" class="btn" style="background-color:#dab3ff !important; width: 100%; font-size: 12px;">'.$Mrslist->status.'</button>';
                 }
@@ -1261,7 +1261,7 @@ class Mrs extends CI_Controller{
                 else if($Mrslist->status=="Complete"){
                     $row[] = '<button type="button" class="btn" style="background-color:#99ffff  !important; width: 100%; font-size: 12px;">COMPLETE</button>';
                     //$row[] = '<button type="button" class="btn" style="background:#69ff96">COMPLETE</button>';
-                }    
+                }
                 else if($Mrslist->status=="PR For Approval" || $Mrslist->status=="PR For Approval"){
                     $row[] = '<button type="button" class="btn" style="background-color:#99ff99 !important; width: 100%; font-size: 12px;">PR For Approval</button>';
                     //$row[] = '<button type="button" class="btn" style="background:#ff6161">PR For Approval</button>';
@@ -1286,13 +1286,13 @@ class Mrs extends CI_Controller{
                 }
 
 
-                
-                
+
+
                 $session_data = $this->session->userdata('logged_in');
                 $privileges = $session_data['privileges'];
-                //add html for action  
-                $btns = '';   
-                
+                //add html for action
+                $btns = '';
+
                 $row[] = '';//$btns;
                 $row[] = $Mrslist->project;//.' -'.$Mrslist->update_po_dt;
                 //$get_section = $this->tblSection->get_by_id($Mrslist->section);
@@ -1305,23 +1305,23 @@ class Mrs extends CI_Controller{
                 $row[] = '';//$mrs_status;
                 //$row[] = '<a title="View Content" onclick="viewSuppliers('. "'" .$Mrslist->body_id. "'" .')">'.$Mrslist->description.'</a>';
                 $row[] = $Mrslist->description;// ($Mrslist->status=="PENDING"||$Mrslist->status=="CANVASSED"?'<a title="View Content" target="_blank" onclick="award_supplier('. "'" .$Mrslist->body_id. "'" .')">'.$Mrslist->description.'</a>': $Mrslist->description);
-            
+
                 /*$row[] = $Mrslist->prno;
                 $row[] = $Mrslist->pono;*/
                 $row[] = $Mrslist->itempr;
                 $row[] = $Mrslist->itempo;
-                $row[] = $Mrslist->category;            
+                $row[] = $Mrslist->category;
                 $row[] = $Mrslist->mrscontrolno;
 
                  $view_supp  = $this->canvas_model->get_item_supplier($Mrslist->body_id);
                 $get_supp = '';
-         
+
                 foreach ($view_supp as $Mrslist2)
                 {
-                    //$row = array(); 
+                    //$row = array();
                     //$row[] = $Mrslist->supplier_name;
                     //$row[] = $Mrslist->brand;
-                    //$row[] = $Mrslist->price;   
+                    //$row[] = $Mrslist->price;
                     $supplier_status="<h6> <span class='label label-danger'>Drop</span></h6>";
                     if($Mrslist2->isAwarded==1)
                     {
@@ -1330,10 +1330,10 @@ class Mrs extends CI_Controller{
                     //$row[] = $supplier_status;
                     //$data[] = $row;
                     $get_supp .= $Mrslist2->supplier_name.'- ₱'.$Mrslist2->price.'-'.$supplier_status."\n";
-                 }        
-                 
+                 }
+
                 $row[] = $get_supp;
-                 
+
                 $row[]  = '';//($Mrslist!=null?$Mrslist->s1amount:'');
                 $row[]  = '';//($Mrslist->s2amount);
                 $row[]  = '';//($Mrslist->s3amount);
@@ -1349,7 +1349,7 @@ class Mrs extends CI_Controller{
                 $row[] = number_format($Mrslist->served_qty, 2, '.', ',');
                 $row[] = $Mrslist->rr;
                 $data[] = $row;
-                
+
             }
 
             if($Mrslist->status=="CANCELLED"&&$status=='CANCELLED')
@@ -1395,7 +1395,7 @@ class Mrs extends CI_Controller{
                 else if($Mrslist->status=="Complete"){
                     $row[] = '<button type="button" class="btn" style="background-color:#99ffff  !important; width: 100%; font-size: 12px;">COMPLETE</button>';
                     //$row[] = '<button type="button" class="btn" style="background:#69ff96">COMPLETE</button>';
-                }    
+                }
                 else if($Mrslist->status=="PR For Approval"){
                     $row[] = '<button type="button" class="btn" style="background-color:#99ff99 !important; width: 100%; font-size: 12px;">PR For Approval</button>';
                     //$row[] = '<button type="button" class="btn" style="background:#ff6161">PR For Approval</button>';
@@ -1416,13 +1416,13 @@ class Mrs extends CI_Controller{
                     $row[] =$Mrslist->status;
                 }
 
-                
-                
+
+
                 $session_data = $this->session->userdata('logged_in');
                 $privileges = $session_data['privileges'];
-                //add html for action  
-                $btns = '';         
-                
+                //add html for action
+                $btns = '';
+
                 $row[] = '';//$btns;
                 $row[] = $Mrslist->project;//.' -'.$Mrslist->update_po_dt;
                 //$get_section = $this->tblSection->get_by_id($Mrslist->section);
@@ -1431,27 +1431,27 @@ class Mrs extends CI_Controller{
 
                 $count_supplier = $this->canvas_model->get_datatables_supplier_list($Mrslist->body_id);
                 $mrs_status = '';
-                
+
                 $row[] = '';//$mrs_status;
                 //$row[] = '<a title="View Content" onclick="viewSuppliers('. "'" .$Mrslist->body_id. "'" .')">'.$Mrslist->description.'</a>';
                 $row[] =$Mrslist->description;// '<a title="View Content" target="_blank" onclick="award_supplier('. "'" .$Mrslist->body_id. "'" .')">'.$Mrslist->description.'</a>';
-               
+
                 /*$row[] = $Mrslist->prno;
                 $row[] = $Mrslist->pono;*/
                 $row[] = $Mrslist->itempr;
                 $row[] = $Mrslist->itempo;
-                $row[] = $Mrslist->category;            
+                $row[] = $Mrslist->category;
                 $row[] = $Mrslist->mrscontrolno;
 
                  $view_supp  = $this->canvas_model->get_item_supplier($Mrslist->body_id);
                 $get_supp = '';
-         
+
                 foreach ($view_supp as $Mrslist2)
                 {
-                    //$row = array(); 
+                    //$row = array();
                     //$row[] = $Mrslist->supplier_name;
                     //$row[] = $Mrslist->brand;
-                    //$row[] = $Mrslist->price;   
+                    //$row[] = $Mrslist->price;
                     $supplier_status="<h6> <span class='label label-danger'>Drop</span></h6>";
                     if($Mrslist2->isAwarded==1)
                     {
@@ -1460,10 +1460,10 @@ class Mrs extends CI_Controller{
                     //$row[] = $supplier_status;
                     //$data[] = $row;
                     $get_supp .= $Mrslist2->supplier_name.'- ₱'.$Mrslist2->price.'-'.$supplier_status."\n";
-                 }        
-                 
+                 }
+
                 $row[] = $get_supp;
-                 
+
                 $row[]  = '';//($Mrslist!=null?$Mrslist->s1amount:'');
                 $row[]  = '';//($Mrslist->s2amount);
                 $row[]  = '';//($Mrslist->s3amount);
@@ -1480,10 +1480,10 @@ class Mrs extends CI_Controller{
                 $row[] = $Mrslist->rr;
                 $data[] = $row;
             }
-			
+
 			$dueDate = date("Y-m-d", strtotime($Mrslist->date_needed));
 			$notCancelled = ($Mrslist->status !== "CANCELLED")? true: false;
-			
+
             if($status=='OVERDUE' && ($dueDate && $dueDate<date("Y-m-d")) && $Mrslist->itempr==null && $notCancelled)
             {
                 $emp   = $this->emp->get_by_id($Mrslist->prepared_by);
@@ -1516,7 +1516,7 @@ class Mrs extends CI_Controller{
                 }
                 else if($Mrslist->status=="Complete"){
                     $row[] = '<button type="button" class="btn" style="background-color:#99ffff  !important; width: 100%; font-size: 12px;">COMPLETE</button>';
-                }    
+                }
                 else if($Mrslist->status=="PR For Approval"){
                     $row[] = '<button type="button" class="btn" style="background-color:#99ff99 !important; width: 100%; font-size: 12px;">PR For Approval</button>';
                 }
@@ -1530,12 +1530,12 @@ class Mrs extends CI_Controller{
                     $row[] =$Mrslist->status;
                 }
 
-                
-                
+
+
                 $session_data = $this->session->userdata('logged_in');
                 $privileges = $session_data['privileges'];
-                $btns = ''; 
-                
+                $btns = '';
+
                 $row[] = '';
                 $row[] = $Mrslist->project;
                 $row[] = '';
@@ -1543,29 +1543,29 @@ class Mrs extends CI_Controller{
 
                 $count_supplier = $this->canvas_model->get_datatables_supplier_list($Mrslist->body_id);
                 $mrs_status = '';
-                
+
                 $row[] = '';
                 $row[] = '<a title="View Content" target="_blank" onclick="award_supplier('. "'" .$Mrslist->body_id. "'" .')">'.$Mrslist->description.'</a>';
                 $row[] = $Mrslist->itempr;
                 $row[] = $Mrslist->itempo;
-                $row[] = $Mrslist->category;            
+                $row[] = $Mrslist->category;
                 $row[] = $Mrslist->mrscontrolno;
 
                  $view_supp  = $this->canvas_model->get_item_supplier($Mrslist->body_id);
                 $get_supp = '';
-         
+
                 foreach ($view_supp as $Mrslist2)
-                {  
+                {
                     $supplier_status="<h6> <span class='label label-danger'>Drop</span></h6>";
                     if($Mrslist2->isAwarded==1)
                     {
                         $supplier_status = "<h6> <span class='label label-primary'>Awarded</span></h6>";
                     }
                     $get_supp .= $Mrslist2->supplier_name.'- ₱'.$Mrslist2->price.'-'.$supplier_status."\n";
-                 }        
-                 
+                 }
+
                 $row[] = $get_supp;
-                 
+
                 $row[]  = '';
                 $row[]  = '';
                 $row[]  = '';
@@ -1583,10 +1583,10 @@ class Mrs extends CI_Controller{
                 $data[] = $row;
             }
         }
-		
-        $output = array(        
+
+        $output = array(
             "data" => $data,
-            "list " => $list 
+            "list " => $list
         );
         echo json_encode($output);
     }
@@ -1596,7 +1596,7 @@ class Mrs extends CI_Controller{
         $list = '';
         $data = array();
         $session_data = $this->session->userdata('logged_in');
-        $privileges = $session_data['privileges']; 
+        $privileges = $session_data['privileges'];
         //$list = $this->test->get_items_pending();
 
         $own = false;
@@ -1613,12 +1613,12 @@ class Mrs extends CI_Controller{
             $list = $this->test->get_items_pending();
         }
 
-        foreach ($list as $Mrslist) {         
+        foreach ($list as $Mrslist) {
             $status;
             date_default_timezone_set('Asia/Singapore');
             $date=date_create($Mrslist->date_needed);
-            $date_reuqested = date_format($date,"m/d/Y"); 
-            $date_reuqested2 = date_format($date,"Y-m-d");            
+            $date_reuqested = date_format($date,"m/d/Y");
+            $date_reuqested2 = date_format($date,"Y-m-d");
             $row   = array();
             $row2   = array();
             $status = $this->input->post('status');
@@ -1667,13 +1667,13 @@ class Mrs extends CI_Controller{
                     $row['g'] = '<button type="button" class="btn" style="background:#ff6161">'.$Mrslist->status.'</button>';
                 }
 
-                
-                
+
+
                 $session_data = $this->session->userdata('logged_in');
                 $privileges = $session_data['privileges'];
-                //add html for action  
-                $btns = '';         
-                        
+                //add html for action
+                $btns = '';
+
                 /*for ($i=0; $i<sizeof($privileges); $i++) {
                     if ($privileges[$i]->privilege_name == "Mrs_print" && $Mrslist->status == "Approved") {
                         $btns .= '<a class="btn btn-xs btn-success" href="javascript:void()" title="Print" onclick="print_Mrs(' . "'" . $Mrslist->id . "'" . ')"><i class="glyphicon glyphicon-print"></i> </a> ';
@@ -1691,7 +1691,7 @@ class Mrs extends CI_Controller{
                         $btns .= ' <a class="btn btn-xs btn-danger" href="javascript:void()" title="Delete" onclick="delete_Mrs(' . "'" . $Mrslist->id . "'" . ')"><i class="glyphicon glyphicon-trash"></i> </a>';
                     }
                 }*/
-                
+
                 $row['h'] = '';//$btns;
                 $row['i'] = $Mrslist->project;
                 //$get_section = $this->tblSection->get_by_id($Mrslist->section);
@@ -1719,10 +1719,10 @@ class Mrs extends CI_Controller{
                 }else if($Mrslist->status=="PR DISAPPROVED"){
                      $mrs_status = '<h4> <span class="label label-danger">'. strtoupper($Mrslist->status).'</span></h4>';
                 }else if($Mrslist->status=="FINANCE APPROVED"){
-                    //mrs_status = '<h4> <span class="label label-pending"><i class="fa fa-star" aria-hidden="true"></i> '. strtoupper($Mrslist->status).'</span></h4>'; 
+                    //mrs_status = '<h4> <span class="label label-pending"><i class="fa fa-star" aria-hidden="true"></i> '. strtoupper($Mrslist->status).'</span></h4>';
                     $mrs_status = '<h4> <span class="label label-warning"><i class="fa fa-star" aria-hidden="true"></i> '. strtoupper($Mrslist->status).'</span></h4>';
                 }else if($Mrslist->status=="PENDING PO"){
-                    $mrs_status = '<h4> <span class="label label-primary"><i class="fa fa-gavel" aria-hidden="true"></i> '. strtoupper($Mrslist->status).'</span></h4>'; 
+                    $mrs_status = '<h4> <span class="label label-primary"><i class="fa fa-gavel" aria-hidden="true"></i> '. strtoupper($Mrslist->status).'</span></h4>';
                 }else if($Mrslist->status=="APPROVED PO"){
                     $mrs_status = '<h4> <span class="label label-success"><i class="fa fa-thumbs-o-up" aria-hidden="true"></i> '. strtoupper($Mrslist->status).'</span></h4>';
                 }else if($Mrslist->status=="CANCELLED"){
@@ -1734,23 +1734,23 @@ class Mrs extends CI_Controller{
                 $row['l'] = '';//$mrs_status;
                 //$row[] = '<a title="View Content" onclick="viewSuppliers('. "'" .$Mrslist->body_id. "'" .')">'.$Mrslist->description.'</a>';
                 $row['m'] = $Mrslist->description;//'<a title="View Content" target="_blank" onclick="award_supplier('. "'" .$Mrslist->body_id. "'" .')">'.$Mrslist->description.'</a>';
-               
+
                 /*$row[] = $Mrslist->prno;
                 $row[] = $Mrslist->pono;*/
                 $row['n'] = $Mrslist->itempr;
                 $row['o'] = $Mrslist->itempo;
-                $row['p'] = $Mrslist->category;            
+                $row['p'] = $Mrslist->category;
                 $row['q'] = $Mrslist->mrscontrolno;
 
                  $view_supp  = $this->canvas_model->get_item_supplier($Mrslist->body_id);
                 $get_supp = '';
-         
+
                 foreach ($view_supp as $Mrslist2)
                 {
-                    //$row = array(); 
+                    //$row = array();
                     //$row[] = $Mrslist->supplier_name;
                     //$row[] = $Mrslist->brand;
-                    //$row[] = $Mrslist->price;   
+                    //$row[] = $Mrslist->price;
                     $supplier_status="<h6> <span class='label label-danger'>Drop</span></h6>";
                     if($Mrslist2->isAwarded==1)
                     {
@@ -1759,10 +1759,10 @@ class Mrs extends CI_Controller{
                     //$row[] = $supplier_status;
                     //$data[] = $row;
                     $get_supp .= $Mrslist2->supplier_name.'- ₱'.$Mrslist2->price.'-'.$supplier_status."\n";
-                 }        
-                 
+                 }
+
                 $row['r'] = $get_supp;
-                 
+
                 $row['s']  = '';//($Mrslist!=null?$Mrslist->s1amount:'');
                 $row['t']  = '';//($Mrslist->s2amount);
                 $row['u']  = '';//($Mrslist->s3amount);
@@ -1825,13 +1825,13 @@ class Mrs extends CI_Controller{
                     $row[] = '<button type="button" class="btn" style="background:#ff6161">'.$Mrslist->status.'</button>';
                 }
 
-                
-                
+
+
                 $session_data = $this->session->userdata('logged_in');
                 $privileges = $session_data['privileges'];
-                //add html for action  
-                $btns = '';         
-                        
+                //add html for action
+                $btns = '';
+
                 /*for ($i=0; $i<sizeof($privileges); $i++) {
                     if ($privileges[$i]->privilege_name == "Mrs_print" && $Mrslist->status == "Approved") {
                         $btns .= '<a class="btn btn-xs btn-success" href="javascript:void()" title="Print" onclick="print_Mrs(' . "'" . $Mrslist->id . "'" . ')"><i class="glyphicon glyphicon-print"></i> </a> ';
@@ -1849,7 +1849,7 @@ class Mrs extends CI_Controller{
                         $btns .= ' <a class="btn btn-xs btn-danger" href="javascript:void()" title="Delete" onclick="delete_Mrs(' . "'" . $Mrslist->id . "'" . ')"><i class="glyphicon glyphicon-trash"></i> </a>';
                     }
                 }*/
-                
+
                 $row[] = '';//$btns;
                 $row[] = $Mrslist->project;
                 //$get_section = $this->tblSection->get_by_id($Mrslist->section);
@@ -1877,10 +1877,10 @@ class Mrs extends CI_Controller{
                 }else if($Mrslist->status=="PR DISAPPROVED"){
                      $mrs_status = '<h4> <span class="label label-danger">'. strtoupper($Mrslist->status).'</span></h4>';
                 }else if($Mrslist->status=="FINANCE APPROVED"){
-                    //mrs_status = '<h4> <span class="label label-pending"><i class="fa fa-star" aria-hidden="true"></i> '. strtoupper($Mrslist->status).'</span></h4>'; 
+                    //mrs_status = '<h4> <span class="label label-pending"><i class="fa fa-star" aria-hidden="true"></i> '. strtoupper($Mrslist->status).'</span></h4>';
                     $mrs_status = '<h4> <span class="label label-warning"><i class="fa fa-star" aria-hidden="true"></i> '. strtoupper($Mrslist->status).'</span></h4>';
                 }else if($Mrslist->status=="PENDING PO"){
-                    $mrs_status = '<h4> <span class="label label-primary"><i class="fa fa-gavel" aria-hidden="true"></i> '. strtoupper($Mrslist->status).'</span></h4>'; 
+                    $mrs_status = '<h4> <span class="label label-primary"><i class="fa fa-gavel" aria-hidden="true"></i> '. strtoupper($Mrslist->status).'</span></h4>';
                 }else if($Mrslist->status=="APPROVED PO"){
                     $mrs_status = '<h4> <span class="label label-success"><i class="fa fa-thumbs-o-up" aria-hidden="true"></i> '. strtoupper($Mrslist->status).'</span></h4>';
                 }else if($Mrslist->status=="CANCELLED"){
@@ -1892,23 +1892,23 @@ class Mrs extends CI_Controller{
                 $row[] = '';//$mrs_status;
                 //$row[] = '<a title="View Content" onclick="viewSuppliers('. "'" .$Mrslist->body_id. "'" .')">'.$Mrslist->description.'</a>';
                 $row[] =  $Mrslist->description;//'<a title="View Content" target="_blank" onclick="award_supplier('. "'" .$Mrslist->body_id. "'" .')">'.$Mrslist->description.'</a>';
-               
+
                 /*$row[] = $Mrslist->prno;
                 $row[] = $Mrslist->pono;*/
                 $row[] = $Mrslist->itempr;
                 $row[] = $Mrslist->itempo;
-                $row[] = $Mrslist->category;            
+                $row[] = $Mrslist->category;
                 $row[] = $Mrslist->mrscontrolno;
 
                  $view_supp  = $this->canvas_model->get_item_supplier($Mrslist->body_id);
                 $get_supp = '';
-         
+
                 foreach ($view_supp as $Mrslist2)
                 {
-                    //$row = array(); 
+                    //$row = array();
                     //$row[] = $Mrslist->supplier_name;
                     //$row[] = $Mrslist->brand;
-                    //$row[] = $Mrslist->price;   
+                    //$row[] = $Mrslist->price;
                     $supplier_status="<h6> <span class='label label-danger'>Drop</span></h6>";
                     if($Mrslist2->isAwarded==1)
                     {
@@ -1917,10 +1917,10 @@ class Mrs extends CI_Controller{
                     //$row[] = $supplier_status;
                     //$data[] = $row;
                     $get_supp .= $Mrslist2->supplier_name.'- ₱'.$Mrslist2->price.'-'.$supplier_status."\n";
-                 }        
-                 
+                 }
+
                 $row[] = $get_supp;
-                 
+
                 $row[]  = '';//($Mrslist!=null?$Mrslist->s1amount:'');
                 $row[]  = '';//($Mrslist->s2amount);
                 $row[]  = '';//($Mrslist->s3amount);
@@ -1980,13 +1980,13 @@ class Mrs extends CI_Controller{
                     $row[] = '<button type="button" class="btn" style="background:#ff6161">'.$Mrslist->status.'</button>';
                 }
 
-                
-                
+
+
                 $session_data = $this->session->userdata('logged_in');
                 $privileges = $session_data['privileges'];
-                //add html for action  
-                $btns = '';         
-                        
+                //add html for action
+                $btns = '';
+
                 /*for ($i=0; $i<sizeof($privileges); $i++) {
                     if ($privileges[$i]->privilege_name == "Mrs_print" && $Mrslist->status == "Approved") {
                         $btns .= '<a class="btn btn-xs btn-success" href="javascript:void()" title="Print" onclick="print_Mrs(' . "'" . $Mrslist->id . "'" . ')"><i class="glyphicon glyphicon-print"></i> </a> ';
@@ -2004,7 +2004,7 @@ class Mrs extends CI_Controller{
                         $btns .= ' <a class="btn btn-xs btn-danger" href="javascript:void()" title="Delete" onclick="delete_Mrs(' . "'" . $Mrslist->id . "'" . ')"><i class="glyphicon glyphicon-trash"></i> </a>';
                     }
                 }*/
-                
+
                 $row[] = '';//$btns;
                 $row[] = $Mrslist->project;
                 //$get_section = $this->tblSection->get_by_id($Mrslist->section);
@@ -2032,10 +2032,10 @@ class Mrs extends CI_Controller{
                 }else if($Mrslist->status=="PR DISAPPROVED"){
                      $mrs_status = '<h4> <span class="label label-danger">'. strtoupper($Mrslist->status).'</span></h4>';
                 }else if($Mrslist->status=="FINANCE APPROVED"){
-                    //mrs_status = '<h4> <span class="label label-pending"><i class="fa fa-star" aria-hidden="true"></i> '. strtoupper($Mrslist->status).'</span></h4>'; 
+                    //mrs_status = '<h4> <span class="label label-pending"><i class="fa fa-star" aria-hidden="true"></i> '. strtoupper($Mrslist->status).'</span></h4>';
                     $mrs_status = '<h4> <span class="label label-warning"><i class="fa fa-star" aria-hidden="true"></i> '. strtoupper($Mrslist->status).'</span></h4>';
                 }else if($Mrslist->status=="PENDING PO"){
-                    $mrs_status = '<h4> <span class="label label-primary"><i class="fa fa-gavel" aria-hidden="true"></i> '. strtoupper($Mrslist->status).'</span></h4>'; 
+                    $mrs_status = '<h4> <span class="label label-primary"><i class="fa fa-gavel" aria-hidden="true"></i> '. strtoupper($Mrslist->status).'</span></h4>';
                 }else if($Mrslist->status=="APPROVED PO"){
                     $mrs_status = '<h4> <span class="label label-success"><i class="fa fa-thumbs-o-up" aria-hidden="true"></i> '. strtoupper($Mrslist->status).'</span></h4>';
                 }else if($Mrslist->status=="CANCELLED"){
@@ -2047,23 +2047,23 @@ class Mrs extends CI_Controller{
                 $row[] = '';//$mrs_status;
                 //$row[] = '<a title="View Content" onclick="viewSuppliers('. "'" .$Mrslist->body_id. "'" .')">'.$Mrslist->description.'</a>';
                 $row[] = $Mrslist->description;//'<a title="View Content" target="_blank" onclick="award_supplier('. "'" .$Mrslist->body_id. "'" .')">'.$Mrslist->description.'</a>';
-               
+
                 /*$row[] = $Mrslist->prno;
                 $row[] = $Mrslist->pono;*/
                 $row[] = $Mrslist->itempr;
                 $row[] = $Mrslist->itempo;
-                $row[] = $Mrslist->category;            
+                $row[] = $Mrslist->category;
                 $row[] = $Mrslist->mrscontrolno;
 
                  $view_supp  = $this->canvas_model->get_item_supplier($Mrslist->body_id);
                 $get_supp = '';
-         
+
                 foreach ($view_supp as $Mrslist2)
                 {
-                    //$row = array(); 
+                    //$row = array();
                     //$row[] = $Mrslist->supplier_name;
                     //$row[] = $Mrslist->brand;
-                    //$row[] = $Mrslist->price;   
+                    //$row[] = $Mrslist->price;
                     $supplier_status="<h6> <span class='label label-danger'>Drop</span></h6>";
                     if($Mrslist2->isAwarded==1)
                     {
@@ -2072,10 +2072,10 @@ class Mrs extends CI_Controller{
                     //$row[] = $supplier_status;
                     //$data[] = $row;
                     $get_supp .= $Mrslist2->supplier_name.'- ₱'.$Mrslist2->price.'-'.$supplier_status."\n";
-                 }        
-                 
+                 }
+
                 $row[] = $get_supp;
-                 
+
                 $row[]  = '';//($Mrslist!=null?$Mrslist->s1amount:'');
                 $row[]  = '';//($Mrslist->s2amount);
                 $row[]  = '';//($Mrslist->s3amount);
@@ -2092,7 +2092,7 @@ class Mrs extends CI_Controller{
                 $row[] = $Mrslist->rr;
                 $data[] = $row;
             }
-            
+
             if($status=='ALL')
             {
                 $emp   = $this->emp->get_by_id($Mrslist->prepared_by);
@@ -2138,13 +2138,13 @@ class Mrs extends CI_Controller{
                     $row['g'] = '<button type="button" class="btn" style="background:#ff6161">'.$Mrslist->status.'</button>';
                 }
 
-                
-                
+
+
                 $session_data = $this->session->userdata('logged_in');
                 $privileges = $session_data['privileges'];
-                //add html for action  
-                $btns = '';         
-                        
+                //add html for action
+                $btns = '';
+
                 /*for ($i=0; $i<sizeof($privileges); $i++) {
                     if ($privileges[$i]->privilege_name == "Mrs_print" && $Mrslist->status == "Approved") {
                         $btns .= '<a class="btn btn-xs btn-success" href="javascript:void()" title="Print" onclick="print_Mrs(' . "'" . $Mrslist->id . "'" . ')"><i class="glyphicon glyphicon-print"></i> </a> ';
@@ -2162,7 +2162,7 @@ class Mrs extends CI_Controller{
                         $btns .= ' <a class="btn btn-xs btn-danger" href="javascript:void()" title="Delete" onclick="delete_Mrs(' . "'" . $Mrslist->id . "'" . ')"><i class="glyphicon glyphicon-trash"></i> </a>';
                     }
                 }*/
-                
+
                 $row['h'] = '';//$btns;
                 $row['i'] = $Mrslist->project;
                 //$get_section = $this->tblSection->get_by_id($Mrslist->section);
@@ -2190,10 +2190,10 @@ class Mrs extends CI_Controller{
                 }else if($Mrslist->status=="PR DISAPPROVED"){
                      $mrs_status = '<h4> <span class="label label-danger">'. strtoupper($Mrslist->status).'</span></h4>';
                 }else if($Mrslist->status=="FINANCE APPROVED"){
-                    //mrs_status = '<h4> <span class="label label-pending"><i class="fa fa-star" aria-hidden="true"></i> '. strtoupper($Mrslist->status).'</span></h4>'; 
+                    //mrs_status = '<h4> <span class="label label-pending"><i class="fa fa-star" aria-hidden="true"></i> '. strtoupper($Mrslist->status).'</span></h4>';
                     $mrs_status = '<h4> <span class="label label-warning"><i class="fa fa-star" aria-hidden="true"></i> '. strtoupper($Mrslist->status).'</span></h4>';
                 }else if($Mrslist->status=="PENDING PO"){
-                    $mrs_status = '<h4> <span class="label label-primary"><i class="fa fa-gavel" aria-hidden="true"></i> '. strtoupper($Mrslist->status).'</span></h4>'; 
+                    $mrs_status = '<h4> <span class="label label-primary"><i class="fa fa-gavel" aria-hidden="true"></i> '. strtoupper($Mrslist->status).'</span></h4>';
                 }else if($Mrslist->status=="APPROVED PO"){
                     $mrs_status = '<h4> <span class="label label-success"><i class="fa fa-thumbs-o-up" aria-hidden="true"></i> '. strtoupper($Mrslist->status).'</span></h4>';
                 }else if($Mrslist->status=="CANCELLED"){
@@ -2205,23 +2205,23 @@ class Mrs extends CI_Controller{
                 $row['l'] = '';//$mrs_status;
                 //$row[] = '<a title="View Content" onclick="viewSuppliers('. "'" .$Mrslist->body_id. "'" .')">'.$Mrslist->description.'</a>';
                 $row['m'] = $Mrslist->description;//'<a title="View Content" target="_blank" onclick="award_supplier('. "'" .$Mrslist->body_id. "'" .')">'.$Mrslist->description.'</a>';
-               
+
                 /*$row[] = $Mrslist->prno;
                 $row[] = $Mrslist->pono;*/
                 $row['n'] = $Mrslist->itempr;
                 $row['o'] = $Mrslist->itempo;
-                $row['p'] = $Mrslist->category;            
+                $row['p'] = $Mrslist->category;
                 $row['q'] = $Mrslist->mrscontrolno;
 
                  $view_supp  = $this->canvas_model->get_item_supplier($Mrslist->body_id);
                 $get_supp = '';
-         
+
                 foreach ($view_supp as $Mrslist2)
                 {
-                    //$row = array(); 
+                    //$row = array();
                     //$row[] = $Mrslist->supplier_name;
                     //$row[] = $Mrslist->brand;
-                    //$row[] = $Mrslist->price;   
+                    //$row[] = $Mrslist->price;
                     $supplier_status="<h6> <span class='label label-danger'>Drop</span></h6>";
                     if($Mrslist2->isAwarded==1)
                     {
@@ -2230,10 +2230,10 @@ class Mrs extends CI_Controller{
                     //$row[] = $supplier_status;
                     //$data[] = $row;
                     $get_supp .= $Mrslist2->supplier_name.'- ₱'.$Mrslist2->price.'-'.$supplier_status."\n";
-                 }        
-                 
+                 }
+
                 $row['r'] = $get_supp;
-                 
+
                 $row['s']  = '';//($Mrslist!=null?$Mrslist->s1amount:'');
                 $row['t']  = '';//($Mrslist->s2amount);
                 $row['u']  = '';//($Mrslist->s3amount);
@@ -2249,7 +2249,7 @@ class Mrs extends CI_Controller{
                 $row['ac'] = $Mrslist->served_qty;
                 $row['ad'] = $Mrslist->rr;
                 $data[] = $row;
-                
+
             }
 
             if($Mrslist->status=="CANCELLED"&&$status=='CANCELLED')
@@ -2297,13 +2297,13 @@ class Mrs extends CI_Controller{
                     $row[] = '<button type="button" class="btn" style="background:#ff6161">'.$Mrslist->status.'</button>';
                 }
 
-                
-                
+
+
                 $session_data = $this->session->userdata('logged_in');
                 $privileges = $session_data['privileges'];
-                //add html for action  
-                $btns = '';         
-                        
+                //add html for action
+                $btns = '';
+
                 /*for ($i=0; $i<sizeof($privileges); $i++) {
                     if ($privileges[$i]->privilege_name == "Mrs_print" && $Mrslist->status == "Approved") {
                         $btns .= '<a class="btn btn-xs btn-success" href="javascript:void()" title="Print" onclick="print_Mrs(' . "'" . $Mrslist->id . "'" . ')"><i class="glyphicon glyphicon-print"></i> </a> ';
@@ -2321,7 +2321,7 @@ class Mrs extends CI_Controller{
                         $btns .= ' <a class="btn btn-xs btn-danger" href="javascript:void()" title="Delete" onclick="delete_Mrs(' . "'" . $Mrslist->id . "'" . ')"><i class="glyphicon glyphicon-trash"></i> </a>';
                     }
                 }*/
-                
+
                 $row[] = '';//$btns;
                 $row[] = $Mrslist->project;//.' -'.$Mrslist->update_po_dt;
                 //$get_section = $this->tblSection->get_by_id($Mrslist->section);
@@ -2349,10 +2349,10 @@ class Mrs extends CI_Controller{
                 }else if($Mrslist->status=="PR DISAPPROVED"){
                      $mrs_status = '<h4> <span class="label label-danger">'. strtoupper($Mrslist->status).'</span></h4>';
                 }else if($Mrslist->status=="FINANCE APPROVED"){
-                    //mrs_status = '<h4> <span class="label label-pending"><i class="fa fa-star" aria-hidden="true"></i> '. strtoupper($Mrslist->status).'</span></h4>'; 
+                    //mrs_status = '<h4> <span class="label label-pending"><i class="fa fa-star" aria-hidden="true"></i> '. strtoupper($Mrslist->status).'</span></h4>';
                     $mrs_status = '<h4> <span class="label label-warning"><i class="fa fa-star" aria-hidden="true"></i> '. strtoupper($Mrslist->status).'</span></h4>';
                 }else if($Mrslist->status=="PENDING PO"){
-                    $mrs_status = '<h4> <span class="label label-primary"><i class="fa fa-gavel" aria-hidden="true"></i> '. strtoupper($Mrslist->status).'</span></h4>'; 
+                    $mrs_status = '<h4> <span class="label label-primary"><i class="fa fa-gavel" aria-hidden="true"></i> '. strtoupper($Mrslist->status).'</span></h4>';
                 }else if($Mrslist->status=="APPROVED PO"){
                     $mrs_status = '<h4> <span class="label label-success"><i class="fa fa-thumbs-o-up" aria-hidden="true"></i> '. strtoupper($Mrslist->status).'</span></h4>';
                 }else if($Mrslist->status=="CANCELLED"){
@@ -2364,23 +2364,23 @@ class Mrs extends CI_Controller{
                 $row[] = '';//$mrs_status;
                 //$row[] = '<a title="View Content" onclick="viewSuppliers('. "'" .$Mrslist->body_id. "'" .')">'.$Mrslist->description.'</a>';
                 $row[] =$Mrslist->description;// '<a title="View Content" target="_blank" onclick="award_supplier('. "'" .$Mrslist->body_id. "'" .')">'.$Mrslist->description.'</a>';
-               
+
                 /*$row[] = $Mrslist->prno;
                 $row[] = $Mrslist->pono;*/
                 $row[] = $Mrslist->itempr;
                 $row[] = $Mrslist->itempo;
-                $row[] = $Mrslist->category;            
+                $row[] = $Mrslist->category;
                 $row[] = $Mrslist->mrscontrolno;
 
                  $view_supp  = $this->canvas_model->get_item_supplier($Mrslist->body_id);
                 $get_supp = '';
-         
+
                 foreach ($view_supp as $Mrslist2)
                 {
-                    //$row = array(); 
+                    //$row = array();
                     //$row[] = $Mrslist->supplier_name;
                     //$row[] = $Mrslist->brand;
-                    //$row[] = $Mrslist->price;   
+                    //$row[] = $Mrslist->price;
                     $supplier_status="<h6> <span class='label label-danger'>Drop</span></h6>";
                     if($Mrslist2->isAwarded==1)
                     {
@@ -2389,10 +2389,10 @@ class Mrs extends CI_Controller{
                     //$row[] = $supplier_status;
                     //$data[] = $row;
                     $get_supp .= $Mrslist2->supplier_name.'- ₱'.$Mrslist2->price.'-'.$supplier_status."\n";
-                 }        
-                 
+                 }
+
                 $row[] = $get_supp;
-                 
+
                 $row[]  = '';//($Mrslist!=null?$Mrslist->s1amount:'');
                 $row[]  = '';//($Mrslist->s2amount);
                 $row[]  = '';//($Mrslist->s3amount);
@@ -2452,13 +2452,13 @@ class Mrs extends CI_Controller{
                     $row[] = '<button type="button" class="btn" style="background:#ff6161">'.$Mrslist->status.'</button>';
                 }
 
-                
-                
+
+
                 $session_data = $this->session->userdata('logged_in');
                 $privileges = $session_data['privileges'];
-                //add html for action  
-                $btns = '';         
-                        
+                //add html for action
+                $btns = '';
+
                 /*for ($i=0; $i<sizeof($privileges); $i++) {
                     if ($privileges[$i]->privilege_name == "Mrs_print" && $Mrslist->status == "Approved") {
                         $btns .= '<a class="btn btn-xs btn-success" href="javascript:void()" title="Print" onclick="print_Mrs(' . "'" . $Mrslist->id . "'" . ')"><i class="glyphicon glyphicon-print"></i> </a> ';
@@ -2476,7 +2476,7 @@ class Mrs extends CI_Controller{
                         $btns .= ' <a class="btn btn-xs btn-danger" href="javascript:void()" title="Delete" onclick="delete_Mrs(' . "'" . $Mrslist->id . "'" . ')"><i class="glyphicon glyphicon-trash"></i> </a>';
                     }
                 }*/
-                
+
                 $row[] = '';//$btns;
                 $row[] = $Mrslist->project;
                 //$get_section = $this->tblSection->get_by_id($Mrslist->section);
@@ -2504,10 +2504,10 @@ class Mrs extends CI_Controller{
                 }else if($Mrslist->status=="PR DISAPPROVED"){
                      $mrs_status = '<h4> <span class="label label-danger">'. strtoupper($Mrslist->status).'</span></h4>';
                 }else if($Mrslist->status=="FINANCE APPROVED"){
-                    //mrs_status = '<h4> <span class="label label-pending"><i class="fa fa-star" aria-hidden="true"></i> '. strtoupper($Mrslist->status).'</span></h4>'; 
+                    //mrs_status = '<h4> <span class="label label-pending"><i class="fa fa-star" aria-hidden="true"></i> '. strtoupper($Mrslist->status).'</span></h4>';
                     $mrs_status = '<h4> <span class="label label-warning"><i class="fa fa-star" aria-hidden="true"></i> '. strtoupper($Mrslist->status).'</span></h4>';
                 }else if($Mrslist->status=="PENDING PO"){
-                    $mrs_status = '<h4> <span class="label label-primary"><i class="fa fa-gavel" aria-hidden="true"></i> '. strtoupper($Mrslist->status).'</span></h4>'; 
+                    $mrs_status = '<h4> <span class="label label-primary"><i class="fa fa-gavel" aria-hidden="true"></i> '. strtoupper($Mrslist->status).'</span></h4>';
                 }else if($Mrslist->status=="APPROVED PO"){
                     $mrs_status = '<h4> <span class="label label-success"><i class="fa fa-thumbs-o-up" aria-hidden="true"></i> '. strtoupper($Mrslist->status).'</span></h4>';
                 }else if($Mrslist->status=="CANCELLED"){
@@ -2519,23 +2519,23 @@ class Mrs extends CI_Controller{
                 $row[] = '';//$mrs_status;
                 //$row[] = '<a title="View Content" onclick="viewSuppliers('. "'" .$Mrslist->body_id. "'" .')">'.$Mrslist->description.'</a>';
                 $row[] = '<a title="View Content" target="_blank" onclick="award_supplier('. "'" .$Mrslist->body_id. "'" .')">'.$Mrslist->description.'</a>';
-               
+
                 /*$row[] = $Mrslist->prno;
                 $row[] = $Mrslist->pono;*/
                 $row[] = $Mrslist->itempr;
                 $row[] = $Mrslist->itempo;
-                $row[] = $Mrslist->category;            
+                $row[] = $Mrslist->category;
                 $row[] = $Mrslist->mrscontrolno;
 
                  $view_supp  = $this->canvas_model->get_item_supplier($Mrslist->body_id);
                 $get_supp = '';
-         
+
                 foreach ($view_supp as $Mrslist2)
                 {
-                    //$row = array(); 
+                    //$row = array();
                     //$row[] = $Mrslist->supplier_name;
                     //$row[] = $Mrslist->brand;
-                    //$row[] = $Mrslist->price;   
+                    //$row[] = $Mrslist->price;
                     $supplier_status="<h6> <span class='label label-danger'>Drop</span></h6>";
                     if($Mrslist2->isAwarded==1)
                     {
@@ -2544,10 +2544,10 @@ class Mrs extends CI_Controller{
                     //$row[] = $supplier_status;
                     //$data[] = $row;
                     $get_supp .= $Mrslist2->supplier_name.'- ₱'.$Mrslist2->price.'-'.$supplier_status."\n";
-                 }        
-                 
+                 }
+
                 $row[] = $get_supp;
-                 
+
                 $row[]  = '';//($Mrslist!=null?$Mrslist->s1amount:'');
                 $row[]  = '';//($Mrslist->s2amount);
                 $row[]  = '';//($Mrslist->s3amount);
@@ -2564,14 +2564,14 @@ class Mrs extends CI_Controller{
                 $row[] = $Mrslist->rr;
                 $data[] = $row;
             }
-        
+
             //$data[] = $row2;
-        } 
-        
-        
-        $output = array(        
+        }
+
+
+        $output = array(
             "data" => $data,
-            "list " => $list 
+            "list " => $list
         );
         //output to json format
         echo json_encode($output);
@@ -2582,13 +2582,13 @@ class Mrs extends CI_Controller{
         $list = '';
         $data = array();
         $session_data = $this->session->userdata('logged_in');
-        $privileges = $session_data['privileges']; 
+        $privileges = $session_data['privileges'];
         $list = $this->test->get_items_canvassed();
-        foreach ($list as $Mrslist) {         
+        foreach ($list as $Mrslist) {
             $status;
             date_default_timezone_set('Asia/Singapore');
             $date=date_create($Mrslist->date_requested);
-            $date_reuqested = date_format($date,"m/d/Y");            
+            $date_reuqested = date_format($date,"m/d/Y");
             $row   = array();
             $emp   = $this->emp->get_by_id($Mrslist->prepared_by);
             $row[] = $Mrslist->domain_code;
@@ -2601,12 +2601,12 @@ class Mrs extends CI_Controller{
             //$row[] = $Mrslist->purpose;
             $row[] = ($emp!=""?$emp->firstname.' '.$emp->lastname:$Mrslist->prepared_by);
             $row[] = '<button type="button" class="btn btn-warning">'.$Mrslist->status.'</button>';
-            
+
             $session_data = $this->session->userdata('logged_in');
             $privileges = $session_data['privileges'];
-            //add html for action  
-            $btns = '';         
-                    
+            //add html for action
+            $btns = '';
+
             for ($i=0; $i<sizeof($privileges); $i++) {
                 if ($privileges[$i]->privilege_name == "Mrs_print" && $Mrslist->status == "Approved") {
                     $btns .= '<a class="btn btn-xs btn-success" href="javascript:void()" title="Print" onclick="print_Mrs(' . "'" . $Mrslist->id . "'" . ')"><i class="glyphicon glyphicon-print"></i> </a> ';
@@ -2624,7 +2624,7 @@ class Mrs extends CI_Controller{
                     $btns .= ' <a class="btn btn-xs btn-danger" href="javascript:void()" title="Delete" onclick="delete_Mrs(' . "'" . $Mrslist->id . "'" . ')"><i class="glyphicon glyphicon-trash"></i> </a>';
                 }
             }
-            
+
             $row[] = $btns;
             $row[] = $Mrslist->project;
             $get_section = $this->tblSection->get_by_id($Mrslist->section);
@@ -2652,10 +2652,10 @@ class Mrs extends CI_Controller{
             }else if($Mrslist->status=="PR DISAPPROVED"){
                  $mrs_status = '<h4> <span class="label label-danger">'. strtoupper($Mrslist->status).'</span></h4>';
             }else if($Mrslist->status=="FINANCE APPROVED"){
-                //mrs_status = '<h4> <span class="label label-pending"><i class="fa fa-star" aria-hidden="true"></i> '. strtoupper($Mrslist->status).'</span></h4>'; 
+                //mrs_status = '<h4> <span class="label label-pending"><i class="fa fa-star" aria-hidden="true"></i> '. strtoupper($Mrslist->status).'</span></h4>';
                 $mrs_status = '<h4> <span class="label label-warning"><i class="fa fa-star" aria-hidden="true"></i> '. strtoupper($Mrslist->status).'</span></h4>';
             }else if($Mrslist->status=="PENDING PO"){
-                $mrs_status = '<h4> <span class="label label-primary"><i class="fa fa-gavel" aria-hidden="true"></i> '. strtoupper($Mrslist->status).'</span></h4>'; 
+                $mrs_status = '<h4> <span class="label label-primary"><i class="fa fa-gavel" aria-hidden="true"></i> '. strtoupper($Mrslist->status).'</span></h4>';
             }else if($Mrslist->status=="APPROVED PO"){
                 $mrs_status = '<h4> <span class="label label-success"><i class="fa fa-thumbs-o-up" aria-hidden="true"></i> '. strtoupper($Mrslist->status).'</span></h4>';
             }else if($Mrslist->status=="CANCELLED"){
@@ -2666,23 +2666,23 @@ class Mrs extends CI_Controller{
 
             $row[] = $mrs_status;
             $row[] = '<a title="View Content" onclick="viewSuppliers('. "'" .$Mrslist->body_id. "'" .')">'.$Mrslist->description.'</a>';
-           
+
             /*$row[] = $Mrslist->prno;
             $row[] = $Mrslist->pono;*/
             $row[] = $Mrslist->itempr;
             $row[] = $Mrslist->itempo;
-            $row[] = $Mrslist->category;            
+            $row[] = $Mrslist->category;
             $row[] = $Mrslist->mrscontrolno;
 
              $view_supp  = $this->canvas_model->get_item_supplier($Mrslist->body_id);
             $get_supp = '';
-     
+
             foreach ($view_supp as $Mrslist)
             {
-                //$row = array(); 
+                //$row = array();
                 //$row[] = $Mrslist->supplier_name;
                 //$row[] = $Mrslist->brand;
-                //$row[] = $Mrslist->price;   
+                //$row[] = $Mrslist->price;
                 $supplier_status="<h6> <span class='label label-danger'>Drop</span></h6>";
                 if($Mrslist->isAwarded==1){
                     $supplier_status = "<h6> <span class='label label-primary'>Awarded</span></h6>";
@@ -2691,18 +2691,18 @@ class Mrs extends CI_Controller{
                 //$data[] = $row;
 
                 $get_supp .= $Mrslist->supplier_name.'- ₱'.$Mrslist->price.'-'.$supplier_status."\n";
-             }        
-             
+             }
+
              $row[] = $get_supp;
 
 
             $data[] = $row;
-        } 
-        
-        
-        $output = array(        
+        }
+
+
+        $output = array(
             "data" => $data,
-            "list " => $list 
+            "list " => $list
         );
         //output to json format
         echo json_encode($output);
@@ -2713,13 +2713,13 @@ class Mrs extends CI_Controller{
         $list = '';
         $data = array();
         $session_data = $this->session->userdata('logged_in');
-        $privileges = $session_data['privileges']; 
+        $privileges = $session_data['privileges'];
         $list = $this->test->get_items_awarded();
-        foreach ($list as $Mrslist) {         
+        foreach ($list as $Mrslist) {
             $status;
             date_default_timezone_set('Asia/Singapore');
             $date=date_create($Mrslist->date_requested);
-            $date_reuqested = date_format($date,"m/d/Y");            
+            $date_reuqested = date_format($date,"m/d/Y");
             $row   = array();
             $emp   = $this->emp->get_by_id($Mrslist->prepared_by);
             $row[] = $Mrslist->domain_code;
@@ -2732,12 +2732,12 @@ class Mrs extends CI_Controller{
             //$row[] = $Mrslist->purpose;
             $row[] = ($emp!=""?$emp->firstname.' '.$emp->lastname:$Mrslist->prepared_by);
             $row[] = '<button type="button" class="btn btn-warning">'.$Mrslist->status.'</button>';
-            
+
             $session_data = $this->session->userdata('logged_in');
             $privileges = $session_data['privileges'];
-            //add html for action  
-            $btns = '';         
-                    
+            //add html for action
+            $btns = '';
+
             for ($i=0; $i<sizeof($privileges); $i++) {
                 if ($privileges[$i]->privilege_name == "Mrs_print" && $Mrslist->status == "Approved") {
                     $btns .= '<a class="btn btn-xs btn-success" href="javascript:void()" title="Print" onclick="print_Mrs(' . "'" . $Mrslist->id . "'" . ')"><i class="glyphicon glyphicon-print"></i> </a> ';
@@ -2755,7 +2755,7 @@ class Mrs extends CI_Controller{
                     $btns .= ' <a class="btn btn-xs btn-danger" href="javascript:void()" title="Delete" onclick="delete_Mrs(' . "'" . $Mrslist->id . "'" . ')"><i class="glyphicon glyphicon-trash"></i> </a>';
                 }
             }
-            
+
             $row[] = $btns;
             $row[] = $Mrslist->project;
             $get_section = $this->tblSection->get_by_id($Mrslist->section);
@@ -2783,10 +2783,10 @@ class Mrs extends CI_Controller{
             }else if($Mrslist->status=="PR DISAPPROVED"){
                  $mrs_status = '<h4> <span class="label label-danger">'. strtoupper($Mrslist->status).'</span></h4>';
             }else if($Mrslist->status=="FINANCE APPROVED"){
-                //mrs_status = '<h4> <span class="label label-pending"><i class="fa fa-star" aria-hidden="true"></i> '. strtoupper($Mrslist->status).'</span></h4>'; 
+                //mrs_status = '<h4> <span class="label label-pending"><i class="fa fa-star" aria-hidden="true"></i> '. strtoupper($Mrslist->status).'</span></h4>';
                 $mrs_status = '<h4> <span class="label label-warning"><i class="fa fa-star" aria-hidden="true"></i> '. strtoupper($Mrslist->status).'</span></h4>';
             }else if($Mrslist->status=="PENDING PO"){
-                $mrs_status = '<h4> <span class="label label-primary"><i class="fa fa-gavel" aria-hidden="true"></i> '. strtoupper($Mrslist->status).'</span></h4>'; 
+                $mrs_status = '<h4> <span class="label label-primary"><i class="fa fa-gavel" aria-hidden="true"></i> '. strtoupper($Mrslist->status).'</span></h4>';
             }else if($Mrslist->status=="APPROVED PO"){
                 $mrs_status = '<h4> <span class="label label-success"><i class="fa fa-thumbs-o-up" aria-hidden="true"></i> '. strtoupper($Mrslist->status).'</span></h4>';
             }else if($Mrslist->status=="CANCELLED"){
@@ -2797,23 +2797,23 @@ class Mrs extends CI_Controller{
 
             $row[] = $mrs_status;
             $row[] = '<a title="View Content" onclick="viewSuppliers('. "'" .$Mrslist->body_id. "'" .')">'.$Mrslist->description.'</a>';
-           
+
             /*$row[] = $Mrslist->prno;
             $row[] = $Mrslist->pono;*/
             $row[] = $Mrslist->itempr;
             $row[] = $Mrslist->itempo;
-            $row[] = $Mrslist->category;            
+            $row[] = $Mrslist->category;
             $row[] = $Mrslist->mrscontrolno;
 
              $view_supp  = $this->canvas_model->get_item_supplier($Mrslist->body_id);
             $get_supp = '';
-     
+
             foreach ($view_supp as $Mrslist)
             {
-                //$row = array(); 
+                //$row = array();
                 //$row[] = $Mrslist->supplier_name;
                 //$row[] = $Mrslist->brand;
-                //$row[] = $Mrslist->price;   
+                //$row[] = $Mrslist->price;
                 $supplier_status="<h6> <span class='label label-danger'>Drop</span></h6>";
                 if($Mrslist->isAwarded==1){
                     $supplier_status = "<h6> <span class='label label-primary'>Awarded</span></h6>";
@@ -2822,18 +2822,18 @@ class Mrs extends CI_Controller{
                 //$data[] = $row;
 
                 $get_supp .= $Mrslist->supplier_name.'- ₱'.$Mrslist->price.'-'.$supplier_status."\n";
-             }        
-             
+             }
+
              $row[] = $get_supp;
 
 
             $data[] = $row;
-        } 
-        
-        
-        $output = array(        
+        }
+
+
+        $output = array(
             "data" => $data,
-            "list " => $list 
+            "list " => $list
         );
         //output to json format
         echo json_encode($output);
@@ -2844,13 +2844,13 @@ class Mrs extends CI_Controller{
         $list = '';
         $data = array();
         $session_data = $this->session->userdata('logged_in');
-        $privileges = $session_data['privileges']; 
+        $privileges = $session_data['privileges'];
         $list = $this->test->get_pending_pr();
-        foreach ($list as $Mrslist) {         
+        foreach ($list as $Mrslist) {
             $status;
             date_default_timezone_set('Asia/Singapore');
             $date=date_create($Mrslist->date_requested);
-            $date_reuqested = date_format($date,"m/d/Y");            
+            $date_reuqested = date_format($date,"m/d/Y");
             $row   = array();
             $emp   = $this->emp->get_by_id($Mrslist->prepared_by);
             $row[] = $Mrslist->domain_code;
@@ -2863,12 +2863,12 @@ class Mrs extends CI_Controller{
             //$row[] = $Mrslist->purpose;
             $row[] = ($emp!=""?$emp->firstname.' '.$emp->lastname:$Mrslist->prepared_by);
             $row[] = '<button type="button" class="btn btn-warning">'.$Mrslist->status.'</button>';
-            
+
             $session_data = $this->session->userdata('logged_in');
             $privileges = $session_data['privileges'];
-            //add html for action  
-            $btns = '';         
-                    
+            //add html for action
+            $btns = '';
+
             for ($i=0; $i<sizeof($privileges); $i++) {
                 if ($privileges[$i]->privilege_name == "Mrs_print" && $Mrslist->status == "Approved") {
                     $btns .= '<a class="btn btn-xs btn-success" href="javascript:void()" title="Print" onclick="print_Mrs(' . "'" . $Mrslist->id . "'" . ')"><i class="glyphicon glyphicon-print"></i> </a> ';
@@ -2886,7 +2886,7 @@ class Mrs extends CI_Controller{
                     $btns .= ' <a class="btn btn-xs btn-danger" href="javascript:void()" title="Delete" onclick="delete_Mrs(' . "'" . $Mrslist->id . "'" . ')"><i class="glyphicon glyphicon-trash"></i> </a>';
                 }
             }
-            
+
             $row[] = $btns;
             $row[] = $Mrslist->project;
             $get_section = $this->tblSection->get_by_id($Mrslist->section);
@@ -2914,10 +2914,10 @@ class Mrs extends CI_Controller{
             }else if($Mrslist->status=="PR DISAPPROVED"){
                  $mrs_status = '<h4> <span class="label label-danger">'. strtoupper($Mrslist->status).'</span></h4>';
             }else if($Mrslist->status=="FINANCE APPROVED"){
-                //mrs_status = '<h4> <span class="label label-pending"><i class="fa fa-star" aria-hidden="true"></i> '. strtoupper($Mrslist->status).'</span></h4>'; 
+                //mrs_status = '<h4> <span class="label label-pending"><i class="fa fa-star" aria-hidden="true"></i> '. strtoupper($Mrslist->status).'</span></h4>';
                 $mrs_status = '<h4> <span class="label label-warning"><i class="fa fa-star" aria-hidden="true"></i> '. strtoupper($Mrslist->status).'</span></h4>';
             }else if($Mrslist->status=="PENDING PO"){
-                $mrs_status = '<h4> <span class="label label-primary"><i class="fa fa-gavel" aria-hidden="true"></i> '. strtoupper($Mrslist->status).'</span></h4>'; 
+                $mrs_status = '<h4> <span class="label label-primary"><i class="fa fa-gavel" aria-hidden="true"></i> '. strtoupper($Mrslist->status).'</span></h4>';
             }else if($Mrslist->status=="APPROVED PO"){
                 $mrs_status = '<h4> <span class="label label-success"><i class="fa fa-thumbs-o-up" aria-hidden="true"></i> '. strtoupper($Mrslist->status).'</span></h4>';
             }else if($Mrslist->status=="CANCELLED"){
@@ -2928,23 +2928,23 @@ class Mrs extends CI_Controller{
 
             $row[] = $mrs_status;
             $row[] = '<a title="View Content" onclick="viewSuppliers('. "'" .$Mrslist->body_id. "'" .')">'.$Mrslist->description.'</a>';
-           
+
             /*$row[] = $Mrslist->prno;
             $row[] = $Mrslist->pono;*/
             $row[] = $Mrslist->itempr;
             $row[] = $Mrslist->itempo;
-            $row[] = $Mrslist->category;            
+            $row[] = $Mrslist->category;
             $row[] = $Mrslist->mrscontrolno;
 
              $view_supp  = $this->canvas_model->get_item_supplier($Mrslist->body_id);
             $get_supp = '';
-     
+
             foreach ($view_supp as $Mrslist)
             {
-                //$row = array(); 
+                //$row = array();
                 //$row[] = $Mrslist->supplier_name;
                 //$row[] = $Mrslist->brand;
-                //$row[] = $Mrslist->price;   
+                //$row[] = $Mrslist->price;
                 $supplier_status="<h6> <span class='label label-danger'>Drop</span></h6>";
                 if($Mrslist->isAwarded==1){
                     $supplier_status = "<h6> <span class='label label-primary'>Awarded</span></h6>";
@@ -2953,18 +2953,18 @@ class Mrs extends CI_Controller{
                 //$data[] = $row;
 
                 $get_supp .= $Mrslist->supplier_name.'- ₱'.$Mrslist->price.'-'.$supplier_status."\n";
-             }        
-             
+             }
+
              $row[] = $get_supp;
 
 
             $data[] = $row;
-        } 
-        
-        
-        $output = array(        
+        }
+
+
+        $output = array(
             "data" => $data,
-            "list " => $list 
+            "list " => $list
         );
         //output to json format
         echo json_encode($output);
@@ -2975,13 +2975,13 @@ class Mrs extends CI_Controller{
         $list = '';
         $data = array();
         $session_data = $this->session->userdata('logged_in');
-        $privileges = $session_data['privileges']; 
+        $privileges = $session_data['privileges'];
         $list = $this->test->get_hold_pr();
-        foreach ($list as $Mrslist) {         
+        foreach ($list as $Mrslist) {
             $status;
             date_default_timezone_set('Asia/Singapore');
             $date=date_create($Mrslist->date_requested);
-            $date_reuqested = date_format($date,"m/d/Y");            
+            $date_reuqested = date_format($date,"m/d/Y");
             $row   = array();
             $emp   = $this->emp->get_by_id($Mrslist->prepared_by);
             $row[] = $Mrslist->domain_code;
@@ -2994,12 +2994,12 @@ class Mrs extends CI_Controller{
             //$row[] = $Mrslist->purpose;
             $row[] = ($emp!=""?$emp->firstname.' '.$emp->lastname:$Mrslist->prepared_by);
             $row[] = '<button type="button" class="btn btn-warning">'.$Mrslist->status.'</button>';
-            
+
             $session_data = $this->session->userdata('logged_in');
             $privileges = $session_data['privileges'];
-            //add html for action  
-            $btns = '';         
-                    
+            //add html for action
+            $btns = '';
+
             for ($i=0; $i<sizeof($privileges); $i++) {
                 if ($privileges[$i]->privilege_name == "Mrs_print" && $Mrslist->status == "Approved") {
                     $btns .= '<a class="btn btn-xs btn-success" href="javascript:void()" title="Print" onclick="print_Mrs(' . "'" . $Mrslist->id . "'" . ')"><i class="glyphicon glyphicon-print"></i> </a> ';
@@ -3017,7 +3017,7 @@ class Mrs extends CI_Controller{
                     $btns .= ' <a class="btn btn-xs btn-danger" href="javascript:void()" title="Delete" onclick="delete_Mrs(' . "'" . $Mrslist->id . "'" . ')"><i class="glyphicon glyphicon-trash"></i> </a>';
                 }
             }
-            
+
             $row[] = $btns;
             $row[] = $Mrslist->project;
             $get_section = $this->tblSection->get_by_id($Mrslist->section);
@@ -3045,10 +3045,10 @@ class Mrs extends CI_Controller{
             }else if($Mrslist->status=="PR DISAPPROVED"){
                  $mrs_status = '<h4> <span class="label label-danger">'. strtoupper($Mrslist->status).'</span></h4>';
             }else if($Mrslist->status=="FINANCE APPROVED"){
-                //mrs_status = '<h4> <span class="label label-pending"><i class="fa fa-star" aria-hidden="true"></i> '. strtoupper($Mrslist->status).'</span></h4>'; 
+                //mrs_status = '<h4> <span class="label label-pending"><i class="fa fa-star" aria-hidden="true"></i> '. strtoupper($Mrslist->status).'</span></h4>';
                 $mrs_status = '<h4> <span class="label label-warning"><i class="fa fa-star" aria-hidden="true"></i> '. strtoupper($Mrslist->status).'</span></h4>';
             }else if($Mrslist->status=="PENDING PO"){
-                $mrs_status = '<h4> <span class="label label-primary"><i class="fa fa-gavel" aria-hidden="true"></i> '. strtoupper($Mrslist->status).'</span></h4>'; 
+                $mrs_status = '<h4> <span class="label label-primary"><i class="fa fa-gavel" aria-hidden="true"></i> '. strtoupper($Mrslist->status).'</span></h4>';
             }else if($Mrslist->status=="APPROVED PO"){
                 $mrs_status = '<h4> <span class="label label-success"><i class="fa fa-thumbs-o-up" aria-hidden="true"></i> '. strtoupper($Mrslist->status).'</span></h4>';
             }else if($Mrslist->status=="CANCELLED"){
@@ -3059,22 +3059,22 @@ class Mrs extends CI_Controller{
 
             $row[] = $mrs_status;
             $row[] = '<a title="View Content" onclick="viewSuppliers('. "'" .$Mrslist->body_id. "'" .')">'.$Mrslist->description.'</a>';
-           
+
             /*$row[] = $Mrslist->prno;
             $row[] = $Mrslist->pono;*/
             $row[] = $Mrslist->itempr;
             $row[] = $Mrslist->itempo;
-            $row[] = $Mrslist->category;            
+            $row[] = $Mrslist->category;
             $row[] = $Mrslist->mrscontrolno;
              $view_supp  = $this->canvas_model->get_item_supplier($Mrslist->body_id);
             $get_supp = '';
-     
+
             foreach ($view_supp as $Mrslist)
             {
-                //$row = array(); 
+                //$row = array();
                 //$row[] = $Mrslist->supplier_name;
                 //$row[] = $Mrslist->brand;
-                //$row[] = $Mrslist->price;   
+                //$row[] = $Mrslist->price;
                 $supplier_status="<h6> <span class='label label-danger'>Drop</span></h6>";
                 if($Mrslist->isAwarded==1){
                     $supplier_status = "<h6> <span class='label label-primary'>Awarded</span></h6>";
@@ -3083,18 +3083,18 @@ class Mrs extends CI_Controller{
                 //$data[] = $row;
 
                 $get_supp .= $Mrslist->supplier_name.'- ₱'.$Mrslist->price.'-'.$supplier_status."\n";
-             }        
-             
+             }
+
              $row[] = $get_supp;
 
 
             $data[] = $row;
-        } 
-        
-        
-        $output = array(        
+        }
+
+
+        $output = array(
             "data" => $data,
-            "list " => $list 
+            "list " => $list
         );
         //output to json format
         echo json_encode($output);
@@ -3105,13 +3105,13 @@ class Mrs extends CI_Controller{
         $list = '';
         $data = array();
         $session_data = $this->session->userdata('logged_in');
-        $privileges = $session_data['privileges']; 
+        $privileges = $session_data['privileges'];
         $list = $this->test->get_items_received();
-        foreach ($list as $Mrslist) {         
+        foreach ($list as $Mrslist) {
             $status;
             date_default_timezone_set('Asia/Singapore');
             $date=date_create($Mrslist->date_requested);
-            $date_reuqested = date_format($date,"m/d/Y");            
+            $date_reuqested = date_format($date,"m/d/Y");
             $row   = array();
             $emp   = $this->emp->get_by_id($Mrslist->prepared_by);
             $row[] = $Mrslist->domain_code;
@@ -3124,12 +3124,12 @@ class Mrs extends CI_Controller{
             //$row[] = $Mrslist->purpose;
             $row[] = ($emp!=""?$emp->firstname.' '.$emp->lastname:$Mrslist->prepared_by);
             $row[] = '<button type="button" class="btn btn-warning">'.$Mrslist->status.'</button>';
-            
+
             $session_data = $this->session->userdata('logged_in');
             $privileges = $session_data['privileges'];
-            //add html for action  
-            $btns = '';         
-                    
+            //add html for action
+            $btns = '';
+
             for ($i=0; $i<sizeof($privileges); $i++) {
                 if ($privileges[$i]->privilege_name == "Mrs_print" && $Mrslist->status == "Approved") {
                     $btns .= '<a class="btn btn-xs btn-success" href="javascript:void()" title="Print" onclick="print_Mrs(' . "'" . $Mrslist->id . "'" . ')"><i class="glyphicon glyphicon-print"></i> </a> ';
@@ -3147,7 +3147,7 @@ class Mrs extends CI_Controller{
                     $btns .= ' <a class="btn btn-xs btn-danger" href="javascript:void()" title="Delete" onclick="delete_Mrs(' . "'" . $Mrslist->id . "'" . ')"><i class="glyphicon glyphicon-trash"></i> </a>';
                 }
             }
-            
+
             $row[] = $btns;
             $row[] = $Mrslist->project;
             $get_section = $this->tblSection->get_by_id($Mrslist->section);
@@ -3175,10 +3175,10 @@ class Mrs extends CI_Controller{
             }else if($Mrslist->status=="PR DISAPPROVED"){
                  $mrs_status = '<h4> <span class="label label-danger">'. strtoupper($Mrslist->status).'</span></h4>';
             }else if($Mrslist->status=="FINANCE APPROVED"){
-                //mrs_status = '<h4> <span class="label label-pending"><i class="fa fa-star" aria-hidden="true"></i> '. strtoupper($Mrslist->status).'</span></h4>'; 
+                //mrs_status = '<h4> <span class="label label-pending"><i class="fa fa-star" aria-hidden="true"></i> '. strtoupper($Mrslist->status).'</span></h4>';
                 $mrs_status = '<h4> <span class="label label-warning"><i class="fa fa-star" aria-hidden="true"></i> '. strtoupper($Mrslist->status).'</span></h4>';
             }else if($Mrslist->status=="PENDING PO"){
-                $mrs_status = '<h4> <span class="label label-primary"><i class="fa fa-gavel" aria-hidden="true"></i> '. strtoupper($Mrslist->status).'</span></h4>'; 
+                $mrs_status = '<h4> <span class="label label-primary"><i class="fa fa-gavel" aria-hidden="true"></i> '. strtoupper($Mrslist->status).'</span></h4>';
             }else if($Mrslist->status=="APPROVED PO"){
                 $mrs_status = '<h4> <span class="label label-success"><i class="fa fa-thumbs-o-up" aria-hidden="true"></i> '. strtoupper($Mrslist->status).'</span></h4>';
             }else if($Mrslist->status=="CANCELLED"){
@@ -3191,23 +3191,23 @@ class Mrs extends CI_Controller{
 
             $row[] = $mrs_status;
             $row[] = '<a title="View Content" onclick="viewSuppliers('. "'" .$Mrslist->body_id. "'" .')">'.$Mrslist->description.'</a>';
-           
+
             /*$row[] = $Mrslist->prno;
             $row[] = $Mrslist->pono;*/
             $row[] = $Mrslist->itempr;
             $row[] = $Mrslist->itempo;
-            $row[] = $Mrslist->category;            
+            $row[] = $Mrslist->category;
             $row[] = $Mrslist->mrscontrolno;
 
              $view_supp  = $this->canvas_model->get_item_supplier($Mrslist->body_id);
             $get_supp = '';
-     
+
             foreach ($view_supp as $Mrslist)
             {
-                //$row = array(); 
+                //$row = array();
                 //$row[] = $Mrslist->supplier_name;
                 //$row[] = $Mrslist->brand;
-                //$row[] = $Mrslist->price;   
+                //$row[] = $Mrslist->price;
                 $supplier_status="<h6> <span class='label label-danger'>Drop</span></h6>";
                 if($Mrslist->isAwarded==1){
                     $supplier_status = "<h6> <span class='label label-primary'>Awarded</span></h6>";
@@ -3216,18 +3216,18 @@ class Mrs extends CI_Controller{
                 //$data[] = $row;
 
                 $get_supp .= $Mrslist->supplier_name.'- ₱'.$Mrslist->price.'-'.$supplier_status."\n";
-             }        
-             
+             }
+
              $row[] = $get_supp;
 
 
             $data[] = $row;
-        } 
-        
-        
-        $output = array(        
+        }
+
+
+        $output = array(
             "data" => $data,
-            "list " => $list 
+            "list " => $list
         );
         //output to json format
         echo json_encode($output);
@@ -3238,17 +3238,17 @@ class Mrs extends CI_Controller{
         $list = $this->test->get_datatables();
         $session_data = $this->session->userdata('logged_in');
         $privileges = $session_data['privileges'];
-       
-     
+
+
 
         $data = array();
-      
+
         foreach ($list as $Mrslist) {
-         
+
             $status;
             //1 - check 2 - approv 3 - cancel 0 - pending
             if ($Mrslist->status == 1) {
-                $status = "Canvased";
+                $status = "Canvassed";
             } elseif ($Mrslist->status == 2) {
                 $status = "Pending";
             } elseif ($Mrslist->status == 3) {
@@ -3260,24 +3260,34 @@ class Mrs extends CI_Controller{
             date_default_timezone_set('Asia/Singapore');
             $date=date_create($Mrslist->date_requested);
             $date_reuqested = date_format($date,"m/d/Y");
-            
+
+            $tempSection = $Mrslist->section;
+            if(is_numeric($Mrslist->section) && intval($Mrslist->section) > 0){
+                $qSection = $this->db->get_where("section", array("id"=>$Mrslist->section));
+                if($qSection->num_rows() == 1){
+                    $tempSection = $qSection->row()->desc;
+                }else{
+                    $tempSection = "";
+                }
+            }
+
             $row   = array();
             $emp   = $this->emp->get_by_id($Mrslist->prepared_by);
             $row[] = $Mrslist->mrsnumber;
             $row[] = $Mrslist->mrscontrolno;
             $row[] = $date_reuqested;
-            $row[] = $Mrslist->section;
+            $row[] = $tempSection;
             $row[] = $Mrslist->purpose;
             //$row[] = $Mrslist->domain_code;
             //$row[] = $Mrslist->id;
             //$row[] = $Mrslist->department_code;
             //$row[] = 'error emp name';//$emp->employee_name;
             //$row[] = $status;
-            
-           
-            //add html for action  
-            $btns = '';         
-                    
+
+
+            //add html for action
+            $btns = '';
+
             /*for ($i=0; $i<sizeof($privileges); $i++) {
                 if ($privileges[$i]->privilege_name == "Mrs_print") {
                     $btns .= '<a class="btn btn-sm btn-success" href="javascript:void()" title="Print" onclick="print_Mrs(' . "'" . $Mrslist->id . "'" . ')"><i class="glyphicon glyphicon-print"></i> </a>';
@@ -3295,16 +3305,16 @@ class Mrs extends CI_Controller{
                     $btns .= '<a class="btn btn-sm btn-danger" href="javascript:void()" title="Delete" onclick="delete_Mrs(' . "'" . $Mrslist->id . "'" . ')"><i class="glyphicon glyphicon-trash"></i> </a>';
                 }
             }*/
-            
+
             $row[] = $btns;
             $row[] = $Mrslist->project;
             $row[] = $Mrslist->section;
-            
+
             $data[] = $row;
-        } 
-        
-        
-        $output = array(          
+        }
+
+
+        $output = array(
             "data" => $data,
         );
         //output to json format
@@ -3316,42 +3326,42 @@ class Mrs extends CI_Controller{
         $data['main_content'] = $id;
         $list = $this->MRS->get_by_id($id);
         $data = array();
-      
+
         foreach ($list as $Mrslist) {
-          $row   = array();     
+          $row   = array();
             $data[] = $row;
-        }    
-        
-        $output = array(          
+        }
+
+        $output = array(
             "data" => $data
         );
-       
+
         $this->load->view('view_print_mrs', $data);
-    }   
-        
+    }
+
     public function mrsList()
     {
-        
+
         $list = $this->Mrs->join_head_detail_mrs();
         $data = array();
         $no   = $_POST['start'];
         foreach ($list as $Mrslist) {
             $no++;
             $status;
-            
+
             $row   = array();
             $row[] = $Mrslist->mrsnumber;
-            
+
             $row[] = $Mrslist->id;
             $row[] = $Mrslist->date_approved;
             $row[] = $Mrslist->itemcode;
             $row[] = $Mrslist->requested_qty;
-           
+
             $row[] = '<input type="checkbox" name="mrsListing[]" value="' . $Mrslist->id . '">';
-            
+
             $data[] = $row;
         }
-        
+
         $output = array(
             "draw" => $_POST['draw'],
             "recordsTotal" => $this->Mrs->count_all(),
@@ -3359,9 +3369,9 @@ class Mrs extends CI_Controller{
             "data" => $data
         );
         //output to json format
-        echo json_encode($output);    
+        echo json_encode($output);
     }
-    
+
     public function ajax_edit($id)
     {
         $data = $this->test->get_by_id($id);
@@ -3376,7 +3386,7 @@ class Mrs extends CI_Controller{
             "section" => $get_sec
         ));
     }
-    
+
     public function ajax_add()
     {
         $data = array(
@@ -3387,13 +3397,13 @@ class Mrs extends CI_Controller{
             'purpose' => $this->input->post('purpose'),
             'prepared_by' => $this->input->post('prepared_by')
         );
-        
+
         $insert = $this->Mrs->save($data);
         echo json_encode(array(
             "status" => TRUE
         ));
     }
-    
+
     public function ajax_update()
     {
         $data = array(
@@ -3403,7 +3413,7 @@ class Mrs extends CI_Controller{
             'mrsnumber' => $this->input->post('mrsnumber'),
             'prepared_by' => $this->input->post('prepared_by')
         );
-        
+
         $this->Mrs->update(array(
             'id' => $this->input->post('id')
         ), $data);
@@ -3411,7 +3421,7 @@ class Mrs extends CI_Controller{
             "status" => TRUE
         ));
     }
-    
+
     public function ajax_delete($id)
     {
         $data = array(
@@ -3420,7 +3430,7 @@ class Mrs extends CI_Controller{
             'deleted_by' =>$session_data['id'],
             'status' => 'DELETED',
         );
-        
+
         $this->Mrs->update(array(
             'id' => $this->input->post('id')
         ), $data);
@@ -3431,7 +3441,7 @@ class Mrs extends CI_Controller{
           $data2 = array(
             'itemStatus' => 'DELETED'
             );
-            
+
              $this->mrsdetails->update(array(
                 'mrshead_id' => $id
             ), $data2);
@@ -3445,85 +3455,85 @@ class Mrs extends CI_Controller{
         echo json_encode(array(
             "status" => TRUE
         ));*/
-    }    
-    
+    }
+
     public function ajax_count_new_request()
-    {        
-        $pending = $this->Mrs->NewRequest(); 
-        
+    {
+        $pending = $this->Mrs->NewRequest();
+
         echo json_encode($pending);
     }
-    
+
     public function ajax_count_Approved()
-    {        
+    {
         $pending = $this->Mrs->Approved();
-        
+
         echo json_encode($pending);
     }
-    
+
     public function ajax_count_Urgent()
-    {        
-        $pending = $this->Mrs->Urgent();  
-        
+    {
+        $pending = $this->Mrs->Urgent();
+
         echo json_encode($pending);
     }
-    
+
     public function ajax_count_Cancelled()
-    {        
-        $pending = $this->Mrs->Cancelled();        
-        
+    {
+        $pending = $this->Mrs->Cancelled();
+
         echo json_encode($pending);
     }
 
     public function get_items($last_id)
-    {        
+    {
         $list  = $this->mrsdetails->get_by_id_2($last_id);
         $data  = array();
 
         $session_data = $this->session->userdata('logged_in');
         $privileges = $session_data['privileges'];
 
-        $mrsno = 0;  
+        $mrsno = 0;
             foreach ($list as $Mrslist) {
-            $row = array(); 
-            $st = array();    
-            $supplier_ar = array();        
+            $row = array();
+            $st = array();
+            $supplier_ar = array();
             $status = $this->canvas_model->get_item_supplier($Mrslist->id);
             $getStat=null;
             $dt = array();
-            $supplierStatus;    
+            $supplierStatus;
 
                 foreach ($status as $stats) {
                     $getStat = $stats->isAwarded;
-                    $st[] = $stats->isAwarded;                 
-                    $dt[] = $st;                    
-                }       
-             
+                    $st[] = $stats->isAwarded;
+                    $dt[] = $st;
+                }
+
 
             //ITEM DETAIL IS ALREADY GETTING INFO IN ASSET DB
             // $uom      = $this->uom->get_by_id($Mrslist->uom);
             $row[]    = $Mrslist->requested_qty;//qty
             //$row[]    = $Mrslist->id;
-            
-            
+
+
             $row[]    = $Mrslist->uom;//$itemname->uom;
             $row[]    = $Mrslist->brand;//"assetcode";//$itemname->assetacode;//itemcode
             $row[]    = $Mrslist->description;//"description";//$itemname->assetname;//description
             $row[]    = $Mrslist->specs;//$itemname->specs;//specification
-            
-            
+
+
              if(in_array(true,$dt)){
                 $supplierStatus="PR - FOR APPROVAL";
                 if($Mrslist->itemStatus!='PR - FOR APPROVAL'){
-                  $supplierStatus=$Mrslist->itemStatus;    
+                  $supplierStatus=$Mrslist->itemStatus;
                 }
              }else{
                 $supplierStatus="PENDING";
              }
 
-            $row[]    = $supplierStatus;//status            
+            $row[]    = $supplierStatus;//status
             $btn='';
-     
+
                $btn.='<a class="btn btn-sm btn-primary" href="javascript:void(0);" title="Edit" onclick="edit_mrs(' . "'" . $Mrslist->id . "'" . ')"><i class="glyphicon glyphicon-pencil"></i></a>';
 
                for ($i=0; $i<sizeof($privileges); $i++) {
@@ -3532,7 +3542,7 @@ class Mrs extends CI_Controller{
                 }
             }
 
-              
+
                $btn.='<a class="btn btn-sm btn-danger" href="javascript:void(0);" title="Delete" onclick="delete_mrs(' . "'" . $Mrslist->id . "'" . ')"><i class="glyphicon glyphicon-trash"></i> </a>';
                $row[] = $btn;
             $row[] = $Mrslist->main_cat.'-'.$Mrslist->sub_cat;
@@ -3541,8 +3551,8 @@ class Mrs extends CI_Controller{
             $data[] = $row;
          }
        // }
-        
-        
+
+
         $output = array(
             "recordsTotal" => $this->mrsdetails->count_all(),
             "recordsFiltered" => $this->mrsdetails->count_filtered(),
@@ -3552,34 +3562,34 @@ class Mrs extends CI_Controller{
         );
         //output to json format
         echo json_encode($output);
-    } 
+    }
 
 
     public function get_suppliers($last_id)
-    {        
+    {
         $list  = $this->canvas_model->get_item_supplier($last_id);
         $data  = array();
- 
+
         foreach ($list as $Mrslist)
         {
-            $row = array(); 
+            $row = array();
             $row[] = $Mrslist->supplier_name;
             $row[] = $Mrslist->brand;
-            $row[] = $Mrslist->price;   
+            $row[] = $Mrslist->price;
             $supplier_status="<h4> <span class='label label-danger'>Drop</span></h4>";
             if($Mrslist->isAwarded==1){
                 $supplier_status = "<h4> <span class='label label-primary'>Awarded</span></h4>";
             }
             $row[] = $supplier_status;
             $data[] = $row;
-         }        
-        
+         }
+
         $output = array(
             "data" => $data,
         );
         //output to json format
         echo json_encode($output);
-    }    
+    }
 
     public function ajax_cancel_request($id)
     {
@@ -3590,7 +3600,7 @@ class Mrs extends CI_Controller{
             'DateCancelled' => date("Y-m-d"),
             'cancelled_by' =>$session_data['id'],
         );
-        
+
         $this->test->update(array(
             'id' => $id
         ), $data);
@@ -3601,7 +3611,7 @@ class Mrs extends CI_Controller{
           $data2 = array(
             'itemStatus' => 'CANCELLED'
             );
-            
+
              $this->mrsdetails->update(array(
                 'mrshead_id' => $id
             ), $data2);
@@ -3611,21 +3621,21 @@ class Mrs extends CI_Controller{
             "id"=>$id
         ));
     }
-	
+
 	public function ajax_canvass_list(){
 		$data = $this->canvassed->getCanvassedItemList();
-		
+
 		$this->output
 		->set_content_type('json')
 		->set_output(json_encode($data));
 	}
-	
+
     public function ajax_list_for_cnavass($id)
     {
         $list = '';
         $data = array();
         $session_data = $this->session->userdata('logged_in');
-        $privileges = $session_data['privileges']; 
+        $privileges = $session_data['privileges'];
 
         $own = false;
         for ($i=0; $i<sizeof($privileges); $i++) {
@@ -3643,12 +3653,12 @@ class Mrs extends CI_Controller{
             $status;
             date_default_timezone_set('Asia/Singapore');
             $date=date_create($Mrslist->date_requested);
-            $date_reuqested = date_format($date,"m/d/Y");               
+            $date_reuqested = date_format($date,"m/d/Y");
             $row   = array();
             $row2   = array();
             $status = $this->input->post('status');
 
-          
+
             if($id2=='OVERDUE'&&$Mrslist->date_needed<date("Y-m-d")&&$Mrslist->itempr==null)
             {
                 $row[] = $Mrslist->section;
@@ -3743,65 +3753,65 @@ class Mrs extends CI_Controller{
                             $row['s4s'] = "<textarea style='font-size: 9pt;resize: horizontal; max-width: 200px; min-width: 200px;border-color:".($Mrslist->s4isawarded==1?'#ff6870;border-width: thick;':'')."' rows='6' cols='90' ".($Mrslist->status=='PR For Approval'?'disabled':'')." class='form-control supp' name='d_supp_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id.'_new')."' id='d_supp_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id.'_new')."' onclick=".'"'.'suppliersFilter('."'"."d_supp_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id.'_new')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').")".'"'." onchange=".'"'."autosave(".$Mrslist->body_id.','."'d_price_".($Mrslist->itemid!=null?$Mrslist->itemid:'null')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').")".'"'.">".($Mrslist->s4name!=""||$Mrslist->s4name!=null?$Mrslist->s4name.'#'.$Mrslist->s4comment:'')."</textarea>";
                             $row['s5s'] = "<textarea style='font-size: 9pt;resize: horizontal; max-width: 200px; min-width: 200px;border-color:".($Mrslist->s5isawarded==1?'#ff6870;border-width: thick;':'')."' rows='6' cols='90' ".($Mrslist->status=='PR For Approval'?'disabled':'')." class='form-control supp' name='e_supp_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id.'_new')."' id='e_supp_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id.'_new')."' onclick=".'"'.'suppliersFilter('."'"."e_supp_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id.'_new')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').")".'"'." onchange=".'"'."autosave(".$Mrslist->body_id.','."'e_price_".($Mrslist->itemid!=null?$Mrslist->itemid:'null')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').")".'"'.">".($Mrslist->s5name!=""||$Mrslist->s5name!=null?$Mrslist->s5name.'#'.$Mrslist->s5comment:'')."</textarea>";
 
-                            $row['s1b'] = /*"<input type='text' ".($Mrslist->status=='PR For Approval'?'disabled':'')." class='form-control' value='".$Mrslist->s1amount."' name='a_price_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id."_new")."' id='a_price_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id."_new")."' onclick=".'"'."suppliersFilter("."'"."a_supp_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id.'_new')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').")".'"'." onchange=".'"'."autosave(".$Mrslist->body_id.','."'a_price_".($Mrslist->itemid!=null?$Mrslist->itemid:'null')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').")".'"'." /><button type='button' class='btn btn-primary ".$prev_canvass."' ".($Mrslist->status=="PR For Approval"?'hidden':"")." onclick=".'"'."awardthis('s1',".$Mrslist->body_id.")".'"'.($Mrslist->itemid!=null?'':'isabled').''." width='70%'>AWARD</button>".*/"  
+                            $row['s1b'] = /*"<input type='text' ".($Mrslist->status=='PR For Approval'?'disabled':'')." class='form-control' value='".$Mrslist->s1amount."' name='a_price_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id."_new")."' id='a_price_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id."_new")."' onclick=".'"'."suppliersFilter("."'"."a_supp_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id.'_new')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').")".'"'." onchange=".'"'."autosave(".$Mrslist->body_id.','."'a_price_".($Mrslist->itemid!=null?$Mrslist->itemid:'null')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').")".'"'." /><button type='button' class='btn btn-primary ".$prev_canvass."' ".($Mrslist->status=="PR For Approval"?'hidden':"")." onclick=".'"'."awardthis('s1',".$Mrslist->body_id.")".'"'.($Mrslist->itemid!=null?'':'isabled').''." width='70%'>AWARD</button>".*/"
                     <div class='col-lg-10' style='float:right'>
                             <div class='input-group'>
                                 <input type='text' ".($Mrslist->status=='PR For Approval'?'disabled':'')." class='form-control formatcur' value='".$Mrslist->s1amount."' name='a_price_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id."_new")."' id='a_price_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id."_new")."' onclick=".'"'."suppliersFilter("."'"."a_supp_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id.'_new')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').")".'"'." onchange=".'"'."autosave(".$Mrslist->body_id.','."'a_price_".($Mrslist->itemid!=null?$Mrslist->itemid:'null')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').")".'"'." />
                                 <div class='input-group-btn'>". "<button type='button' class='btn btn-primary ".$prev_canvass."' ".($Mrslist->status=="PR For Approval"?'hidden':"")." onclick=".'"'."awardthis('s1',".$Mrslist->body_id.")".'"'.($Mrslist->itemid!=null?'':'isabled').''." width='70%' title='Award this Supplier'><i class='fa fa-trophy'></i></button>"
             ."
-                                   
-                    
+
+
                                 </div>
                             </div>
                ";
 
-              
-                            $row['s2b'] = "  
+
+                            $row['s2b'] = "
                     <div class='col-lg-10' style='float:right'>
                             <div class='input-group'>
                                 <input type='text' ".($Mrslist->status=='PR For Approval'?'disabled':'')." class='form-control formatcur' value='".$Mrslist->s2amount."' name='b_price_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id."_new")."' id='b_price_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id."_new")."' onclick=".'"'."suppliersFilter("."'"."b_supp_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id.'_new')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').")".'"'." onchange=".'"'."autosave(".$Mrslist->body_id.','."'b_price".($Mrslist->itemid!=null?$Mrslist->itemid:'null')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').")".'"'." />
                                 <div class='input-group-btn'>". "<button type='button' class='btn btn-primary ".$prev_canvass."' ".($Mrslist->status=="PR For Approval"?'hidden':"")." onclick=".'"'."awardthis('s2',".$Mrslist->body_id.")".'"'.($Mrslist->itemid!=null?'':'isabled').''." width='70%'><i class='fa fa-trophy'></i></button>"
             ."
-                                   
-                    
+
+
                                 </div>
                             </div>
                ";//"<input type='text' ".($Mrslist->status=='PR For Approval'?'disabled':'')." class='form-control' value='".$Mrslist->s2amount."' name='b_price_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id."_new")."' id='b_price_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id."_new")."' onclick=".'"'.'suppliersFilter('."'"."b_supp_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id.'_new')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').")".'"'." onchange=".'"'."autosave(".$Mrslist->body_id.','."'b_price_".($Mrslist->itemid!=null?$Mrslist->itemid:'null')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').") ".'"'." /><button type='button' class='btn btn-primary ".$prev_canvass."' ".($Mrslist->status=="PR For Approval"?'hidden':"")." onclick=".'"'."awardthis('s2',".$Mrslist->body_id.")".'"'.($Mrslist->itemid!=null?'':'isabled').''." width='70%'>AWARD</button>";
-                            $row['s3b'] = "  
+                            $row['s3b'] = "
                     <div class='col-lg-10' style='float:right'>
                             <div class='input-group'>
                                 <input type='text' ".($Mrslist->status=='PR For Approval'?'disabled':'')." class='form-control formatcur' value='".$Mrslist->s3amount."' name='c_price_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id."_new")."' id='c_price_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id."_new")."' onclick=".'"'."suppliersFilter("."'"."c_supp_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id.'_new')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').")".'"'." onchange=".'"'."autosave(".$Mrslist->body_id.','."'c_price".($Mrslist->itemid!=null?$Mrslist->itemid:'null')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').")".'"'." />
                                 <div class='input-group-btn'>". "<button type='button' class='btn btn-primary ".$prev_canvass."' ".($Mrslist->status=="PR For Approval"?'hidden':"")." onclick=".'"'."awardthis('s3',".$Mrslist->body_id.")".'"'.($Mrslist->itemid!=null?'':'isabled').''." width='70%'><i class='fa fa-trophy'></i></button>"
             ."
-                                   
-                    
+
+
                                 </div>
                             </div>
                ";//"<input type='text' ".($Mrslist->status=='PR For Approval'?'disabled':'')." class='form-control' value='".$Mrslist->s3amount."' name='c_price_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id."_new")."' id='c_price_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id."_new")."' onclick=".'"'.'suppliersFilter('."'"."c_supp_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id.'_new')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').")".'"'." onchange=".'"'."autosave(".$Mrslist->body_id.','."'c_price_".($Mrslist->itemid!=null?$Mrslist->itemid:'null')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').")".'"'."  /><button type='button' class='btn btn-primary ".$prev_canvass."' ".($Mrslist->status=="PR For Approval"?'hidden':"")." onclick=".'"'."awardthis('s3',".$Mrslist->body_id.")".'"'.($Mrslist->itemid!=null?'':'isabled').''." width='70%'>AWARD</button>";
-                            $row['s4b'] = "  
+                            $row['s4b'] = "
                     <div class='col-lg-10' style='float:right'>
                             <div class='input-group'>
                                 <input type='text' ".($Mrslist->status=='PR For Approval'?'disabled':'')." class='form-control formatcur' value='".$Mrslist->s4amount."' name='d_price_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id."_new")."' id='d_price_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id."_new")."' onclick=".'"'."suppliersFilter("."'"."d_supp_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id.'_new')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').")".'"'." onchange=".'"'."autosave(".$Mrslist->body_id.','."'d_price".($Mrslist->itemid!=null?$Mrslist->itemid:'null')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').")".'"'." />
                                 <div class='input-group-btn'>". "<button type='button' class='btn btn-primary ".$prev_canvass."' ".($Mrslist->status=="PR For Approval"?'hidden':"")." onclick=".'"'."awardthis('s4',".$Mrslist->body_id.")".'"'.($Mrslist->itemid!=null?'':'isabled').''." width='70%'><i class='fa fa-trophy'></i></button>"
             ."
-                                   
-                    
+
+
                                 </div>
                             </div>
                ";//"<input type='text' ".($Mrslist->status=='PR For Approval'?'disabled':'')." class='form-control' value='".$Mrslist->s4amount."' name='d_price_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id."_new")."' id='d_price_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id."_new")."' onclick=".'"'.'suppliersFilter('."'"."d_supp_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id.'_new')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').")".'"'." onchange=".'"'."autosave(".$Mrslist->body_id.','."'d_price_".($Mrslist->itemid!=null?$Mrslist->itemid:'null')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').")".'"'."  /><button type='button' class='btn btn-primary ".$prev_canvass."' ".($Mrslist->status=="PR For Approval"?'hidden':"")." onclick=".'"'."awardthis('s4',".$Mrslist->body_id.")".'"'.($Mrslist->itemid!=null?'':'isabled').''." width='70%'>AWARD</button>";
-                            $row['s5b'] = "  
+                            $row['s5b'] = "
                     <div class='col-lg-10' style='float:right'>
                             <div class='input-group'>
                                 <input type='text' ".($Mrslist->status=='PR For Approval'?'disabled':'')." class='form-control formatcur' value='".$Mrslist->s5amount."' name='e_price_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id."_new")."' id='e_price_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id."_new")."' onclick=".'"'."suppliersFilter("."'"."e_supp_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id.'_new')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').")".'"'." onchange=".'"'."autosave(".$Mrslist->body_id.','."'e_price".($Mrslist->itemid!=null?$Mrslist->itemid:'null')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').")".'"'." />
                                 <div class='input-group-btn'>". "<button type='button' class='btn btn-primary ".$prev_canvass."' ".($Mrslist->status=="PR For Approval"?'hidden':"")." onclick=".'"'."awardthis('s5',".$Mrslist->body_id.")".'"'.($Mrslist->itemid!=null?'':'isabled').''." width='70%'><i class='fa fa-trophy'></i></button>"
             ."
-                                   
-                    
+
+
                                 </div>
                             </div>
                ";//"<input type='text' ".($Mrslist->status=='PR For Approval'?'disabled':'')." class='form-control' value='".$Mrslist->s5amount."' name='e_price_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id."_new")."' id='e_price_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id."_new")."' onclick=".'"'.'suppliersFilter('."'"."e_supp_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id.'_new')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').")".'"'." onchange=".'"'."autosave(".$Mrslist->body_id.','."'e_price_".($Mrslist->itemid!=null?$Mrslist->itemid:'null')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').")".'"'."  /><button type='button' class='btn btn-primary ".$prev_canvass."' ".($Mrslist->status=="PR For Approval"?'hidden':"")." onclick=".'"'."awardthis('s5',".$Mrslist->body_id.")".'"'.($Mrslist->itemid!=null?'':'isabled').''." width='70%'>AWARD</button>";
                             $row['s6b'] = '';//"<input type='text' ".($Mrslist->status=='PR For Approval'?'disabled':'')." class='form-control' value='".$Mrslist->s5amount."' name='f_price_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id."_new")."' id='f_price_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id."_new")." onclick=".'"'.'suppliersFilter('."'"."f_supp_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id.'_new')."',".$Mrslist->itemid.")".'"'." onchange=".'"'."autosave(".$Mrslist->body_id.','."'f_price_".$Mrslist->itemid."',".$Mrslist->itemid.")".'"'."  /><button type='button' class='btn btn-primary' ".($Mrslist->status=="PR For Approval"?'hidden':"")." onclick=".'"'."awardthis('s6',".$Mrslist->body_id.")".'"'.($Mrslist->itemid!=null?'':'isabled').''." width='70%'>AWARD</button>";
-                                                                                                                                                                                                                                                                                                              
+
 
                             $data[] = $row;
             }
@@ -3908,7 +3918,7 @@ class Mrs extends CI_Controller{
                             {
                                 $tooltip_awarded='none';
                             }
-                            
+
                             $row['s1s'] = "<textarea style='font-size: 9pt;resize: horizontal; max-width: 200px; min-width: 200px;border-color:".($Mrslist->s1isawarded==1?'#ff6870;border-width: thick;':'')." '  rows='6' cols='90' data-toggle='tooltip' title=' LAST SUPPLIER: ".$tooltip_awarded."'".($Mrslist->status=='PR For Approval'?'disabled':'')." class='form-control supp' name='a_supp_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id.'_new')."' id='a_supp_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id.'_new')."' onclick=".'"'.'suppliersFilter('."'"."a_supp_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id.'_new')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').")".'"'." onchange=".'"'."autosave(".$Mrslist->body_id.','."'a_price_".($Mrslist->itemid!=null?$Mrslist->itemid:'null')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').")".'"'.">".($Mrslist->s1name!=""||$Mrslist->s1name!=null?$Mrslist->s1name.'#'.$Mrslist->s1comment:'')."</textarea>";
                             $row['s2s'] = "<textarea style='font-size: 9pt;resize: horizontal; max-width: 200px; min-width: 200px;border-color:".($Mrslist->s2isawarded==1?'#ff6870;border-width: thick;':'')."' rows='6' cols='90' data-toggle='tooltip' title='".$tooltip_awarded."'".($Mrslist->status=='PR For Approval'?'disabled':'')." class='form-control supp' name='b_supp_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id.'_new')."' id='b_supp_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id.'_new')."' onclick=".'"'.'suppliersFilter('."'"."b_supp_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id.'_new')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').")".'"'." onchange=".'"'."autosave(".$Mrslist->body_id.','."'b_price_".($Mrslist->itemid!=null?$Mrslist->itemid:'null')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').")".'"'.">".($Mrslist->s2name!=""||$Mrslist->s2name!=null?$Mrslist->s2name.'#'.$Mrslist->s2comment:'')."</textarea>";
                             $row['s3s'] = "<textarea style='font-size: 9pt;resize: horizontal; max-width: 200px; min-width: 200px;border-color:".($Mrslist->s3isawarded==1?'#ff6870;border-width: thick;':'')."' rows='6' cols='90' data-toggle='tooltip' title='".$tooltip_awarded."'".($Mrslist->status=='PR For Approval'?'disabled':'')." class='form-control supp' name='c_supp_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id.'_new')."' id='c_supp_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id.'_new')."' onclick=".'"'.'suppliersFilter('."'"."c_supp_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id.'_new')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').")".'"'." onchange=".'"'."autosave(".$Mrslist->body_id.','."'c_price_".($Mrslist->itemid!=null?$Mrslist->itemid:'null')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').")".'"'.">".($Mrslist->s3name!=""||$Mrslist->s3name!=null?$Mrslist->s3name.'#'.$Mrslist->s3comment:'')."</textarea>";
@@ -3920,84 +3930,84 @@ class Mrs extends CI_Controller{
 
                             //  <input name="pagibig_no" class="form-control" type="text" data-inputmask="'mask': ['9999-9999-9999']" data-mask="">
                             // <input name="leg_case_date" type="text" class="form-control" data-inputmask="'alias': 'yyyy-mm-dd'" data-mask>
-                            $row['s1b'] = /*"<input type='text' ".($Mrslist->status=='PR For Approval'?'disabled':'')." class='form-control' value='".$Mrslist->s1amount."' name='a_price_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id."_new")."' id='a_price_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id."_new")."' onclick=".'"'."suppliersFilter("."'"."a_supp_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id.'_new')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').")".'"'." onchange=".'"'."autosave(".$Mrslist->body_id.','."'a_price_".($Mrslist->itemid!=null?$Mrslist->itemid:'null')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').")".'"'." /><button type='button' class='btn btn-primary ".$prev_canvass."' ".($Mrslist->status=="PR For Approval"?'hidden':"")." onclick=".'"'."awardthis('s1',".$Mrslist->body_id.")".'"'.($Mrslist->itemid!=null?'':'isabled').''." width='70%'>AWARD</button>".*/"  
+                            $row['s1b'] = /*"<input type='text' ".($Mrslist->status=='PR For Approval'?'disabled':'')." class='form-control' value='".$Mrslist->s1amount."' name='a_price_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id."_new")."' id='a_price_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id."_new")."' onclick=".'"'."suppliersFilter("."'"."a_supp_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id.'_new')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').")".'"'." onchange=".'"'."autosave(".$Mrslist->body_id.','."'a_price_".($Mrslist->itemid!=null?$Mrslist->itemid:'null')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').")".'"'." /><button type='button' class='btn btn-primary ".$prev_canvass."' ".($Mrslist->status=="PR For Approval"?'hidden':"")." onclick=".'"'."awardthis('s1',".$Mrslist->body_id.")".'"'.($Mrslist->itemid!=null?'':'isabled').''." width='70%'>AWARD</button>".*/"
                     <div class='col-lg-10' style='float:right'>
                             <div class='input-group'>
                                 <input type='text'".($Mrslist->status=='PR For Approval'?'disabled':'')." class='form-control formatcur' value='".$Mrslist->s1amount."' name='a_price_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id."_new")."' id='a_price_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id."_new")."' onclick=".'"'."suppliersFilter("."'"."a_supp_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id.'_new')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').")".'"'." onchange=".'"'."autosave(".$Mrslist->body_id.','."'a_price_".($Mrslist->itemid!=null?$Mrslist->itemid:'null')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').")".'"'." />
                                 <div class='input-group-btn'>". "<button type='button' class='btn btn-primary ".$prev_canvass."' ".($Mrslist->status=="PR For Approval"?'hidden':"")." onclick=".'"'."awardthis('s1',".$Mrslist->body_id.")".'"'.($Mrslist->itemid!=null?'':'isabled').''." width='70%' title='Award this Supplier'><i class='fa fa-trophy'></i></button>"
             ."
-                                   
-                    
+
+
                                 </div>
                             </div>
                ";
 
-              
-                            $row['s2b'] = "  
+
+                            $row['s2b'] = "
                     <div class='col-lg-10' style='float:right'>
                             <div class='input-group'>
                                 <input type='text' ".($Mrslist->status=='PR For Approval'?'disabled':'')." class='form-control formatcur' value='".$Mrslist->s2amount."' name='b_price_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id."_new")."' id='b_price_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id."_new")."' onclick=".'"'."suppliersFilter("."'"."b_supp_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id.'_new')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').")".'"'." onchange=".'"'."autosave(".$Mrslist->body_id.','."'b_price".($Mrslist->itemid!=null?$Mrslist->itemid:'null')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').")".'"'." />
                                 <div class='input-group-btn'>". "<button type='button' class='btn btn-primary ".$prev_canvass."' ".($Mrslist->status=="PR For Approval"?'hidden':"")." onclick=".'"'."awardthis('s2',".$Mrslist->body_id.")".'"'.($Mrslist->itemid!=null?'':'isabled').''." width='70%'><i class='fa fa-trophy'></i></button>"
             ."
-                                   
-                    
+
+
                                 </div>
                             </div>
                ";//"<input type='text' ".($Mrslist->status=='PR For Approval'?'disabled':'')." class='form-control' value='".$Mrslist->s2amount."' name='b_price_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id."_new")."' id='b_price_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id."_new")."' onclick=".'"'.'suppliersFilter('."'"."b_supp_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id.'_new')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').")".'"'." onchange=".'"'."autosave(".$Mrslist->body_id.','."'b_price_".($Mrslist->itemid!=null?$Mrslist->itemid:'null')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').") ".'"'." /><button type='button' class='btn btn-primary ".$prev_canvass."' ".($Mrslist->status=="PR For Approval"?'hidden':"")." onclick=".'"'."awardthis('s2',".$Mrslist->body_id.")".'"'.($Mrslist->itemid!=null?'':'isabled').''." width='70%'>AWARD</button>";
-                            $row['s3b'] = "  
+                            $row['s3b'] = "
                     <div class='col-lg-10' style='float:right'>
                             <div class='input-group'>
                                 <input type='text' ".($Mrslist->status=='PR For Approval'?'disabled':'')." class='form-control formatcur' value='".$Mrslist->s3amount."' name='c_price_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id."_new")."' id='c_price_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id."_new")."' onclick=".'"'."suppliersFilter("."'"."c_supp_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id.'_new')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').")".'"'." onchange=".'"'."autosave(".$Mrslist->body_id.','."'c_price".($Mrslist->itemid!=null?$Mrslist->itemid:'null')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').")".'"'." />
                                 <div class='input-group-btn'>". "<button type='button' class='btn btn-primary ".$prev_canvass."' ".($Mrslist->status=="PR For Approval"?'hidden':"")." onclick=".'"'."awardthis('s3',".$Mrslist->body_id.")".'"'.($Mrslist->itemid!=null?'':'isabled').''." width='70%'><i class='fa fa-trophy'></i></button>"
             ."
-                                   
-                    
+
+
                                 </div>
                             </div>
                ";//"<input type='text' ".($Mrslist->status=='PR For Approval'?'disabled':'')." class='form-control' value='".$Mrslist->s3amount."' name='c_price_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id."_new")."' id='c_price_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id."_new")."' onclick=".'"'.'suppliersFilter('."'"."c_supp_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id.'_new')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').")".'"'." onchange=".'"'."autosave(".$Mrslist->body_id.','."'c_price_".($Mrslist->itemid!=null?$Mrslist->itemid:'null')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').")".'"'."  /><button type='button' class='btn btn-primary ".$prev_canvass."' ".($Mrslist->status=="PR For Approval"?'hidden':"")." onclick=".'"'."awardthis('s3',".$Mrslist->body_id.")".'"'.($Mrslist->itemid!=null?'':'isabled').''." width='70%'>AWARD</button>";
-                            $row['s4b'] = "  
+                            $row['s4b'] = "
                     <div class='col-lg-10' style='float:right'>
                             <div class='input-group'>
                                 <input type='text' ".($Mrslist->status=='PR For Approval'?'disabled':'')." class='form-control formatcur' value='".$Mrslist->s4amount."' name='d_price_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id."_new")."' id='d_price_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id."_new")."' onclick=".'"'."suppliersFilter("."'"."d_supp_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id.'_new')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').")".'"'." onchange=".'"'."autosave(".$Mrslist->body_id.','."'d_price".($Mrslist->itemid!=null?$Mrslist->itemid:'null')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').")".'"'." />
                                 <div class='input-group-btn'>". "<button type='button' class='btn btn-primary ".$prev_canvass."' ".($Mrslist->status=="PR For Approval"?'hidden':"")." onclick=".'"'."awardthis('s4',".$Mrslist->body_id.")".'"'.($Mrslist->itemid!=null?'':'isabled').''." width='70%'><i class='fa fa-trophy'></i></button>"
             ."
-                                   
-                    
+
+
                                 </div>
                             </div>
                ";//"<input type='text' ".($Mrslist->status=='PR For Approval'?'disabled':'')." class='form-control' value='".$Mrslist->s4amount."' name='d_price_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id."_new")."' id='d_price_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id."_new")."' onclick=".'"'.'suppliersFilter('."'"."d_supp_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id.'_new')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').")".'"'." onchange=".'"'."autosave(".$Mrslist->body_id.','."'d_price_".($Mrslist->itemid!=null?$Mrslist->itemid:'null')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').")".'"'."  /><button type='button' class='btn btn-primary ".$prev_canvass."' ".($Mrslist->status=="PR For Approval"?'hidden':"")." onclick=".'"'."awardthis('s4',".$Mrslist->body_id.")".'"'.($Mrslist->itemid!=null?'':'isabled').''." width='70%'>AWARD</button>";
-                            $row['s5b'] = "  
+                            $row['s5b'] = "
                     <div class='col-lg-10' style='float:right'>
                             <div class='input-group'>
                                 <input type='text' ".($Mrslist->status=='PR For Approval'?'disabled':'')." class='form-control formatcur' value='".$Mrslist->s5amount."' name='e_price_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id."_new")."' id='e_price_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id."_new")."' onclick=".'"'."suppliersFilter("."'"."e_supp_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id.'_new')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').")".'"'." onchange=".'"'."autosave(".$Mrslist->body_id.','."'e_price".($Mrslist->itemid!=null?$Mrslist->itemid:'null')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').")".'"'." />
                                 <div class='input-group-btn'>". "<button type='button' class='btn btn-primary ".$prev_canvass."' ".($Mrslist->status=="PR For Approval"?'hidden':"")." onclick=".'"'."awardthis('s5',".$Mrslist->body_id.")".'"'.($Mrslist->itemid!=null?'':'isabled').''." width='70%'><i class='fa fa-trophy'></i></button>"
             ."
-                                   
-                    
+
+
                                 </div>
                             </div>
                ";//"<input type='text' ".($Mrslist->status=='PR For Approval'?'disabled':'')." class='form-control' value='".$Mrslist->s5amount."' name='e_price_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id."_new")."' id='e_price_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id."_new")."' onclick=".'"'.'suppliersFilter('."'"."e_supp_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id.'_new')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').")".'"'." onchange=".'"'."autosave(".$Mrslist->body_id.','."'e_price_".($Mrslist->itemid!=null?$Mrslist->itemid:'null')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').")".'"'."  /><button type='button' class='btn btn-primary ".$prev_canvass."' ".($Mrslist->status=="PR For Approval"?'hidden':"")." onclick=".'"'."awardthis('s5',".$Mrslist->body_id.")".'"'.($Mrslist->itemid!=null?'':'isabled').''." width='70%'>AWARD</button>";
                             $row['s6b'] = '';//"<input type='text' ".($Mrslist->status=='PR For Approval'?'disabled':'')." class='form-control' value='".$Mrslist->s5amount."' name='f_price_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id."_new")."' id='f_price_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id."_new")." onclick=".'"'.'suppliersFilter('."'"."f_supp_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id.'_new')."',".$Mrslist->itemid.")".'"'." onchange=".'"'."autosave(".$Mrslist->body_id.','."'f_price_".$Mrslist->itemid."',".$Mrslist->itemid.")".'"'."  /><button type='button' class='btn btn-primary' ".($Mrslist->status=="PR For Approval"?'hidden':"")." onclick=".'"'."awardthis('s6',".$Mrslist->body_id.")".'"'.($Mrslist->itemid!=null?'':'isabled').''." width='70%'>AWARD</button>";
-                                                                                                                                                                                                                                                                                                              
+
 
                             $data[] = $row;
             }
-                
+
             //}
-        } 
+        }
         }else{
             $list = $this->test->for_canvass_items2();//($id);
 
-              foreach ($list as $Mrslist) {         
+              foreach ($list as $Mrslist) {
             $status;
             date_default_timezone_set('Asia/Singapore');
             $date=date_create($Mrslist->date_requested);
-            $date_reuqested = date_format($date,"m/d/Y");               
+            $date_reuqested = date_format($date,"m/d/Y");
             $row   = array();
             $row2   = array();
             $status = $this->input->post('status');
 
-          
+
             /*if($id=='OVERDUE'||$id=='ALL'&&$Mrslist->date_needed<date("Y-m-d")&&$Mrslist->itempr==null)
             {*/
                 $row[] = $Mrslist->section;
@@ -4086,79 +4096,79 @@ class Mrs extends CI_Controller{
                             $row['s4s'] = "<textarea style='font-size: 9pt;resize: horizontal; max-width: 200px; min-width: 200px;border-color:".($Mrslist->s4isawarded==1?'#ff6870;border-width: thick;':'')."' rows='6' cols='90' ".($Mrslist->status=='PR For Approval'?'disabled':'')." class='form-control supp' name='d_supp_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id.'_new')."' id='d_supp_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id.'_new')."' onclick=".'"'.'suppliersFilter('."'"."d_supp_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id.'_new')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').")".'"'." onchange=".'"'."autosave(".$Mrslist->body_id.','."'d_price_".($Mrslist->itemid!=null?$Mrslist->itemid:'null')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').")".'"'.">".($Mrslist->s4name!=""||$Mrslist->s4name!=null?$Mrslist->s4name.'#'.$Mrslist->s4comment:'')."</textarea>";
                             $row['s5s'] = "<textarea style='font-size: 9pt;resize: horizontal; max-width: 200px; min-width: 200px;border-color:".($Mrslist->s5isawarded==1?'#ff6870;border-width: thick;':'')."' rows='6' cols='90' ".($Mrslist->status=='PR For Approval'?'disabled':'')." class='form-control supp' name='e_supp_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id.'_new')."' id='e_supp_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id.'_new')."' onclick=".'"'.'suppliersFilter('."'"."e_supp_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id.'_new')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').")".'"'." onchange=".'"'."autosave(".$Mrslist->body_id.','."'e_price_".($Mrslist->itemid!=null?$Mrslist->itemid:'null')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').")".'"'.">".($Mrslist->s5name!=""||$Mrslist->s5name!=null?$Mrslist->s5name.'#'.$Mrslist->s5comment:'')."</textarea>";
 
-                            $row['s1b'] = /*"<input type='text' ".($Mrslist->status=='PR For Approval'?'disabled':'')." class='form-control' value='".$Mrslist->s1amount."' name='a_price_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id."_new")."' id='a_price_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id."_new")."' onclick=".'"'."suppliersFilter("."'"."a_supp_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id.'_new')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').")".'"'." onchange=".'"'."autosave(".$Mrslist->body_id.','."'a_price_".($Mrslist->itemid!=null?$Mrslist->itemid:'null')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').")".'"'." /><button type='button' class='btn btn-primary ".$prev_canvass."' ".($Mrslist->status=="PR For Approval"?'hidden':"")." onclick=".'"'."awardthis('s1',".$Mrslist->body_id.")".'"'.($Mrslist->itemid!=null?'':'isabled').''." width='70%'>AWARD</button>".*/"  
+                            $row['s1b'] = /*"<input type='text' ".($Mrslist->status=='PR For Approval'?'disabled':'')." class='form-control' value='".$Mrslist->s1amount."' name='a_price_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id."_new")."' id='a_price_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id."_new")."' onclick=".'"'."suppliersFilter("."'"."a_supp_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id.'_new')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').")".'"'." onchange=".'"'."autosave(".$Mrslist->body_id.','."'a_price_".($Mrslist->itemid!=null?$Mrslist->itemid:'null')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').")".'"'." /><button type='button' class='btn btn-primary ".$prev_canvass."' ".($Mrslist->status=="PR For Approval"?'hidden':"")." onclick=".'"'."awardthis('s1',".$Mrslist->body_id.")".'"'.($Mrslist->itemid!=null?'':'isabled').''." width='70%'>AWARD</button>".*/"
                     <div class='col-lg-10' style='float:right'>
                             <div class='input-group'>
                                 <input type='text' ".($Mrslist->status=='PR For Approval'?'disabled':'')." class='form-control formatcur' value='".$Mrslist->s1amount."' name='a_price_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id."_new")."' id='a_price_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id."_new")."' onclick=".'"'."suppliersFilter("."'"."a_supp_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id.'_new')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').")".'"'." onchange=".'"'."autosave(".$Mrslist->body_id.','."'a_price_".($Mrslist->itemid!=null?$Mrslist->itemid:'null')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').")".'"'." />
                                 <div class='input-group-btn'>". "<button type='button' class='btn btn-primary ".$prev_canvass."' ".($Mrslist->status=="PR For Approval"?'hidden':"")." onclick=".'"'."awardthis('s1',".$Mrslist->body_id.")".'"'.($Mrslist->itemid!=null?'':'isabled').''." width='70%' title='Award this Supplier'><i class='fa fa-trophy'></i></button>"
             ."
-                                   
-                    
+
+
                                 </div>
                             </div>
                ";
 
-              
-                            $row['s2b'] = "  
+
+                            $row['s2b'] = "
                     <div class='col-lg-10' style='float:right'>
                             <div class='input-group'>
                                 <input type='text' ".($Mrslist->status=='PR For Approval'?'disabled':'')." class='form-control formatcur' value='".$Mrslist->s2amount."' name='b_price_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id."_new")."' id='b_price_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id."_new")."' onclick=".'"'."suppliersFilter("."'"."b_supp_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id.'_new')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').")".'"'." onchange=".'"'."autosave(".$Mrslist->body_id.','."'b_price".($Mrslist->itemid!=null?$Mrslist->itemid:'null')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').")".'"'." />
                                 <div class='input-group-btn'>". "<button type='button' class='btn btn-primary ".$prev_canvass."' ".($Mrslist->status=="PR For Approval"?'hidden':"")." onclick=".'"'."awardthis('s2',".$Mrslist->body_id.")".'"'.($Mrslist->itemid!=null?'':'isabled').''." width='70%'><i class='fa fa-trophy'></i></button>"
             ."
-                                   
-                    
+
+
                                 </div>
                             </div>
                ";//"<input type='text' ".($Mrslist->status=='PR For Approval'?'disabled':'')." class='form-control' value='".$Mrslist->s2amount."' name='b_price_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id."_new")."' id='b_price_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id."_new")."' onclick=".'"'.'suppliersFilter('."'"."b_supp_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id.'_new')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').")".'"'." onchange=".'"'."autosave(".$Mrslist->body_id.','."'b_price_".($Mrslist->itemid!=null?$Mrslist->itemid:'null')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').") ".'"'." /><button type='button' class='btn btn-primary ".$prev_canvass."' ".($Mrslist->status=="PR For Approval"?'hidden':"")." onclick=".'"'."awardthis('s2',".$Mrslist->body_id.")".'"'.($Mrslist->itemid!=null?'':'isabled').''." width='70%'>AWARD</button>";
-                            $row['s3b'] = "  
+                            $row['s3b'] = "
                     <div class='col-lg-10' style='float:right'>
                             <div class='input-group'>
                                 <input type='text' ".($Mrslist->status=='PR For Approval'?'disabled':'')." class='form-control formatcur' value='".$Mrslist->s3amount."' name='c_price_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id."_new")."' id='c_price_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id."_new")."' onclick=".'"'."suppliersFilter("."'"."c_supp_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id.'_new')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').")".'"'." onchange=".'"'."autosave(".$Mrslist->body_id.','."'c_price".($Mrslist->itemid!=null?$Mrslist->itemid:'null')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').")".'"'." />
                                 <div class='input-group-btn'>". "<button type='button' class='btn btn-primary ".$prev_canvass."' ".($Mrslist->status=="PR For Approval"?'hidden':"")." onclick=".'"'."awardthis('s3',".$Mrslist->body_id.")".'"'.($Mrslist->itemid!=null?'':'isabled').''." width='70%'><i class='fa fa-trophy'></i></button>"
             ."
-                                   
-                    
+
+
                                 </div>
                             </div>
                ";//"<input type='text' ".($Mrslist->status=='PR For Approval'?'disabled':'')." class='form-control' value='".$Mrslist->s3amount."' name='c_price_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id."_new")."' id='c_price_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id."_new")."' onclick=".'"'.'suppliersFilter('."'"."c_supp_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id.'_new')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').")".'"'." onchange=".'"'."autosave(".$Mrslist->body_id.','."'c_price_".($Mrslist->itemid!=null?$Mrslist->itemid:'null')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').")".'"'."  /><button type='button' class='btn btn-primary ".$prev_canvass."' ".($Mrslist->status=="PR For Approval"?'hidden':"")." onclick=".'"'."awardthis('s3',".$Mrslist->body_id.")".'"'.($Mrslist->itemid!=null?'':'isabled').''." width='70%'>AWARD</button>";
-                            $row['s4b'] = "  
+                            $row['s4b'] = "
                     <div class='col-lg-10' style='float:right'>
                             <div class='input-group'>
                                 <input type='text' ".($Mrslist->status=='PR For Approval'?'disabled':'')." class='form-control formatcur' value='".$Mrslist->s4amount."' name='d_price_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id."_new")."' id='d_price_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id."_new")."' onclick=".'"'."suppliersFilter("."'"."d_supp_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id.'_new')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').")".'"'." onchange=".'"'."autosave(".$Mrslist->body_id.','."'d_price".($Mrslist->itemid!=null?$Mrslist->itemid:'null')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').")".'"'." />
                                 <div class='input-group-btn'>". "<button type='button' class='btn btn-primary ".$prev_canvass."' ".($Mrslist->status=="PR For Approval"?'hidden':"")." onclick=".'"'."awardthis('s4',".$Mrslist->body_id.")".'"'.($Mrslist->itemid!=null?'':'isabled').''." width='70%'><i class='fa fa-trophy'></i></button>"
             ."
-                                   
-                    
+
+
                                 </div>
                             </div>
                ";//"<input type='text' ".($Mrslist->status=='PR For Approval'?'disabled':'')." class='form-control' value='".$Mrslist->s4amount."' name='d_price_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id."_new")."' id='d_price_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id."_new")."' onclick=".'"'.'suppliersFilter('."'"."d_supp_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id.'_new')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').")".'"'." onchange=".'"'."autosave(".$Mrslist->body_id.','."'d_price_".($Mrslist->itemid!=null?$Mrslist->itemid:'null')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').")".'"'."  /><button type='button' class='btn btn-primary ".$prev_canvass."' ".($Mrslist->status=="PR For Approval"?'hidden':"")." onclick=".'"'."awardthis('s4',".$Mrslist->body_id.")".'"'.($Mrslist->itemid!=null?'':'isabled').''." width='70%'>AWARD</button>";
-                            $row['s5b'] = "  
+                            $row['s5b'] = "
                     <div class='col-lg-10' style='float:right'>
                             <div class='input-group'>
                                 <input type='text' ".($Mrslist->status=='PR For Approval'?'disabled':'')." class='form-control formatcur' value='".$Mrslist->s5amount."' name='e_price_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id."_new")."' id='e_price_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id."_new")."' onclick=".'"'."suppliersFilter("."'"."e_supp_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id.'_new')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').")".'"'." onchange=".'"'."autosave(".$Mrslist->body_id.','."'e_price".($Mrslist->itemid!=null?$Mrslist->itemid:'null')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').")".'"'." />
                                 <div class='input-group-btn'>". "<button type='button' class='btn btn-primary ".$prev_canvass."' ".($Mrslist->status=="PR For Approval"?'hidden':"")." onclick=".'"'."awardthis('s5',".$Mrslist->body_id.")".'"'.($Mrslist->itemid!=null?'':'isabled').''." width='70%'><i class='fa fa-trophy'></i></button>"
             ."
-                                   
-                    
+
+
                                 </div>
                             </div>
                ";//"<input type='text' ".($Mrslist->status=='PR For Approval'?'disabled':'')." class='form-control' value='".$Mrslist->s5amount."' name='e_price_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id."_new")."' id='e_price_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id."_new")."' onclick=".'"'.'suppliersFilter('."'"."e_supp_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id.'_new')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').")".'"'." onchange=".'"'."autosave(".$Mrslist->body_id.','."'e_price_".($Mrslist->itemid!=null?$Mrslist->itemid:'null')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').")".'"'."  /><button type='button' class='btn btn-primary ".$prev_canvass."' ".($Mrslist->status=="PR For Approval"?'hidden':"")." onclick=".'"'."awardthis('s5',".$Mrslist->body_id.")".'"'.($Mrslist->itemid!=null?'':'isabled').''." width='70%'>AWARD</button>";
                             $row['s6b'] = '';//"<input type='text' ".($Mrslist->status=='PR For Approval'?'disabled':'')." class='form-control' value='".$Mrslist->s5amount."' name='f_price_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id."_new")."' id='f_price_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id."_new")." onclick=".'"'.'suppliersFilter('."'"."f_supp_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id.'_new')."',".$Mrslist->itemid.")".'"'." onchange=".'"'."autosave(".$Mrslist->body_id.','."'f_price_".$Mrslist->itemid."',".$Mrslist->itemid.")".'"'."  /><button type='button' class='btn btn-primary' ".($Mrslist->status=="PR For Approval"?'hidden':"")." onclick=".'"'."awardthis('s6',".$Mrslist->body_id.")".'"'.($Mrslist->itemid!=null?'':'isabled').''." width='70%'>AWARD</button>";
-                                                                                                                                                                                                                                                                                                              
+
 
                             $data[] = $row;
             //}
-                
+
             //}
-        } 
+        }
         }
 
-      
-        
-        
-        $output = array(        
+
+
+
+        $output = array(
             "data" => $data,
-            "list " => $list 
+            "list " => $list
         );
         //output to json format
         echo json_encode($output);
