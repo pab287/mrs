@@ -188,7 +188,11 @@ tr.odd-row { background-color: #E7E7E7; }
 				<p><strong><?php echo strtoupper($key->code); ?></strong></p>
 				<p style="padding-bottom: 5px;"><strong><?php echo strtoupper(wordwrap(html_entity_decode($key->item_description), 15, "\n")); ?></strong></p>
 				<p style="padding-top: 5px;">SECTION</p>
-				<p><strong><?php echo ($get_section->section)? strtoupper($get_section->section): strtoupper("other section"); ?></strong></p>
+				<?php if($get_section->other_section): ?>
+					<p><strong><?php echo ($get_section->section)? strtoupper($get_section->section)." / ".strtoupper($get_section->other_section): strtoupper("other section"); ?></strong></p>
+				<?php else: ?>
+					<p><strong><?php echo ($get_section->section)? strtoupper($get_section->section): strtoupper("other section"); ?></strong></p>
+				<?php endif; ?>
 				<p style="padding-top: 5px;">PURPOSE</p>
 				<p><strong><?php echo ($get_purpose->purpose)? strtoupper($get_purpose->purpose): ""; ?></strong></p>
 				<p><strong><?php echo ($get_purpose->purpose_reason)? strtoupper(html_entity_decode($get_purpose->purpose_reason)): ""; ?></strong></p>

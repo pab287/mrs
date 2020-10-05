@@ -22,7 +22,9 @@ class VerifyLogin extends CI_Controller {
    {
      //Field validation failed.  User redirected to login page
      $this->load->view('login_v');
-   }else{
+   }
+   else
+   {
      /*$result = $this->Login_m->login($username, $password);
      foreach($result as $row)
      {
@@ -34,7 +36,7 @@ class VerifyLogin extends CI_Controller {
          return false;
        } else {*/
          //Go to private area
-         redirect('dashboard', 'refresh');
+         redirect('Dashboard', 'refresh');
        /*}
      }*/
    }
@@ -78,43 +80,5 @@ class VerifyLogin extends CI_Controller {
      return false;
    }
  }
-
- function redirect_portal(){
-  if($this->session->userdata('logged_in')){
-    $session_data = $this->session->userdata('logged_in');
-    $data['id'] = $session_data['id'];
-    $data['username'] = $session_data['firstname'].' '.$session_data['lastname'];
-    $data['privileges'] = $session_data['privileges'];
-    $data['group_id'] = $session_data['group_id'];
-    $data = $this->update_privileges($data);
-    
-    redirect("http://".$_SERVER["HTTP_HOST"]."/portal", 'refresh');
-  }else{
-    redirect("http://".$_SERVER["HTTP_HOST"]."/login", 'refresh');
-  }
- }
-
- private function update_privileges($data=array()){
-  $new_privileges = $this->Login_m->get_privileges_by_id($data['id']);
-  $old_privilege_ids = array();
-
-  for ($i=0; $i<sizeof($data['privileges']); $i++) { 
-    $old_privilege_ids[] = $data['privileges'][$i]->privilege_name;
-  }
-
-  foreach ($new_privileges as $new_privilege)
-  {
-    if(!in_array($new_privilege->privilege_name, $old_privilege_ids))
-    {
-      $data['privileges'][] = $new_privilege;
-    }
-  }
-
-  $old_userdata = $this->session->userdata('logged_in');
-
-  $old_userdata['privileges'] = $data['privileges'];
-
-  $this->session->set_userdata("logged_in", $old_userdata);
-  return $old_userdata;
 }
-}
+?>

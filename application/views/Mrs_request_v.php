@@ -19,9 +19,10 @@
 		<div id="toolbar-rs">
 		<div class="btn-group">
 		<?php
-		for ($i=0; $i<sizeof($privileges); $i++) { if ($privileges[$i]->privilege_name == "Mrs_add") { ?>
-      <button class="btn btn-info" id="MrsBtn" onclick="redirectNewRequest()"><i class="glyphicon glyphicon-plus"></i> Add Request</button>
-    <?php }} ?>
+		for ($i=0; $i<sizeof($privileges); $i++) { if ($privileges[$i]->privilege_name == "Mrs_add") {                
+			echo '<a href="'.site_url().'Mrsdetails?id=0"> <button class="btn btn-info" id="MrsBtn"><i class="glyphicon glyphicon-plus"></i> Add Request</button></a>';     
+			}
+		} ?>
 		</div>
 		</div>
 		<div class="portlet-body">
@@ -30,13 +31,12 @@
 		data-page-list="[10, 20, 30, 50, ALL]"  data-sort-order="desc" data-toolbar="#toolbar-rs">
 		<thead>
 		<tr>                                          
-		<th data-field="mrs" data-filter-control="input" data-width="120">MRS #</th>
-		<th data-field="rs" data-filter-control="input" data-width="120">RS #</th>
-		<th data-field="dr" data-sortable="true" data-filter-control="datepicker" data-align="center" data-filter-datepicker-options='{"autoclose":true, "clearBtn": true, "todayHighlight": true, "orientation": "top"}' data-width="160">Date Requested</th>
-		<th data-field="project" data-filter-control="input" data-width="180">Company </th>
-		<th data-field="sec" data-filter-control="input" data-width="180">Project </th>
+		<th data-field="mrs" data-filter-control="input">MRS #</th>
+		<th data-field="rs" data-filter-control="input">RS #</th>
+		<th data-field="dr" data-sortable="true" data-filter-control="datepicker" data-filter-datepicker-options='{"autoclose":true, "clearBtn": true, "todayHighlight": true, "orientation": "top"}'>Date Requested</th>
+		<th data-field="sec" data-filter-control="input">Section </th>
 		<th data-field="pur" data-filter-control="input">Purpose</th>
-		<th data-field="action" data-width="90" data-align="center">Action</th>
+		<th data-field="action" data-filter-control="input" style="width:100%">Action</th>
 		</tr>
 		</thead>
 		<tbody>
@@ -113,24 +113,23 @@
                   );
           }
 
-          var redirectNewRequest = function(){
-            tempWindow = window.open("<?php echo site_url('mrsdetails/rework'); ?>", "_blank");
-          }
-
           function edit_Mrs(id) {
             save_method = 'update';
            // $('#form')[0].reset();
             $.ajax({
-              url: "<?php echo site_url('Mrsdetails/ajax_editMRS')?>"+"/"+id,
+              url: "<?php echo site_url('Mrsdetails/ajax_editMRS/')?>/" + id,
               type: "GET",
               dataType: "JSON",
               success: function(data) {
-                /*** location = "<?php echo site_url('Mrsdetails')?>?id="+data.id; ***/
-                if(data.id){ tempWindow = window.open("<?php echo site_url('mrsdetails/request_item'); ?>"+"/"+data.id, "_blank"); }
-              }, error: function(jqXHR, textStatus, errorThrown) {
+                //window.open("<?php echo site_url('Mrsdetails?id=')?>" + data.id,"_blank");  
+                location = "<?php echo site_url('Mrsdetails')?>?id="+data.id;           
+              }
+              ,
+              error: function(jqXHR, textStatus, errorThrown) {
                 alert('Error get data from ajax');
               }
-            });
+            }
+                  );
           }
 
           function save() {
@@ -230,10 +229,9 @@
                    "mrs": data.data[x][0],
                     "rs": data.data[x][1],
                     "dr": data.data[x][2],
-                    "project": data.data[x][3],
-                    "sec": data.data[x][4],
-                    "pur": data.data[x][5],
-                    "action": data.data[x][6],
+                    "sec": data.data[x][3],
+                    "pur": data.data[x][4],
+                    "action": data.data[x][5],
                   };
        
                     //b.push({field:data.data[x][8],title:'project'});

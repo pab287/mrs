@@ -5,7 +5,6 @@ class Request_item_m extends CI_Model {
 	private $mrsdetailsTable = "gccmrs.mrsdetails";
 	private $mrsheadTable = "gccmrs.mrshead";
 	private $sectionTable = "gccmrs.section";
-	private $conversationTable = "gccmrs.conversation";
 
 	function __construct(){
 		parent::__construct();
@@ -25,7 +24,6 @@ class Request_item_m extends CI_Model {
 		$limit = (isset($get["limit"]) && $get["limit"])? $get["limit"]: 10;
 		$offset = (isset($get["offset"]) && $get["offset"])? $get["offset"]: 0;
 		$filter = (isset($get["advanced_filter"]) && $get["advanced_filter"])? $get["advanced_filter"]: array();
-		$filter = (isset($get["search"]) && $get["search"])? array("all"=>$get["search"]): $filter;
 		
 		$resultset = array();
 		
@@ -92,60 +90,33 @@ class Request_item_m extends CI_Model {
 		$resultTotal = 0;
 		
 		if($filter){
-			if(isset($filter["all"]) && $filter["all"]){
-				$tempSearch = $filter["all"];
-				$arrLikeFields = array("h.mrsnumber", "h.mrscontrolno", "h.pono", "h.prno", "b.description", "b.itemStatus", "b.rr", "x.code", "s1.desc", "r1.lastname", "r1.firstname", "e1.lastname", "e1.firstname");
+			$arrFields = array();
+			foreach($filter as $key => $value){
+				if(($key == "mrsnumber" || $key == "mrscontrolno" || $key == "pono" || $key == "prno") && $value){ $arrFields["h.{$key}"] = $value; }
+				if(($key == "description" || $key == "itemStatus" ||$key == "rr") && $value){ $arrFields["b.{$key}"] = $value; }
+				if($key == "project" && $value){ $arrFields["x.code"] = $value; }
+			}
+						
+			if($arrFields){
+				$arrLikeDescription = "";
+				if(isset($arrFields["b.description"]) && $arrFields["b.description"]){
+					$arrLikeDescription = $arrFields["b.description"];
+					unset($arrFields["b.description"]);					
+				}
+				
 				$this->db->select("b.id");
 				$this->db->from('mrsdetails b');
 				$this->db->join('mrshead h', 'b.mrshead_id = h.id', 'left');	
 				$this->db->join('itemsupplier i', 'b.id = i.mrsdetailid', 'left');
-				$this->db->join('project x', 'x.code = h.project', 'left');
-				$this->db->join('section s1', 's1.id = h.section AND s1.parent_id = 0', 'left');
-				$this->db->join('gccmaster.tblemployees r1', 'r1.id = h.prepared_by', 'left');
-				$this->db->join('gccmaster.tblemployees e1', 'e1.id = h.encoded_by', 'left');
-				
+				$this->db->join('project x', 'x.code = h.project');
 				if(in_array("view_own_request", $this->privilegeNames)){
 					$this->db->where("h.created_by", $this->sessionId);
 				}
-
-				$this->db->group_start();
-				foreach ($arrLikeFields as $key => $value) {
-					if($key == 0){ $this->db->like($value, $tempSearch, "both"); }
-					else{ $this->db->or_like($value, $tempSearch, "both"); }
-				}
-				$this->db->group_end();
+				$this->db->where($arrFields);
+				if($arrLikeDescription){ $this->db->like("b.description", $arrLikeDescription); }
 				$query = $this->db->get();
-					
+				
 				$resultTotal = $query->num_rows();
-			}else{
-				$arrFields = array();
-				foreach($filter as $key => $value){
-					if(($key == "mrsnumber" || $key == "mrscontrolno" || $key == "pono" || $key == "prno") && $value){ $arrFields["h.{$key}"] = $value; }
-					if(($key == "description" || $key == "itemStatus" ||$key == "rr") && $value){ $arrFields["b.{$key}"] = $value; }
-					if($key == "project" && $value){ $arrFields["x.code"] = $value; }
-				}
-							
-				if($arrFields){
-					$arrLikeDescription = "";
-					if(isset($arrFields["b.description"]) && $arrFields["b.description"]){
-						$arrLikeDescription = $arrFields["b.description"];
-						unset($arrFields["b.description"]);					
-					}
-					
-					$this->db->select("b.id");
-					$this->db->from('mrsdetails b');
-					$this->db->join('mrshead h', 'b.mrshead_id = h.id', 'left');	
-					$this->db->join('itemsupplier i', 'b.id = i.mrsdetailid', 'left');
-					$this->db->join('project x', 'x.code = h.project');
-					if(in_array("view_own_request", $this->privilegeNames)){
-						$this->db->where("h.created_by", $this->sessionId);
-					}
-					$this->db->where($arrFields);
-					if($arrLikeDescription){ $this->db->like("b.description", $arrLikeDescription); }
-					$query = $this->db->get();
-					
-					$resultTotal = $query->num_rows();
-				}
 			}
 			
 		}
@@ -156,7 +127,7 @@ class Request_item_m extends CI_Model {
 	function get_all_searched_post($limit=10, $offset=0, $filter = array()){
 		$searchFilterIds = $this->search_filter($filter);
 		
-		if($searchFilterIds){
+		if($searchFilterIds){		
 			$sqlSelect = "b.served_qty, b.rr, h.cancelled_reason, b.date_needed, b.description, b.update_po_dt, IF(b.edited_qty = 0, b.requested_qty, b.edited_qty) as requested_qty, b.uom, b.itemStatus as status, ";
 			$sqlSelect .= "b.itempr, b.itempo, b.category, b.id as body_id, CONCAT(prep1.lastname, ', ',prep1.firstname, ' ', prep1.middlename) AS created_by, ";
 			$sqlSelect .= "x.desc as project_desc, h.domain_code, h.pono, h.prno, h.mrsnumber, ";
@@ -199,75 +170,42 @@ class Request_item_m extends CI_Model {
 		$ids = array();
 		
 		if($filter){
-			$arrLikeFields = array();
 			$arrFields = array();
-			if(isset($filter["all"]) && $filter["all"]){
-				$tempSearch = $filter["all"];
-				$arrLikeFields = array("h.mrsnumber", "h.mrscontrolno", "h.pono", "h.prno", "b.description", "b.itemStatus", "b.rr", "x.code", "s1.desc", "r1.lastname", "r1.firstname", "e1.lastname", "e1.firstname");
+			foreach($filter as $key => $value){
+				if(($key == "mrsnumber" || $key == "mrscontrolno" || $key == "pono" || $key == "prno") && $value){ $arrFields["h.{$key}"] = $value; }
+				if(($key == "description" || $key == "itemStatus" || $key == "rr") && $value){ $arrFields["b.{$key}"] = $value; }
+				if($key == "project" && $value){ $arrFields["x.code"] = $value; }
+				if($key == "section" && $value && is_numeric($value)){ $arrFields["h.section"] = $value; }
+				if($key == "other_section" && $value && is_numeric($value)){ $arrFields["h.other_section"] = $value; }
+			}
+			
+			if($arrFields){
+				$arrLikeDescription = "";
+				if(isset($arrFields["b.description"]) && $arrFields["b.description"]){
+					$arrLikeDescription = $arrFields["b.description"];
+					unset($arrFields["b.description"]);					
+				}
+				
 				$this->db->select("b.id");
 				$this->db->from('mrsdetails b');
 				$this->db->join('mrshead h', 'b.mrshead_id = h.id', 'left');	
 				$this->db->join('itemsupplier i', 'b.id = i.mrsdetailid', 'left');
 				$this->db->join('project x', 'x.code = h.project', 'left');
-				$this->db->join('section s1', 's1.id = h.section AND s1.parent_id = 0', 'left');
-				$this->db->join('gccmaster.tblemployees r1', 'r1.id = h.prepared_by', 'left');
-				$this->db->join('gccmaster.tblemployees e1', 'e1.id = h.created_by', 'left');
 				
 				if(in_array("view_own_request", $this->privilegeNames)){
 					$this->db->where("h.created_by", $this->sessionId);
 				}
-
-				$this->db->group_start();
-				foreach ($arrLikeFields as $key => $value) {
-					if($key == 0){ $this->db->like($value, $tempSearch, "both"); }
-					else{ $this->db->or_like($value, $tempSearch, "both"); }
-				}
-				$this->db->group_end();
+				
+				$this->db->where($arrFields);
+				if($arrLikeDescription){ $this->db->like("b.description", $arrLikeDescription); }
 				$query = $this->db->get();
-					
+				
 				if($query->num_rows() > 0){
 					foreach($query->result() as $rs){
 						$ids[] = $rs->id;
 					}
 				}
-			}else{
-				foreach($filter as $key => $value){
-					if(($key == "mrsnumber" || $key == "mrscontrolno" || $key == "pono" || $key == "prno") && $value){ $arrFields["h.{$key}"] = $value; }
-					if(($key == "description" || $key == "itemStatus" || $key == "rr") && $value){ $arrFields["b.{$key}"] = $value; }
-					if($key == "project" && $value){ $arrFields["x.code"] = $value; }
-					if($key == "section" && $value && is_numeric($value)){ $arrFields["h.section"] = $value; }
-					if($key == "other_section" && $value && is_numeric($value)){ $arrFields["h.other_section"] = $value; }
-				}
-				
-				if($arrFields){
-					$arrLikeDescription = "";
-					if(isset($arrFields["b.description"]) && $arrFields["b.description"]){
-						$arrLikeDescription = $arrFields["b.description"];
-						unset($arrFields["b.description"]);					
-					}
-					
-					$this->db->select("b.id");
-					$this->db->from('mrsdetails b');
-					$this->db->join('mrshead h', 'b.mrshead_id = h.id', 'left');	
-					$this->db->join('itemsupplier i', 'b.id = i.mrsdetailid', 'left');
-					$this->db->join('project x', 'x.code = h.project', 'left');
-					
-					if(in_array("view_own_request", $this->privilegeNames)){
-						$this->db->where("h.created_by", $this->sessionId);
-					}
-					
-					$this->db->where($arrFields);
-					if($arrLikeDescription){ $this->db->like("b.description", $arrLikeDescription); }
-					$query = $this->db->get();
-					
-					if($query->num_rows() > 0){
-						foreach($query->result() as $rs){
-							$ids[] = $rs->id;
-						}
-					}
-				}
 			}
-
 		}
 		
 		return $ids;
@@ -298,7 +236,7 @@ class Request_item_m extends CI_Model {
 	function getSearchFilterOptions(){
 		$resultset = array();
 		$projectx = array();
-		$itemStatus = array("FOR VERIFICATION", "FOR CANVASSING", "CANCELLED", "CANVASSED", "AWARDED", "DONE PO", "Complete", "PR For Approval", "Approved PR", "Dispproved PR", "Cancelled PR");
+		$itemStatus = array("PENDING", "CANCELLED", "CANVASSED", "AWARDED", "DONE PO", "Complete", "PR For Approval", "Approved PR", "Dispproved PR", "Cancelled PR");
 		
 		$projects = $this->db->get("project");
 		if($projects->num_rows() > 0){
@@ -313,7 +251,7 @@ class Request_item_m extends CI_Model {
 		return $resultset;
 	}
 
-	function requestItemCount($status="FOR VERIFICATION"){
+	function requestItemCount($status="pending"){
 		$this->db->from("{$this->mrsdetailsTable} a");
 		$this->db->where("a.itemStatus", $status);
 		$query = $this->db->get();
@@ -321,7 +259,7 @@ class Request_item_m extends CI_Model {
 		return $query->num_rows();
 	}
 
-	function requestItemPerProject($status="FOR VERIFICATION", $project=null, $section=null){
+	function requestItemPerProject($status="pending", $project=null, $section=null){
 		$this->db->select("b.project, COUNT(*) as records");
 		$this->db->from("{$this->mrsdetailsTable} a");
 		$this->db->join("{$this->mrsheadTable} b", "b.id = a.mrshead_id");
@@ -344,312 +282,5 @@ class Request_item_m extends CI_Model {
 		}else{
 			return false;
 		}
-	}
-
-	function setRequestItemComment($id=null, $mrsdetail_id=null){
-		$resultset = array();
-		$post = $this->input->post();
-		if($id){
-			if(isset($post["comment"]) && $post["comment"]){
-				$employeeId = $this->core_layout->getCurrentEmployeeId();
-				$data = array();
-				$data["mrshead_id"] = $id;
-				if($mrsdetail_id){
-					$data["mrsdetail_id"] = $mrsdetail_id;
-				}
-				$data["message"] = $post["comment"];
-				$data["created_by"] = $employeeId;
-
-				$added = $this->db->insert($this->conversationTable, $data);
-				if($added){
-					$commentCount = $this->getCommentCount($id, $mrsdetail_id);
-					$data = $this->getRequestItemComments($id, $mrsdetail_id);
-					$tempData = array();
-					$tempData["rows"] = $data;
-					$tempData["count"] = count($data);
-					$tempData["comment_count"] = intval($commentCount);
-					$resultset["response"] = true;
-					$resultset["data"] = $tempData;
-				}
-				else{ $resultset["response"] = false; }
-			}else{
-				$resultset["response"] = false;
-			}
-		}else{
-			$resultset["response"] = false;
-		}
-
-		return $resultset;
-	}
-
-	function getCurrentRequestItemComments($id=null, $mrsdetail_id=null){
-		$resultset = array();
-		$data = $this->getRequestItemComments($id, $mrsdetail_id);
-		if($data){
-			$commentCount = $this->getCommentCount($id, $mrsdetail_id);
-			$tempData = array();
-			$tempData["rows"] = $data;
-			$tempData["count"] = count($data);
-			$tempData["comment_count"] = intval($commentCount);
-			$resultset["response"] = true;
-			$resultset["data"] = $tempData;
-		}else{
-			$resultset["response"] = false;
-		}
-
-		return $resultset;
-	}
-
-	function getRequestItemComments($id=null, $mrsdetail_id=null){
-		$arrData = array();
-		if($id){
-			$employeeId = $this->core_layout->getCurrentEmployeeId();
-
-			$this->db->order_by("id", "DESC");
-			$tempWhere = array();
-			$tempWhere["mrshead_id"] = $id;
-			if($mrsdetail_id){ $tempWhere["mrsdetail_id"] = $mrsdetail_id; }
-
-			$query = $this->db->get_where($this->conversationTable, $tempWhere);
-			if($query->num_rows() > 0){
-				foreach($query->result() as $rs){
-					$rs->has_action = (($rs->created_by == $employeeId) && (date("Y-m-d") == date("Y-m-d", strtotime($rs->created_at))))? true: false;
-					$rs->created_at = date("F d, Y H:i A", strtotime($rs->created_at));
-					$empData = $this->core_layout->getEmployeeData($rs->created_by);
-					if($empData){
-						$tempData = (object)$empData;
-						$rs->created_name = ($tempData->display_name_1)? $tempData->display_name_1: "No employee name";
-					}else{
-						$rs->created_name = "No employee name";
-					}
-					$rs->temp_seen = ($rs->seen !== null || $employeeId == $rs->created_by)? true: false;
-					$arrData[] = $rs;
-				}
-			}
-		}
-
-		return $arrData;
-	}
-
-	function getCommentCount($mrsid=null, $mrsdetail_id=null){
-		$recordCount = 0;
-		if($mrsid){
-			$employeeId = $this->core_layout->getCurrentEmployeeId();
-
-			$this->db->from($this->conversationTable);
-			$this->db->where("mrshead_id", $mrsid);
-			if($mrsdetail_id){ $this->db->where("mrsdetail_id", $mrsdetail_id); }
-			$this->db->where("created_by !=", $employeeId);
-			$query = $this->db->get();
-			if($query->num_rows() > 0){
-				foreach ($query->result() as $key => $value) {
-					$ids = unserialize($value->seen);
-					if(is_array($ids)){
-						if(!in_array($employeeId, $ids)){$recordCount++; }
-					}else{
-						$recordCount++;
-					}
-				}
-			}
-		}
-
-		return $recordCount;
-	}
-
-	function updateRequestItemCommentSeen($id=null, $mrsdetail_id=null){
-		$resultset = array();
-		if($id){
-			$recordCount = 0;
-			$employeeId = $this->core_layout->getCurrentEmployeeId();
-
-			$this->db->from($this->conversationTable);
-			$this->db->where("mrshead_id", $id);
-			if($mrsdetail_id){ $this->db->where("mrsdetail_id", $mrsdetail_id); }
-			$this->db->where("created_by !=", $employeeId);
-			$query = $this->db->get();
-			if($query->num_rows() > 0){
-				foreach ($query->result() as $key => $value) {
-					$ids = array();
-					$ids = unserialize($value->seen);
-					if(is_array($ids)){
-						if(!in_array($employeeId, $ids)){
-							$ids[] = $employeeId;
-						}
-					}else{
-						$ids[] = $employeeId;
-					}
-					
-					$updated = $this->db->update($this->conversationTable, array("seen"=>serialize($ids)), array("id"=>$value->id));
-					$affectedRows = $this->db->affected_rows();
-					if($updated && $affectedRows == 1){
-						$recordCount++;
-					}
-				}
-			}
-
-			if($recordCount > 0){
-				$commentCount = $this->getCommentCount($id, $mrsdetail_id);
-				$data = $this->getRequestItemComments($id, $mrsdetail_id);
-
-				$tempData = array();
-				$tempData["rows"] = $data;
-				$tempData["count"] = count($data);
-				$tempData["comment_count"] = intval($commentCount);
-
-				$resultset["response"] = true;
-				$resultset["data"] = $tempData;
-			}else{
-				$resultset["response"] = false;
-			}
-		}else{
-			$resultset["false"] = false;
-		}
-
-		return $resultset;
-	}
-
-	function removeCurrentRequestItemComment(){
-		$resultset = array();
-		$post = $this->input->post();
-		if(isset($post["id"]) && $post["id"]){
-			$updated = $this->db->update($this->conversationTable, array("status"=>"0"), $post);
-			if($updated){
-				$tempData = array();
-				$query = $this->db->get_where($this->conversationTable, $post);
-				if($query->num_rows() == 1){
-					$row = $query->row();
-					$commentCount = $this->getCommentCount($row->mrshead_id, $row->mrsdetail_id);
-					$data = $this->getRequestItemComments($row->mrshead_id, $row->mrsdetail_id);
-					
-					$tempData["rows"] = $data;
-					$tempData["count"] = count($data);
-					$tempData["comment_count"] = intval($commentCount);
-				}
-
-				$resultset["response"] = true;
-				$resultset["data"] = $tempData;
-			}else{
-				$resultset["response"] = false;
-			}
-		}else{
-			$resultset["response"] = false;
-		}
-
-		return $resultset;
-	}
-
-	public function dashboardUnseenCommentSummary(){
-		$resultset = array();
-		$arrData = array();
-		$employeeId = $this->core_layout->getCurrentEmployeeId();
-		$tempComments = $this->dashboardUnseenMessages($employeeId);
-		$this->db->select("mrshead_id, count(*) as message_count, created_by, created_at, CONCAT(mrshead_id, '_', created_by) as temp_id");
-		$this->db->from("gccmrs.conversation");
-		$this->db->where("seen", null);
-		$this->db->where("created_by !=", $employeeId);
-		$this->db->group_by("1");
-		$this->db->having("count(*) >= ", "1");
-		$this->db->order_by("id", "ASC");
-		$query = $this->db->get();
-
-		if($query->num_rows() > 0){
-			foreach($query->result() as $key => $rs){
-				$rs->message_count = intval($rs->message_count);
-				$empData = $this->core_layout->getEmployeeData($rs->created_by);
-				if($empData){
-					$tempData = (object)$empData;
-					$rs->created_name = ($tempData->display_name_1)? $tempData->display_name_1: "No employee name";
-				}else{
-					$rs->created_name = "No employee name";
-				}
-				if(isset($tempComments[$rs->temp_id]["current_message"]) && $tempComments[$rs->temp_id]["current_message"]){
-					$rs->current_message = $tempComments[$rs->temp_id]["current_message"];
-				}else{
-					$rs->current_message = "";
-				}
-				$arrData[$key] = $rs;
-			}
-		}
-
-		$unseenComments = $this->getUnseenComments($employeeId);
-		if($unseenComments){
-			foreach($unseenComments as $rs){
-				$arrData[] = (object) $rs;
-			}
-		}
-		
-		if($arrData){
-			$dates = array();
-			foreach($arrData as $key => $row){
-				$dates[$key] = $row->created_at;
-			}
-
-			array_multisort($dates, SORT_DESC, $arrData);
-		}
-
-		$resultset["data"] = $arrData;
-		$resultset["count"] = count($arrData);
-
-
-		return $resultset;
-	}
-
-	private function dashboardUnseenMessages($employeeId=null){
-		$arrData = array();
-		if($employeeId){
-			$this->db->select("*, CONCAT(mrshead_id, '_', created_by) as temp_id");
-			$this->db->from("gccmrs.conversation");
-			$this->db->where("seen", null);
-			$this->db->where("created_by !=", $employeeId);
-			$this->db->order_by("id", "ASC");
-			$query = $this->db->get();
-	
-			if($query->num_rows() > 0){
-				foreach($query->result() as $rs){
-					$arrData[$rs->temp_id]["current_message"] = $rs->message;
-				}
-			}
-		}
-
-		return $arrData;
-	}
-
-	private function getUnseenComments($employeeId=null){
-		$arrData = array();
-		if($employeeId){
-			$this->db->select("*, CONCAT(mrshead_id, '_', created_by) as temp_id");
-			$this->db->from("gccmrs.conversation");
-			$this->db->where("seen !=", null);
-			$this->db->where("created_by !=", $employeeId);
-			$this->db->order_by("id", "ASC");
-			$query = $this->db->get();
-	
-			if($query->num_rows() > 0){
-				foreach($query->result() as $rs){
-					$arrids = unserialize($rs->seen);
-					if(is_array($arrids) && !in_array($employeeId, $arrids)){
-						$arrData[$rs->temp_id]["mrshead_id"] = $rs->mrshead_id;
-						if(isset($arrData[$rs->temp_id]["message_count"]) && $arrData[$rs->temp_id]["message_count"]){
-							$arrData[$rs->temp_id]["message_count"] += 1;
-						}else{
-							$arrData[$rs->temp_id]["message_count"] = 1;
-						}
-						$arrData[$rs->temp_id]["created_by"] = $rs->created_by;
-						$arrData[$rs->temp_id]["created_at"] = $rs->created_at;
-						$empData = $this->core_layout->getEmployeeData($rs->created_by);
-						if($empData){
-							$tempData = (object)$empData;
-							$arrData[$rs->temp_id]["created_name"] = ($tempData->display_name_1)? $tempData->display_name_1: "No employee name";
-						}else{
-							$arrData[$rs->temp_id]["created_name"] = "No employee name";
-						}
-						$arrData[$rs->temp_id]["current_message"] = $rs->message;
-						$arrData[$rs->temp_id]["temp_id"] = $rs->temp_id;
-					}
-				}
-			}
-		}
-
-		return $arrData;
 	}
 }

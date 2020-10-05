@@ -11,7 +11,7 @@
 		<?php else: ?>
 		<?php if(isset($section) && $section): ?>
 		<div class="form-group">
-		<label for="section" class="col-md-3 control-label">Project</label>
+		<label for="section" class="col-md-3 control-label">Section</label>
 		<div class="col-md-9">
 			<select id="section" name="section" class="form-control select2">
 				<option selected disabled>&nbsp;</option>

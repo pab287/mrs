@@ -20,9 +20,13 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 |
 */
 $config['base_url'] = "http://".$_SERVER['HTTP_HOST']."/mrs/";
+<<<<<<< HEAD
 $config['login_url'] = "http://".$_SERVER['HTTP_HOST']."/mrs/login/";
+=======
+$config['login_url'] = "http://".$_SERVER['HTTP_HOST']."/login/";
+>>>>>>> 7f0bbe57a5d9c56591398c51f465fc6258f13a7c
 $config['root_url'] = "http://".$_SERVER['HTTP_HOST']."/";
-$config['portal_url'] = "http://dev.gccph.com";
+$config['portal_url'] = "http://webportalserver.gccph.com";
 
 /*
 |--------------------------------------------------------------------------
