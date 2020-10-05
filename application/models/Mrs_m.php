@@ -302,8 +302,8 @@ class Mrs_m extends CI_Model {
 			$tempRow->has_other_section = false;
 			$tempRow->is_textarea = false;
 
-			$tempSubSection = unserialize($tempRow->other_section);
-			if(is_array($tempSubSection)){
+			$tempSubSection = @unserialize($tempRow->other_section);
+			if($tempSubSection == true && is_array($tempSubSection)){
 				$this->db->from($this->sectionTable);
 				$this->db->where_in("id", $tempSubSection);
 				$qSection = $this->db->get();
