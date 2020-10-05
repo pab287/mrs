@@ -145,7 +145,7 @@ class Mrs_detail_m extends CI_Model {
 				$rowData->has_other_section = false;
 				$rowData->is_textarea = false;
 				$tempPreparedName = $this->core_layout->getEmployeeData($rowData->prepared_by);
-				$tempCreatedName = $this->core_layout->getEmployeeData($rowData->created_by);
+				$tempCreatedName = $this->core_layout->getUserData($rowData->created_by);
 				$rowData->prepared_by_name = (isset($tempPreparedName["display_name_1"]) && $tempPreparedName["display_name_1"])? $tempPreparedName["display_name_1"]: "No Assigned Name";
 				$rowData->created_by_name = (isset($tempCreatedName["display_name_1"]) && $tempCreatedName["display_name_1"])? $tempCreatedName["display_name_1"]: "No Assigned Name";
 				$rowData->is_editable = false;
@@ -156,8 +156,8 @@ class Mrs_detail_m extends CI_Model {
 				$rowData->created_dt = Date("F d, Y", strtotime($rowData->created_dt));
 
 				$rowData->arr_sub_section = false;
-				$tempSubSection = unserialize($rowData->other_section);
-				if(is_array($tempSubSection)){
+				$tempSubSection = @unserialize($rowData->other_section);
+				if($tempSubSection == true && is_array($tempSubSection)){
 					$rowData->arr_sub_section = true;
 					$this->db->from($this->mrsSectionTable);
 					$this->db->where_in("id", $tempSubSection);
