@@ -92,7 +92,7 @@ var redirectRequest = function(id){
 function detailFormatter(index, row) {
 	var html = []
 	var _supplier = "---";
-	var _price = parseFloat("0.00");
+	var _price = "0.00";
 	
 	for(var i=1; i<=5; i++){
 		var awarded = row["s"+i+"isawarded"];
@@ -101,6 +101,9 @@ function detailFormatter(index, row) {
 			_price = row["s"+i+"amount"];
 		}
 	}
+	
+	var rowPR = (typeof row.prno !== "undefined" && row.prno)? row.prno: "---";
+	var rowPO = (typeof row.pono !== "undefined" && row.pono)? row.pono: "---";
 	
 	html.push("<table class='table table-bordered'>");
 	html.push("<thead>");
@@ -118,10 +121,7 @@ function detailFormatter(index, row) {
 	html.push("<td>"+row.prepared_by+"</td>");
 	html.push("<td>"+row.created_by+"</td>");
 	html.push("<td>"+moment(row.date_needed).format('MMM DD, YYYY')+"</td>");
-	html.push("<td>"+row.itempr+"</td>");
-	
-	var rowPO = (typeof row.pono !== "undefined" && row.pono)? row.pono: "---";
-	
+	html.push("<td>"+rowPR+"</td>");
 	html.push("<td>"+rowPO+"</td>");
 	html.push("<td>"+row.section+"</td>");
 	html.push("</tr>");
@@ -144,11 +144,11 @@ function detailFormatter(index, row) {
 	html.push("<tr>");
 	html.push("<td>"+_supplier+"</td>");
 	html.push("<td>"+_price+"</td>");
-	html.push("<td>"+row.s1amount+"</td>");
-	html.push("<td>"+row.s2amount+"</td>");
-	html.push("<td>"+row.s3amount+"</td>");
-	html.push("<td>"+row.s4amount+"</td>");
-	html.push("<td>"+row.s5amount+"</td>");
+	for(var i=1; i<=5; i++){
+		var tempVar = "s"+i+"amount";
+		var tempPrice = (typeof row[tempVar] !== "undefined" && row[tempVar])? row[tempVar]: "0.00";
+		html.push("<td>"+tempPrice+"</td>");
+	}
 	html.push("</tr>");
 	html.push("</tbody>");
 	html.push("</table>");
