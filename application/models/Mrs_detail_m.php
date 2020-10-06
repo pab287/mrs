@@ -897,7 +897,7 @@ class Mrs_detail_m extends CI_Model {
 
 			$mrsNoExist = $this->checkMrsControlNoExist($rsNumber);
 			if($mrsNoExist == false){
-				$loggedId = $this->core_layout->getCurrentEmployeeId();
+				$loggedId = $this->core_layout->getUserId();
 				$mrsno = $this->generateReferenceNumber();
 				$currentDate = date("Y-m-d H:i:s");
 

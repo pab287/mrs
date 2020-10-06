@@ -193,6 +193,8 @@ $(document).on("click", "#toggle-mass_action", function(){
     $("#temp-pr_approval").removeClass("hidden");
     $("#table-pr_approval").bootstrapTable("refresh");
   }else{
+    $("#table").bootstrapTable("destroy");
+    pr_list();
     $("#temp-pr_approval").addClass("hidden");
     $("#temp-pr").removeClass("hidden");
   }
