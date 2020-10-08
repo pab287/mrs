@@ -109,7 +109,7 @@ class Core_model extends CI_Model{
 		$genCode = substr(str_shuffle($str), 0, $length);
 		return $genCode;
 	}
-	
+
 	/*** new 090318 ***/
 	function getPrivilege(){
 		if($this->session->userdata('logged_in')){
@@ -120,13 +120,13 @@ class Core_model extends CI_Model{
 				foreach($privileges as $priv){
 					$arrPriv[] = $priv->privilege_name;
 				}
-				
+
 				if($arrPriv){ return $arrPriv; }
 				else{ return false; }
 			}else{	return false; }
 		}else{ return false; }
 	}
-	
+
 	function getUserPrivilege($privilege=null){
 		if($privilege){
 			$_priv = $this->getPrivilege();
@@ -148,17 +148,17 @@ class Core_model extends CI_Model{
 			}
 		}
 	}
-	
+
 	function getPrivilegesById($id=null, $dbmodule=null){
 	    $this->db->select('a.privilege_id, b.privilege_name');
 		$fromDatabase = "gccmaster.tblprivilegeusers a";
 		$joinDatabase = "gccmaster.tblprivileges b";
-		
+
 		if($dbmodule){
 			$fromDatabase = "{$dbmodule}.tblprivilegeusers a";
 			$joinDatabase = "{$dbmodule}.tblprivileges b";
 		}
-		
+
 	    $this->db->from($fromDatabase);
 	    $this->db->join($joinDatabase,'b.id = a.privilege_id');
 	    $this->db->where('a.user_id',$id);
@@ -389,51 +389,51 @@ class Core_model extends CI_Model{
 	}
 
 	/*** new 102518 ***/
-	
+
 	public function send_email($module, $email_title, $content_title, $content, $overrideMailer = array()){
 		$email_module = $this->getEmailModule($module);
 		if($email_module){
 			$sendTo = unserialize($email_module->send_to);
 			$sendCc = unserialize($email_module->cc_to);
 			$sendBcc = unserialize($email_module->bcc_to);
-			
+
 			$sendTo = (isset($overrideMailer["send_to"]) && $overrideMailer["send_to"])? $overrideMailer["send_to"]: $sendTo;
 			$sendCc = (isset($overrideMailer["send_cc"]) && $overrideMailer["send_cc"])? $overrideMailer["send_cc"]: $sendCc;
 			$sendBcc = (isset($overrideMailer["send_bcc"]) && $overrideMailer["send_bcc"])? $overrideMailer["send_bcc"]: $sendBcc;
-			
+
 			$sendToData = ($sendTo && is_array($sendTo))? implode(",", $sendTo): "";
 			$ccToData = ($sendCc && is_array($sendCc))?implode(",", $sendCc): "";
 			$bccToData = ($sendBcc && is_array($sendBcc))?implode(",", $sendBcc): "";
-			
+
 			$emailSender = $this->doMailer($email_title, $overrideMailer);
-			
+
 			$sendToData = ($sendToData)? $sendToData: "jp03@gccph.com";
 			$emailSender->to($sendToData);
 			if($ccToData){
-				$emailSender->cc($ccToData);				
+				$emailSender->cc($ccToData);
 			}
 			if($bccToData){
-				$emailSender->bcc($bccToData);				
+				$emailSender->bcc($bccToData);
 			}
 			$content_title = ($content_title)? $content_title: "";
 			$content = ($content)? $content: "";
-			
+
 			if($content_title && $content){
 				$emailSender->subject($content_title);
 				$emailSender->message($content);
 				$sent = @$emailSender->send();
-				
+
 				if($sent){ return true;	}
 				else{ return false; }
 			}else{ return false; }
-			
+
 		}else{ return false; }
     }
-	
+
 	private function doMailer($email_title=null, $overrideMailer=array()){
 		$smtpUser = (isset($overrideMailer["email_user"]) && $overrideMailer["email_user"])? $overrideMailer["email_user"]: "gcceforms@gmail.com";
 		$smtpPassword = (isset($overrideMailer["email_pass"]) && $overrideMailer["email_pass"])? $overrideMailer["email_pass"]: "Sc0t2366";
-		
+
 		$config = Array(
             'protocol' => 'smtp',
             'smtp_host' => 'smtp.googlemail.com',
@@ -451,7 +451,7 @@ class Core_model extends CI_Model{
                 $config[$key] = $value;
             }
 		}
-		
+
         if ($this->email->initialize($config)) {
             $this->email->set_newline("\r\n");
             $this->email->set_mailtype("html");
@@ -461,10 +461,10 @@ class Core_model extends CI_Model{
         } else {
             return false;
 		}
-		
+
 		return $this->email;
 	}
-	
+
 	private function getEmailModule($module=null){
 		if($module){
 			$this->db->from("gccmaster.email_template");
@@ -481,4 +481,58 @@ class Core_model extends CI_Model{
 			return false;
 		}
 	}
+
+	function getTimeAgo($timestamp){
+		$time_ago = strtotime($timestamp);
+        $current_time = time();
+        $time_difference = $current_time - $time_ago;
+        $seconds = $time_difference;
+
+        $minutes = round($seconds / 60); // value 60 is seconds
+        $hours = round($seconds / 3600); //value 3600 is 60 minutes * 60 sec
+        $days = round($seconds / 86400); //86400 = 24 * 60 * 60;
+        $weeks = round($seconds / 604800); // 7*24*60*60;
+        $months = round($seconds / 2629440); //((365+365+365+365+366)/5/12)*24*60*60
+        $years = round($seconds / 31553280); //(365+365+365+365+366)/5 * 24 * 60 * 60
+
+        if ($seconds <= 60) {
+            return "Just Now";
+        } else if ($minutes <= 60) {
+            if ($minutes == 1) {
+                return "one minute ago";
+            } else {
+                return "$minutes minutes ago";
+            }
+        } else if ($hours <= 24) {
+            if ($hours == 1) {
+                return "an hour ago";
+            } else {
+                return "$hours hrs ago";
+            }
+        } else if ($days <= 7) {
+            if ($days == 1) {
+                return "yesterday";
+            } else {
+                return "$days days ago";
+            }
+        } else if ($weeks <= 4.3) {
+            if ($weeks == 1) {
+                return "a week ago";
+            } else {
+                return "$weeks weeks ago";
+            }
+        } else if ($months <= 12) {
+            if ($months == 1) {
+                return "a month ago";
+            } else {
+                return "$months months ago";
+            }
+        } else {
+            if ($years == 1) {
+                return "one year ago";
+            } else {
+                return "$years years ago";
+            }
+        }
+    }
 }

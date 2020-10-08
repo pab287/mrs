@@ -202,7 +202,7 @@ $id = (isset($ndata["id"]) && $ndata["id"])? $ndata["id"]: 0;
 
 
         <script src="<?php echo base_url();?>assets/global/plugins/cubeportfolio/js/jquery.cubeportfolio.min.js" type="text/javascript"></script>
-        <!-- <script src="<?php echo base_url();?>assets/pages/scripts/portfolio-1.js" type="text/javascript"></script> -->
+        <script src="<?php echo base_url();?>assets/pages/scripts/portfolio-3.js" type="text/javascript"></script>
 
         <script src="<?php echo base_url();?>assets/global/plugins/bootstrap-table-develop/dist/bootstrap-table.js"></script>
         <script src="<?php echo base_url();?>assets/global/plugins/bootstrap-table-develop/dist/extensions/mobile/bootstrap-table-mobile.js"></script>

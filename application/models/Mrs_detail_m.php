@@ -259,6 +259,21 @@ class Mrs_detail_m extends CI_Model {
 		return $resultset;
 	}
 
+	function modalAttachmentMultipleImage($id=null){
+		$resultset = array();
+		if($id){
+			$html = $this->load->view("request_item/modal/multiple_attachment_content", null, true);
+			$resultset["response"] = true;
+			$resultset["id"] = $id;
+			$resultset["url"] = site_url("mrsdetails/upload_request_item_multiple_attachments");
+			$resultset["html"] = $html;
+		}else{
+			$resultset["response"] = false;
+		}
+
+		return $resultset;
+	}
+
 	function uploadRequestItemAttachments(){
 		$resultset = array();
 		$post = $this->input->post();
@@ -792,6 +807,31 @@ class Mrs_detail_m extends CI_Model {
 			if($updated && $affectedRow == 1){
 				$resultset["response"] = true;
 				$resultset["toastr_msg"] = "Request item has been set to Onhand.";
+			}else{
+				$resultset["response"] = false;
+				$resultset["toastr_msg"] = "Failed to update the status of request item!";
+			}
+		}else{
+			$resultset["response"] = false;
+			$resultset["toastr_msg"] = "No post data found!";
+		}
+
+		return $resultset;
+	}
+
+	function setNoStockRequestItem(){
+		$resultset = array();
+
+		$post = $this->input->post();
+		if(isset($post) && $post){
+			$data = array();
+			$data["itemStatus"] = "NO STOCK";
+
+			$updated = $this->db->update($this->table, $data, $post);
+			$affectedRow = $this->db->affected_rows();
+			if($updated && $affectedRow == 1){
+				$resultset["response"] = true;
+				$resultset["toastr_msg"] = "Request item has been set to no stock.";
 			}else{
 				$resultset["response"] = false;
 				$resultset["toastr_msg"] = "Failed to update the status of request item!";
