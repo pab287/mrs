@@ -207,6 +207,9 @@ table .test2{
                                         <tbody class="">
                                            <?php
                                            $get_purposes = "";
+                                           $get_sec = "";
+                                           $get_proj = "";
+                                           $get_subsec = "";
           $get_pr_body = $ci->Pr_body_m->get_approved_pr($id);  
             $total = 0;
             $cnt =1;
@@ -221,7 +224,12 @@ $get_mrs = $ci->Mrs_m->get_by_mrsno($key->mrsno);
                         <td class="table1">'.$key->price.'</td>
                         <td class="table1">'.number_format(floatval($key->qty)*floatval($key->price), 2, '.', ',').'</td></tr>';
                         $get_purposes.="<br>".$cnt.") ".$get_mrs->purpose_reason." </br>";
+                        $get_sec.="<br>".$cnt.") ".$get_mrs->section." </br>";
+                        $get_proj.="<br>".$cnt.") ".$get_mrs->project." </br>";
+                        $get_subsec.="<br>".$cnt.") ".$get_mrs->purpose_reason." </br>";
                         $cnt++;
+
+                        //var_dump($get_mrs);
             }
 
               ?>
@@ -229,7 +237,7 @@ $get_mrs = $ci->Mrs_m->get_by_mrsno($key->mrsno);
                                     </table>
                                 </div>
                             </div>
-                      <div style="min-width: :700px;display: none"></div>
+                      <div style="min-width: 700px;display: none"></div>
                         <!--END CONTENT-->
                                <label><?php 
 
@@ -354,6 +362,9 @@ echo '<u style="font-size: 12px !important">'.strtoupper(convert_number_to_words
         <div class="col-sm-6 invoice-col" style="font-size: 12px !important">
            Delivery Term :<?php echo  $get_pr_head->delivery; ?> <br> 
            Purpose: <?php echo /* $get_pr_head->delivery;*/   $get_purposes;?> 
+           Project: <?php echo /* $get_pr_head->delivery;*/   $get_proj;?> 
+           Section: <?php echo /* $get_pr_head->delivery;*/   $get_sec;?> 
+           Sub-Section: <?php echo /* $get_pr_head->delivery;*/   $get_subsec;?> 
         </div>
       </div>
       <div class="col-md-6 pull-right">
