@@ -660,6 +660,7 @@ function section_data(){
 							.empty()
 							.select2()
 							.select2("destroy");
+							$("#sub_section").addClass("hidden");
 						}
 					}
 				});
