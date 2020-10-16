@@ -943,10 +943,15 @@ class Mrsdetails extends CI_Controller{
             $project = $this->input->post('other_project');
         }
 
+        $tempOtherSection = "";
         $section = $this->input->post('sectionx');
-        if($this->input->post('other_section')!=null){
-            $section = $this->input->post('other_section');
+        if($section == "other section"){
+            $tempOtherSection = $this->input->post('other_section');
         }
+        
+        /*** if($this->input->post('other_section')!=null){
+            $section = $this->input->post('other_section');
+        } ***/
 
         $purpose = $this->input->post('purpose_item');
         if($this->input->post('other_purpose')!=null){
@@ -954,8 +959,11 @@ class Mrsdetails extends CI_Controller{
         }
 
         $otherSection = $this->input->post('sub_section');
-        if(is_array($otherSection)){
+        if(is_array($otherSection) && count($otherSection) > 0){
             $otherSection = serialize($otherSection);
+        }
+        if($tempOtherSection){
+            $otherSection = $tempOtherSection;
         }
 
         if($isUrgent==Null)
@@ -1094,15 +1102,24 @@ class Mrsdetails extends CI_Controller{
             $project = $this->input->post('other_project');
         }
 
+        $tempOtherSection = "";
         $section = $this->input->post('sectionx');
-        if($this->input->post('other_section')!=null){
-            $section = $this->input->post('other_section');
+        if($section == "other section"){
+            $tempOtherSection = $this->input->post('other_section');
         }
+        /*** if($this->input->post('other_section')!=null){
+            $section = $this->input->post('other_section');
+        } ***/
+
         $otherSection = $this->input->post('sub_section');
         if(is_array($otherSection)){
             $otherSection = serialize($otherSection);
         }
 
+        if($tempOtherSection){
+            $otherSection = $tempOtherSection;
+        }
+        
         if($isUrgent==Null)
         {
             $urgent = 0;

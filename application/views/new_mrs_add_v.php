@@ -396,15 +396,15 @@ $('#quantity_f').mask('#,##0.00', {reverse: true});
 					   $("#del_input").removeClass('hidden');
 					   $("#del_input").val(data.delivery_location);
 					}
-					$("#other_section").val(data.section);
-				   $('#urgent').select2().val(data.urgent_type).trigger("change");
+					
+				   	$('#urgent').select2().val(data.urgent_type).trigger("change");
 					$("#sec_id").val(data.section);
 					section_id = data.section;
-					section_data();
+					//section_data();
 					if(typeof data.other_location !=="undefined" && data.delivery_location == "other"){
 						$("#del_input").removeClass("hidden").val(data.other_location);
 					}
-						  $("#other_purpose").val(data.purpose_reason);
+					$("#other_purpose").val(data.purpose_reason);
 				   $('[name="purpose_item"]').select2({width:'100%'}).val(data.purpose).trigger("change");
 				   if (data.checked_by != null) {
 					   $("#isChecked").addClass("hidden");
@@ -453,6 +453,12 @@ $('#quantity_f').mask('#,##0.00', {reverse: true});
 				?>
 				 $("#SaveBtn").removeClass('hidden');
 	   <?php }  }?>
+
+					if(typeof section_id !== "undefined"){
+						setTimeout(function(){
+							$("#section").val(section_id).trigger("change");
+						}, 200);
+					}
 					var tempId = parseInt(data.other_section);
 					if(typeof data.other_section !== "undefined" && typeof data.parent_section !== "undefined" &&
 					$.isNumeric(tempId) && data.parent_section !== ""){
@@ -499,6 +505,11 @@ $('#quantity_f').mask('#,##0.00', {reverse: true});
 								.empty()
 								.select2()
 								.select2("destroy");
+							if(data.section == "other section"){
+								setTimeout(function(){
+									$("#other_section").val(data.other_section);
+								}, 200);
+							}
 						}else{
 							$("select#sub_section")
 								.removeClass("hidden")
@@ -516,7 +527,9 @@ $('#quantity_f').mask('#,##0.00', {reverse: true});
 										}
 									}
 								});
-							$("input#other_section").addClass("hidden");
+							setTimeout(function(){
+								$("input#other_section").addClass("hidden");
+							}, 200);
 						}
 					}
 			   } else {
@@ -589,7 +602,7 @@ $('#quantity_f').mask('#,##0.00', {reverse: true});
 
 function section_data(){
 	var grpCode = $("#project").val();
-	var sec_id = $("#sec_id").val();
+	/** var sec_id = $("#sec_id").val(); **/
 	$("#sub_section")
 		.empty()
 		.select2()
@@ -602,6 +615,7 @@ function section_data(){
 	}else{
 		$("#other_project").addClass('hidden');
 		$("#other_section").addClass('hidden');
+		$("#sub_section").addClass('hidden');
 		$("#other_project").val('');
 	}
 
@@ -650,9 +664,9 @@ function section_data(){
 					}
 				});
 			});
-
 			$('#section').append($("<option value='other section'>Other Section</option>"));
-			if($("#section option[value='"+sec_id+"']").length > 0){
+			/*** 
+			 if($("#section option[value='"+sec_id+"']").length > 0){
 				$('#section').select2().val(sec_id).trigger("change");
 				$("#other_section").val(sec_id);
 			}
@@ -660,7 +674,7 @@ function section_data(){
 			if($("#section option[value='"+sec_id+"']").length == 0){
 				$('#section').select2().val('other section').trigger("change");
 				$("#other_section").val(sec_id);
-			}
+			} ***/
 		},
 		error: function(jqXHR, textStatus, errorThrown) {
 			if(errorThrown){ toastr.error(errorThrown); }
