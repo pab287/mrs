@@ -28,10 +28,6 @@ $backToPrCanvassed = (isset($row["status"]) && $row["status"] == "CANVASSED")? t
 
 $prbody_id = (isset($row["prbody_id"]) && $row["prbody_id"])? $row["prbody_id"]: 0;
 
-var_dump($backToPr);
-var_dump($backToPrCanvassed);
-var_dump($prbody_id);
-
 $metaBrand = (isset($meta["s{$index}brand"]) && $meta["s{$index}brand"])? $meta["s{$index}brand"]: array();
 $metaCurrency = (isset($meta["s{$index}currency"]) && $meta["s{$index}currency"])? $meta["s{$index}currency"]: array();
 $metaPrice = (isset($meta["s{$index}amount"]) && $meta["s{$index}amount"])? $meta["s{$index}amount"]: array();

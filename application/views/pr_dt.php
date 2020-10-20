@@ -75,6 +75,10 @@
 					<div class="portlet-title">
 						<div class="caption">
 							<i class="fa fa-gift"></i>Supplier - <small>Information</small></div>
+							<div class="actions">
+                                            <a href="javascript:void(0);" class="btn btn-default btn-sm" onclick="changeSupplierModal()">
+                                                <i class="fa fa-pencil"></i> Change Supplier </a>
+                                        </div>
 					</div>
 					<div class="portlet-body form">
 						<div class="form-body">
@@ -1236,6 +1240,20 @@ alert('Error get data from ajax');
 }
 });
 }
+
+var changeSupplierModal = function(){
+	$("#modal-change_supplier").modal("show");
+}
+
+var getTempUrlParameter = function getTempUrlParameter(sParam){
+	var sPageURL = decodeURIComponent(window.location.search.substring(1)), sURLVariables = sPageURL.split('&'), sParameterName, i;
+	for (i = 0; i < sURLVariables.length; i++){
+		sParameterName = sURLVariables[i].split('=');
+		if (sParameterName[0] === sParam){
+			return sParameterName[1] === undefined ? true : sParameterName[1];
+		}
+	}
+}
 </script>
 <div class="modal fade" id="modal-resend_pr" role="dialog">
 <div class="modal-dialog"> 
@@ -1249,6 +1267,34 @@ alert('Error get data from ajax');
 </div>
 <div class="modal-footer">
 	<button type="button" class="btn btn-primary btnResendPr">Yes</button>
+	<button type="button" class="btn btn-default" data-dismiss="modal">No</button>
+</div>
+</div><!-- /.modal-content -->
+</div><!-- /.modal-dialog -->
+</div><!-- /.modal -->
+
+<div class="modal fade" id="modal-change_supplier" role="dialog">
+<div class="modal-dialog modal-lg"> 
+<div class="modal-content">
+<div class="modal-header">
+<button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+<h3 class="modal-title">Change Supplier - Purchase Request</h3>
+</div>
+<div class="modal-body form">
+<form class="horizontal-form">
+<div class="form-body">
+	<div class="row no-margin">
+		<div class="col-4">
+			<div class="form-group">
+				test
+			</div>
+		</div>
+	</div>
+	
+</div>
+</form>
+</div>
+<div class="modal-footer">
 	<button type="button" class="btn btn-default" data-dismiss="modal">No</button>
 </div>
 </div><!-- /.modal-content -->
