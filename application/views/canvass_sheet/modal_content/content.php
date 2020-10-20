@@ -13,6 +13,7 @@ $name = (isset($row["s{$index}name"]) && $row["s{$index}name"])? $row["s{$index}
 $amount = (isset($row["s{$index}amount"]) && $row["s{$index}amount"])? $row["s{$index}amount"]: 0;
 $amount = filter_var($amount, FILTER_SANITIZE_NUMBER_FLOAT, FILTER_FLAG_ALLOW_FRACTION);
 $comment = (isset($row["s{$index}comment"]) && $row["s{$index}comment"])? $row["s{$index}comment"]: "";
+$isAwarded = (isset($row["s{$index}isawarded"]) && $row["s{$index}isawarded"] == 1)? true: false;
 $remarks = (isset($row["s{$index}remarks"]) && $row["s{$index}remarks"])? $row["s{$index}remarks"]: "";
 $prno = (isset($row["item_pr"]) && $row["item_pr"])? true: false;
 $project = (isset($row["project"]) && $row["project"])? $row["project"]: "";
@@ -27,6 +28,10 @@ $backToPrCanvassed = (isset($row["status"]) && $row["status"] == "CANVASSED")? t
 
 $prbody_id = (isset($row["prbody_id"]) && $row["prbody_id"])? $row["prbody_id"]: 0;
 
+var_dump($backToPr);
+var_dump($backToPrCanvassed);
+var_dump($prbody_id);
+
 $metaBrand = (isset($meta["s{$index}brand"]) && $meta["s{$index}brand"])? $meta["s{$index}brand"]: array();
 $metaCurrency = (isset($meta["s{$index}currency"]) && $meta["s{$index}currency"])? $meta["s{$index}currency"]: array();
 $metaPrice = (isset($meta["s{$index}amount"]) && $meta["s{$index}amount"])? $meta["s{$index}amount"]: array();
@@ -38,6 +43,7 @@ $currencyData["usd"] = "&#36; USD";
 $currencyData["eur"] = "&#8364; EUR";
 
 $isBackToPr = false;
+$actionCounter = 0;
 ?>
 <div class="modal-header">
 <button type="button" class="close" data-dismiss="modal" aria-label="Close">
@@ -100,7 +106,12 @@ $isBackToPr = false;
 <div class="form-group">
   <label for="supplier">Supplier</label>
   <?php if($isPage == "pending"): ?>
-  <input type="text" class="form-control" id="supplier" placeholder="Supplier" name="supplier" value="<?php echo $name; ?>" required="required" />
+	<?php if($isAwarded): ?>
+  		<p class="form-control"><?php echo $name; ?></p>
+		<input type="hidden" name="supplier" value="<?php echo $name; ?>" />
+	<?php else: ?>
+		<input type="text" class="form-control" id="supplier" placeholder="Supplier" name="supplier" value="<?php echo $name; ?>" required="required" />
+  	<?php endif; ?>
   <?php else: ?>
   <p class="form-control"><?php echo $name; ?></p>
   <?php endif; ?>
@@ -316,15 +327,37 @@ $isBackToPr = false;
 </div>
 <div class="modal-footer">
 <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
-<?php if(($backToPr && $backToPrCanvassed) && $prbody_id): ?>
-<?php $isBackToPr = true; ?>
-<button type="button" class="btn btn-warning btnPR">Back to PR</button>
-<?php endif; ?>
-<?php if($isPage == "pending"): ?>
-<button type="button" class="btn btn-primary btnSave">Save</button>
-<?php endif; ?>
-<?php if($isPage == "canvassed" && $awardAction): ?>
-<button type="button" class="btn btn-danger btnAwardSupplier">Award</button>
+<?php if(($backToPr && $backToPrCanvassed) && $prbody_id): $actionCounter++; $isBackToPr = true; endif; ?>
+<?php if($isPage == "pending"): $actionCounter++; endif; ?>
+<?php if($isPage == "canvassed" && $awardAction): $actionCounter++; endif; ?>
+<?php if($actionCounter > 1): ?>
+	<div class="btn-group dropup">
+		<button id="btnGroupVerticalDrop4" type="button" class="btn btn-primary dropdown-toggle" data-toggle="dropdown"> Actions
+			<i class="fa fa-angle-down"></i>
+		</button>
+		<ul class="dropdown-menu" role="menu" aria-labelledby="btnGroupVerticalDrop4">
+			<?php if(($backToPr && $backToPrCanvassed) && $prbody_id): ?>
+				<li><a href="javascript:void(0);" class="btnPR"><i class="fa fa-share-square-o"></i> Back to PR</a></li>
+			<?php endif; ?>
+			<?php if($isPage == "pending"): ?>
+				<li><a href="javascript:void(0);" class="btnSave"><i class="fa fa-save"></i> Save</a></li>
+			<?php endif; ?>
+			<?php if($isPage == "canvassed" && $awardAction): ?>
+				<li><a href="javascript:void(0);" class="btnAwardSupplier"><i class="fa fa-thumbs-up"></i> Award</a></li>
+			<?php endif; ?>
+		</ul>
+	</div>
+<?php else: ?>
+	<?php if(($backToPr && $backToPrCanvassed) && $prbody_id): ?>
+	<?php $isBackToPr = true; ?>
+		<button type="button" class="btn btn-warning btnPR">Back to PR</button>
+	<?php endif; ?>
+	<?php if($isPage == "pending"): ?>
+		<button type="button" class="btn btn-primary btnSave">Save</button>
+	<?php endif; ?>
+	<?php if($isPage == "canvassed" && $awardAction): ?>
+		<button type="button" class="btn btn-danger btnAwardSupplier">Award</button>
+	<?php endif; ?>
 <?php endif; ?>
 </div>
 <script>
