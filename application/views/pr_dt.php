@@ -1284,11 +1284,21 @@ var getTempUrlParameter = function getTempUrlParameter(sParam){
 <form class="horizontal-form">
 <div class="form-body">
 	<div class="row no-margin">
-		<div class="col-4">
+		<div class="col-md-6">
 			<div class="form-group">
-				test
+				<label class="control-label">New Supplier</label>
+				<h5>MEGA TESTING CENTER INC</h5>
 			</div>
 		</div>
+		<div class="col-md-6">
+			<div class="form-group">
+				<label class="control-label">Current Supplier</label>
+				<h5>MEGA TESTING CENTER INC</h5>
+			</div>
+		</div>
+	</div>
+	<div class="row no-margin">
+		
 	</div>
 	
 </div>
