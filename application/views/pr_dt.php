@@ -272,6 +272,16 @@ $(document).ready(function() {
 			}, 200);
 		},
 	});
+
+	var dtUpdateSupplierItems = $("#tbl-update_items").DataTable({
+		dom: "tp",
+		columns: [
+			{ title: "Item Name", orderable: false },
+			{ title: "Qty", orderable: false },
+			{ title: "Price", orderable: false },
+			{ title: "Total", orderable: false },
+		],
+	});
 });
 
 jQuery(document).on("click", ".btnSaveChanges", function(){
@@ -1242,7 +1252,15 @@ alert('Error get data from ajax');
 }
 
 var changeSupplierModal = function(){
-	$("#modal-change_supplier").modal("show");
+	$.ajax({
+		url: "<?php echo site_url('pr_head/get_current_pr_supplier'); ?>"+"/"+getTempUrlParameter("id"),
+		dataType: "json",
+		success: function(json){
+			if(json.response){
+				$("#modal-change_supplier").modal("show");
+			}
+		}
+	});
 }
 
 var getTempUrlParameter = function getTempUrlParameter(sParam){
@@ -1286,8 +1304,8 @@ var getTempUrlParameter = function getTempUrlParameter(sParam){
 	<div class="row no-margin">
 		<div class="col-md-6">
 			<div class="form-group">
-				<label class="control-label">New Supplier</label>
-				<h5>MEGA TESTING CENTER INC</h5>
+				<label class="control-label">New Supplier *</label>
+				<select id="supplier_id" class="form-control select2"></select>
 			</div>
 		</div>
 		<div class="col-md-6">
@@ -1298,9 +1316,19 @@ var getTempUrlParameter = function getTempUrlParameter(sParam){
 		</div>
 	</div>
 	<div class="row no-margin">
-		
+		<div class="col-md-12">
+			<div class="form-group">
+				<label class="control-label">Remarks (Optional)</label>
+				<textarea id="remarks" class="form-control" rows="5" style="resize: none;"></textarea>
+			</div>
+		</div>
 	</div>
-	
+	<div class="row no-margin">
+		<div class="col-md-12">
+			<table id="tbl-update_items" class="table table-striped table-bordered" width="100%">
+			</table>
+		</div>
+	</div>
 </div>
 </form>
 </div>

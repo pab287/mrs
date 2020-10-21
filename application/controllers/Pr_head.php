@@ -2094,5 +2094,13 @@ $this->mrsdetails->update(array('id' => $get_mrs_body->id), $data2);
 		$id = ($id)? $id: "581";
 		
 		$this->prbodytbl->sendEditedPrEmailTemplate($id, $updateCode);
-	}
+    }
+    
+    function get_current_pr_supplier($id=null){
+        $data = $this->prheadtbl->getCurrentPrSupplier($id);
+		
+		$this->output
+        ->set_content_type('json')
+        ->set_output(json_encode($data));
+    }
 }

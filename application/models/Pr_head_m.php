@@ -6,6 +6,8 @@ class Pr_head_m extends CI_Model {
 	var $table = 'pr_head';
 	var $column = array('id','department_desc','department_code');
 	var $order = array('id' => 'department_desc');
+	var $tableBody = 'pr_body2';
+	var $tableTemp = 'pr_item_temp';
 
 	public function __construct()
 	{
@@ -259,5 +261,32 @@ class Pr_head_m extends CI_Model {
 		}
 		
 		var_dump($arrData);
+	}
+
+	function getCurrentPrSupplier($id=null){
+		$resultset = array();
+		if($id){
+			$session = $this->core_layout->getCurrentSession();
+			$query = $this->db->get_where($this->table, array("id"=>$id));
+			if($query->num_rows() == 1){
+				$row = $query->row();
+				$this->db->select("id as prbody_id, pr_id, itemsupplier_id, mrsbody_id, item, qty, price");
+				$queryItems = $this->db->get_where($this->tableBody, array("pr_id"=>$row->id));
+				if($queryItems->num_rows() > 0){
+					foreach($queryItems->result() as $kk => $vv){
+						$vv->user_id = $session["emp_id"];
+						$this->db->insert($this->tableTemp, $vv);
+					}
+				}
+				$resultset["response"] = true;
+				$resultset["row"] = $row;
+			}else{
+				$resultset["response"] = false;
+			}
+		}else{
+			$resultset["response"] = false;
+		}
+
+		return $resultset;
 	}
 }
