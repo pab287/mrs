@@ -2103,4 +2103,20 @@ $this->mrsdetails->update(array('id' => $get_mrs_body->id), $data2);
         ->set_content_type('json')
         ->set_output(json_encode($data));
     }
+    
+    function get_temp_item_datatable_request(){
+        $data = $this->prheadtbl->getTempItemDatatableRequest();
+		
+		$this->output
+        ->set_content_type('json')
+        ->set_output(json_encode($data));
+    }
+
+    function get_supplier_select2_data(){
+        $data = $this->prheadtbl->getSupplierSelect2Data();
+		
+		$this->output
+        ->set_content_type('json')
+        ->set_output(json_encode($data));
+    }
 }

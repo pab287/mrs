@@ -8,6 +8,7 @@ class Pr_head_m extends CI_Model {
 	var $order = array('id' => 'department_desc');
 	var $tableBody = 'pr_body2';
 	var $tableTemp = 'pr_item_temp';
+	private $tableSupplier = "gccmaster.suppliers";
 
 	public function __construct()
 	{
@@ -273,6 +274,7 @@ class Pr_head_m extends CI_Model {
 				$this->db->select("id as prbody_id, pr_id, itemsupplier_id, mrsbody_id, item, qty, price");
 				$queryItems = $this->db->get_where($this->tableBody, array("pr_id"=>$row->id));
 				if($queryItems->num_rows() > 0){
+					$deletedTemp = $this->db->delete($this->tableTemp, array("pr_id"=>$row->id, "user_id"=>$session["emp_id"]));
 					foreach($queryItems->result() as $kk => $vv){
 						$vv->user_id = $session["emp_id"];
 						$this->db->insert($this->tableTemp, $vv);
@@ -287,6 +289,92 @@ class Pr_head_m extends CI_Model {
 			$resultset["response"] = false;
 		}
 
+		return $resultset;
+	}
+
+	function getTempItemDatatableRequest(){
+		$post = $this->input->post();
+		$employeeId = $this->core_layout->getCurrentEmployeeId();
+		if($post){
+			$id = (isset($post["id"]) && $post["id"])? $post["id"]: 0;
+			$orderx = (isset($post["order"]) && $post["order"])? $post["order"]: false;
+			$columns = array("item", "qty", "price", "id");
+			$dir = "DESC";
+			$order = "id";
+			if($orderx){
+				$dir = $orderx[0]["dir"];
+				$order = $columns[$orderx[0]["column"]];
+			}
+				
+			$draw = (isset($post['draw']) && $post['draw'])? $post['draw']: 0;
+			$start = (isset($post["start"]) && $post["start"])? $post["start"]: 0;
+			$limit = (isset($post["length"]) && $post["length"])? $post["length"]: 0;
+			$searchValue = (isset($post["search"]["value"]) && $post["search"]["value"])? $post["search"]["value"]: "";
+			$dtTemp = $this->dt_model->dataTable();
+			$dtTemp->setTable($this->tableTemp);
+			$dtTemp->setParameterFields($columns);
+			
+			$parameters = array();
+            $parameters["pr_id"] = $id;
+            $parameters["user_id"] = $employeeId;
+			$dtTemp->setWhereParameters($parameters);
+			
+			$totalData = $dtTemp->dtAllPostsCount();
+			$totalFiltered = $totalData;
+			
+			if(empty($searchValue)){
+				$posts = $dtTemp->dtAllPosts($limit, $start, $order, $dir);
+			}else {
+				$posts = $dtTemp->dtSearch($limit, $start, $searchValue, $order, $dir);
+				$totalFiltered = $dtTemp->dtPostSearchCount($searchValue);
+			}
+			
+			$data = array();
+			if(!empty($posts)){
+				foreach ($posts as $pst){$nestedData = array();
+					$nestedData['id'] = $pst->id;
+					$nestedData['item'] = $pst->item;
+					$nestedData['qty'] = $pst->qty;
+					$nestedData['price'] = $pst->price;
+					$data[] = $nestedData;
+				}
+			}
+
+			$json_data = array(
+                    "draw" => intval($draw),  
+                    "recordsTotal" => intval($totalData),  
+                    "recordsFiltered" => intval($totalFiltered), 
+					"data"            => $data,
+					"user_id"=>$employeeId,
+                    );
+            
+			return $json_data;
+		}else{
+			return array(
+				"draw"=>1,
+				"recordsTotal"=>0,
+				"recordsFiltered"=>0,
+				"data"=>array(),
+				"user_id"=>$employeeId,
+				);
+		}
+	}
+
+	function getSupplierSelect2Data(){
+		$resultset = array();
+		$arrData = array();
+		$get = $this->input->get();
+
+		$this->db->select("id, supplier_name as text");
+		$this->db->from($this->tableSupplier);
+		if (isset($get["term"]) && $get["term"]) {
+			$this->db->like("supplier_name", $get["term"]);
+		}
+
+		$this->db->order_by("supplier_name", "ASC");
+		$query = $this->db->get();
+		if($query->num_rows() > 0){ $arrData = $query->result(); }
+		$resultset["results"] = $arrData;
 		return $resultset;
 	}
 }

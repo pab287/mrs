@@ -1,3 +1,9 @@
+<?php
+$currencyData = array();
+$currencyData["php"] = "&#8369; PHP";
+$currencyData["usd"] = "&#36; USD";
+$currencyData["eur"] = "&#8364; EUR";
+?>
 <div class="page-content-wrapper">
 <div class="page-content">
 <div class="page-bar"></div>
@@ -244,6 +250,11 @@ if(_isTicked == true){
 		});		
 	}
 }
+
+var dtUpdateSupplierItems;
+var tempCurrencyData = [];
+tempCurrencyData = <?php echo json_encode($currencyData); ?>;
+
 $(document).ready(function() {
 	$('#btnClose').prop('disabled', false);
 	pr_details();
@@ -273,15 +284,75 @@ $(document).ready(function() {
 		},
 	});
 
-	var dtUpdateSupplierItems = $("#tbl-update_items").DataTable({
-		dom: "tp",
+	dtUpdateSupplierItems = $("#tbl-update_items").DataTable({
+		dom: "tr",
+		ordering: false,
+		ajax: {
+			url: "<?php echo site_url("pr_head/get_temp_item_datatable_request"); ?>",
+			type: "post",
+			dataType: "json",
+			data: function(d){
+				d.id = getTempUrlParameter("id");
+				return d;
+			},
+		},
 		columns: [
-			{ title: "Item Name", orderable: false },
-			{ title: "Qty", orderable: false },
-			{ title: "Price", orderable: false },
-			{ title: "Total", orderable: false },
+			{ data: "item", title: "Item Name", orderable: false },
+			{ data: null, title: "Currency", orderable: false, className: "dt-col_currency",
+				render: function(data, type, row, meta){
+					var tempHtml = "<select class='form-control' name='currency["+row.id+"]'>";
+						tempHtml += "<option selected disabled> --- </option>";
+					if(typeof tempCurrencyData == "object"){
+						$.each(tempCurrencyData, function(i, v){
+							tempHtml += "<option value='"+i+"'>"+v+"</option>";
+						});
+					}
+					tempHtml += "</select>";
+					return tempHtml; 
+				}
+			},
+			{ data: "qty", title: "Qty", orderable: false, className: "text-right dt-col_qty text-right",
+				render: function(data, type, row, meta){
+					var tempHtml = "<div class='form-group'><input type='text' class='form-control text-right' name='qty["+row.id+"]' value='"+data+"' /></div>";
+					return tempHtml; 
+				}
+			},
+			{ data: "price", title: "Price", orderable: false, className: "text-right dt-col_price text-right",
+				render: function(data, type, row, meta){
+					var tempHtml = "<div class='form-group'><input type='text' class='form-control text-right' name='price["+row.id+"]' value='"+data+"' /></div>";
+					return tempHtml; 
+				}
+			},
+			{ data: null, title: "Total", orderable: false, className: "text-right", 
+				render: function(data, type, row, meta){
+					var _tempNumber = parseFloat(row.qty) * parseFloat(row.price);
+					_tempNumber = numberFormat(_tempNumber);
+					return _tempNumber;
+				}  
+			},
 		],
 	});
+
+	setTimeout(function(){
+		$("#modal-change_supplier select#supplier_id").select2({
+			width: "100%",
+			placeholder: "Select an option",
+			dropdownParent: $("#modal-change_supplier"),
+			ajax: {
+				url: "<?php echo site_url("pr_head/get_supplier_select2_data"); ?>",
+				dataType: "json",
+				delay: 250,
+				processResults: function (data) {
+					return data;
+				}
+			}
+		}).on("select2:select", function (e) {
+			var target = $(e.target);
+			var currentValue = e.target.value;
+			var currentText = target.text();
+			$("#modal-change_supplier input#supplier_name").val(currentText);
+		});
+	}, 200);
 });
 
 jQuery(document).on("click", ".btnSaveChanges", function(){
@@ -1257,6 +1328,7 @@ var changeSupplierModal = function(){
 		dataType: "json",
 		success: function(json){
 			if(json.response){
+				dtUpdateSupplierItems.ajax.reload();
 				$("#modal-change_supplier").modal("show");
 			}
 		}
@@ -1292,7 +1364,7 @@ var getTempUrlParameter = function getTempUrlParameter(sParam){
 </div><!-- /.modal -->
 
 <div class="modal fade" id="modal-change_supplier" role="dialog">
-<div class="modal-dialog modal-lg"> 
+<div class="modal-dialog modal-xl"> 
 <div class="modal-content">
 <div class="modal-header">
 <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
@@ -1305,6 +1377,7 @@ var getTempUrlParameter = function getTempUrlParameter(sParam){
 		<div class="col-md-6">
 			<div class="form-group">
 				<label class="control-label">New Supplier *</label>
+				<input type="hidden" name="supplier_name" id="supplier_name" />
 				<select id="supplier_id" class="form-control select2"></select>
 			</div>
 		</div>
@@ -1395,4 +1468,11 @@ var getTempUrlParameter = function getTempUrlParameter(sParam){
 .custom-content { padding: 5px; }
 .custom-content p:first-child { font-weight: bold; }
 .custom-content p { margin: 0; font-size: 12px; line-height: 16px; }
+input.form-control.custom-input_field {
+    width: auto;
+	position: relative;
+    display: inline-block;
+}
+.dt-col_qty, .dt-col_price{ width: 150px; }
+.dt-col_currency{ width: 90px; }
 </style>
