@@ -229,6 +229,57 @@ $currencyData["eur"] = "&#8364; EUR";
 </section>
 </div>
 </div>
+
+<div class="modal fade" id="modal-change_supplier" role="dialog">
+	<div class="modal-dialog modal-xl"> 
+		<div class="modal-content">
+			<div class="modal-header">
+			<button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+			<h3 class="modal-title">Change Supplier - Purchase Request</h3>
+			</div>
+			<div class="modal-body form" id="form-supplier_content">
+			<form id="frmUpdatePrSupplier" class="horizontal-form" action="<?php echo site_url("pr_head/update_pr_supplier"); ?>">
+			<input type="hidden" name="id" v-model="row.id" />
+			<div class="form-body">
+				<div class="row no-margin">
+					<div class="col-md-6">
+						<div class="form-group">
+							<label class="control-label">New Supplier *</label>
+							<input type="hidden" name="supplier_name" id="supplier_name" />
+							<select id="supplier_id" class="form-control select2" name="supplier_id"></select>
+						</div>
+					</div>
+					<div class="col-md-6">
+						<div class="form-group">
+							<label class="control-label">Current Supplier</label>
+							<h5>{{row.supplier}}</h5>
+						</div>
+					</div>
+				</div>
+				<div class="row no-margin">
+					<div class="col-md-12">
+						<div class="form-group">
+							<label class="control-label">Remarks (Optional)</label>
+							<textarea id="remarks" class="form-control" name="remarks" rows="5" style="resize: none;"></textarea>
+						</div>
+					</div>
+				</div>
+				<div class="row no-margin">
+					<div class="col-md-12">
+						<table id="tbl-update_items" class="table table-striped table-bordered" width="100%">
+						</table>
+					</div>
+				</div>
+			</div>
+			</form>
+			</div>
+			<div class="modal-footer">
+				<button type="button" class="btn btn-primary" onclick="submitPrSupplierUpdate()">Save</button>
+				<button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+			</div>
+		</div><!-- /.modal-content -->
+	</div><!-- /.modal-dialog -->
+</div><!-- /.modal -->
 <script type="text/javascript">
 var prno;
 var _awardedItemList = $("#awarded-item_list");
@@ -254,6 +305,10 @@ if(_isTicked == true){
 var dtUpdateSupplierItems;
 var tempCurrencyData = [];
 tempCurrencyData = <?php echo json_encode($currencyData); ?>;
+
+var submitPrSupplierUpdate = function(){
+	$("#frmUpdatePrSupplier").submit();
+}
 
 $(document).ready(function() {
 	$('#btnClose').prop('disabled', false);
@@ -298,13 +353,14 @@ $(document).ready(function() {
 		},
 		columns: [
 			{ data: "item", title: "Item Name", orderable: false },
-			{ data: null, title: "Currency", orderable: false, className: "dt-col_currency",
+			{ data: "currency", title: "Currency", orderable: false, className: "dt-col_currency",
 				render: function(data, type, row, meta){
 					var tempHtml = "<select class='form-control' name='currency["+row.id+"]'>";
 						tempHtml += "<option selected disabled> --- </option>";
 					if(typeof tempCurrencyData == "object"){
 						$.each(tempCurrencyData, function(i, v){
-							tempHtml += "<option value='"+i+"'>"+v+"</option>";
+							var tempSelected = (data == i)? true: false;
+							tempHtml += "<option value='"+i+"' selected='"+tempSelected+"'>"+v+"</option>";
 						});
 					}
 					tempHtml += "</select>";
@@ -1322,12 +1378,18 @@ alert('Error get data from ajax');
 });
 }
 
+var vmChangeSupplier = new Vue({
+	el: "#form-supplier_content",
+	data: { row: {} },
+});
+
 var changeSupplierModal = function(){
 	$.ajax({
 		url: "<?php echo site_url('pr_head/get_current_pr_supplier'); ?>"+"/"+getTempUrlParameter("id"),
 		dataType: "json",
 		success: function(json){
 			if(json.response){
+				vmChangeSupplier.row = Object.assign({}, json.row);
 				dtUpdateSupplierItems.ajax.reload();
 				$("#modal-change_supplier").modal("show");
 			}
@@ -1344,6 +1406,32 @@ var getTempUrlParameter = function getTempUrlParameter(sParam){
 		}
 	}
 }
+
+$.validate({
+	form: "#frmUpdatePrSupplier",
+	lang: "en",
+	onSuccess: function(form){
+		var currentForm = form[0];
+		var formUrl = currentForm.action;
+		var formData = $(currentForm).serialize();
+
+		$.ajax({
+			url: formUrl,
+			type: "post",
+			dataType: "json",
+			data: formData,
+			success: function(json){
+				if(json.response){
+					$("#modal-change_supplier").modal("hide");
+					setTimeout(function(){
+						toastr.success("Updating supplier", "Supplier", { timeOut: 5000 });
+					}, 1500);
+				}
+			}
+		});
+		return false;
+	}
+});
 </script>
 <div class="modal fade" id="modal-resend_pr" role="dialog">
 <div class="modal-dialog"> 
@@ -1357,55 +1445,6 @@ var getTempUrlParameter = function getTempUrlParameter(sParam){
 </div>
 <div class="modal-footer">
 	<button type="button" class="btn btn-primary btnResendPr">Yes</button>
-	<button type="button" class="btn btn-default" data-dismiss="modal">No</button>
-</div>
-</div><!-- /.modal-content -->
-</div><!-- /.modal-dialog -->
-</div><!-- /.modal -->
-
-<div class="modal fade" id="modal-change_supplier" role="dialog">
-<div class="modal-dialog modal-xl"> 
-<div class="modal-content">
-<div class="modal-header">
-<button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
-<h3 class="modal-title">Change Supplier - Purchase Request</h3>
-</div>
-<div class="modal-body form">
-<form class="horizontal-form">
-<div class="form-body">
-	<div class="row no-margin">
-		<div class="col-md-6">
-			<div class="form-group">
-				<label class="control-label">New Supplier *</label>
-				<input type="hidden" name="supplier_name" id="supplier_name" />
-				<select id="supplier_id" class="form-control select2"></select>
-			</div>
-		</div>
-		<div class="col-md-6">
-			<div class="form-group">
-				<label class="control-label">Current Supplier</label>
-				<h5>MEGA TESTING CENTER INC</h5>
-			</div>
-		</div>
-	</div>
-	<div class="row no-margin">
-		<div class="col-md-12">
-			<div class="form-group">
-				<label class="control-label">Remarks (Optional)</label>
-				<textarea id="remarks" class="form-control" rows="5" style="resize: none;"></textarea>
-			</div>
-		</div>
-	</div>
-	<div class="row no-margin">
-		<div class="col-md-12">
-			<table id="tbl-update_items" class="table table-striped table-bordered" width="100%">
-			</table>
-		</div>
-	</div>
-</div>
-</form>
-</div>
-<div class="modal-footer">
 	<button type="button" class="btn btn-default" data-dismiss="modal">No</button>
 </div>
 </div><!-- /.modal-content -->

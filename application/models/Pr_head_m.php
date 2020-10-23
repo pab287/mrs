@@ -8,7 +8,8 @@ class Pr_head_m extends CI_Model {
 	var $order = array('id' => 'department_desc');
 	var $tableBody = 'pr_body2';
 	var $tableTemp = 'pr_item_temp';
-	private $tableSupplier = "gccmaster.suppliers";
+	var $tableItemSupplier = "itemsupplier";
+	var $tableSupplier = "gccmaster.suppliers";
 
 	public function __construct()
 	{
@@ -277,6 +278,17 @@ class Pr_head_m extends CI_Model {
 					$deletedTemp = $this->db->delete($this->tableTemp, array("pr_id"=>$row->id, "user_id"=>$session["emp_id"]));
 					foreach($queryItems->result() as $kk => $vv){
 						$vv->user_id = $session["emp_id"];
+						$tempCurrency = "php";
+						$queryAwarded = $this->db->get_where($this->tableItemSupplier, array("id"=>$vv->itemsupplier_id));
+						if($queryAwarded->num_rows() == 1){
+							$tempRow = $queryAwarded->row_array();
+							for($i=1; $i<=5; $i++){
+								if(isset($tempRow["s{$i}isawarded"]) && $tempRow["s{$i}isawarded"] == 1){
+									$tempCurrency = $tempRow["s{$i}currency"];
+								}
+							}
+						}
+						$vv->currency = $tempCurrency;
 						$this->db->insert($this->tableTemp, $vv);
 					}
 				}
@@ -298,7 +310,7 @@ class Pr_head_m extends CI_Model {
 		if($post){
 			$id = (isset($post["id"]) && $post["id"])? $post["id"]: 0;
 			$orderx = (isset($post["order"]) && $post["order"])? $post["order"]: false;
-			$columns = array("item", "qty", "price", "id");
+			$columns = array("item", "qty", "price", "id", "currency");
 			$dir = "DESC";
 			$order = "id";
 			if($orderx){
@@ -331,9 +343,11 @@ class Pr_head_m extends CI_Model {
 			
 			$data = array();
 			if(!empty($posts)){
-				foreach ($posts as $pst){$nestedData = array();
+				foreach ($posts as $pst){
+					$nestedData = array();
 					$nestedData['id'] = $pst->id;
 					$nestedData['item'] = $pst->item;
+					$nestedData['currency'] = $pst->currency;
 					$nestedData['qty'] = $pst->qty;
 					$nestedData['price'] = $pst->price;
 					$data[] = $nestedData;
@@ -375,6 +389,57 @@ class Pr_head_m extends CI_Model {
 		$query = $this->db->get();
 		if($query->num_rows() > 0){ $arrData = $query->result(); }
 		$resultset["results"] = $arrData;
+		return $resultset;
+	}
+
+	function updatePrSupplier(){
+		$resultset = array();
+		$post = $this->input->post();
+
+		if(isset($post["id"]) && $post["id"]){
+			$employeeId = $this->core_layout->getCurrentEmployeeId();
+			$id = $post["id"];
+			$where = array("id"=>$post["id"]);
+			$arrQty = $post["qty"];
+			$arrPrice = $post["price"];
+			$arrCurrency = $post["currency"];
+			unset($post["id"], $post["qty"], $post["price"], $post["currency"]);
+			$this->db->select("id as supplier_id, supplier_name as supplier, contactperson as contact_person, terms as term, address");
+			$qSupp = $this->db->get_where($this->tableSupplier, array("id"=>$post["supplier_id"]));
+			if($qSupp->num_rows() == 1){
+				$row = $qSupp->row();
+				if(isset($post["remarks"]) && $post["remarks"]){
+					$row->remarks = $post["remarks"];
+				}
+				$updated = $this->db->update($this->table, $row, $where);
+				if($updated && $this->db->affected_rows() > 0){
+					$qTemp = $this->db->get_where($this->tableTemp, array("pr_id"=>$id, "user_id"=>$employeeId));
+					var_dump($qTemp->num_rows());
+					if($qTemp->num_rows() > 0){
+						foreach ($qTemp->result() as $key => $value) {
+							$tempWhere = array();
+							$tempWhere["id"] = $value->prbody_id;
+
+							$tempData = array();
+							$tempData["qty"] = floatval($value->qty);
+							$tempData["price"] = floatval($value->price);
+							var_dump($tempWhere);
+							var_dump($tempData);
+							$tempUpdateBody = $this->db->update($this->tableBody, $tempData, $tempWhere);
+						}
+					}
+
+					$resultset["response"] = true;
+					$resultset["data"] = $row;
+				}else{
+					$resultset["response"] = false;
+				}
+			}else{
+				$resultset["response"] = false;
+			}
+		}else{
+			$resultset["response"] = false;
+		}
 		return $resultset;
 	}
 }

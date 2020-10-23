@@ -2119,4 +2119,12 @@ $this->mrsdetails->update(array('id' => $get_mrs_body->id), $data2);
         ->set_content_type('json')
         ->set_output(json_encode($data));
     }
+
+    function update_pr_supplier(){
+        $data = $this->prheadtbl->updatePrSupplier();
+		
+		$this->output
+        ->set_content_type('json')
+        ->set_output(json_encode($data));
+    }
 }
