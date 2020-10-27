@@ -10,6 +10,8 @@ class Pr_head_m extends CI_Model {
 	var $tableTemp = 'pr_item_temp';
 	var $tableItemSupplier = "itemsupplier";
 	var $tableSupplier = "gccmaster.suppliers";
+	var $tablePrUpdate = "pr_updated_supplier";
+	var $tablePrUpdateItems = "pr_updated_supplier_items";
 
 	public function __construct()
 	{
@@ -411,29 +413,84 @@ class Pr_head_m extends CI_Model {
 				if(isset($post["remarks"]) && $post["remarks"]){
 					$row->remarks = $post["remarks"];
 				}
-				$updated = $this->db->update($this->table, $row, $where);
-				if($updated && $this->db->affected_rows() > 0){
-					$qTemp = $this->db->get_where($this->tableTemp, array("pr_id"=>$id, "user_id"=>$employeeId));
-					var_dump($qTemp->num_rows());
-					if($qTemp->num_rows() > 0){
-						foreach ($qTemp->result() as $key => $value) {
-							$tempWhere = array();
-							$tempWhere["id"] = $value->prbody_id;
+				$queryPr = $this->db->get_where($this->table, $where);
+				if($queryPr->num_rows() == 1){
+					$queryPrRow = $queryPr->row();
+					$updated = $this->db->update($this->table, $row, $where);
+					if($updated && $this->db->affected_rows() > 0){
+						$tempData = array();
+						$tempData["pr_id"] = $queryPrRow->id;
+						$tempData["supplier_id"] = $queryPrRow->supplier_id;
+						$tempData["current_supplier_id"] = $post["supplier_id"];
+						$tempData["remarks"] = $row->remarks;
+						$tempData["created_by"] = $employeeId;
 
-							$tempData = array();
-							$tempData["qty"] = floatval($value->qty);
-							$tempData["price"] = floatval($value->price);
-							var_dump($tempWhere);
-							var_dump($tempData);
-							$tempUpdateBody = $this->db->update($this->tableBody, $tempData, $tempWhere);
+						$insertUpdateSupplier = $this->db->insert($this->tablePrUpdate, $tempData);
+						if($insertUpdateSupplier){
+							$parentId = $this->db->insert_id();
+							$qTemp = $this->db->get_where($this->tableTemp, array("pr_id"=>$id, "user_id"=>$employeeId));
+							if($qTemp->num_rows() > 0){
+								foreach ($qTemp->result() as $key => $value) {
+									$tempWhere = array();
+									$tempWhere["id"] = $value->prbody_id;
+		
+									$tempData = array();
+									$tempData["qty"] = floatval($value->qty);
+									$tempData["price"] = floatval($value->price);
+
+									$queryPrItems = $this->db->get_where($this->tableBody, $tempWhere);
+									if($queryPrItems->num_rows() == 1){
+										$queryPrItemRow = $queryPrItems->row();
+										if($value->supplier_id){
+											$queryItemSupplier = $this->db->get_where($this->tableItemSupplier, array("id"=>$value->$value->supplier_id));
+											if($queryItemSupplier->num_rows() == 1){
+												$itemRow = $queryItemSupplier->row_array();
+												for($i=1; $i<=5; $i++){
+													$tempSupplier = $itemRow["s{$i}name"];
+												}
+											}
+										}
+										$tempUpdateBody = $this->db->update($this->tableBody, $tempData, $tempWhere);
+										if($tempUpdateBody && $this->db->affected_rows() > 0){
+											$tempDataItems = array();
+											$tempDataItems["parent_id"] = $parentId;
+											$tempDataItems["prbody_id"] = $queryPrItemRow->id;
+											$tempDataItems["qty"] = $queryPrItemRow->qty;
+											$tempDataItems["price"] = $queryPrItemRow->price;
+											$tempDataItems["current_qty"] = floatval($value->qty);
+											$tempDataItems["current_price"] = floatval($value->price);
+											$tempDataItems["current_currency"] = $value->currency;
+											$this->db->insert($this->tablePrUpdateItems, $tempDataItems);
+										}
+									}
+								}
+							}
 						}
+	
+						$resultset["response"] = true;
+						$resultset["data"] = $row;
+					}else{
+						$resultset["response"] = false;
 					}
-
-					$resultset["response"] = true;
-					$resultset["data"] = $row;
 				}else{
 					$resultset["response"] = false;
 				}
+			}else{
+				$resultset["response"] = false;
+			}
+		}else{
+			$resultset["response"] = false;
+		}
+		return $resultset;
+	}
+
+	function updateTempField(){
+		$resultset = array();
+		$post = $this->input->post();
+		if(isset($post["id"], $post["field"], $post["value"]) && $post["id"] && $post["field"]){
+			$updated = $this->db->update($this->tableTemp, array($post["field"] => $post["value"]), array("id"=>$post["id"]));
+			if($updated && $this->db->affected_rows() > 0){
+				$resultset["response"] = true;
 			}else{
 				$resultset["response"] = false;
 			}

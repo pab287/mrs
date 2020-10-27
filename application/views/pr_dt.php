@@ -355,7 +355,7 @@ $(document).ready(function() {
 			{ data: "item", title: "Item Name", orderable: false },
 			{ data: "currency", title: "Currency", orderable: false, className: "dt-col_currency",
 				render: function(data, type, row, meta){
-					var tempHtml = "<select class='form-control' name='currency["+row.id+"]'>";
+					var tempHtml = "<select class='form-control' name='currency["+row.id+"]' data-id='"+row.id+"' data-field='currency'>";
 						tempHtml += "<option selected disabled> --- </option>";
 					if(typeof tempCurrencyData == "object"){
 						$.each(tempCurrencyData, function(i, v){
@@ -369,13 +369,13 @@ $(document).ready(function() {
 			},
 			{ data: "qty", title: "Qty", orderable: false, className: "text-right dt-col_qty text-right",
 				render: function(data, type, row, meta){
-					var tempHtml = "<div class='form-group'><input type='text' class='form-control text-right' name='qty["+row.id+"]' value='"+data+"' /></div>";
+					var tempHtml = "<div class='form-group'><input type='text' class='form-control text-right' name='qty["+row.id+"]' value='"+data+"' data-id='"+row.id+"' data-field='qty' /></div>";
 					return tempHtml; 
 				}
 			},
 			{ data: "price", title: "Price", orderable: false, className: "text-right dt-col_price text-right",
 				render: function(data, type, row, meta){
-					var tempHtml = "<div class='form-group'><input type='text' class='form-control text-right' name='price["+row.id+"]' value='"+data+"' /></div>";
+					var tempHtml = "<div class='form-group'><input type='text' class='form-control text-right' name='price["+row.id+"]' value='"+data+"' data-id='"+row.id+"' data-field='price' /></div>";
 					return tempHtml; 
 				}
 			},
@@ -386,8 +386,51 @@ $(document).ready(function() {
 					return _tempNumber;
 				}  
 			},
-		],
+		], drawCallback: function(settings){
+			_self = $(this);
+			_self.find("select").on("change", function(e){
+				tempCallback(e);
+			});
+			
+			var timer = undefined, timeout = 200;
+
+			_self.find("input").keyup(function(e) {
+				if(typeof timer == "undefined") {
+				timer = setTimeout(function() {
+					tempCallback(e);
+				}, timeout);
+				}
+			}).keydown(function(e) {
+				if(typeof timer !== "undefined") {
+				clearTimeout(timer);
+				timer = undefined;
+				}
+			});
+		}
 	});
+
+	var tempCallback = function(e){
+		var cValue = e.target.value;
+		var cId = $(e.target).data("id");
+		var cField = $(e.target).data("field");
+		updateTempField(cId, cField, cValue);
+	}
+
+	function updateTempField(id=0, field=null, value=null){
+		if((typeof id !== "undefined" && typeof field !== "undefined" && typeof value !== "undefined") && (id !== 0 && field !== null && value !== null)){
+			$.ajax({
+				url: "<?php echo site_url("pr_head/update_temp_field"); ?>",
+				type: "post",
+				dataType: "json",
+				data: { id: id, field: field, value: value },
+				success: function(json){
+					if(json.response){
+						console.log(json);
+					}
+				} 
+			});
+		}
+	}
 
 	setTimeout(function(){
 		$("#modal-change_supplier select#supplier_id").select2({
