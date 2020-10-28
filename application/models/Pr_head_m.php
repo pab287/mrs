@@ -9,9 +9,11 @@ class Pr_head_m extends CI_Model {
 	var $tableBody = 'pr_body2';
 	var $tableTemp = 'pr_item_temp';
 	var $tableItemSupplier = "itemsupplier";
+	var $tableItemSupplierMeta = "itemsupplier_meta";
 	var $tableSupplier = "gccmaster.suppliers";
 	var $tablePrUpdate = "pr_updated_supplier";
 	var $tablePrUpdateItems = "pr_updated_supplier_items";
+	var $tableMrsBody = "mrsdetails";
 
 	public function __construct()
 	{
@@ -422,7 +424,7 @@ class Pr_head_m extends CI_Model {
 						$tempData["pr_id"] = $queryPrRow->id;
 						$tempData["supplier_id"] = $queryPrRow->supplier_id;
 						$tempData["current_supplier_id"] = $post["supplier_id"];
-						$tempData["remarks"] = $row->remarks;
+						if(isset($row->remarks) && $row->remarks){ $tempData["remarks"] = $row->remarks; }
 						$tempData["created_by"] = $employeeId;
 
 						$insertUpdateSupplier = $this->db->insert($this->tablePrUpdate, $tempData);
@@ -433,34 +435,104 @@ class Pr_head_m extends CI_Model {
 								foreach ($qTemp->result() as $key => $value) {
 									$tempWhere = array();
 									$tempWhere["id"] = $value->prbody_id;
-		
+									$tempQty = floatval($value->qty);
+									$tempPrice = floatval($value->price);
+									$tempCurrency = $value->currency;
+
 									$tempData = array();
-									$tempData["qty"] = floatval($value->qty);
-									$tempData["price"] = floatval($value->price);
+									$tempData["qty"] = $tempQty;
+									$tempData["price"] = $tempPrice;
 
 									$queryPrItems = $this->db->get_where($this->tableBody, $tempWhere);
 									if($queryPrItems->num_rows() == 1){
 										$queryPrItemRow = $queryPrItems->row();
-										if($value->supplier_id){
-											$queryItemSupplier = $this->db->get_where($this->tableItemSupplier, array("id"=>$value->$value->supplier_id));
+										if($value->itemsupplier_id){
+											$supplierIndex = array();
+											$isAwardedIndex = 0;
+											$tempIndex = 0;
+											$tempDataAwarded = array();
+											$queryItemSupplier = $this->db->get_where($this->tableItemSupplier, array("id"=>$value->itemsupplier_id));
 											if($queryItemSupplier->num_rows() == 1){
 												$itemRow = $queryItemSupplier->row_array();
 												for($i=1; $i<=5; $i++){
 													$tempSupplier = $itemRow["s{$i}name"];
+													$tempIsawarded = $itemRow["s{$i}isawarded"];
+													if(!$tempSupplier){ $supplierIndex[] = $i; }
+													if($tempIsawarded == 1){ $isAwardedIndex = $i; }
 												}
 											}
-										}
-										$tempUpdateBody = $this->db->update($this->tableBody, $tempData, $tempWhere);
-										if($tempUpdateBody && $this->db->affected_rows() > 0){
-											$tempDataItems = array();
-											$tempDataItems["parent_id"] = $parentId;
-											$tempDataItems["prbody_id"] = $queryPrItemRow->id;
-											$tempDataItems["qty"] = $queryPrItemRow->qty;
-											$tempDataItems["price"] = $queryPrItemRow->price;
-											$tempDataItems["current_qty"] = floatval($value->qty);
-											$tempDataItems["current_price"] = floatval($value->price);
-											$tempDataItems["current_currency"] = $value->currency;
-											$this->db->insert($this->tablePrUpdateItems, $tempDataItems);
+
+											if(is_array($supplierIndex) && count($supplierIndex) > 0){
+												$tempIndex = $supplierIndex[0];
+											}else{
+												if($isAwardedIndex == 5){ $tempIndex = $isAwardedIndex - 1;
+												}else{ $tempIndex = 5; }
+											}
+
+											$tempSupplierUpdate = array();
+											$tempSupplierUpdate["s{$tempIndex}name"] = $row->supplier;
+											$tempSupplierUpdate["s{$tempIndex}amount"] = $tempPrice;
+											for($i=1; $i<=5; $i++){
+												if($tempIndex == $i){ $tempSupplierUpdate["s{$i}isawarded"] = 1; }
+												else{ $tempSupplierUpdate["s{$i}isawarded"] = 0; }
+											}
+											$tempSupplierUpdate["s{$tempIndex}currency"] = $tempCurrency;
+											$tempSupplierUpdate["updated_by"] = $employeeId;
+											$tempSupplierUpdate["updated_at"] = date("Y-m-d H:i:s");
+
+											$updateAwarded = $this->db->update($this->tableItemSupplier, $tempSupplierUpdate, array("id"=>$value->itemsupplier_id));
+											if($updateAwarded && $this->db->affected_rows() > 0){
+												$this->db->from($this->tableItemSupplierMeta);
+												$this->db->where("meta_id", $value->itemsupplier_id);
+												$this->db->like("meta_field", "selected_brand", "both");
+												$queryMeta = $this->db->get();
+												if($queryMeta->num_rows() == 1){
+													$queryMetaRow = $queryMeta->row();
+													$arrMetaData = unserialize($queryMetaRow->meta_value);
+													$tempBrand = $arrMetaData["awarded"]["brand"];
+													$arrMetaData["awarded"]["amount"] = $tempPrice; 
+													$arrMetaData["awarded"]["currency"] = $tempCurrency;
+													$arrMetaData["list"] = array();
+													$arrMetaData["list"]["brand"] = $tempBrand;
+													$arrMetaData["list"]["amount"] = $tempPrice;
+													$arrMetaData["list"]["currency"] = $tempCurrency;
+													$arrMetaData = serialize($arrMetaData);
+													
+													$updatedMetaData = $this->db->update($this->tableItemSupplierMeta, 
+														array("meta_field"=>"s{$tempIndex}selected_brand", "meta_value"=>$arrMetaData), 
+														array("id"=>$queryMetaRow->id));
+													if($updatedMetaData && $this->db->affected_rows() > 0){
+														$tempMetax = array("s{$tempIndex}brand", "s{$tempIndex}amount", "s{$tempIndex}currency");
+														$tempMetaValue = array($tempBrand, $tempPrice, $tempCurrency);
+														foreach ($tempMetax as $key => $value) {
+															$qMeta = $this->db->get_where($this->tableItemSupplierMeta, 
+															array("meta_id"=>$queryMetaRow->meta_id, "meta_field"=>$value));
+															if($qMeta->num_rows() == 1){
+																$tempRowx = $qMeta->row();
+																$this->db->update($this->tableItemSupplierMeta, array("meta_value"=>serialize($tempMetaValue[$key])), array("id"=>$tempRowx->id));
+															}else{
+																$this->db->insert($this->tableItemSupplierMeta, array("meta_field"=>$value, "meta_value"=>serialize($tempMetaValue[$key])));
+															}
+														}
+													}
+												}
+
+												$mrsBody = $this->db->update($this->tableMrsBody, array("edited_qty"=>$tempQty));
+												if($mrsBody && $this->db->affected_rows() > 0){
+													$tempUpdateBody = $this->db->update($this->tableBody, $tempData, $tempWhere);
+													if($tempUpdateBody && $this->db->affected_rows() > 0){
+														$tempDataItems = array();
+														$tempDataItems["parent_id"] = $parentId;
+														$tempDataItems["prbody_id"] = $queryPrItemRow->id;
+														$tempDataItems["qty"] = $queryPrItemRow->qty;
+														$tempDataItems["price"] = $queryPrItemRow->price;
+														$tempDataItems["current_qty"] = $tempQty;
+														$tempDataItems["current_price"] = $tempPrice;
+														$tempDataItems["current_currency"] = $tempCurrency;
+														$this->db->insert($this->tablePrUpdateItems, $tempDataItems);
+													}
+												}
+											}
 										}
 									}
 								}

@@ -752,7 +752,10 @@ class Pr_head extends CI_Controller
 				$row["total"] = $total;
 				$row["status"] = $prStatus;
 				$row["remarks"] = $remarksHtml;
-				$row["state"] = $itemStatus;
+                $row["state"] = $itemStatus;
+                $row["curr_code"] = $nscurrency;
+                $row["currency"] = $_currency;
+                $row["supplier_id"] = $lst->itemsupplier_id;
 				
 				$data[] = $row;
 			}
