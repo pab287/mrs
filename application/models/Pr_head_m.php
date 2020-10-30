@@ -6,6 +6,14 @@ class Pr_head_m extends CI_Model {
 	var $table = 'pr_head';
 	var $column = array('id','department_desc','department_code');
 	var $order = array('id' => 'department_desc');
+	var $tableBody = 'pr_body2';
+	var $tableTemp = 'pr_item_temp';
+	var $tableItemSupplier = "itemsupplier";
+	var $tableItemSupplierMeta = "itemsupplier_meta";
+	var $tableSupplier = "gccmaster.suppliers";
+	var $tablePrUpdate = "pr_updated_supplier";
+	var $tablePrUpdateItems = "pr_updated_supplier_items";
+	var $tableMrsBody = "mrsdetails";
 
 	public function __construct()
 	{
@@ -259,5 +267,308 @@ class Pr_head_m extends CI_Model {
 		}
 		
 		var_dump($arrData);
+	}
+
+	function getCurrentPrSupplier($id=null){
+		$resultset = array();
+		if($id){
+			$session = $this->core_layout->getCurrentSession();
+			$query = $this->db->get_where($this->table, array("id"=>$id));
+			if($query->num_rows() == 1){
+				$row = $query->row();
+				$this->db->select("id as prbody_id, pr_id, itemsupplier_id, mrsbody_id, item, qty, price");
+				$queryItems = $this->db->get_where($this->tableBody, array("pr_id"=>$row->id));
+				if($queryItems->num_rows() > 0){
+					$deletedTemp = $this->db->delete($this->tableTemp, array("pr_id"=>$row->id, "user_id"=>$session["emp_id"]));
+					foreach($queryItems->result() as $kk => $vv){
+						$vv->user_id = $session["emp_id"];
+						$tempCurrency = "php";
+						$queryAwarded = $this->db->get_where($this->tableItemSupplier, array("id"=>$vv->itemsupplier_id));
+						if($queryAwarded->num_rows() == 1){
+							$tempRow = $queryAwarded->row_array();
+							for($i=1; $i<=5; $i++){
+								if(isset($tempRow["s{$i}isawarded"]) && $tempRow["s{$i}isawarded"] == 1){
+									$tempCurrency = $tempRow["s{$i}currency"];
+								}
+							}
+						}
+						$vv->currency = $tempCurrency;
+						$this->db->insert($this->tableTemp, $vv);
+					}
+				}
+				$resultset["response"] = true;
+				$resultset["row"] = $row;
+			}else{
+				$resultset["response"] = false;
+			}
+		}else{
+			$resultset["response"] = false;
+		}
+
+		return $resultset;
+	}
+
+	function getTempItemDatatableRequest(){
+		$post = $this->input->post();
+		$employeeId = $this->core_layout->getCurrentEmployeeId();
+		if($post){
+			$id = (isset($post["id"]) && $post["id"])? $post["id"]: 0;
+			$orderx = (isset($post["order"]) && $post["order"])? $post["order"]: false;
+			$columns = array("item", "qty", "price", "id", "currency");
+			$dir = "DESC";
+			$order = "id";
+			if($orderx){
+				$dir = $orderx[0]["dir"];
+				$order = $columns[$orderx[0]["column"]];
+			}
+				
+			$draw = (isset($post['draw']) && $post['draw'])? $post['draw']: 0;
+			$start = (isset($post["start"]) && $post["start"])? $post["start"]: 0;
+			$limit = (isset($post["length"]) && $post["length"])? $post["length"]: 0;
+			$searchValue = (isset($post["search"]["value"]) && $post["search"]["value"])? $post["search"]["value"]: "";
+			$dtTemp = $this->dt_model->dataTable();
+			$dtTemp->setTable($this->tableTemp);
+			$dtTemp->setParameterFields($columns);
+			
+			$parameters = array();
+            $parameters["pr_id"] = $id;
+            $parameters["user_id"] = $employeeId;
+			$dtTemp->setWhereParameters($parameters);
+			
+			$totalData = $dtTemp->dtAllPostsCount();
+			$totalFiltered = $totalData;
+			
+			if(empty($searchValue)){
+				$posts = $dtTemp->dtAllPosts($limit, $start, $order, $dir);
+			}else {
+				$posts = $dtTemp->dtSearch($limit, $start, $searchValue, $order, $dir);
+				$totalFiltered = $dtTemp->dtPostSearchCount($searchValue);
+			}
+			
+			$data = array();
+			if(!empty($posts)){
+				foreach ($posts as $pst){
+					$nestedData = array();
+					$nestedData['id'] = $pst->id;
+					$nestedData['item'] = $pst->item;
+					$nestedData['currency'] = $pst->currency;
+					$nestedData['qty'] = $pst->qty;
+					$nestedData['price'] = $pst->price;
+					$data[] = $nestedData;
+				}
+			}
+
+			$json_data = array(
+                    "draw" => intval($draw),  
+                    "recordsTotal" => intval($totalData),  
+                    "recordsFiltered" => intval($totalFiltered), 
+					"data"            => $data,
+					"user_id"=>$employeeId,
+                    );
+            
+			return $json_data;
+		}else{
+			return array(
+				"draw"=>1,
+				"recordsTotal"=>0,
+				"recordsFiltered"=>0,
+				"data"=>array(),
+				"user_id"=>$employeeId,
+				);
+		}
+	}
+
+	function getSupplierSelect2Data(){
+		$resultset = array();
+		$arrData = array();
+		$get = $this->input->get();
+
+		$this->db->select("id, supplier_name as text");
+		$this->db->from($this->tableSupplier);
+		if (isset($get["term"]) && $get["term"]) {
+			$this->db->like("supplier_name", $get["term"]);
+		}
+
+		$this->db->order_by("supplier_name", "ASC");
+		$query = $this->db->get();
+		if($query->num_rows() > 0){ $arrData = $query->result(); }
+		$resultset["results"] = $arrData;
+		return $resultset;
+	}
+
+	function updatePrSupplier(){
+		$resultset = array();
+		$post = $this->input->post();
+
+		if(isset($post["id"]) && $post["id"]){
+			$employeeId = $this->core_layout->getCurrentEmployeeId();
+			$id = $post["id"];
+			$where = array("id"=>$post["id"]);
+			$arrQty = $post["qty"];
+			$arrPrice = $post["price"];
+			$arrCurrency = $post["currency"];
+			unset($post["id"], $post["qty"], $post["price"], $post["currency"]);
+			$this->db->select("id as supplier_id, supplier_name as supplier, contactperson as contact_person, terms as term, address");
+			$qSupp = $this->db->get_where($this->tableSupplier, array("id"=>$post["supplier_id"]));
+			if($qSupp->num_rows() == 1){
+				$row = $qSupp->row();
+				if(isset($post["remarks"]) && $post["remarks"]){
+					$row->remarks = $post["remarks"];
+				}
+				$queryPr = $this->db->get_where($this->table, $where);
+				if($queryPr->num_rows() == 1){
+					$queryPrRow = $queryPr->row();
+					$updated = $this->db->update($this->table, $row, $where);
+					if($updated && $this->db->affected_rows() > 0){
+						$tempData = array();
+						$tempData["pr_id"] = $queryPrRow->id;
+						$tempData["supplier_id"] = $queryPrRow->supplier_id;
+						$tempData["current_supplier_id"] = $post["supplier_id"];
+						if(isset($row->remarks) && $row->remarks){ $tempData["remarks"] = $row->remarks; }
+						$tempData["created_by"] = $employeeId;
+
+						$insertUpdateSupplier = $this->db->insert($this->tablePrUpdate, $tempData);
+						if($insertUpdateSupplier){
+							$parentId = $this->db->insert_id();
+							$qTemp = $this->db->get_where($this->tableTemp, array("pr_id"=>$id, "user_id"=>$employeeId));
+							if($qTemp->num_rows() > 0){
+								foreach ($qTemp->result() as $key => $value) {
+									$tempWhere = array();
+									$tempWhere["id"] = $value->prbody_id;
+									$tempQty = floatval($value->qty);
+									$tempPrice = floatval($value->price);
+									$tempCurrency = $value->currency;
+
+									$tempData = array();
+									$tempData["qty"] = $tempQty;
+									$tempData["price"] = $tempPrice;
+
+									$queryPrItems = $this->db->get_where($this->tableBody, $tempWhere);
+									if($queryPrItems->num_rows() == 1){
+										$queryPrItemRow = $queryPrItems->row();
+										if($value->itemsupplier_id){
+											$supplierIndex = array();
+											$isAwardedIndex = 0;
+											$tempIndex = 0;
+											$tempDataAwarded = array();
+											$queryItemSupplier = $this->db->get_where($this->tableItemSupplier, array("id"=>$value->itemsupplier_id));
+											if($queryItemSupplier->num_rows() == 1){
+												$itemRow = $queryItemSupplier->row_array();
+												for($i=1; $i<=5; $i++){
+													$tempSupplier = $itemRow["s{$i}name"];
+													$tempIsawarded = $itemRow["s{$i}isawarded"];
+													if(!$tempSupplier){ $supplierIndex[] = $i; }
+													if($tempIsawarded == 1){ $isAwardedIndex = $i; }
+												}
+											}
+
+											if(is_array($supplierIndex) && count($supplierIndex) > 0){
+												$tempIndex = $supplierIndex[0];
+											}else{
+												if($isAwardedIndex == 5){ $tempIndex = $isAwardedIndex - 1;
+												}else{ $tempIndex = 5; }
+											}
+
+											$tempSupplierUpdate = array();
+											$tempSupplierUpdate["s{$tempIndex}name"] = $row->supplier;
+											$tempSupplierUpdate["s{$tempIndex}amount"] = $tempPrice;
+											for($i=1; $i<=5; $i++){
+												if($tempIndex == $i){ $tempSupplierUpdate["s{$i}isawarded"] = 1; }
+												else{ $tempSupplierUpdate["s{$i}isawarded"] = 0; }
+											}
+											$tempSupplierUpdate["s{$tempIndex}currency"] = $tempCurrency;
+											$tempSupplierUpdate["updated_by"] = $employeeId;
+											$tempSupplierUpdate["updated_at"] = date("Y-m-d H:i:s");
+
+											$updateAwarded = $this->db->update($this->tableItemSupplier, $tempSupplierUpdate, array("id"=>$value->itemsupplier_id));
+											if($updateAwarded && $this->db->affected_rows() > 0){
+												$this->db->from($this->tableItemSupplierMeta);
+												$this->db->where("meta_id", $value->itemsupplier_id);
+												$this->db->like("meta_field", "selected_brand", "both");
+												$queryMeta = $this->db->get();
+												if($queryMeta->num_rows() == 1){
+													$queryMetaRow = $queryMeta->row();
+													$arrMetaData = unserialize($queryMetaRow->meta_value);
+													$tempBrand = $arrMetaData["awarded"]["brand"];
+													$arrMetaData["awarded"]["amount"] = $tempPrice; 
+													$arrMetaData["awarded"]["currency"] = $tempCurrency;
+													$arrMetaData["list"] = array();
+													$arrMetaData["list"]["brand"] = $tempBrand;
+													$arrMetaData["list"]["amount"] = $tempPrice;
+													$arrMetaData["list"]["currency"] = $tempCurrency;
+													$arrMetaData = serialize($arrMetaData);
+													
+													$updatedMetaData = $this->db->update($this->tableItemSupplierMeta, 
+														array("meta_field"=>"s{$tempIndex}selected_brand", "meta_value"=>$arrMetaData), 
+														array("id"=>$queryMetaRow->id));
+													if($updatedMetaData && $this->db->affected_rows() > 0){
+														$tempMetax = array("s{$tempIndex}brand", "s{$tempIndex}amount", "s{$tempIndex}currency");
+														$tempMetaValue = array($tempBrand, $tempPrice, $tempCurrency);
+														foreach ($tempMetax as $key => $value) {
+															$qMeta = $this->db->get_where($this->tableItemSupplierMeta, 
+															array("meta_id"=>$queryMetaRow->meta_id, "meta_field"=>$value));
+															if($qMeta->num_rows() == 1){
+																$tempRowx = $qMeta->row();
+																$this->db->update($this->tableItemSupplierMeta, array("meta_value"=>serialize($tempMetaValue[$key])), array("id"=>$tempRowx->id));
+															}else{
+																$this->db->insert($this->tableItemSupplierMeta, array("meta_field"=>$value, "meta_value"=>serialize($tempMetaValue[$key])));
+															}
+														}
+													}
+												}
+
+												$mrsBody = $this->db->update($this->tableMrsBody, array("edited_qty"=>$tempQty));
+												if($mrsBody && $this->db->affected_rows() > 0){
+													$tempUpdateBody = $this->db->update($this->tableBody, $tempData, $tempWhere);
+													if($tempUpdateBody && $this->db->affected_rows() > 0){
+														$tempDataItems = array();
+														$tempDataItems["parent_id"] = $parentId;
+														$tempDataItems["prbody_id"] = $queryPrItemRow->id;
+														$tempDataItems["qty"] = $queryPrItemRow->qty;
+														$tempDataItems["price"] = $queryPrItemRow->price;
+														$tempDataItems["current_qty"] = $tempQty;
+														$tempDataItems["current_price"] = $tempPrice;
+														$tempDataItems["current_currency"] = $tempCurrency;
+														$this->db->insert($this->tablePrUpdateItems, $tempDataItems);
+													}
+												}
+											}
+										}
+									}
+								}
+							}
+						}
+	
+						$resultset["response"] = true;
+						$resultset["data"] = $row;
+					}else{
+						$resultset["response"] = false;
+					}
+				}else{
+					$resultset["response"] = false;
+				}
+			}else{
+				$resultset["response"] = false;
+			}
+		}else{
+			$resultset["response"] = false;
+		}
+		return $resultset;
+	}
+
+	function updateTempField(){
+		$resultset = array();
+		$post = $this->input->post();
+		if(isset($post["id"], $post["field"], $post["value"]) && $post["id"] && $post["field"]){
+			$updated = $this->db->update($this->tableTemp, array($post["field"] => $post["value"]), array("id"=>$post["id"]));
+			if($updated && $this->db->affected_rows() > 0){
+				$resultset["response"] = true;
+			}else{
+				$resultset["response"] = false;
+			}
+		}else{
+			$resultset["response"] = false;
+		}
+		return $resultset;
 	}
 }

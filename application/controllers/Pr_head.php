@@ -752,7 +752,10 @@ class Pr_head extends CI_Controller
 				$row["total"] = $total;
 				$row["status"] = $prStatus;
 				$row["remarks"] = $remarksHtml;
-				$row["state"] = $itemStatus;
+                $row["state"] = $itemStatus;
+                $row["curr_code"] = $nscurrency;
+                $row["currency"] = $_currency;
+                $row["supplier_id"] = $lst->itemsupplier_id;
 				
 				$data[] = $row;
 			}
@@ -2094,5 +2097,45 @@ $this->mrsdetails->update(array('id' => $get_mrs_body->id), $data2);
 		$id = ($id)? $id: "581";
 		
 		$this->prbodytbl->sendEditedPrEmailTemplate($id, $updateCode);
-	}
+    }
+    
+    function get_current_pr_supplier($id=null){
+        $data = $this->prheadtbl->getCurrentPrSupplier($id);
+		
+		$this->output
+        ->set_content_type('json')
+        ->set_output(json_encode($data));
+    }
+    
+    function get_temp_item_datatable_request(){
+        $data = $this->prheadtbl->getTempItemDatatableRequest();
+		
+		$this->output
+        ->set_content_type('json')
+        ->set_output(json_encode($data));
+    }
+
+    function get_supplier_select2_data(){
+        $data = $this->prheadtbl->getSupplierSelect2Data();
+		
+		$this->output
+        ->set_content_type('json')
+        ->set_output(json_encode($data));
+    }
+
+    function update_pr_supplier(){
+        $data = $this->prheadtbl->updatePrSupplier();
+		
+		$this->output
+        ->set_content_type('json')
+        ->set_output(json_encode($data));
+    }
+
+    function update_temp_field(){
+        $data = $this->prheadtbl->updateTempField();
+		
+		$this->output
+        ->set_content_type('json')
+        ->set_output(json_encode($data));
+    }
 }

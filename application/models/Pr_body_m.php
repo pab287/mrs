@@ -551,6 +551,19 @@ class Pr_body_m extends CI_Model {
 				$overrideMailer = array();
                 $overrideMailer["email_user"] = "procureaide@gmail.com";
 				$overrideMailer["email_pass"] = "user!234";
+				
+				$sections = array();
+				$projectData = $this->adm_supplier->getPurchaseRequestProjectSection($id);
+				if($projectData){
+					foreach ($projectData as $key => $value) {
+						if(isset($value->section) && $value->section){
+							$sections[] = strtoupper($value->section);
+						}
+					}
+				}
+
+				$hasSection = false;
+				if(in_array("DPWH", $sections) || in_array("ASPHALT PLANT", $sections) || in_array("CONCRETE BATCHING PLANT", $sections)){ $hasSection = true; }
 
 				if(isset($getMrsDet->company) && strtoupper($getMrsDet->company) == "HWC" && $hasSection == true){
 					$module = "mrs_pr_asphalt_dpwh_process";
