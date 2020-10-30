@@ -189,7 +189,28 @@ tr.odd-row { background-color: #E7E7E7; }
 				<p style="padding-bottom: 5px;"><strong><?php echo strtoupper(wordwrap(html_entity_decode($key->item_description), 15, "\n")); ?></strong></p>
 				<p style="padding-top: 5px;">SECTION</p>
 				<?php if($get_section->other_section): ?>
-					<p><strong><?php echo ($get_section->section)? strtoupper($get_section->section)." / ".strtoupper($get_section->other_section): strtoupper("other section"); ?></strong></p>
+					<p><strong><?php echo ($get_section->section)? strtoupper($get_section->section): strtoupper("other section"); ?></strong></p>
+					<?php
+						$tempSubSection = @unserialize($get_section->other_section);
+						if(is_array($tempSubSection) && count($tempSubSection) > 0){
+							$this->db->from("section");
+							$this->db->where_in("id", $tempSubSection);
+							$qSubSection = $this->db->get();
+							if($qSubSection->num_rows() > 0){
+								foreach ($qSubSection->result() as $kk => $vv) {
+									if($vv->desc){
+										$tempSubSectionx = strtoupper($vv->desc);
+										echo "<p><strong><small> - {$tempSubSectionx}</small></strong></p>";
+									}
+								}
+							}
+						}else{
+							if($get_section->other_section){
+								$tempSubSectionx = strtoupper($get_section->other_section);
+								echo "<p> - {$tempSubSectionx}</p>";
+							}
+						}
+					?>
 				<?php else: ?>
 					<p><strong><?php echo ($get_section->section)? strtoupper($get_section->section): strtoupper("other section"); ?></strong></p>
 				<?php endif; ?>

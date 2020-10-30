@@ -82,9 +82,12 @@ $currencyData["eur"] = "&#8364; EUR";
 						<div class="caption">
 							<i class="fa fa-gift"></i>Supplier - <small>Information</small></div>
 							<div class="actions">
-                                            <a href="javascript:void(0);" class="btn btn-default btn-sm" onclick="changeSupplierModal()">
-                                                <i class="fa fa-pencil"></i> Change Supplier </a>
-                                        </div>
+								<?php if($this->core_layout->getUserPrivilege("pr_change_supplier") == false): ?>
+								<a href="javascript:void(0);" class="btn btn-default btn-sm" onclick="changeSupplierModal()">
+									<i class="fa fa-pencil"></i> Change Supplier
+								</a>
+								<?php endif; ?>
+							</div>
 					</div>
 					<div class="portlet-body form">
 						<div class="form-body">

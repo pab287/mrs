@@ -36,7 +36,7 @@ class VerifyLogin extends CI_Controller {
          return false;
        } else {*/
          //Go to private area
-         redirect('Dashboard', 'refresh');
+         redirect('dashboard', 'refresh');
        /*}
      }*/
    }
