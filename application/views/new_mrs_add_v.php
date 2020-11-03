@@ -1358,6 +1358,7 @@ var new_request = function(){ location.href = "<?php echo site_url("Mrsdetails?i
 							<option value="Gas">Gas</option>
 							<option value="Aggregate">Aggregate</option>
 							<option value="Office Supplies">Office Supplies</option>
+							<option value="Computer Supplies">Computer Supplies</option>
 							<option value="Others">Others</option>
 							<option value="Electrical">Electrical</option>
 							<option value="Con. SVC">Con. SVC</option>
@@ -1370,6 +1371,7 @@ var new_request = function(){ location.href = "<?php echo site_url("Mrsdetails?i
 							<option value="Diesel">Diesel</option>
 							<option value="Safety">Safety</option>
 							<option value="Industrial">Industrial</option>
+							<option value="Asphalt">Asphalt</option>
 						</select>
 						<div id="uom2_v"></div>
 					</div>

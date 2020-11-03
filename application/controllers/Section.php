@@ -122,8 +122,10 @@
 				'desc' => $this->input->post('desc'),
 				'code' => $this->input->post('code'),
 				'company' => $this->input->post('company'),
-				'parent_id' => $this->input->post('parent_id'),
 			);
+			if($this->input->post('parent_id')){
+				$data["parent_id"] = $this->input->post('parent_id');
+			}
 			$insert = $this->tblSection->save($data);
 			echo json_encode(array("status" => TRUE));
 	}
@@ -134,8 +136,10 @@
 				'desc' => $this->input->post('desc'),
 				'code' => $this->input->post('code'),
 				'company' => $this->input->post('company'),
-				'parent_id' => $this->input->post('parent_id'),
 			);
+			if($this->input->post('parent_id')){
+				$data["parent_id"] = $this->input->post('parent_id');
+			}
 			$this->tblSection->update(array('id' => $this->input->post('id')), $data);
 			echo json_encode(array("status" => TRUE));
 	}
