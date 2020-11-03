@@ -82,7 +82,7 @@ $currencyData["eur"] = "&#8364; EUR";
 						<div class="caption">
 							<i class="fa fa-gift"></i>Supplier - <small>Information</small></div>
 							<div class="actions">
-								<?php if($this->core_layout->getUserPrivilege("pr_change_supplier") == false): ?>
+								<?php if($this->core_layout->getUserPrivilege("pr_change_supplier") == true): ?>
 								<a href="javascript:void(0);" class="btn btn-default btn-sm" onclick="changeSupplierModal()">
 									<i class="fa fa-pencil"></i> Change Supplier
 								</a>
