@@ -358,12 +358,11 @@ $(document).ready(function() {
 			{ data: "item", title: "Item Name", orderable: false },
 			{ data: "currency", title: "Currency", orderable: false, className: "dt-col_currency",
 				render: function(data, type, row, meta){
-					var tempHtml = "<select class='form-control' name='currency["+row.id+"]' data-id='"+row.id+"' data-field='currency'>";
+					var tempHtml = "<select class='form-control' id='currency_"+row.id+"' name='currency["+row.id+"]' data-id='"+row.id+"' data-field='currency'>";
 						tempHtml += "<option selected disabled> --- </option>";
 					if(typeof tempCurrencyData == "object"){
 						$.each(tempCurrencyData, function(i, v){
-							var tempSelected = (data == i)? true: false;
-							tempHtml += "<option value='"+i+"' selected='"+tempSelected+"'>"+v+"</option>";
+							tempHtml += "<option value='"+i+"'>"+v+"</option>";
 						});
 					}
 					tempHtml += "</select>";
@@ -391,10 +390,20 @@ $(document).ready(function() {
 			},
 		], drawCallback: function(settings){
 			_self = $(this);
-			_self.find("select").on("change", function(e){
-				tempCallback(e);
-			});
-			
+			setTimeout(function(){
+				var json = settings.json;
+				if(typeof json !== "undefined"){
+					var jsonData = json.data;
+					$.each(jsonData, function(i, v){
+						var tempId = v.id;
+						var tempCurrency = v.currency;
+						_self.find("#currency_"+tempId).val(tempCurrency);
+					});
+				}
+			}, 500);
+
+			_self.find("select").on("change", function(e){ tempCallback(e); });
+
 			var timer = undefined, timeout = 200;
 
 			_self.find("input").keyup(function(e) {
