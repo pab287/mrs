@@ -249,7 +249,7 @@ $currencyData["eur"] = "&#8364; EUR";
 						<div class="form-group">
 							<label class="control-label">New Supplier *</label>
 							<input type="hidden" name="supplier_name" id="supplier_name" />
-							<select id="supplier_id" class="form-control select2" name="supplier_id"></select>
+							<select id="supplier_id" class="form-control select2" name="supplier_id" v-bind:data-supplier_id="row.supplier_id"></select>
 						</div>
 					</div>
 					<div class="col-md-6">
@@ -453,6 +453,10 @@ $(document).ready(function() {
 				url: "<?php echo site_url("pr_head/get_supplier_select2_data"); ?>",
 				dataType: "json",
 				delay: 250,
+				data: function (params) {
+					params.supplier_id = $(this).data("supplier_id");
+					return params;
+				},
 				processResults: function (data) {
 					return data;
 				}
