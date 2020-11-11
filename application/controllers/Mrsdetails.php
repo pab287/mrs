@@ -57,6 +57,7 @@ class Mrsdetails extends CI_Controller{
                 $passParam['section'] = $this->tblSection->get_datatables(true);
                 $passParam['purpose'] = $this->tblPurpose->get_datatables();
                 $passParam["allow_cancel"] = false;
+                $passParam["allow_action"] = true;
 
                 $get = $this->input->get();
                 if(isset($get["id"]) && $get["id"]){
@@ -67,6 +68,10 @@ class Mrsdetails extends CI_Controller{
                         || $tempRow->created_by == $session_data["id"] 
                         || $canCancelRequest == true){
                             $passParam["allow_cancel"] = true;
+                        }
+                        if($tempRow->prepared_by !== $session_data["emp_id"] 
+                        || $tempRow->created_by !== $session_data["id"]){
+                            $passParam["allow_action"] = false;
                         }
                     }
                 }
