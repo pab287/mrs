@@ -1117,10 +1117,17 @@ class Mrs_detail_m extends CI_Model {
 
 	public function get_canvassed_items()
 	{
+		$hasPrivilege = $this->core_layout->getUserPrivilege("mrs_view_cnvass_sheet");
 		$this->db->from('mrsdetails b');		
 		$this->db->join('mrshead h', 'b.mrshead_id = h.id');	
 		$this->db->join('itemsupplier i', 'b.id = i.mrsdetailid', 'left');
 		$this->db->where('itemStatus','CANVASSED');
+		if($hasPrivilege == false){
+			$this->db->group_start();
+			$this->db->where("h.prepared_by", $this->core_layout->getCurrentEmployeeId());
+			$this->db->or_where("h.created_by", $this->core_layout->getUserId());
+			$this->db->group_end();
+		}
 		$this->db->group_by("b.id, h.id");
 		$query = $this->db->get();
 		return $query->num_rows();

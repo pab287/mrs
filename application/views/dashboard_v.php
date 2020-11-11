@@ -30,7 +30,12 @@
 				</a>
 			</div>
 			<div class="col-lg-3 col-md-4 col-sm-6 col-xs-12">
-				<a class="dashboard-stat dashboard-stat-v2 yellow-crusta" href="<?php echo site_url("canvassing/company_list/canvassed"); ?>">
+				<?php $redirectCanvass = "javascript:void(0);";
+					if($this->core_layout->getUserPrivilege("mrs_view_cnvass_sheet")){
+						$redirectCanvass = site_url("canvassing/company_list/canvassed");
+					}
+				?>
+				<a class="dashboard-stat dashboard-stat-v2 yellow-crusta" href="<?php echo $redirectCanvass; ?>">
 				<div class="visual">
 				<i class="fa fa-comments"></i>
 				</div>
