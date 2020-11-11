@@ -5,10 +5,10 @@
 <div class="clearfix"></div>
 <!--START CONTENT HERE -JC -->
 <section class="content-header">
-  <h3>Purchase Request - Listing</h3>
+  <h3>Request Item</h3>
   <ol class="breadcrumb">
 	<li><a href="<?php echo site_url("dashboard"); ?>"><i class="fa fa-dashboard"></i> Dashboard</a></li>
-	<li class="active">Purchase Request - Listing</li>
+	<li class="active">Request Item</li>
   </ol>
   <div class="content-notification"></div>
 </section>
@@ -160,7 +160,7 @@
 						<th data-field="srv">Served</th>
 						<th data-field="desc">Description</th>
 						<th data-field="st">status</th>
-						<th data-field="action" style="width:100px;">Action</th>
+						<th data-field="action" data-width="100px" data-align="center">Action</th>
 					  </tr>
 					</thead>
 					<tbody>
@@ -169,8 +169,10 @@
 					<div class="form-actions" style="padding: 0px 10px;">
 						<div class="row">
 							<div class="col-md-offset-3 col-md-9">
-						<button type="button" id="CancelBtn" class="btn btn-lg btn-warning hidden pull-right" onclick="cancel_modal()"> <i class="glyphicon glyphicon-ban-circle"></i> Cancel</button>
-						<button type="button" id="DeleteBtn" class="btn btn-lg btn-danger hidden pull-right" onclick="delete_modal()"> <i class="glyphicon glyphicon-trash"></i> Delete</button>
+								<?php if($allow_cancel == true): ?>
+									<button type="button" id="CancelBtn" class="btn btn-lg btn-warning hidden pull-right" onclick="cancel_modal()"> <i class="glyphicon glyphicon-ban-circle"></i> Cancel</button>
+								<?php endif; ?>
+								<button type="button" id="DeleteBtn" class="btn btn-lg btn-danger hidden pull-right" onclick="delete_modal()"> <i class="glyphicon glyphicon-trash"></i> Delete</button>
 							</div>
 						</div>
 					</div>
@@ -314,8 +316,7 @@ $('#quantity_f').mask('#,##0.00', {reverse: true});
 });
 
   function detail(id) {
-	if (id != 0)
-	{
+	if (id != 0){
 	  $(".attachments").removeClass('hidden');
 	  $("#last_id").val(id);
 		$("#mrsheadid").val(id);
