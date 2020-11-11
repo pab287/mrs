@@ -90,6 +90,7 @@ if($loggedIn){
 						<span class="selected"></span>
 					</a>
 				</li>
+				<?php if($this->core_layout->getUserPrivilege("mrs_view_cnvass_sheet")): ?>
 				<li class="nav-item">
 					<a href="javascript:void(0);" class="nav-link nav-toggle">
 						<i class="fa fa-suitcase"></i>
@@ -150,6 +151,7 @@ if($loggedIn){
 					</ul>
 					<?php ***/ ?>
 				</li>
+				<?php endif; ?>
 				<li class="nav-item pr_list">
 					<a href="<?php echo site_url("pr_head/pr_list"); ?>" class="nav-link nav-toggle">
 						<i class="fa fa-credit-card"></i>
