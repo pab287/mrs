@@ -1,4 +1,5 @@
 <?php $stateLabel = "Awarded Items"; ?>
+<?php $returnAwardedCanvass = $this->core_layout->getUserPrivilege("return_awarded_canvass");?>
 <div class="page-content-wrapper">
 	<div class="page-content">
 		<div class="page-bar"></div>
@@ -57,6 +58,7 @@ var _section = "";
 var _sort;
 
 var _globalSearchParameter = {};
+var allowReturnAwardedCanvass = false;
 
 <?php if(isset($project) && $project): ?>
 	_tempCompany = "<?php echo $project; ?>";
@@ -68,7 +70,9 @@ var _globalSearchParameter = {};
 	_section = _tempSection;
 	_globalSearchParameter = Object.assign({}, _globalSearchParameter, { section: _tempSection });
 <?php endif; ?>
-
+<?php if($returnAwardedCanvass == true): ?>
+	allowReturnAwardedCanvass = true;
+<?php endif; ?>
 var _dtCanvassed;
 var _tableCanvassed = $("#tbl_canvassed");
 var _modalCanvassAdvancedSearch = $("#modal-canvass-search");
@@ -204,7 +208,11 @@ var _executeCanvassTable = function(){
 			targets: -1,
 			render: function( data, type, row, meta ){
 				var _html = "";
-				if(row.body_id){ _html = "<button type='button' title='Move To Canvassed' data-id='"+row.body_id+"' class='btn btn-danger btnBackToCanvassed'><i class='fa fa-undo'></i></button>"; }
+				if(row.body_id && allowReturnAwardedCanvass == true){
+					_html = "<button type='button' title='Move To Canvassed' data-id='"+row.body_id+"' class='btn btn-danger btnBackToCanvassed'><i class='fa fa-undo'></i></button>";
+				}else{
+					_html = "<i class='fa fa-lock fa-lg font-red'></i>";
+				}
 				return _html;
 			},
 		}],
