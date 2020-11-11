@@ -249,7 +249,7 @@ $currencyData["eur"] = "&#8364; EUR";
 						<div class="form-group">
 							<label class="control-label">New Supplier *</label>
 							<input type="hidden" name="supplier_name" id="supplier_name" />
-							<select id="supplier_id" class="form-control select2" name="supplier_id"></select>
+							<select id="supplier_id" class="form-control select2" name="supplier_id" v-bind:data-supplier_id="row.supplier_id"></select>
 						</div>
 					</div>
 					<div class="col-md-6">
@@ -358,12 +358,11 @@ $(document).ready(function() {
 			{ data: "item", title: "Item Name", orderable: false },
 			{ data: "currency", title: "Currency", orderable: false, className: "dt-col_currency",
 				render: function(data, type, row, meta){
-					var tempHtml = "<select class='form-control' name='currency["+row.id+"]' data-id='"+row.id+"' data-field='currency'>";
+					var tempHtml = "<select class='form-control' id='currency_"+row.id+"' name='currency["+row.id+"]' data-id='"+row.id+"' data-field='currency'>";
 						tempHtml += "<option selected disabled> --- </option>";
 					if(typeof tempCurrencyData == "object"){
 						$.each(tempCurrencyData, function(i, v){
-							var tempSelected = (data == i)? true: false;
-							tempHtml += "<option value='"+i+"' selected='"+tempSelected+"'>"+v+"</option>";
+							tempHtml += "<option value='"+i+"'>"+v+"</option>";
 						});
 					}
 					tempHtml += "</select>";
@@ -391,10 +390,20 @@ $(document).ready(function() {
 			},
 		], drawCallback: function(settings){
 			_self = $(this);
-			_self.find("select").on("change", function(e){
-				tempCallback(e);
-			});
-			
+			setTimeout(function(){
+				var json = settings.json;
+				if(typeof json !== "undefined"){
+					var jsonData = json.data;
+					$.each(jsonData, function(i, v){
+						var tempId = v.id;
+						var tempCurrency = v.currency;
+						_self.find("#currency_"+tempId).val(tempCurrency);
+					});
+				}
+			}, 500);
+
+			_self.find("select").on("change", function(e){ tempCallback(e); });
+
 			var timer = undefined, timeout = 200;
 
 			_self.find("input").keyup(function(e) {
@@ -444,6 +453,10 @@ $(document).ready(function() {
 				url: "<?php echo site_url("pr_head/get_supplier_select2_data"); ?>",
 				dataType: "json",
 				delay: 250,
+				data: function (params) {
+					params.supplier_id = $(this).data("supplier_id");
+					return params;
+				},
 				processResults: function (data) {
 					return data;
 				}

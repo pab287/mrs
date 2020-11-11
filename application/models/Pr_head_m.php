@@ -385,10 +385,12 @@ class Pr_head_m extends CI_Model {
 
 		$this->db->select("id, supplier_name as text");
 		$this->db->from($this->tableSupplier);
+		if(isset($get["supplier_id"]) && $get["supplier_id"]){
+			$this->db->where("id !=", $get["supplier_id"]);
+		}
 		if (isset($get["term"]) && $get["term"]) {
 			$this->db->like("supplier_name", $get["term"]);
 		}
-
 		$this->db->order_by("supplier_name", "ASC");
 		$query = $this->db->get();
 		if($query->num_rows() > 0){ $arrData = $query->result(); }
@@ -448,6 +450,7 @@ class Pr_head_m extends CI_Model {
 										$queryPrItemRow = $queryPrItems->row();
 										if($value->itemsupplier_id){
 											$supplierIndex = array();
+											$existingSupplierIndex = 0;
 											$isAwardedIndex = 0;
 											$tempIndex = 0;
 											$tempDataAwarded = array();
@@ -455,6 +458,8 @@ class Pr_head_m extends CI_Model {
 											if($queryItemSupplier->num_rows() == 1){
 												$itemRow = $queryItemSupplier->row_array();
 												for($i=1; $i<=5; $i++){
+													$supplierIndexExist = $this->db->get_where($this->tableItemSupplier, array("id"=>$itemRow["id"], "s{$i}name"=>$row->supplier));
+													if($supplierIndexExist->num_rows() == 1){ $existingSupplierIndex = $i; }
 													$tempSupplier = $itemRow["s{$i}name"];
 													$tempIsawarded = $itemRow["s{$i}isawarded"];
 													if(!$tempSupplier){ $supplierIndex[] = $i; }
@@ -469,8 +474,10 @@ class Pr_head_m extends CI_Model {
 												}else{ $tempIndex = 5; }
 											}
 
+											if($existingSupplierIndex !== 0){ $tempIndex = $existingSupplierIndex; }
 											$tempSupplierUpdate = array();
 											$tempSupplierUpdate["s{$tempIndex}name"] = $row->supplier;
+											$tempSupplierUpdate["s{$tempIndex}id"] = $row->supplier_id;
 											$tempSupplierUpdate["s{$tempIndex}amount"] = $tempPrice;
 											for($i=1; $i<=5; $i++){
 												if($tempIndex == $i){ $tempSupplierUpdate["s{$i}isawarded"] = 1; }

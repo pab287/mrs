@@ -36,9 +36,13 @@ class Mrsdetails extends CI_Controller{
             $privileges = $session_data['privileges'];
             $privileges = $session_data['privileges'];
             $viewpage = "";
+            $canCancelRequest = false;
             for ($i=0; $i<sizeof($privileges); $i++) {
                 if ($privileges[$i]->privilege_name == "MrsDetail_view") {
                     $viewpage = TRUE;
+                }
+                if ($privileges[$i]->privilege_name == "cancel_request_item") {
+                    $canCancelRequest = true;
                 }
             }
             if ($viewpage) {
@@ -52,6 +56,21 @@ class Mrsdetails extends CI_Controller{
                 $passParam['project'] = $this->tblProject->get_datatables();
                 $passParam['section'] = $this->tblSection->get_datatables(true);
                 $passParam['purpose'] = $this->tblPurpose->get_datatables();
+                $passParam["allow_cancel"] = false;
+
+                $get = $this->input->get();
+                if(isset($get["id"]) && $get["id"]){
+                    $qHead = $this->db->get_where("gccmrs.mrshead", array("id"=>$get["id"]));
+                    if($qHead->num_rows() == 1){
+                        $tempRow = $qHead->row();
+                        if($tempRow->prepared_by == $session_data["emp_id"] 
+                        || $tempRow->created_by == $session_data["id"] 
+                        || $canCancelRequest == true){
+                            $passParam["allow_cancel"] = true;
+                        }
+                    }
+                }
+
                 $this->load->view('templates/header');
                 $this->load->view('templates/nav',$data);
                 //$this->load->view('Mrs_details_v', $passParam);
@@ -518,7 +537,12 @@ class Mrsdetails extends CI_Controller{
         $session_data = $this->session->userdata('logged_in');
         $privileges = $session_data['privileges'];
         $mrsno = 0;
+        $canCancelRequest = false;
+        for ($i=0; $i<sizeof($privileges); $i++) {
+            if ($privileges[$i]->privilege_name == "cancel_request_item"){ $canCancelRequest = true; }
+        }
 		foreach ($list as $Mrslist) {
+            $allowCancel = false;
             $row = array();
             $st = array();
             $dt = array();
@@ -526,21 +550,30 @@ class Mrsdetails extends CI_Controller{
             $getStat=null;
             $supplierStatus;
 
+            $qHead = $this->db->get_where("gccmrs.mrshead", array("id"=>$Mrslist->mrshead_id));
+            if($qHead->num_rows() == 1){
+                $tempRow = $qHead->row();
+                if($tempRow->prepared_by == $session_data["emp_id"] 
+                || $tempRow->created_by == $session_data["id"] 
+                || $canCancelRequest == true){
+                    $allowCancel = true;
+                }
+            }
+
 			foreach ($status as $stats) {
 				$getStat = $stats->isAwarded;
 				$st[] = $stats->isAwarded;
 				$dt[] = $st;
-			}
-
+            }
+            
 			$requestedQty = ($Mrslist->edited_qty)? $Mrslist->edited_qty: $Mrslist->requested_qty;
 
             /*** $row[]    = $Mrslist->requested_qty; ***/
-            $row[]    = $requestedQty;
-            $row[]    = $Mrslist->uom;
-            $row[]    = $Mrslist->brand;
-            $row[]    = $Mrslist->description;
-            $row[]    = $Mrslist->specs;
-
+            $row[] = $requestedQty;
+            $row[] = $Mrslist->uom;
+            $row[] = $Mrslist->brand;
+            $row[] = $Mrslist->description;
+            $row[] = $Mrslist->specs;
 
 			if(in_array(true,$dt)){
 				$supplierStatus="PR - FOR APPROVAL";
@@ -566,19 +599,20 @@ class Mrsdetails extends CI_Controller{
 				}
 			}
 
-			if($Mrslist->itemStatus == "PENDING"||$Mrslist->itemStatus == "CANVASSED") {
+			if(($Mrslist->itemStatus == "PENDING"|| $Mrslist->itemStatus == "CANVASSED") && $allowCancel == true) {
 				$btn.='<a class="btn btn-sm btn-warning" href="javascript:void(0);" title="Cancel" onclick="cancel_mrs(' . "'" . $Mrslist->id . "'" . ')"><i class="glyphicon glyphicon-ban-circle"></i></a>';
 			}
 			if ($Mrslist->itemStatus == "Cancelled") {
 				$btn.='<a class="btn btn-sm btn-warning" href="javascript:void(0);" title="Delete" disabled ><i class="glyphicon glyphicon-ban-circle"></i></a>';
 			}
+            
+            $btn = ($btn)? $btn: "<i class='fa fa fa-lock fa-lg font-red'></i>";
 
 			$row[] = $btn;
 			$row[] = $Mrslist->main_cat.'-'.$Mrslist->sub_cat;
 			$row[] = $Mrslist->served_qty;
-
-			$mrsno  = $Mrslist->mrshead_id;
 			$data[] = $row;
+			$mrsno = $Mrslist->mrshead_id;
 		}
 
         $output = array(
