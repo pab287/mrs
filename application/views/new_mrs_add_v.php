@@ -119,7 +119,9 @@
 			<?php if(isset($get["id"]) && $get["id"] !== "0"): ?>
 			 <button type="button" class="btn btn-lg btn-info pull-left" onclick="new_request()" style="" id="newRequest"> <i class="fa fa-plus"></i> New Request</button>
 			<?php endif; ?>
+			<?php if($allow_action === true): ?>
 			 <button type="button" class="btn btn-lg btn-success" onclick="save_mrshead()" style="" id="SaveBtn"> <i class="fa fa-save"></i> Save</button>
+			<?php endif; ?>
 			 <button type="button" class="btn btn-lg btn-danger" id="isCancel" onclick="close_req()" style=""><i class="fa fa-close"></i> Close</button>&nbsp;
 			<div class="row">
 				<div class=" col-md-9t">
@@ -143,7 +145,9 @@
 				</div>
 				<div class="portlet-body">
 					<div id="toolbar-pr_new">
+						<?php if($allow_action === true): ?>
 						<button type="button" class="btn btn-sm btn-info hidden" id="isAddDetails" onclick="new_item()" style=""><i class="fa fa-plus"></i> Add Item</button>
+						<?php endif; ?>
 					</div>
 					<table id="table" class="table table-striped table-bordered table-hover"
 						   data-toolbar="#toolbar-pr_new"
@@ -191,11 +195,13 @@
 				<div class="portlet-body">
 					<!-- BEGIN FORM-->
 					<div id="toolbar-add_file">
+					<?php if($allow_action === true): ?>
 						<span class="btn btn-info fileinput-button">
 							<i class="glyphicon glyphicon-plus"></i>
 							<span> Add File</span>
 							<input id="fileupload" type="file" name="files[]" multiple>
 						</span>
+					<?php endif; ?>
 					</div>
 					<table id="table2" class="table table-striped table-bordered table-hover"
 						data-pagination="true"
