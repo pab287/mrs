@@ -64,13 +64,15 @@ class Mrsdetails extends CI_Controller{
                     $qHead = $this->db->get_where("gccmrs.mrshead", array("id"=>$get["id"]));
                     if($qHead->num_rows() == 1){
                         $tempRow = $qHead->row();
-                        if($tempRow->prepared_by == $session_data["emp_id"] 
-                        || $tempRow->created_by == $session_data["id"] 
+                        $tempIds = array();
+
+                        if(($tempRow->prepared_by == $session_data["id"] || $tempRow->prepared_by == $session_data["emp_id"]) 
+                        || ($tempRow->created_by == $session_data["id"]  || $tempRow->created_by == $session_data["emp_id"])
                         || $canCancelRequest == true){
                             $passParam["allow_cancel"] = true;
                         }
-                        if($tempRow->prepared_by !== $session_data["emp_id"] 
-                        || $tempRow->created_by !== $session_data["id"]){
+                        if(($tempRow->prepared_by == $session_data["id"] || $tempRow->created_by == $session_data["emp_id"])
+                        || ($tempRow->created_by == $session_data["id"]  || $tempRow->created_by == $session_data["emp_id"])){
                             $passParam["allow_action"] = false;
                         }
                     }
