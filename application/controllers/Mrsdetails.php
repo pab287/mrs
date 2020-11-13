@@ -57,23 +57,22 @@ class Mrsdetails extends CI_Controller{
                 $passParam['section'] = $this->tblSection->get_datatables(true);
                 $passParam['purpose'] = $this->tblPurpose->get_datatables();
                 $passParam["allow_cancel"] = false;
-                $passParam["allow_action"] = true;
+                $passParam["allow_action"] = false;
 
                 $get = $this->input->get();
                 if(isset($get["id"]) && $get["id"]){
                     $qHead = $this->db->get_where("gccmrs.mrshead", array("id"=>$get["id"]));
                     if($qHead->num_rows() == 1){
                         $tempRow = $qHead->row();
-                        $tempIds = array();
 
-                        if(($tempRow->prepared_by == $session_data["id"] || $tempRow->prepared_by == $session_data["emp_id"]) 
+                        if(($tempRow->prepared_by == $session_data["id"] || $tempRow->prepared_by == $session_data["emp_id"])
                         || ($tempRow->created_by == $session_data["id"]  || $tempRow->created_by == $session_data["emp_id"])
                         || $canCancelRequest == true){
                             $passParam["allow_cancel"] = true;
                         }
-                        if(($tempRow->prepared_by == $session_data["id"] || $tempRow->created_by == $session_data["emp_id"])
+                        if(($tempRow->prepared_by == $session_data["id"] || $tempRow->prepared_by == $session_data["emp_id"])
                         || ($tempRow->created_by == $session_data["id"]  || $tempRow->created_by == $session_data["emp_id"])){
-                            $passParam["allow_action"] = false;
+                            $passParam["allow_action"] = true;
                         }
                     }
                 }
@@ -560,8 +559,8 @@ class Mrsdetails extends CI_Controller{
             $qHead = $this->db->get_where("gccmrs.mrshead", array("id"=>$Mrslist->mrshead_id));
             if($qHead->num_rows() == 1){
                 $tempRow = $qHead->row();
-                if($tempRow->prepared_by == $session_data["emp_id"] 
-                || $tempRow->created_by == $session_data["id"] 
+                if(($tempRow->prepared_by == $session_data["id"] || $tempRow->prepared_by == $session_data["emp_id"])
+                || ($tempRow->created_by == $session_data["id"] || $tempRow->created_by == $session_data["emp_id"])
                 || $canCancelRequest == true){
                     $allowCancel = true;
                 }
@@ -572,7 +571,7 @@ class Mrsdetails extends CI_Controller{
 				$st[] = $stats->isAwarded;
 				$dt[] = $st;
             }
-            
+
 			$requestedQty = ($Mrslist->edited_qty)? $Mrslist->edited_qty: $Mrslist->requested_qty;
 
             /*** $row[]    = $Mrslist->requested_qty; ***/
@@ -612,7 +611,7 @@ class Mrsdetails extends CI_Controller{
 			if ($Mrslist->itemStatus == "Cancelled") {
 				$btn.='<a class="btn btn-sm btn-warning" href="javascript:void(0);" title="Delete" disabled ><i class="glyphicon glyphicon-ban-circle"></i></a>';
 			}
-            
+
             $btn = ($btn)? $btn: "<i class='fa fa fa-lock fa-lg font-red'></i>";
 
 			$row[] = $btn;
@@ -989,7 +988,7 @@ class Mrsdetails extends CI_Controller{
         if($section == "other section"){
             $tempOtherSection = $this->input->post('other_section');
         }
-        
+
         /*** if($this->input->post('other_section')!=null){
             $section = $this->input->post('other_section');
         } ***/
@@ -1160,7 +1159,7 @@ class Mrsdetails extends CI_Controller{
         if($tempOtherSection){
             $otherSection = $tempOtherSection;
         }
-        
+
         if($isUrgent==Null)
         {
             $urgent = 0;
