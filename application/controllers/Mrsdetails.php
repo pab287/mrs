@@ -75,8 +75,10 @@ class Mrsdetails extends CI_Controller{
                             $passParam["allow_action"] = true;
                         }
                     }
-                }
 
+                }
+                if($get["id"] == "0"){ $passParam["allow_action"] = true; }
+                
                 $this->load->view('templates/header');
                 $this->load->view('templates/nav',$data);
                 //$this->load->view('Mrs_details_v', $passParam);
