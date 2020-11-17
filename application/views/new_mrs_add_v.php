@@ -977,10 +977,10 @@ $(document).on("click", ".btnSaveContinue", function(){
 							var select2 = _category.select2();
 							select2.val("").trigger("change");
 						}
-						if(typeof _urgency !== "undefined"){
+						/*** if(typeof _urgency !== "undefined"){
 							var select2 = _urgency.select2();
 							select2.val("").trigger("change");
-						}
+						} ***/
 
 					}, error: function(jqXHR, textStatus, errorThrown) {
 						if(errorThrown){ toastr.error(errorThrown); }
@@ -1160,7 +1160,7 @@ function urgent(){
 	}else{
 		$("#urgency_type_f").prop('disabled',true);
 		$("#date_needed2").val('');
-		$("#urgency_type_f").select2({width:'100%'}).val('').trigger("change");
+		/*** $("#urgency_type_f").select2({width:'100%'}).val('').trigger("change"); ***/
 		$("#date_needed2").prop('readonly',false);
 	}
 

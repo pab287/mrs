@@ -720,7 +720,7 @@ class Mrsdetails extends CI_Controller{
        /* foreach ($items as $item) {
             $str=substr($item->stockCode,0,3);
         }
-*/
+*/  
         $output = array(
             "data" => $mrsdetails,
             //"itemcode" => $str,
@@ -1244,7 +1244,7 @@ class Mrsdetails extends CI_Controller{
         $currDate  = date("Y-m-d");
         /*** $dneeded = ''; ***/
         $cd;
-        if($this->input->post('urgency_type_f')=='Safety' || $this->input->post('urgency_type_f')=='Stop Operation'){
+        if($this->input->post('urgency_type_f') == 'Safety' || $this->input->post('urgency_type_f') == 'Stop Operation'){
             $cd=1; /*** $dneeded =  date("Y-m-d H:i:s"); ***/
         }else if($this->input->post('urgency_type_f')=='Last Item'){
             $cd=2; /*** $dneeded = date('Y-m-d', strtotime($currDate. ' + 2 days')); ***/
@@ -1253,7 +1253,7 @@ class Mrsdetails extends CI_Controller{
         }
         $urgent = $this->input->post('urgency_f');
         $urgencyType = $this->input->post('urgency_type_f');
-        $utype = ($urgentType)? $urgentType: 'Not Urgent';
+        $utype = ($urgencyType)? $urgencyType: 'Not Urgent';
 
         /*** if($urgent=="Urgent"){ $urgent = $this->input->post('urgency_type_f'); }
         else{ $urgent = 'Regular'; } ***/
@@ -1611,12 +1611,14 @@ class Mrsdetails extends CI_Controller{
 
     public function ajax_update()
     {
-        $a = new DateTime($this->input->post('date_needed2'));
+        $dateNeeded = $this->input->post('date_needed2');
+        $a = new DateTime($dateNeeded);
         $timestamp = $a->getTimestamp(); // Unix timestamp
         $formatted_date = $a->format('Y-m-d'); // 2003-10-16
         $currDate  = date("Y-m-d");
         $dneeded = '';
-        if($this->input->post('urgent')=='Safety' || $this->input->post('urgent')=='Stop Operation'){
+
+        /*** if($this->input->post('urgent')=='Safety' || $this->input->post('urgent')=='Stop Operation'){
             $dneeded =  date("Y-m-d H:i:s");
         }else if($this->input->post('urgent')=='Last Item'){
             $dneeded  = date('Y-m-d', strtotime($currDate. ' + 2 days'));
@@ -1624,11 +1626,13 @@ class Mrsdetails extends CI_Controller{
             $dneeded = $formatted_date;
         }
         $urgent = $this->input->post('urgency_f');
-
-        if($urgent=="Urgent")
-        {
+        if($urgent=="Urgent"){
             $urgent = $this->input->post('urgency_type_f');
-        }
+        } ***/
+
+        $urgent = $this->input->post('urgency_f');
+        $urgencyType = $this->input->post('urgency_type_f');
+        $utype = ($urgencyType)? $urgencyType: 'Not Urgent';
 
         $tempQty = $this->input->post('quantity_f');
         $tempQty = str_replace(",", "", $tempQty);
@@ -1636,19 +1640,12 @@ class Mrsdetails extends CI_Controller{
         $data = array(
             'requested_qty' => $tempQty,
             'uom' => $this->input->post('uom_f'),
-            //'itemcode' => $this->input->post('assetItem'),
-            //'brand' => $this->input->post('brand'),
             'description' => $this->input->post('item_f'),
             'specs' => $this->input->post('specs'),
-            //'main_cat' => $this->input->post('itemCategory'),
-            //'sub_cat' => $this->input->post('itemSubCategory'),
-            'date_needed'=>$dneeded,
+            'date_needed'=>$dateNeeded,
             'urgent'=>$urgent,
+            'urgent_type'=>$utype,
             'itempurpose'=>$this->input->post('purpose2'),
-            //'model'=>$this->input->post('model'),
-            //'itemStatus' => "PENDING",
-            //'itempr' => "pending",
-            //'itempo' => "pending",
             'category' => $this->input->post('category_f'),
             'mrshead_id' => $this->input->post('last_id'),
         );
