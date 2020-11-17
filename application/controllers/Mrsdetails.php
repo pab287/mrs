@@ -1035,12 +1035,14 @@ class Mrsdetails extends CI_Controller{
         $dneeded = $this->input->post('date_needed');
 
         $utype = ($urgentType)? $urgentType: 'Not Urgent';
+        $urgentDate = $urgentDate? date("Y-m-d", strtotime($urgentDate)): "0000-00-00";
 
-        if($urgentType == 'Safety' || $urgentType =='Stop Operation'){
+        /*** $tempUrgentType = strtolower($urgentType);
+        if($tempUrgentType == 'safety' || $tempUrgentType =='stop operation'){
             $urgentDate =  date("Y-m-d", strtotime("+1 day"));
-        }else if($urgentType == 'Last Item'){
+        }else if($tempUrgentType == 'last item'){
             $urgentDate  = date('Y-m-d', strtotime('+ 2 days'));
-        }
+        } ***/
         
         $del_location = $this->input->post('deliverylocation');
         $otherLocation = $this->input->post('del_input');
@@ -1062,8 +1064,7 @@ class Mrsdetails extends CI_Controller{
 
         $get_rs = $this->mrsdetails->get_by_rs($this->input->post('mrs_controlno'));
         $mrscontrolno = $this->input->post('mrs_controlno');
-        if($this->input->post('mrs_controlno')==null)
-        {
+        if($this->input->post('mrs_controlno')==null){
             $mrscontrolno = 'no data';
         }
         $data = array(
@@ -1115,11 +1116,10 @@ class Mrsdetails extends CI_Controller{
     }
 
     public function ajax_updateMRS(){
+        date_default_timezone_set('Asia/Singapore');
+
         $session_data = $this->session->userdata('logged_in');
         $isUrgent = $this->input->post('isUrgent');
-        $urgent;
-        $budgeted;
-        date_default_timezone_set('Asia/Singapore');
         $currDate  = date("Y-m-d H:i:s");
         $isBudgeted = $this->input->post('isBudgeted');
 
@@ -1146,23 +1146,13 @@ class Mrsdetails extends CI_Controller{
             $otherSection = $tempOtherSection;
         }
 
-        if($isUrgent==Null)
-        {
-            $urgent = 0;
-        }else{
-            $urgent = 1;
-        }
-        if($isBudgeted==Null)
-        {
-            $budgeted = 0;
-        }else{
-            $budgeted = 1;
-        }
+        $urgent = ($isUrgent == "1")? 1: 0;
+        $budgeted = ($isBudgeted)? 1: 0;
 
         $utype = '';
         $dneeded = '';
 
-         if($this->input->post('urgent')=='Last Item'){
+        /*** if($this->input->post('urgent')=='Last Item'){
             $utype = 'Last Item';
         }else if($this->input->post('urgent')=='Safety'){
             $utype = 'Safety';
@@ -1178,14 +1168,25 @@ class Mrsdetails extends CI_Controller{
             $dneeded  = date('Y-m-d', strtotime($currDate. ' + 2 days'));
         }else{
             $dneeded = $this->input->post('date_needed');
-        }
+        } ***/
+
+        $urgentType = $this->input->post('urgent');
+        $urgentDate = $this->input->post('urgency_date');
+        $dneeded = $this->input->post('date_needed');
+
+        $utype = ($urgentType)? $urgentType: 'Not Urgent';
+        $urgentDate = $urgentDate? date("Y-m-d", strtotime($urgentDate)): "0000-00-00";
+        
+        /*** $tempUrgentType = strtolower($urgentType);
+        if($tempUrgentType == 'safety' || $tempUrgentType =='stop operation'){
+            $urgentDate =  date("Y-m-d", strtotime("+1 day"));
+        }else if($tempUrgentType == 'last item'){
+            $urgentDate  = date('Y-m-d', strtotime('+ 2 days'));
+        } ***/
 
         $requisitor = $this->input->post('emp_val');
 
-        if($requisitor=="other"){
-            $requisitor = $this->input->post('other_employee');
-        }
-
+        if($requisitor=="other"){ $requisitor = $this->input->post('other_employee'); }
         $otherLocation = $this->input->post('del_input');
 
         $purpose = $this->input->post('purpose_item');
@@ -1198,36 +1199,31 @@ class Mrsdetails extends CI_Controller{
         $getEmpDomain = $this->emp->get_by_id($this->input->post('emp_val'));
         $date_encoded = date_format($date,"M d, Y");
         $data = array(
-           // 'mrsnumber' => $mrsnumber,
-            //'date_requested' => $currDate,
             'mrscontrolno' => $this->input->post('mrs_controlno'),
-            //'date_needed' => $this->input->post('date_needed'),
-            'date_encoded' => $currDate,//$this->input->post('date_encoded'),
+            'date_encoded' => $currDate,
             'department_code' => $this->input->post('dep_code'),
-            'domain_code' => ($getEmpDomain!=""?$getEmpDomain->company_id:'N/A'),//if not in hris
-            'prepared_by' => $requisitor,//$this->input->post('emp_val'),
+            'domain_code' => ($getEmpDomain!=""?$getEmpDomain->company_id:'N/A'),
+            'prepared_by' => $requisitor,
             'recommend_by' => $this->input->post('recommendedby'),
             'isUrgent' => $urgent,
             'isBudgeted' => $budgeted,
             'urgent_type' => $utype,
-            'date_needed' => $dneeded,//$this->input->post('date_needed'),
-            //'date_approved' => $this->input->post('date_approved'),
+            'urgency_date' => $urgentDate,
+            'date_needed' => $dneeded,
             'date_recommend ' => $this->input->post('date_recommended'),
-            //'date_prepared' => $this->input->post('date_prepared'),
             'DateCancelled' => $this->input->post('date_cancelled'),
             'encoded_by' => $this->input->post('encoded_by'),
-            //'status' => 2,
             'project' => $project,
             'section' => $section,
             'purpose' => $this->input->post('purpose_item'),
             'purpose_reason' => $this->input->post('other_purpose'),
-            //'date_receive' => $this->input->post('date_received'),
             'delivery_location' => $this->input->post('deliverylocation'),
             'Remarks' => $this->input->post('remarks'),
             'pono' => $this->input->post('ponum'),
             'edited_dt' => $currDate ,
             'edited_by' => $session_data['id']
         );
+
         $data["other_section"] = ($otherSection)? $otherSection: "";
         $data["other_location"] = ($otherLocation)? $otherLocation: "";
 
@@ -1240,32 +1236,27 @@ class Mrsdetails extends CI_Controller{
         ));
     }
 
-    public function ajax_addMRSDetails()
-    {
-        $a = new DateTime($this->input->post('date_needed2'));
-        $timestamp = $a->getTimestamp(); // Unix timestamp
-        $formatted_date = $a->format('Y-m-d'); // 2003-10-16
+    public function ajax_addMRSDetails(){
+        $dateNeeded = $this->input->post('date_needed2');
+        $a = new DateTime($dateNeeded);
+        $timestamp = $a->getTimestamp();
+        $formatted_date = $a->format('Y-m-d');
         $currDate  = date("Y-m-d");
-        $dneeded = '';
+        /*** $dneeded = ''; ***/
         $cd;
         if($this->input->post('urgency_type_f')=='Safety' || $this->input->post('urgency_type_f')=='Stop Operation'){
-            $dneeded =  date("Y-m-d H:i:s");
-            $cd=1;
+            $cd=1; /*** $dneeded =  date("Y-m-d H:i:s"); ***/
         }else if($this->input->post('urgency_type_f')=='Last Item'){
-            $dneeded  = date('Y-m-d', strtotime($currDate. ' + 2 days'));
-            $cd=2;
+            $cd=2; /*** $dneeded = date('Y-m-d', strtotime($currDate. ' + 2 days')); ***/
         }else{
-            $dneeded = $formatted_date;
-            $cd=3;
+            $cd=3; /*** $dneeded = $formatted_date; ***/
         }
         $urgent = $this->input->post('urgency_f');
+        $urgencyType = $this->input->post('urgency_type_f');
+        $utype = ($urgentType)? $urgentType: 'Not Urgent';
 
-        if($urgent=="Urgent")
-        {
-            $urgent = $this->input->post('urgency_type_f');
-        }else{
-            $urgent = 'Regular';
-        }
+        /*** if($urgent=="Urgent"){ $urgent = $this->input->post('urgency_type_f'); }
+        else{ $urgent = 'Regular'; } ***/
 
         $dneededx  = date('Y-m-d', strtotime($currDate. ' + 2 days'));
         $tempQty = $this->input->post('quantity_f');
@@ -1274,33 +1265,25 @@ class Mrsdetails extends CI_Controller{
         $data = array(
             'requested_qty' => $tempQty,
             'uom' => $this->input->post('uom_f'),
-            //'itemcode' => $this->input->post('assetItem'),
-            //'brand' => $this->input->post('brand'),
             'description' => $this->input->post('item_f'),
             'specs' => $this->input->post('specs'),
-            //'main_cat' => $this->input->post('itemCategory'),
-            //'sub_cat' => $this->input->post('itemSubCategory'),
-            'date_needed'=>$dneeded,
+            'date_needed'=>$dateNeeded,
             'urgent'=>$urgent,
             'itempurpose'=>$this->input->post('purpose2'),
-            //'model'=>$this->input->post('model'),
             'itemStatus' => "PENDING",
-            //'itempr' => "pending",
-            //'itempo' => "pending",
+            'urgent_type' => $utype,
             'category' => $this->input->post('category_f'),
             'mrshead_id' => $this->input->post('last_id'),
         );
 
         $insert = $this->mrsdetails->save($data);
-        //$item_supplier = $this->itemaddsupplier($insert,$this->input->post('item_f'),$this->input->post('quantity_f'),$this->input->post('uom_f'));
         echo json_encode(array(
             "status" => TRUE,
             "datas" => $data,
             "lastInsertedId" => $insert,
-            //"items_supplier" => $item_supplier,
             "2days" =>$dneededx,
             "3days" =>$cd,
-            "urdgent" => $this->input->post('urgency_type_f'),
+            "urgent" => $this->input->post('urgency_type_f'),
         ));
     }
 

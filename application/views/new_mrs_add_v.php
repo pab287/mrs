@@ -266,6 +266,7 @@
 </div>
 <script type="text/javascript">
 var section_id;
+var tempContentData = {};
 $(document).ready(function() {
 	var getUrlParameter = function getUrlParameter(sParam) {
 		var sPageURL = decodeURIComponent(window.location.search.substring(1)),
@@ -296,8 +297,8 @@ $(document).ready(function() {
 	$("#section").select2({ width: "100%" });
 	$("#purpose_item").select2({ width: "100%" });
 	$("#category_f").select2({ width: "100%" });
-	$("#urgency_f").select2({ width: "100%" });
-	$("#urgency_type_f").select2({ width: "100%" });
+	/*** $("#urgency_f").select2({ width: "100%" });
+	$("#urgency_type_f").select2({ width: "100%" }); ***/
 	$("#deliverylocation").select2({ width: "100%" })
 	.on("select2:select", function(e){
 		var currentValue = e.target.value;
@@ -364,83 +365,91 @@ $(document).ready(function() {
 
   function detail(id) {
 	if (id != 0){
-	  $(".attachments").removeClass('hidden');
-	  $("#last_id").val(id);
+		$(".attachments").removeClass('hidden');
+		$("#last_id").val(id);
 		$("#mrsheadid").val(id);
-		 $('#isAddDetails').removeClass('hidden');
-		 $('#send_email').removeClass('hidden');
-		 $('#isCancel').removeClass('hidden');
-		 $('#CancelBtn').removeClass('hidden');
-		 $('#compose').removeClass('hidden');
-		 $('#btnComment').removeClass('hidden');
-		 $('#btnApprovedByFinance').removeClass('hidden');
-		 $("#SaveBtn").addClass('hidden');
+		$('#isAddDetails').removeClass('hidden');
+		$('#send_email').removeClass('hidden');
+		$('#isCancel').removeClass('hidden');
+		$('#CancelBtn').removeClass('hidden');
+		$('#compose').removeClass('hidden');
+		$('#btnComment').removeClass('hidden');
+		$('#btnApprovedByFinance').removeClass('hidden');
+		$("#SaveBtn").addClass('hidden');
 
+
+		$.ajax({
+			url: "<?php echo site_url('Mrsdetails/ajax_list')?>"+"/"+id,
+			type: "POST",
+			dataType: "JSON",
+			success: function(data) {
+				var a = new Array();
+				for (x = 0; x < data.data.length; x++) {
+					a[x] = {
+						"qty": data.data[x][0],
+						"uom": data.data[x][1],
+						"item_code": data.data[x][2],
+						"desc": data.data[x][3],
+						"spec": data.data[x][4],
+						"st": data.data[x][5],
+						"action": data.data[x][6],
+						"srv": data.data[x][8],
+					};
+				}
+				$('#table').bootstrapTable({
+					data: a
+				});
+				$('#table').bootstrapTable('hideColumn', 'id');
+				$('#table').bootstrapTable('hideColumn', 'st');
+			},
+			error: function(jqXHR, textStatus, errorThrown) {
+				if(errorThrown){ toastr.error(errorThrown); }
+			}
+		});
 
 		 $.ajax({
-			 url: "<?php echo site_url('Mrsdetails/ajax_list')?>"+"/"+id,
-			 type: "POST",
-			 dataType: "JSON",
-			 success: function(data) {
-				 var a = new Array();
-				 for (x = 0; x < data.data.length; x++) {
-					 a[x] = {
-						 "qty": data.data[x][0],
-						 "uom": data.data[x][1],
-						 "item_code": data.data[x][2],
-						 "desc": data.data[x][3],
-						 "spec": data.data[x][4],
-						 "st": data.data[x][5],
-						 "action": data.data[x][6],
-						 "srv": data.data[x][8],
-					 };
-				 }
-				 $('#table').bootstrapTable({
-					 data: a
-				 });
-				 $('#table').bootstrapTable('hideColumn', 'id');
-				 $('#table').bootstrapTable('hideColumn', 'st');
-			 },
-			 error: function(jqXHR, textStatus, errorThrown) {
-				 if(errorThrown){ toastr.error(errorThrown); }
-			 }
-		 });
-
-		 $.ajax({
-		   url: "<?php echo site_url('Mrsdetails/ajax_editMRS')?>"+"/"+id,
+		   url: "<?php echo site_url('Mrsdetails/ajax_editMRS'); ?>"+"/"+id,
 		   type: "GET",
 		   dataType: "JSON",
 		   success: function(data) {
 			   if (data != null) {
-					$("#isUrgent").select2({ width: "100%" });
-				   $('#mrs_no').val(data.mrsnumber);
-				   $("#date_needed").val(data.date_needed);
-				   $("#mrs_no").attr("disabled", true);
-				   $('#mrs_controlno').val(data.mrscontrolno);
-				   $('#deliverylocation').val(data.delivery_location);
-				   $('[name="dep_code"]').val(data.department_code).trigger("chosen:updated");
-				   $('[name="domain_code"]').val(data.domain_code).trigger("chosen:updated");
-				   $('#recommendedby').val(data.recommend_by);
-					if($("#employee option[value='"+data.prepared_by+"']").length > 0)
-					{
-					   $('#employee').select2().val(data.prepared_by).trigger("change");
+					tempContentData = Object.assign({}, data);
+					var tempUrgencyDate = (data.urgency_date !== "0000-00-00" && data.urgency_date)? moment(data.urgency_date).format("ll"): "";
+					var tempIsUrgent = (data.isUrgent)? 1: 0;
+					var tempContainer = $("#temp-urgency_content");
+					$("#isUrgent")
+					.select2({ width: "100%" })
+					.val(tempIsUrgent)
+					.trigger("change");
+
+					generateUrgency(tempContainer, tempIsUrgent);
+
+					$('#mrs_no').val(data.mrsnumber);
+					$("#date_needed").val(data.date_needed);
+					$("#urgency_date").val(tempUrgencyDate);
+					$("#mrs_no").attr("disabled", true);
+					$('#mrs_controlno').val(data.mrscontrolno);
+					$('#deliverylocation').val(data.delivery_location);
+					$('[name="dep_code"]').val(data.department_code).trigger("chosen:updated");
+					$('[name="domain_code"]').val(data.domain_code).trigger("chosen:updated");
+					$('#recommendedby').val(data.recommend_by);
+					if($("#employee option[value='"+data.prepared_by+"']").length > 0){
+						$('#employee').select2().val(data.prepared_by).trigger("change");
 					}else{
-					   $('#employee').select2().val("other").trigger("change");
-						  $("#other_employee").val(data.prepared_by);
-						  $("#other_employee").removeClass('hidden');
+						$('#employee').select2().val("other").trigger("change");
+						$("#other_employee").val(data.prepared_by);
+						$("#other_employee").removeClass('hidden');
 					}
-				   if($("#project option[value='"+data.project+"']").length > 0)
-						{
-						   $('#project').select2().val(data.project).trigger("change");
-						}else{
-						  $('#project').select2().val("other").trigger("change");
-						  $("#other_project").val(data.project);
-						  $("#other_project").removeClass('hidden');
+					if($("#project option[value='"+data.project+"']").length > 0){
+						$('#project').select2().val(data.project).trigger("change");
+					}else{
+						$('#project').select2().val("other").trigger("change");
+						$("#other_project").val(data.project);
+						$("#other_project").removeClass('hidden');
 					}
-				   $('#purpose').select2().val(data.purpose).trigger("change");
-				   if($("#deliverylocation option[value='"+data.delivery_location+"']").length > 0)
-					{
-					   $('#deliverylocation').select2().val(data.delivery_location).trigger("change");
+					$('#purpose').select2().val(data.purpose).trigger("change");
+				   	if($("#deliverylocation option[value='"+data.delivery_location+"']").length > 0){
+						$('#deliverylocation').select2().val(data.delivery_location).trigger("change");
 					}else{
 					   $("#del_input").removeClass('hidden');
 					   $("#del_input").val(data.delivery_location);
@@ -479,9 +488,6 @@ $(document).ready(function() {
 					   $('#btnApprovedByPurchaser').prop('disabled', false);
 				   }
 				  <?php } } ?>
-
-
-
 				   /*** if (data.isUrgent == 1) {
 					   $('#isUrgent').bootstrapSwitch('state', true);
 				   } else {
@@ -501,7 +507,7 @@ $(document).ready(function() {
 					  {
 				?>
 				 $("#SaveBtn").removeClass('hidden');
-	   <?php }  }?>
+				<?php }  }?>
 
 					if(typeof section_id !== "undefined"){
 						setTimeout(function(){
@@ -760,9 +766,9 @@ function section_data(){
 
 	 var url;
 	 if (getUrlParameter('id') != 0) {
-		 url = "<?php echo site_url('Mrsdetails/ajax_updateMRS')?>";
+		 url = "<?php echo site_url('Mrsdetails/ajax_updateMRS'); ?>";
 	 } else {
-		 url = "<?php echo site_url('Mrsdetails/ajax_addMRS')?>";
+		 url = "<?php echo site_url('Mrsdetails/ajax_addMRS'); ?>";
 	 }
 	 if (validateFields() != "empty") {
 		 $("#date_requested").removeClass("has-success");
@@ -858,48 +864,59 @@ function section_data(){
 }
 
 function new_item(){
-  $("#item_tbl").addClass('hidden');
-  $("#searchItemBtn").prop('disabled',true);
-  $(".item_result").removeClass('hidden');
-  $("#requested_qty").val("");
-  $(".footer-supp").removeClass("hidden");
-  $("#description").val("");
-  $("#uomitem").val("");
-  $("#brand").val("");
-  $("#specs").val("");
-  save_method = 'add';
+	save_method = 'add';
+	var tempForm = $("#form_detils");
+	if(typeof tempForm !== "undefined"){
+		var isUrgent = (tempContentData.isUrgent && (tempContentData.isUrgent == 0 || tempContentData.isUrgent == "0"))? "Regular": "Urgent";
+		var urgentType = (tempContentData.urgent_type)? tempContentData.urgent_type: "Not Urgent";
+		var urgencyDate = (tempContentData.urgency_date && tempContentData.urgency_date !== "0000-00-00")? tempContentData.urgency_date: "0000-00-00";
 
-  $("#detailDiv :input[type='text']").attr("disabled", false);
-  $("#detailDiv :input").attr("disabled", false);
-  $('#modal_form_item').modal('show');
-  $("#supplierDiv").addClass("hidden");
+		tempForm.find("#item_tbl").addClass('hidden');
+		tempForm.find("#searchItemBtn").prop('disabled',true);
+		tempForm.find(".item_result").removeClass('hidden');
+		tempForm.find("#requested_qty").val("");
+		tempForm.find(".footer-supp").removeClass("hidden");
+		tempForm.find("#description").val("");
+		tempForm.find("#uomitem").val("");
+		tempForm.find("#brand").val("");
+		tempForm.find("#specs").val("");
+		tempForm.find("#date_needed2").val(urgencyDate);
+		tempForm.find("#urgency_f").val(isUrgent);
+		tempForm.find("#urgency_type_f").val(urgentType);
 
-  /*** $("#purpose_item").val(""); ***/
+		tempForm.find("#detailDiv :input[type='text']").attr("disabled", false);
+		tempForm.find("#detailDiv :input").attr("disabled", false);
+		tempForm.find("#supplierDiv").addClass("hidden");
 
-  $("#ponum").val("");
-  $("#ponum").attr("readonly",true);
-  $("#purpose2").val("");
-  $('[name="uomitem"]').select2({width:'100%'}).val("").trigger("change");
-  $('[name="item_cat"]').select2({width:'100%'}).val("").trigger("change");
-  $('[name="urgent"]').select2({width:'100%'}).val("").trigger("change");
+		/*** $("#purpose_item").val(""); ***/
 
-  /*** $('[name="purpose_item"]').select2({width:'100%'}).val("").trigger("change"); ***/
+		tempForm.find("#ponum").val("");
+		tempForm.find("#ponum").attr("readonly",true);
+		tempForm.find("#purpose2").val("");
+		tempForm.find('[name="uomitem"]').select2({width:'100%'}).val("").trigger("change");
+		tempForm.find('[name="item_cat"]').select2({width:'100%'}).val("").trigger("change");
+		tempForm.find('[name="urgent"]').select2({width:'100%'}).val("").trigger("change");
 
-  $('[name="urgency_f"]').select2({width:'100%'}).val("Regular").trigger("change");
-  $('[name="urgency_type_f"]').select2({width:'100%'}).val("").trigger("change");
-  $('[name="category_f"]').select2({width:'100%'}).val("").trigger("change");
-  $('#form_detils')[0].reset();
+		/*** $('[name="purpose_item"]').select2({width:'100%'}).val("").trigger("change"); ***/
 
-  if(save_method == 'add'){
-	  var _modalFooter = $("#modal_form_item").find(".modal-footer");
-	  if(typeof _modalFooter !== "undefined"){
-		  var _btnSaveContinue = _modalFooter.find(".btnSaveContinue");
-		  if(_btnSaveContinue.length == 0){
-			  var _buttonSaveContinue = "<button type='button' class='btn btn-warning btnSaveContinue'>Save and Continue</button>";
-			  _modalFooter.prepend(_buttonSaveContinue);
-		  }
-	  }
-  }
+		/*** tempForm.find('[name="urgency_f"]').select2({width:'100%'}).val("Regular").trigger("change");
+		tempForm.find('[name="urgency_type_f"]').select2({width:'100%'}).val("").trigger("change"); ***/
+		tempForm.find('[name="category_f"]').select2({width:'100%'}).val("").trigger("change");
+		tempForm[0].reset();
+
+		if(save_method == 'add'){
+			$('#modal_form_item').modal('show');
+			var _modalFooter = $("#modal_form_item").find(".modal-footer");
+			if(typeof _modalFooter !== "undefined"){
+				var _btnSaveContinue = _modalFooter.find(".btnSaveContinue");
+				if(_btnSaveContinue.length == 0){
+					var _buttonSaveContinue = "<button type='button' class='btn btn-warning btnSaveContinue'>Save and Continue</button>";
+					_modalFooter.prepend(_buttonSaveContinue);
+				}
+			}
+		}
+
+	}
 }
 
 $(document).on("click", ".btnSaveContinue", function(){
@@ -1123,14 +1140,9 @@ function edit_mrs(id){
 			$("#item_f").val(data.data.description);
 			$("#quantity_f").val(data.data.requested_qty);
 			$("#category_f").select2({width:'100%'}).val(data.data.category).trigger("change");
-			if(data.data.urgent=="Regular"){
-			  $("#urgency_f").select2({width:'100%'}).val("Regular").trigger("change");
-			  $("#urgency_type_f").select2({width:'100%'}).val('').trigger("change");
-			}else{
-			  $("#urgency_f").select2({width:'100%'}).val("Urgent").trigger("change");
-			  $("#urgency_type_f").select2({width:'100%'}).val(data.data.urgent).trigger("change");
-			}
-			$("#date_needed2").val(moment(data.data.date_needed).format('MMM DD, YYYY'));
+			$("#urgency_f").val(data.data.urgent);
+			$("#urgency_type_f").val(data.data.urgent_type);
+			$("#date_needed2").val(data.data.date_needed);
 			$("#uom_f").val(data.data.uom);
 			$("#specs").val(data.data.specs);
 			$("#id_item").val(data.data.id);
@@ -1402,28 +1414,9 @@ var vmUrgency = new Vue({
 			parentElement.find("#isUrgent")
 			.on("select2:select", function(e){
 				var tempDiv = $(currentElement);
-				var tempUrgency = tempDiv.find("#tempUrgency");
-				var tempDateNeeded = tempDiv.find("#tempDateNeeded");
-				if(typeof tempUrgency !== "undefined" && !tempUrgency.hasClass("hidden")){
-					tempUrgency.addClass("hidden");
-					tempUrgency.find("#urgent").prop("disabled", true);
-				}
-				if(typeof tempDateNeeded !== "undefined"){
-					tempDateNeeded.find("#urgency_date").prop("readonly", true);
-				}
-				setTimeout(function(){
-					if(e.target.value == "1"){
-						if(typeof tempUrgency !== "undefined" && tempUrgency.hasClass("hidden")){
-							tempUrgency.removeClass("hidden");
-							tempUrgency.find("#urgent").prop("disabled", false);
-						}
-					}else{
-						if(typeof tempDateNeeded !== "undefined"){
-							tempDateNeeded.removeClass("hidden");
-							tempDateNeeded.find("#urgency_date").prop("readonly", false);
-						}
-					}
-				}, 200);
+				var tempValue = e.target.value;
+
+				generateUrgency(tempDiv, tempValue);
 			});
 
 			parentElement.find("#urgent")
@@ -1445,6 +1438,31 @@ var vmUrgency = new Vue({
 	}
 });
 
+function generateUrgency(tempDiv, value){
+	var tempUrgency = tempDiv.find("#tempUrgency");
+	var tempDateNeeded = tempDiv.find("#tempDateNeeded");
+	if(typeof tempUrgency !== "undefined" && !tempUrgency.hasClass("hidden")){
+		tempUrgency.addClass("hidden");
+		tempUrgency.find("#urgent").prop("disabled", true);
+	}
+	if(typeof tempDateNeeded !== "undefined"){
+		tempDateNeeded.find("#urgency_date").prop("readonly", true);
+	}
+	setTimeout(function(){
+		if(value == "1" || value == 1){
+			if(typeof tempUrgency !== "undefined" && tempUrgency.hasClass("hidden")){
+				tempUrgency.removeClass("hidden");
+				tempUrgency.find("#urgent").prop("disabled", false);
+			}
+		}else{
+			if(typeof tempDateNeeded !== "undefined"){
+				tempDateNeeded.removeClass("hidden");
+				tempDateNeeded.find("#urgency_date").prop("readonly", false);
+			}
+		}
+	}, 200);
+}
+
 </script>
 <div class="modal fade bs-modal-lg" id="modal_form_item" role="dialog" aria-hidden="true" data-keyboard="false" data-backdrop="static">
 <div class="modal-dialog modal-lg">
@@ -1456,28 +1474,33 @@ var vmUrgency = new Vue({
 		<div class="modal-body">
 			<form action="#" id="form_detils" class="form-horizontal">
 			<input name="id_item" id="id_item" type="hidden">
+			<input name="date_needed2" id="date_needed2" type="hidden" />
+			<input name="urgency_f" id="urgency_f" type="hidden">
+			<input name="urgency_type_f" id="urgency_type_f" type="hidden">
 			<div class="form-body">
 				<div class="form-group">
-					<label class="control-label col-md-2">Item*</label>
+					<label class="control-label col-md-2">Item *</label>
 					<div class="col-md-10" id="prefetch">
 					<input type="text" name="item_f" id="item_f" onchange="" class="form-control" autocomplete="off">
 					<div id="items_v"></div>
 					</div>
 				</div>
 				<div class="form-group">
-					<label class="control-label col-md-2 col-xs-12 col-sm-12">Quantity*</label>
-					<div class="col-md-2 col-xs-6 col-sm-6">
-						<input name="quantity_f" id="quantity_f" placeholder="" class="form-control" type="text" autocomplete="off">
+					<label class="control-label col-md-2 col-xs-12 col-sm-12">Quantity *</label>
+					<div class="col-md-4 col-xs-6 col-sm-6">
+						<input name="quantity_f" id="quantity_f" placeholder="" class="form-control text-right" type="text" autocomplete="off">
 						<div id="quantity_v"></div>
 					</div>
-					<label class="control-label col-md-1 col-sm-1">UOM*</label>
-					<div class="col-md-2 col-xs-6 col-sm-6">
+					<label class="control-label col-md-2 col-sm-2">UOM *</label>
+					<div class="col-md-4 col-xs-6 col-sm-6">
 						<input name="uom_f" id="uom_f" placeholder="" class="form-control" type="text" autocomplete="off">
 						<div id="uom_v"></div>
 					</div>
+				</div>
+				<div class="form-group">
 					<input type="hidden" class="form-control" placeholder="" name="last_id" id="last_id" />
-					<label class="control-label col-md-2 col-sm-1">Category*</label>
-					<div class="col-md-3 col-xs-6 col-sm-6">
+					<label class="control-label col-md-2 col-sm-1">Category *</label>
+					<div class="col-md-4 col-xs-6 col-sm-6">
 						<select class="form-control" name="category_f" id="category_f" style="width: 100% !important;">
 							<option selected disabled>Select</option>
 							<option value="Hardware">Hardware</option>
@@ -1504,7 +1527,7 @@ var vmUrgency = new Vue({
 						<div id="uom2_v"></div>
 					</div>
 				</div>
-				<div class="form-group">
+				<!-- div class="form-group">
 					<label class="control-label col-md-2">Urgency*</label>
 					<div class="col-md-3 col-xs-6 col-sm-6">
 					<select class="form-control" name="urgency_f" id="urgency_f" onchange="urgent()" style="width: 90% !important;">
@@ -1513,9 +1536,9 @@ var vmUrgency = new Vue({
 					</select>
 					<div id="quantity_v"></div>
 					</div>
-					<div class="col-md-3 urgent_type">
+					<div class="col-md-3 urgent_type" -->
 					<!-- <div class="col-md-3 col-xs-6 col-sm-6 urgent_type"> -->
-					<select class="form-control" name="urgency_type_f" id="urgency_type_f" onchange="SetDate()" disabled style="width: 90% !important;">
+					<!-- select class="form-control" name="urgency_type_f" id="urgency_type_f" onchange="SetDate()" disabled style="width: 90% !important;">
 					<option selected disabled>Select</option>
 					<option value="Safety" >Safety Related</option>
 					<option value="Stop Operation" >Stop Operation</option>
@@ -1530,7 +1553,7 @@ var vmUrgency = new Vue({
 						</div>
 						<div id="uom_v"></div>
 					</div>
-				</div>
+				</div -->
 				<div class="form-group">
 					<label class="control-label col-md-2">Specification</label>
 					<div class="col-md-10">
