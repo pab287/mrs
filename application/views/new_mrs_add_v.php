@@ -35,7 +35,7 @@
 				</div>
 			</div>
 			<div class="form-group">
-				<label class="control-label col-md-3">RS Date:</label>
+				<label class="control-label col-md-3">RS Date</label>
 				<div class="col-md-6 ">
 					<div class="input-group date dt_ndd_rsd">
 						<input type="text" class="form-control" name="date_needed" id="date_needed" />
@@ -61,26 +61,61 @@
 				</div>
 			</div>
 			<div class="form-group">
-				<label class="control-label col-md-3">RS No:</label>
+				<label class="control-label col-md-3">RS No</label>
 				<div class="col-md-6">
 				  <input type="text" class="form-control" name="mrs_controlno" placeholder="" id="mrs_controlno" maxlength="150" />
 				  <div id="department_from_v"></div>
 				</div>
 			</div>
+			<div id="temp-urgency_content">
 			<div class="form-group">
-				  <label class="control-label col-md-3">Project<font color="red">*</font></label>
+				<label class="control-label col-md-3">Urgency <font color="red">*</font></label>
+				<div class="col-md-6">
+					<select name="isUrgent" class="form-control" id="isUrgent">
+						<option selected disabled>&nbsp;</option>
+						<option value="0">Regular</option>
+						<option value="1">Urgent</option>
+					</select>
+					<div id="is_urgent_v"></div>
+				</div>
+			</div>
+			<div id="tempUrgency" class="form-group hidden">
+				<label class="control-label col-md-3">Urgency Type <font color="red">*</font></label>
+				<div class="col-md-6">
+					<select name="urgent" class="form-control" id="urgent" disabled>
+						<option selected disabled>&nbsp;</option>
+						<option value="Safety">Safety Related</option>
+						<option value="Stop Operation">Stop Operation</option>
+						<option value="Last Item">Last Item</option>
+					</select>
+					<div id="urgent_v"></div>
+				</div>
+			</div>
+			<div id="tempDateNeeded" class="form-group">
+				<label class="control-label col-md-3">Date Needed <font color="red">*</font></label>
+				<div class="col-md-6">
+					<div class="input-group date dt_ndd_rsd">
+						<input type="text" class="form-control" name="urgency_date" id="urgency_date" autocomplete="off" readonly="readonly">
+						<span class="input-group-addon"><span class="glyphicon glyphicon-calendar"></span></span>
+					</div>
+					<div id="urgency_date_v"></div>
+				</div>
+			</div>
+			</div>
+			<div class="form-group">
+				  <label class="control-label col-md-3">Project <font color="red">*</font></label>
 				  <div class="col-md-6">
 					<select name="project" class="form-control" id="project" onchange="section_data()">
-											  <option selected disabled>Select Project </option>
-											  <?php foreach($project as $row) { echo '<option value="'.$row->code.'">'.$row->desc.'</option>'; } ?>
-											  <option value="other">Other Project</option>
-										  </select>
-										  <input type="text" name="other_project" id="other_project" class="hidden form-control">
+						<option selected disabled>Select Project </option>
+						<?php foreach($project as $row) { echo '<option value="'.$row->code.'">'.$row->desc.'</option>'; } ?>
+						<option value="other">Other Project</option>
+					</select>
+					<input type="text" name="other_project" id="other_project" class="hidden form-control">
 					<div id="requested_by_v"></div>
 				  </div>
 			</div>
 			<div class="form-group">
-				<label class="control-label col-md-3">Section<font color="red">*</font></label>
+				<label class="control-label col-md-3">Section <font color="red">*</font></label>
 				<div class="col-md-6">
 					<input type="hidden" id="sec_id">
 				  	<select name="sectionx" class="form-control" id="section" onchange="section_change()" data-placeholder="Select Section"></select>
@@ -90,7 +125,7 @@
 				</div>
 			</div>
 			<div class="form-group">
-				<label class="control-label col-md-3">Delivery Location<font color="red">*</font></label>
+				<label class="control-label col-md-3">Delivery Location <font color="red">*</font></label>
 				<div class="col-md-6">
 					<select name="deliverylocation" class="form-control" id="deliverylocation">
 						<option selected disabled>Select Delivery Location </option>
@@ -103,7 +138,7 @@
 				</div>
 			</div>
 			<div class="form-group">
-			   <label class="control-label col-md-3">Purpose<font color="red">*</font></label>
+			   <label class="control-label col-md-3">Purpose <font color="red">*</font></label>
 				<div class="col-md-6">
 					<select name="purpose_item" class="form-control" id="purpose_item">
 						<!-- <select name="purpose_item" class="form-control" id="purpose_item" onchange="purpose()"> -->
@@ -187,7 +222,7 @@
 		</div>
 		<div class="row attachments hidden">
 			<div class="col-md-12">
-				<div class="portlet box blue ">
+				<div class="portlet box blue">
 					<div class="portlet-title">
 						<div class="caption"><i class="fa fa-gift"></i>Attachments</div>
 						<div class="tools"><a href="javascript:void(0);" class="collapse"></a></div>
@@ -232,10 +267,37 @@
 <script type="text/javascript">
 var section_id;
 $(document).ready(function() {
+	var getUrlParameter = function getUrlParameter(sParam) {
+		var sPageURL = decodeURIComponent(window.location.search.substring(1)),
+			sURLVariables = sPageURL.split('&'),
+			sParameterName,
+			i;
+		for (i = 0; i < sURLVariables.length; i++) {
+			sParameterName = sURLVariables[i].split('=');
+			if (sParameterName[0] === sParam) {
+				return sParameterName[1] === undefined ? true : sParameterName[1];
+			}
+		}
+	};
+
+	detail(getUrlParameter('id'));
+	documents(getUrlParameter('id'));
+	$('#quantity_f').mask('#,##0.00', {reverse: true});
+	uploads();
+	search_item();
+	configCalendarControl();
+
 	$("#employee").select2({ width: "100%" });
+	$("#isUrgent")
+		.select2({ width: "100%", placeholder: "Select an option" });
+	$("#urgent")
+	.select2({ width: "100%", placeholder: "Select an option" });
 	$("#project").select2({ width: "100%" });
 	$("#section").select2({ width: "100%" });
-
+	$("#purpose_item").select2({ width: "100%" });
+	$("#category_f").select2({ width: "100%" });
+	$("#urgency_f").select2({ width: "100%" });
+	$("#urgency_type_f").select2({ width: "100%" });
 	$("#deliverylocation").select2({ width: "100%" })
 	.on("select2:select", function(e){
 		var currentValue = e.target.value;
@@ -246,79 +308,58 @@ $(document).ready(function() {
 		}
 	});
 
-	$("#purpose_item").select2({ width: "100%" });
-	$("#category_f").select2({ width: "100%" });
-	$("#urgency_f").select2({ width: "100%" });
-	$("#urgency_type_f").select2({ width: "100%" });
-	uploads();
-
 	var new_date3 = moment(moment(), "MMM DD, YYYY").add('days', 7);
 	$("#date_needed2").val( new_date3.format("MMM DD, YYYY"));
-
-	search_item();
-	configCalendarControl();
 
 	$('#employee').select2().val(<?php echo $emp_id; ?>).trigger("change");
 	$('#employee').prop('disabled',true);
 	$("#emp_val").val(<?php echo $emp_id; ?>);
 
-	 <?php
-	  for ($i=0; $i<sizeof($privileges); $i++) {
-		if ($privileges[$i]->privilege_name == "is_admin")
-		{
-	?>
+	<?php for ($i=0; $i<sizeof($privileges); $i++) {
+		if ($privileges[$i]->privilege_name == "is_admin"){ ?>
 		$('#employee').prop('disabled',false);
-	<?php
-		}
-	?>
-	<?php
-	}
-	?>
+	<?php } ?>
+	<?php } ?>
 
-	 $("#employee").change(function(){
+	$("#employee").change(function(){
 	$("#emp_val").val($('#employee').val());
 
-	if($("#employee").val()=="other")
-	{
-	$("#other_employee").removeClass("hidden");
+	if($("#employee").val()=="other"){
+		$("#other_employee").removeClass("hidden");
 	}else{
-	$("#other_employee").addClass("hidden");
+		$("#other_employee").addClass("hidden");
 	}
 	});
 
-	 $("#employee").change(function() {
-	$.ajax({
-		url: "<?php echo site_url('Mrsdetails/getEmployeeDetail')?>/" + $("#employee").val(),
-		type: "GET",
-		dataType: "JSON",
-		success: function(data) {
-		 console.log(data);
-		 if(typeof data !== "undefined" && data){
-			 $("#dep_code").val(data.department_code);
-			 $("#domain_code").val(data.domain_code);
-		 }
-		},
-		error: function(jqXHR, textStatus, errorThrown) {
-			if(errorThrown){ toastr.error(errorThrown); }
-		}
+	$("#employee").change(function() {
+		$.ajax({
+			url: "<?php echo site_url('Mrsdetails/getEmployeeDetail')?>/" + $("#employee").val(),
+			type: "GET",
+			dataType: "JSON",
+			success: function(data) {
+				if(typeof data !== "undefined" && data){
+					$("#dep_code").val(data.department_code);
+					$("#domain_code").val(data.domain_code);
+				}
+			}, error: function(jqXHR, textStatus, errorThrown) {
+				if(errorThrown){ toastr.error(errorThrown); }
+			}
+		});
 	});
-	});
-	var getUrlParameter = function getUrlParameter(sParam) {
-		 var sPageURL = decodeURIComponent(window.location.search.substring(1)),
-			 sURLVariables = sPageURL.split('&'),
-			 sParameterName,
-			 i;
-		 for (i = 0; i < sURLVariables.length; i++) {
-			 sParameterName = sURLVariables[i].split('=');
-			 if (sParameterName[0] === sParam) {
-				 return sParameterName[1] === undefined ? true : sParameterName[1];
-			 }
-		 }
-	  };
-
-detail(getUrlParameter('id'));
-documents(getUrlParameter('id'));
-$('#quantity_f').mask('#,##0.00', {reverse: true});
+	
+	if(getUrlParameter('id')){
+		setTimeout(function(){
+			$("#employee").select2({ width: "100%" });
+			$("#isUrgent")
+				.select2({ width: "100%", placeholder: "Select an option" });
+			$("#urgent")
+			.select2({ width: "100%", placeholder: "Select an option" });
+			$("#project").select2({ width: "100%" });
+			$("#section").select2({ width: "100%" });
+			$("#purpose_item").select2({ width: "100%" });
+			$("#deliverylocation").select2({ width: "100%" })
+		}, 200);
+	}
 });
 
   function detail(id) {
@@ -371,6 +412,7 @@ $('#quantity_f').mask('#,##0.00', {reverse: true});
 		   dataType: "JSON",
 		   success: function(data) {
 			   if (data != null) {
+					$("#isUrgent").select2({ width: "100%" });
 				   $('#mrs_no').val(data.mrsnumber);
 				   $("#date_needed").val(data.date_needed);
 				   $("#mrs_no").attr("disabled", true);
@@ -440,16 +482,16 @@ $('#quantity_f').mask('#,##0.00', {reverse: true});
 
 
 
-				   if (data.isUrgent == 1) {
+				   /*** if (data.isUrgent == 1) {
 					   $('#isUrgent').bootstrapSwitch('state', true);
 				   } else {
 					   $('#isUrgent').bootstrapSwitch('state', false);
-				   }
+				   } 
 				   if (data.isBudgeted == 1) {
 					   $('#isBudgeted').bootstrapSwitch('state', true);
 				   } else {
 					   $('#isBudgeted').bootstrapSwitch('state', false);
-				   }
+				   } ***/
 				   $('#status').val(data.status);
 				   $('#purpose').val(data.purpose);
 				   $('#remarks').val(data.Remarks);
@@ -759,34 +801,60 @@ function section_data(){
  }
 
  function validateFields() {
-   var dateNeeded = $('[name="date_needed"]').val();
-   var prepared_by = $("#employee").val();
-   var purpose = $("#purpose_item").val();
-   var project = $("#project").val();
-   var delivery_location = $("#deliverylocation").val();
-   var section = $("#section").val();
-   var urgent = $("#urgent").val();
+	var validateResult = "empty";
 
-   var del_input = $("#del_input").val();
+	var tempForm = $("#form_items");
+	var dateNeeded = tempForm.find('[name="date_needed"]').val();
+	var prepared_by = tempForm.find("#employee").val();
+	var purpose = tempForm.find("#purpose_item").val();
+	var project = tempForm.find("#project").val();
+	var delivery_location = tempForm.find("#deliverylocation").val();
+	var section = tempForm.find("#section").val();
+
+	var isUrgent = tempForm.find("#isUrgent").val();
+	var urgent = tempForm.find("#urgent").val();
+	var urgencyDate = tempForm.find("#urgency_date").val();
+
+   var del_input = tempForm.find("#del_input").val();
    var delLoc = deliverylocation;
-   if(del_input!=null){
-	  delLoc = del_input;
-   }
-   if (prepared_by == null || section == null ||  purpose == null || project == null || /*urgent == null||*/ delivery_location == null) {
+   if(del_input!=null){ delLoc = del_input; }
 
-	  if(urgent=="Not Urgent"&&dateNeeded==""){
+	if(prepared_by && section && purpose && project && delivery_location && isUrgent){
+		if(isUrgent == "1"){
+			if(urgent && urgencyDate){ validateResult = ''; }
+			else{ tempForm.find("#urgent_v").addClass("has-error"); }
+		}else{
+			if(urgencyDate){ validateResult = ''; }
+			else{ tempForm.find("#urgency_date_v").addClass("has-error"); }
+		}
+	}else{
+		$($('#employee').data('select2').$container).addClass('error');
+		$("#purposemsg").addClass("has-error");
+		$($('#project').data('select2').$container).addClass('error');
+		$($('#deliverylocation').data('select2').$container).addClass('error');
+		$("#is_urgent_v").addClass('has-error');
+	}
+
+	console.log(prepared_by);
+	console.log(section);
+	console.log(purpose);
+	console.log(project);
+	console.log(delivery_location);
+	console.log(isUrgent);
+	console.log(urgent);
+	console.log(urgencyDate);
+   /*** if (prepared_by == null || section == null ||  purpose == null || project == null || delivery_location == null || isUrgent === null ) {
+	  if(urgent=="Not Urgent" && dateNeeded==""){
 		  $(".dt_ndd").addClass("has-error");
 	  }
 	  if(urgent!="Not Urgent"){
 		  $(".dt_ndd").removeClass("has-error");
 	  }
-	   $("#dlmsg").addClass('has-error');
-	   $($('#employee').data('select2').$container).addClass('error');
-	   $("#purposemsg").addClass("has-error");
-	   $($('#project').data('select2').$container).addClass('error');
-	   $($('#deliverylocation').data('select2').$container).addClass('error');
-	   return "empty";
-   }
+	
+		return "empty";
+   } ***/
+   console.log(validateResult);
+   return validateResult;
 }
 
 function new_item(){
@@ -1324,6 +1392,59 @@ function delete_docu(id){
 		});
 }
 var new_request = function(){ location.href = "<?php echo site_url("Mrsdetails?id=0"); ?>"; }
+var vmUrgency = new Vue({
+	el: "#temp-urgency_content",
+	methods: {
+		getUrgencyData: function(){
+			var tempSelf = this;
+			var currentElement = this.$el;
+			var parentElement = $(currentElement);
+			parentElement.find("#isUrgent")
+			.on("select2:select", function(e){
+				var tempDiv = $(currentElement);
+				var tempUrgency = tempDiv.find("#tempUrgency");
+				var tempDateNeeded = tempDiv.find("#tempDateNeeded");
+				if(typeof tempUrgency !== "undefined" && !tempUrgency.hasClass("hidden")){
+					tempUrgency.addClass("hidden");
+					tempUrgency.find("#urgent").prop("disabled", true);
+				}
+				if(typeof tempDateNeeded !== "undefined"){
+					tempDateNeeded.find("#urgency_date").prop("readonly", true);
+				}
+				setTimeout(function(){
+					if(e.target.value == "1"){
+						if(typeof tempUrgency !== "undefined" && tempUrgency.hasClass("hidden")){
+							tempUrgency.removeClass("hidden");
+							tempUrgency.find("#urgent").prop("disabled", false);
+						}
+					}else{
+						if(typeof tempDateNeeded !== "undefined"){
+							tempDateNeeded.removeClass("hidden");
+							tempDateNeeded.find("#urgency_date").prop("readonly", false);
+						}
+					}
+				}, 200);
+			});
+
+			parentElement.find("#urgent")
+			.on("select2:select", function(e){
+				var tempDiv = $(currentElement);
+				var tempDateNeeded = tempDiv.find("#urgency_date");
+				if(typeof tempDateNeeded !== "undefined"){
+					var plusDays = 1;
+					if(e.target.value == "Last Item"){ plusDays = 2; }
+					var tempDate = moment().add(plusDays, 'days').format('ll');
+					tempDateNeeded.val(tempDate);
+				}
+			});
+		}
+	},
+	mounted: function(){
+		var tempSelf = this;
+		tempSelf.getUrgencyData();
+	}
+});
+
 </script>
 <div class="modal fade bs-modal-lg" id="modal_form_item" role="dialog" aria-hidden="true" data-keyboard="false" data-backdrop="static">
 <div class="modal-dialog modal-lg">

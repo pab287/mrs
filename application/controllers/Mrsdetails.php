@@ -1008,18 +1008,8 @@ class Mrsdetails extends CI_Controller{
             $otherSection = $tempOtherSection;
         }
 
-        if($isUrgent==Null)
-        {
-            $urgent = 0;
-        }else{
-            $urgent = 1;
-        }
-        if($isBudgeted==Null)
-        {
-            $budgeted = 0;
-        }else{
-            $budgeted = 1;
-        }
+        $urgent = ($isUrgent == "1")? 1: 0;
+        $budgeted = ($isBudgeted)? 1: 0;
 
         $utype = '';
         $dneeded = '';
@@ -1040,29 +1030,24 @@ class Mrsdetails extends CI_Controller{
             $dneeded  = date('Y-m-d', strtotime($currDate. ' + 2 days'));
         }*/
 
-         if($this->input->post('urgent')=='Last Item'){
-            $utype = 'Last Item';
-        }else if($this->input->post('urgent')=='Safety'){
-            $utype = 'Safety';
-        }else if($this->input->post('urgent')=='Stop Operation'){
-             $utype = 'Stop Operation';
-        }else{
-            $utype = 'Not Urgent';
-        }
+        $urgentType = $this->input->post('urgent');
+        $urgentDate = $this->input->post('urgency_date');
+        $dneeded = $this->input->post('date_needed');
 
-        if($this->input->post('urgent')=='Safety' || $this->input->post('urgent')=='Stop Operation'){
-            $dneeded =  date("Y-m-d H:i:s");
-        }else if($this->input->post('urgent')=='Last Item'){
-            $dneeded  = date('Y-m-d', strtotime($currDate. ' + 2 days'));
-        }else{
-            $dneeded = $this->input->post('date_needed');
-        }
+        $utype = ($urgentType)? $urgentType: 'Not Urgent';
 
+        if($urgentType == 'Safety' || $urgentType =='Stop Operation'){
+            $urgentDate =  date("Y-m-d", strtotime("+1 day"));
+        }else if($urgentType == 'Last Item'){
+            $urgentDate  = date('Y-m-d', strtotime('+ 2 days'));
+        }
+        
         $del_location = $this->input->post('deliverylocation');
         $otherLocation = $this->input->post('del_input');
 
         $mrsnumber = $this->generateReferenceNumber();
-        $date=date_create($this->input->post('date_requested'));
+
+        $date = date_create($this->input->post('date_requested'));
         $date_reuqested = date_format($date,"Y-m-d");
         $getEmpDomain = $this->emp->get_by_id($this->input->post('emp_val'));
         //$getEmpCompany = $this->company->get_by_id($getEmpDomain->company_id);
@@ -1084,18 +1069,16 @@ class Mrsdetails extends CI_Controller{
         $data = array(
             'mrsnumber' => 'MRS'.$mrsnumber,
             'date_requested' => $currDate ,
-            'mrscontrolno' => $mrscontrolno,//$this->input->post('mrs_controlno'),
-            'date_needed' => $dneeded,//$this->input->post('date_needed'),
+            'mrscontrolno' => $mrscontrolno,
+            'date_needed' => $dneeded,
             'date_encoded' => $currDate,
             'department_code' => $this->input->post('dep_code'),
-            'domain_code' => ($getEmpDomain!=""?$getEmpDomain->company_id:'N/A'),//if not in hris
-            'prepared_by' => $requisitor,//$this->input->post('emp_val'),
+            'domain_code' => ($getEmpDomain!="")? $getEmpDomain->company_id: 'N/A',
+            'prepared_by' => $requisitor,
             'recommend_by' => $this->input->post('recommendedby'),
-            //'isUrgent' => $urgent,
+            'isUrgent' => $urgent,
             'isBudgeted' => $budgeted,
-            //'date_approved' => $this->input->post('date_approved'),
             'date_recommend ' => $this->input->post('date_recommended'),
-            //'date_prepared' => $this->input->post('date_prepared'),
             'DateCancelled' => $this->input->post('date_cancelled'),
             'encoded_by' => $session_data['id'],
             'status' => "PENDING",
@@ -1106,11 +1089,12 @@ class Mrsdetails extends CI_Controller{
             'Remarks' => $this->input->post('remarks'),
             'email_of_log_user' => $session_data['email'],
             'delivery_location' => $del_location,
-            //'date_receive' =>  $this->input->post('date_received'),
             'urgent_type' => $utype,
+            'urgency_date' => $urgentDate,
             'created_dt' => $currDate ,
             'created_by' => $session_data['id']
         );
+
         $data["other_section"] = ($otherSection)? $otherSection: "";
         $data["other_location"] = ($otherLocation)? $otherLocation: "";
 
