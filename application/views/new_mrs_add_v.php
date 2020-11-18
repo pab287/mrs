@@ -195,10 +195,10 @@
 					<thead>
 					  <tr>
 					   <!--  <th data-field="code">Stock Code</th> -->
-						<th data-field="qty">Quantity</th>
-						<th data-field="srv">Served</th>
 						<th data-field="desc">Description</th>
-						<th data-field="st">status</th>
+						<th data-field="srv" data-align="right" data-valign="right">Served</th>
+						<th data-field="qty" data-align="right" data-valign="right">Quantity</th>
+						<th data-field="st" data-align="center" data-valign="center">Status</th>
 						<th data-field="action" data-width="100px" data-align="center">Action</th>
 					  </tr>
 					</thead>
@@ -400,7 +400,7 @@ $(document).ready(function() {
 					data: a
 				});
 				$('#table').bootstrapTable('hideColumn', 'id');
-				$('#table').bootstrapTable('hideColumn', 'st');
+				/*** $('#table').bootstrapTable('hideColumn', 'st'); ***/
 			},
 			error: function(jqXHR, textStatus, errorThrown) {
 				if(errorThrown){ toastr.error(errorThrown); }
@@ -963,7 +963,7 @@ $(document).on("click", ".btnSaveContinue", function(){
 
 						$('#table').bootstrapTable("load", a);
 						$('#table').bootstrapTable('hideColumn', 'id');
-						$('#table').bootstrapTable('hideColumn', 'st');
+						/*** $('#table').bootstrapTable('hideColumn', 'st'); ***/
 						$('#table').bootstrapTable({ data: a });
 						$('#table').bootstrapTable('load', a);
 
@@ -1631,5 +1631,10 @@ html .ui-autocomplete{ height: 200px; }
   -ms-filter: 'alpha(opacity=0)';
   direction: ltr;
   cursor: pointer;
+}
+.badge.custom-badge{
+	width: 100%;
+    padding: 10px 5px;
+    height: auto;
 }
 </style>

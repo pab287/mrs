@@ -574,7 +574,13 @@ class Mrsdetails extends CI_Controller{
 				$dt[] = $st;
             }
 
-			$requestedQty = ($Mrslist->edited_qty)? $Mrslist->edited_qty: $Mrslist->requested_qty;
+            $requestedQty = ($Mrslist->edited_qty)? $Mrslist->edited_qty: $Mrslist->requested_qty;
+            $tempQty = explode(".", $requestedQty);
+            if(count($tempQty) == 2){
+                $requestedQty = number_format($requestedQty, 2, ".", ",");
+            }else{
+                $requestedQty = number_format($requestedQty, 0, "", ",");
+            }
 
             /*** $row[]    = $Mrslist->requested_qty; ***/
             $row[] = $requestedQty;
@@ -585,14 +591,15 @@ class Mrsdetails extends CI_Controller{
 
 			if(in_array(true,$dt)){
 				$supplierStatus="PR - FOR APPROVAL";
-				if($Mrslist->itemStatus!='PR - FOR APPROVAL'){
+				if($Mrslist->itemStatus !== 'PR - FOR APPROVAL'){
 				  $supplierStatus=$Mrslist->itemStatus;
 				}
 			}else{
 				$supplierStatus="PENDING";
 			}
 
-            $row[] = $Mrslist->itemStatus;
+            $tempState = "<span class='badge badge-default custom-badge'>{$Mrslist->itemStatus}</span>";
+            $row[] = $tempState;
             $btn='';
 
 			for ($i=0; $i<sizeof($privileges); $i++) {
