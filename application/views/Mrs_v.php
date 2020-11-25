@@ -32,6 +32,9 @@ if($privileges){
 			<div class="portlet-body">
 				<table id="table_request" class="table"
 					data-toggle="table"
+					data-search="true"
+					data-search-on-enter-key="true"
+					data-show-search-clear-button="true"
 					data-toolbar="#toolbar-rs_item"
 					data-page-size="10"
 					data-url="<?php echo site_url("request/get_item_request"); ?>"
@@ -40,23 +43,25 @@ if($privileges){
 					data-id-field="mrsnumber"
 					data-unique-id="id"
 					data-detail-view="true"
+					data-show-export="true"
+					data-export-types="['pdf', 'excel', 'xlsx']"
 					data-detail-formatter="detailFormatter"
 					data-page-list="[10, 20, 30, 50, 100, 500, ALL]"
 					data-sort-order="desc"
 					data-query-params="postQueryParams">
 				<thead>
 					<tr>
-						<th data-field="mrsnumber" data-width="95" data-align="center" data-halign="center" data-formatter="rsActionFormatter">MRS NO</th>
-						<th data-field="mrscontrolno" data-width="125" data-align="center" data-halign="center">RS NO</th>
-						<th data-field="description">ITEM NAME</th>
+						<th data-field="mrsnumber" data-width="95" data-align="center" data-halign="center" data-class="text-uppercase" data-formatter="rsActionFormatter">MRS NO</th>
+						<th data-field="mrscontrolno" data-width="125" data-align="center" data-halign="center" data-class="text-uppercase">RS NO</th>
+						<th data-field="description" data-class="text-uppercase" data-formatter="descActionFormatter">ITEM NAME</th>
 						<!-- th data-field="rr" data-align="center" data-halign="center">REFERENCE NO</th>
 						<th data-field="served_qty" data-align="center" data-halign="center">Served QTY</th --->
 						<th data-field="requested_qty" data-width="95" data-align="center" data-halign="center">QTY</th>
-						<th data-field="uom" data-width="95" data-align="center" data-halign="center">UNIT</th>
-						<th data-field="project_desc" data-width="195" data-align="center" data-halign="center">PROJECT</th>
-						<th data-field="category" data-align="center" data-halign="center" data-width="155">CATEGORY</th>
-						<th data-field="requested_date" data-align="center" data-halign="center" data-width="155">RS DATE</th>
-						<th data-field="status" data-align="center" data-halign="center" data-formatter="statusFormatter" data-width="155">STATUS</th>
+						<th data-field="uom" data-width="95" data-align="center" data-class="text-uppercase" data-halign="center">UNIT</th>
+						<th data-field="project_desc" data-width="195" data-align="center" data-class="text-uppercase" data-halign="center">COMPANY</th>
+						<th data-field="category" data-align="center" data-halign="center" data-class="text-uppercase" data-width="155">CATEGORY</th>
+						<th data-field="requested_date" data-align="center" data-halign="center" data-class="text-uppercase" data-width="155">RS DATE</th>
+						<th data-field="status" data-align="center" data-halign="center" data-class="text-uppercase" data-formatter="statusFormatter" data-width="155">STATUS</th>
 					</tr>
 				</thead>
 				</table>
@@ -82,11 +87,13 @@ var offsetParams = {};
 var _modalRequestItemSearch = $("#modal-request_item-search");
 
 var redirectNewRequest = function(){
-	window.open("<?php echo site_url('mrsdetails?id=0'); ?>", "_blank");
+	/*** tempWindow = window.open("<?php echo site_url('mrsdetails?id=0'); ?>", "_blank"); ***/
+	tempWindow = window.open("<?php echo site_url('mrsdetails/rework'); ?>", "_blank");
 }
 
 var redirectRequest = function(id){
-	if(id){ window.open("<?php echo site_url('mrsdetails?id='); ?>"+id, "_blank"); }
+	/*** if(id){ tempWindow = window.open("<?php echo site_url('mrsdetails?id='); ?>"+id, "_blank"); } ***/
+	if(id){ tempWindow = window.open("<?php echo site_url('mrsdetails/request_item'); ?>"+"/"+id, "_blank"); }
 }
 
 function detailFormatter(index, row) {
@@ -164,10 +171,20 @@ function rsActionFormatter(value, row, index){
 	return _htmlObject;
 }
 
+function descActionFormatter(value, row, index){
+	var _htmlObject = "";
+	_htmlObject += "<a href='javascript:void(0);' class='bold' onclick='redirectRequest("+row.id+")'>";
+	_htmlObject += ""+value+"";
+	_htmlObject += "</a>";
+	return _htmlObject;
+}
+
 function statusFormatter(value, row, index){
 	var _htmlObject = "";
 	switch(value){
-		case "PENDING": _htmlObject = "<span class='label label-sm label-custom_status label-warning'>"+value+"</span>"; break;
+		case "FOR VERIFICATION": _htmlObject = "<span class='label label-sm label-custom_status bg-orange bg-font-orange'>"+value+"</span>"; break;
+		case "PENDING": _htmlObject = "<span class='label label-sm label-custom_status bg-orange bg-font-orange'>"+value+"</span>"; break;
+		case "FOR CANVASSING": _htmlObject = "<span class='label label-sm label-custom_status label-warning'>"+value+"</span>"; break;
 		case "CANVASSED": _htmlObject = "<span class='label label-sm label-custom_status label-success'>"+value+"</span>"; break;
 		case "AWARDED": _htmlObject = "<span class='label label-sm label-custom_status label-success'>"+value+"</span>"; break;
 		case "CANCELLED": _htmlObject = "<span class='label label-sm label-custom_status label-danger'>"+value+"</span>"; break;
@@ -276,6 +293,15 @@ jQuery(document).on("click", ".btnSearchNow", function(){
 	$('#table_request').bootstrapTable('refresh');
 });
 
+jQuery(document).ready(function(){
+	$('#table_request').bootstrapTable({
+		exportOptions: {
+			fileName: "RequestItems",
+			jspdf: { orientation: 'l' },
+			ignoreColumn: [0]
+		}
+	});
+});
 </script>
 <style type="text/css">
 .table td, .table th { font-size: 12px !important; }
@@ -291,5 +317,5 @@ jQuery(document).on("click", ".btnSearchNow", function(){
 	width: 100%;
 }
 tr.detail-view { background: #f3f4f6!important; }
-.bootstrap-table .bars.pull-left{ width: 100% !important; }
+.bootstrap-table .bars.pull-left{ width: auto !important; }
 </style>

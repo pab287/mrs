@@ -1157,6 +1157,7 @@ class Mrs_detail_m extends CI_Model {
 		$this->db->join('mrshead h', 'b.mrshead_id = h.id');
 		$this->db->join('itemsupplier i', 'b.id = i.mrsdetailid', 'left');
 		$this->db->where('itemStatus','PENDING');
+		$this->db->or_where('itemStatus','FOR CANVASSING');
 		$this->db->group_by("b.id, h.id");
 		$query = $this->db->get();
 		return $query->num_rows();

@@ -153,6 +153,12 @@
                                 <li>
                                     <a href="#tab_image-upload" data-toggle="tab">Images</a>
                                 </li>
+                                <!-- li id="comment_counter">
+                                    <a href="#tab_conversation" data-toggle="tab" @click="seenCommentTrigger">
+                                        Conversation
+                                        <span v-if="counter > 0" class="badge badge-warning" v-text="counter">0</span>
+                                    </a>
+                                </li -->
                             </ul>
                         </div>
                         <div class="portlet-body">
@@ -183,7 +189,7 @@
                                                     </div>
                                                     <div class="portlet-body">
                                                         <div class="row">
-                                                            <div class="col-md-1" v-for="(itemx, indexx) in item.data">
+                                                            <div class="col-md-1 text-center" v-for="(itemx, indexx) in item.data">
                                                                 <a :href="itemx.filename" :data-lightbox="'image-'+index" :data-title="itemx.description">
                                                                     <img :src="itemx.thumbnail" width="60" height="50" />
                                                                 </a>
@@ -215,6 +221,60 @@
                                     </thead>
                                 </table -->
                             </div>
+                            <!-- div class="tab-pane" id="tab_conversation">
+                                <div id="comment-section">
+                                    <div class="scroller" style="height: 310px; max-height: 310px;" data-always-visible="1" data-rail-visible1="1">
+                                        <div class="mt-comments">
+                                            <template v-if="count > 0">
+                                                <div class="mt-comment" v-for="(row, index) in rows" :class="row.temp_seen === false ? 'bg-default':''">
+                                                    <div class="mt-comment-img">
+                                                        <img src="<?php echo base_url("assets/images/defaultAvatar.png"); ?>" width="50" height="50">
+                                                    </div>
+                                                    <div class="mt-comment-body">
+                                                        <div class="mt-comment-info">
+                                                            <span class="mt-comment-author">{{row.created_name}}</span>
+                                                            <span class="mt-comment-date">{{row.created_at}}</span>
+                                                        </div>
+                                                        <template v-if="row.status == 1">
+                                                            <div class="mt-comment-text">{{row.message}}</div>
+                                                            <div class="mt-comment-details">
+                                                                <span class="mt-comment-status">&nbsp;</span>
+                                                                <ul class="mt-comment-actions mt-comment-actions_float" v-if="row.has_action === true">
+                                                                    <li><button type="button" class="btn btn-sm btn-circle btn-icon-only btn-outline red" v-bind:data-id="row.id" v-on:click="remove_comment(row.id)"><i class="fa fa-trash"></i></button></li>
+                                                                </ul>
+                                                            </div>
+                                                        </template>
+                                                        <template v-else>
+                                                            <div class="mt-comment-text">
+                                                                <div class="alert alert-danger">
+                                                                This comment has been <strong>Removed!</strong></div>
+                                                                </div>
+                                                        </template>
+                                                    </div>
+                                                </div>
+                                            </template>
+                                            <template v-else>
+                                                <div class="mt-comment">
+                                                    <div class="mt-comment-body">
+                                                        <div class="mt-comment-text">No comment(s) found!</div>
+                                                    </div>
+                                                </div>
+                                            </template>
+                                        </div>
+                                    </div>
+                                    <div class="chat-form">
+                                        <div class="input-cont">
+                                            <input id="request_item-comment" class="form-control" type="text" placeholder="Type a message here" maxlength="90" v-bind:data-id="mrs_head" />
+                                        </div>
+                                        <div class="btn-cont">
+                                            <span class="arrow"></span>
+                                            <a href="javascript:void(0);" class="btn blue icn-only setCurrentRequestItemComment" v-bind:data-id="mrs_head">
+                                                <i class="fa fa-check icon-white"></i>
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div -->
                             </div>
                         </div>
                     </div>
@@ -333,6 +393,13 @@
             </div>
         </div>
     </div>
+    <!-- div class="modal fade" id="modalRequestItemComment" tabindex="-1" role="dialog" data-backdrop="static" data-keyboard="false">
+        <div class="modal-dialog modal-lg" role="document">
+            <div id="modalRequestItemCommentContainer" class="modal-content">
+                <?php echo $this->load->view("request_item/modal/request_item_comment", null, true); ?>
+            </div>
+        </div>
+    </div -->
     <div class="modal fade" id="modalVerifyRequestItem" tabindex="-1" role="dialog">
         <div class="modal-dialog" role="document">
             <div id="modalVerifyRequestItemContainer" class="modal-content">
@@ -340,6 +407,31 @@
             </div>
         </div>
     </div>
+    <!-- div class="modal fade" id="modal_remove_comment" role="dialog" data-keyboard="false" data-backdrop="static">
+        <div class="modal-dialog">
+            <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                <h3 class="modal-title">Remove Current Comment</h3>
+            </div>
+            <form action="<?php echo site_url("request/remove_current_request_item_comment"); ?>" method="post" id="form_remove_comment">
+            <input id="comment_id" name="id" type="hidden" value="0" />
+            <div class="modal-body">
+                <div class="form-body">
+                    <div class="form-group">
+                    <p>Are you sure you want to remove this comment?</p>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button id="btnRemoveComment" type="submit" class="btn btn-primary">Yes</button>
+                <button type="button" class="btn btn-danger" data-dismiss="modal">No</button>
+            </div>
+            </form>
+            </div><!-- /.modal-content -->
+        </div><!-- /.modal-dialog -->
+    </div --><!-- /.modal -->
+<!-- script src="<?php echo base_url('node_modules/socket.io-client/dist/socket.io.js'); ?>"></script -->
 <script>
 var verifyRequestItemModalWindow = $("#modalVerifyRequestItem");
 var editRequestItemModalWindow = $("#modalUpdateRequestItem");
@@ -352,6 +444,7 @@ var _tempRegular = "";
 
 var _tempData = {};
 var tempTable, tempLogTable, tempProject;
+var hasOtherSection = false, isTextarea = false;
 
 <?php if(isset($data) && $data): ?>
 _tempData = <?php echo json_encode($data); ?>;
@@ -367,6 +460,8 @@ lightbox.option({
 
 var leftColumnPane = $("#col-left_pane");
 
+/*** var socket = io.connect('http://'+window.location.hostname+':6996'); ***/
+
 var vmData = new Vue({
     el: "#form-request_item_form",
     data: { item: _tempData },
@@ -374,6 +469,8 @@ var vmData = new Vue({
         var item = this._data.item;
         tempProject = item.project;
         tempDeliveryLocation = item.delivery_location;
+        hasOtherSection = item.has_other_section;
+        isTextarea = item.is_textarea;
 
         var sectionId = item.section;
         var sectionDescription = item.section;
@@ -564,22 +661,27 @@ var dtTable = function(){
                 html += "<span class='drop-text'>Action</span>";
                 html += "<i class='fa fa-angle-down'></i></a>";
                 html += "<ul class='dropdown-menu'>";
-                if(typeof tempStatus !== "undefined" && tempStatus !== "PENDING"){
-                    _tempButton += "<li><a href='javascript:void(0);' onclick='updateModalTrigger("+row.id+")'><i class='fa fa-edit'></i> Update <small>Item</small></a></li>";
-                }
-                if(typeof tempStatus !== "undefined" && tempStatus == "PENDING"){
+                /*** _tempButton += "<li><a href='javascript:void(0);' onclick='getCurrentItemComments("+tempId+","+row.id+")'><i class='fa fa-comments-o'></i> Comment</a></li>"; ***/
+                /*** if(typeof tempStatus !== "undefined" && (tempStatus !== "FOR VERIFICATION" || tempStatus !== "PENDING")){
+                    _tempButton += "<li><a href='javascript:void(0);' onclick='updateModalTrigger("+row.id+")'><i class='fa fa-edit'></i> Update</a></li>";
+                } ***/
+                if(typeof tempStatus !== "undefined" && (tempStatus == "FOR VERIFICATION" || tempStatus == "PENDING")){
                     if(typeof isEditable !== "undefined" && isEditable == true){
                         /* user and requestor section */
                         _tempButton += "<li><a href='javascript:void(0);' onclick='attachmentImageTrigger("+row.id+")'><i class='fa fa-file-image-o'></i> Attach Image</a></li>";
                         _tempButton += "<li><a href='javascript:void(0);' onclick='updateModalTrigger("+row.id+")'><i class='fa fa-edit'></i> Update</a></li>";
                     }
-                    if(_warehouseRequestItemVerification && (typeof rowStatus !== "undefined" && rowStatus == "FOR VERIFICATION")){
+                    if(_warehouseRequestItemVerification && (typeof rowStatus !== "undefined" && (rowStatus == "FOR VERIFICATION" || rowStatus == "PENDING"))){
                         /* validator section */
-                        _tempButton += "<li><a href='javascript:void(0);' onclick='onHandModalTrigger("+row.id+")'><i class='fa fa-thumbs-o-up'></i> On-hand <small>Item</small></a></li>";
-                        _tempButton += "<li><a href='javascript:void(0);' onclick='verifyModalTrigger("+row.id+")'><i class='fa fa-edit'></i> Update <small>Item</small></a></li>";
+                        _tempButton += "<li><a href='javascript:void(0);' onclick='onHandModalTrigger("+row.id+")'><i class='fa fa-thumbs-o-up'></i> On-hand</a></li>";
+                        _tempButton += "<li><a href='javascript:void(0);' onclick='noStockModalTrigger("+row.id+")'><i class='fa fa-thumbs-o-down'></i> No Stock</a></li>";
                     }
-                    if(_requestItemVerification && (typeof rowStatus !== "undefined" && rowStatus == "PENDING")){
-                        _tempButton += "<li><a href='javascript:void(0);' onclick='confirmRemoveItem("+row.id+")'><i class='fa fa-trash'></i> Remove <small>Item</small></a></li>";
+                    if(_requestItemVerification && (typeof rowStatus !== "undefined" && rowStatus == "NO STOCK")){
+                        _tempButton += "<li><a href='javascript:void(0);' onclick='verifyModalTrigger("+row.id+")'><i class='fa fa-edit'></i> For Canvassing</a></li>";
+                    }
+                    if(_requestItemVerification && (typeof rowStatus !== "undefined" && (rowStatus == "FOR VERIFICATION"|| rowStatus == "PENDING"))){
+                        _tempButton += "<li class='divider'></li>";
+                        _tempButton += "<li><a href='javascript:void(0);' onclick='confirmRemoveItem("+row.id+")'><i class='fa fa-trash'></i> Remove</a></li>";
                     }
                 }
                 if(_tempButton){
@@ -588,14 +690,14 @@ var dtTable = function(){
                 html += "</ul>";
                 html += "</div>";
 
-                if(_tempButton == "" || ((rowStatus !== "FOR VERIFICATION" || rowStatus !== "PENDING") && rowStatus !== "NO STOCK")){ html = "---"; }
+                if(_tempButton == "" && (rowStatus !== "FOR VERIFICATION" || rowStatus !== "PENDING" || rowStatus !== "NO STOCK")){ html = "---"; }
                 return html;
             }
         }],
         drawCallback: function(){
             var isEditable = _tempData.is_editable;
             var tempStatus = _tempData.status;
-            if((typeof isEditable !== "undefined" && isEditable == true) && (typeof tempStatus !== "undefined" && tempStatus == "PENDING")){
+            if((typeof isEditable !== "undefined" && isEditable == true) && (typeof tempStatus !== "undefined" && (tempStatus == "FOR VERIFICATION" || tempStatus == "PENDING"))){
                 var tempId = (typeof _tempData.id !== "undefined")? _tempData.id: 0;
                 var toolbar = jQuery("#toolbar-request_item");
                 toolbar.empty().append("<div class='toolbar-actions'><button type='button' class='btn btn-primary' onClick='modalAdditem("+tempId+")'><i class='fa fa-plus'></i> Add Item</button></div>");
@@ -657,7 +759,7 @@ var dtAttachmentTable = function(){
     var tempStatus = _tempData.status;
     var isEditable = _tempData.is_editable;
 
-    if((_requestItemVerification == true && isEditable == false) && (typeof tempStatus !== "undefined" && tempStatus == "PENDING")){
+    if((_requestItemVerification == true && isEditable == false) && (typeof tempStatus !== "undefined" && (tempStatus == "PENDING" || tempStatus == "FOR VERIFICATION"))){
         _tempColumns = [
             { data: "filename", width: "100%", title: "Filename" }
         ];
@@ -674,7 +776,7 @@ var dtAttachmentTable = function(){
                 }
             },{ defaultContent: "", orderable: false }  
         ];
-    }else if(typeof tempStatus !== "undefined" && tempStatus !== "PENDING"){
+    }else if(typeof tempStatus !== "undefined" && (tempStatus !== "PENDING" || tempStatus !== "FOR VERIFICATION")){
         _tempColumns = [
             { data: "filename", width: "100%", title: "Filename" }
         ];
@@ -812,6 +914,24 @@ var onHandModalTrigger = function(id){
     }
 }
 
+var noStockModalTrigger = function(id){
+    if(id){
+        $.ajax({
+            url: "<?php echo site_url('mrsdetails/get_modal_no_stock_request'); ?>"+"/"+id,
+            dataType: "json",
+            success: function(json){
+                if(json.response){
+                    var modalTempContent = tempModalWindow.find(".modal-content");
+                    if(typeof modalTempContent !== "undefined"){
+                        modalTempContent.empty().append(json.html);
+                        tempModalWindow.modal("show");
+                    }
+                }
+            }
+        });
+    }
+}
+
 var verifyModalTrigger = function(mrsid){
     $.ajax({
         url: "<?php echo site_url("mrsdetails/get_modal_request_verification"); ?>"+"/"+mrsid,
@@ -821,6 +941,18 @@ var verifyModalTrigger = function(mrsid){
                 var tempJsonData = json.data;
                 vmVerifyRequestItem.items = Object.assign({}, tempJsonData);
                 verifyRequestItemModalWindow.modal("show");
+            }
+        }
+    });
+}
+
+var conversationModalTrigger = function(mrsid){
+    $.ajax({
+        url: "<?php echo site_url("mrsdetails/get_modal_request_conversation"); ?>"+"/"+mrsid,
+        dataType: "json",
+        success: function(json){
+            if(json.response){
+
             }
         }
     });
@@ -1613,6 +1745,235 @@ var fileUploadAttachmentImage = function (id, tempUrl) {
     }
 };
 
+var vmItemComments = new Vue({
+	el: "#item-comment-section",
+	data: { rows: {}, count: 0, comment_count: 0, mrs_head: 0, mrs_detail: 0 },
+	methods: {
+		remove_item_comment: function(id){
+			var tempForm = $("#modal_remove_comment");
+			if(typeof tempForm !== "undefined"){
+				tempForm.find("input#comment_id").val(id);
+				tempForm.modal("show");
+			}
+		}
+	}
+});
+
+var vmComments = new Vue({
+	el: "#comment-section",
+	data: { rows: {}, count: 0, comment_count: 0, mrs_head: 0 },
+	methods: {
+		remove_comment: function(id){
+			var tempForm = $("#modal_remove_comment");
+			if(typeof tempForm !== "undefined"){
+				tempForm.find("input#comment_id").val(id);
+				tempForm.modal("show");
+			}
+		}
+	}
+});
+
+var vmCommentCounter = new Vue({
+	el: "#comment_counter",
+	data: { counter: 0 },
+    methods: {
+        seenCommentTrigger: function(){
+            var _this = this;
+            if(_this.counter > 0){
+                var _tempUrl = "<?php echo site_url("request/update_request_item_comment_seen"); ?>"+"/"+_tempData.id;
+                $.ajax({
+                    url: _tempUrl,
+                    dataType: "json",
+                    global: false,
+                    success: function(json){
+                        if(json.response){
+                            var tempData = json.data;
+                            _this.counter = tempData.comment_count;
+                        }
+                    }
+                });
+            }
+        }
+    }
+});
+
+jQuery(document).on("click", ".setCurrentItemComment", function(){
+    var _self = $(this);
+    var _dataId = _self.data("id");
+    var _dataMrsdetail = _self.data("detail_id");
+	setItemComment(_dataId, _dataMrsdetail);
+});
+
+jQuery(document).on("click", ".setCurrentRequestItemComment", function(){
+    var _self = $(this);
+    var _dataId = _self.data("id");
+	setRequestItemComment(_dataId);
+});
+
+$('#item-comment').on("keydown", function( event ) {
+    var _self = $(this);
+    var _dataId = _self.data("id");
+    var _dataMrsdetail = _self.data("detail_id");
+  if ( event.which == 13 ) {
+   event.preventDefault();
+   setItemComment(_dataId, _dataMrsdetail);
+  };
+}).donetyping(function(callback){
+    var _self = $(this);
+    var _dataId = _self.data("id");
+    var _dataMrsdetail = _self.data("detail_id");
+    var _tempUrl = "<?php echo site_url("request/update_request_item_comment_seen"); ?>"+"/"+_dataId;
+    if(typeof _dataMrsdetail !== "undefined" && _dataMrsdetail !== "0"){
+        _tempUrl += "/" + _dataMrsdetail;
+    }
+
+	$.ajax({
+		url: _tempUrl,
+		dataType: "json",
+		global: false,
+		success: function(json){
+			if(json.response){
+				var tempData = json.data;
+				vmItemComments.rows = Object.assign({}, tempData.rows);
+				vmItemComments.count = tempData.count;
+			}
+		}
+	});
+});
+
+$('#request_item-comment').on("keydown", function( event ) {
+    var _self = $(this);
+    var _dataId = _self.data("id");
+  if ( event.which == 13 ) {
+   event.preventDefault();
+   setRequestItemComment(_dataId);
+  };
+}).donetyping(function(callback){
+    var _self = $(this);
+    var _dataId = _self.data("id");
+    var _tempUrl = "<?php echo site_url("request/update_request_item_comment_seen"); ?>"+"/"+_dataId;
+
+	$.ajax({
+		url: _tempUrl,
+		dataType: "json",
+		global: false,
+		success: function(json){
+			if(json.response){
+				var tempData = json.data;
+				vmComments.rows = Object.assign({}, tempData.rows);
+				vmComments.count = tempData.count;
+				vmCommentCounter.counter = tempData.comment_count;
+			}
+		}
+	});
+});
+
+var setItemComment = function($id=0, $mrsdetail_id=0){
+	var _tempComment = $("#item-comment");
+	var _tempCommentValue = $("#item-comment").val();
+    var tempUrl = "<?php echo site_url("request/set_request_item_comment"); ?>"+"/"+$id;
+    if($mrsdetail_id){ tempUrl += "/" + $mrsdetail_id; }
+	$.ajax({
+		url: tempUrl,
+		type: "post",
+		dataType: "json",
+		global: false,
+		data: { comment: _tempCommentValue },
+		success: function(json){
+			if(json.response){
+				var tempData = json.data;
+				vmItemComments.rows = Object.assign({}, tempData.rows);
+				vmItemComments.count = tempData.count;
+				_tempComment.val("");
+			}
+		}
+	});
+}
+
+var setRequestItemComment = function($id=0){
+	var _tempComment = $("#request_item-comment");
+	var _tempCommentValue = $("#request_item-comment").val();
+    var tempUrl = "<?php echo site_url("request/set_request_item_comment"); ?>"+"/"+$id;
+	$.ajax({
+		url: tempUrl,
+		type: "post",
+		dataType: "json",
+		global: false,
+		data: { comment: _tempCommentValue },
+		success: function(json){
+			if(json.response){
+				var tempData = json.data;
+				vmComments.rows = Object.assign({}, tempData.rows);
+				vmComments.count = tempData.count;
+				vmCommentCounter.counter = tempData.comment_count;
+                _tempComment.val("");
+
+                socket.emit('update_dashboard', { reload: true });
+                socket.emit('update_global_conversation', { reload: true });
+			}
+		}
+	});
+}
+
+function getCurrentComments($id, is_global=true){
+	$.ajax({
+        url: "<?php echo site_url("request/get_request_item_comments"); ?>" + "/" + $id,
+        global: is_global,
+		dataType: "json",
+		success: function(json){
+			if(json.response){
+				var tempData = json.data;
+				vmComments.rows = Object.assign({}, tempData.rows);
+				vmComments.count = tempData.count;
+				vmComments.mrs_head = $id;
+				vmCommentCounter.counter = tempData.comment_count;
+			}
+		}
+	});
+}
+
+function getCurrentItemComments($id=0, $mrsdetail_id=0){
+	$.ajax({
+		url: "<?php echo site_url("request/get_request_item_comments"); ?>" + "/" + $id + "/" + $mrsdetail_id,
+		dataType: "json",
+		success: function(json){
+                vmItemComments.mrs_head = $id;
+                vmItemComments.mrs_detail = $mrsdetail_id;
+			if(json.response){
+				var tempData = json.data;
+				vmItemComments.rows = Object.assign({}, tempData.rows);
+				vmItemComments.count = tempData.count;
+			}
+            $("#modalRequestItemComment").modal("show");
+		}
+	});
+}
+
+jQuery(document).submit("#form_remove_comment", function(e){
+	e.preventDefault();
+	var form = $("#form_remove_comment");
+	var _url = form.attr("action");
+	var _type = form.attr("method");
+	$.ajax({
+		url: _url,
+		type: _type,
+		data: form.serialize(),
+		success: function(json){
+			if(json.response){
+				var tempData = json.data;
+				vmComments.rows = Object.assign({}, tempData.rows);
+				vmComments.count = tempData.count;
+				vmCommentCounter.counter = tempData.comment_count;
+
+				vmItemComments.rows = Object.assign({}, tempData.rows);
+				vmItemComments.count = tempData.count;
+				var tempForm = $("#modal_remove_comment");
+				if(typeof tempForm !== "undefined"){ $("#modal_remove_comment").modal("hide"); }
+			}
+		}
+	});
+});
+
 jQuery(document).ready(function(){
     $(".dt_ndd_rsd").datetimepicker({
         format: "MMM DD, YYYY",
@@ -1731,12 +2092,12 @@ var getActivityLog = function(){
         });
     }
 }
-socket.on( 'update_global_conversation' , function( data ) {
+/*** socket.on( 'update_global_conversation' , function( data ) {
     console.log(data);
     if(data.reload == true){
         getCurrentComments(_tempData.id, false);
     }
-});
+}); ***/
 </script>
 <style>
 .custom-content { padding: 5px; }

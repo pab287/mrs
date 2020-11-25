@@ -1,5 +1,5 @@
 <div class="page-content-wrapper">
-	<div class="page-content">
+	<div class="page-content" id="dashboard-page_content">
 	<div class="page-bar"></div>
 	<!--START CONTENT HERE -JC -->
 	<div class="clearfix"></div>
@@ -11,11 +11,9 @@
 	  <div class="content-notification"></div>
 	</section>
 	<section class="content">
-		<?php
-		for ($i=0; $i<sizeof($privileges); $i++) {
-		if ($privileges[$i]->privilege_name == "view_request_status") { 
-
-		?>
+		<div id="dashboard-record_count">
+		<?php for ($i=0; $i<sizeof($privileges); $i++) {
+		if ($privileges[$i]->privilege_name == "view_request_status") { ?>
 		<div class="row">
 			<div class="col-lg-3   col-md-4 col-sm-6 col-xs-12">
 				<a class="dashboard-stat dashboard-stat-v2 purple" href="<?php echo site_url("canvassing/company_list/pending"); ?>">
@@ -24,8 +22,9 @@
 				</div>
 				<div class="details">
 				<div class="number">
-					<span data-counter="counterup" data-value="12,5"><?php print_r($this->Mrs_detail_m->get_pending_items()); ?></span> </div>
-				<div class="desc"> Pending </div>
+					<span class="tempCounterUp" v-bind:data-value="[counter.for_canvassing? counter.for_canvassing:0]">0</span>
+				</div>
+				<div class="desc"> For Canvassing </div>
 				</div>
 				</a>
 			</div>
@@ -41,7 +40,7 @@
 				</div>
 				<div class="details">
 				<div class="number">
-					<span data-counter="counterup" data-value="1349"><?php print_r($this->Mrs_detail_m->get_canvassed_items()); ?></span>
+					<span class="tempCounterUp" v-bind:data-value="[counter.canvassed? counter.canvassed:0]">0</span>
 				</div>
 				<div class="desc"> Canvassed</div>
 				</div>
@@ -54,7 +53,7 @@
 				</div>
 				<div class="details">
 				<div class="number">
-					<span data-counter="counterup" data-value="549"><?php print_r($this->Mrs_detail_m->get_awarded_items()); ?></span>
+					<span class="tempCounterUp" v-bind:data-value="[counter.awarded? counter.awarded:0]">0</span>
 				</div>
 				<div class="desc"> Awarded </div>
 				</div>
@@ -67,7 +66,7 @@
 				</div>
 				<div class="details">
 				<div class="number">
-					<span data-counter="counterup" data-value="549"><?php print_r($this->Mrs_detail_m->get_cancelled_items()); ?></span>
+					<span class="tempCounterUp" v-bind:data-value="[counter.cancelled? counter.cancelled:0]">0</span>
 				</div>
 				<div class="desc"> Cancelled </div>
 				</div>
@@ -89,7 +88,8 @@
 				</div>
 				<div class="details">
 				<div class="number">
-					<span data-counter="counterup" data-value="12,5"><?php print_r($this->Mrs_detail_m->get_pending_pr2()); ?></span> </div>
+					<span class="tempCounterUp" v-bind:data-value="[counter.for_approval? counter.for_approval:0]">0</span>
+				</div>
 				<div class="desc"> PR For Approval</div>
 				</div>
 				</a>
@@ -101,7 +101,7 @@
 				</div>
 				<div class="details">
 				<div class="number">
-					<span data-counter="counterup" data-value="1349"><?php print_r($this->Mrs_detail_m->get_approved_pr2()); ?></span>
+					<span class="tempCounterUp" v-bind:data-value="[counter.approved_pr? counter.approved_pr:0]">0</span>
 				</div>
 				<div class="desc"> Approved PR</div>
 				</div>
@@ -114,7 +114,7 @@
 				</div>
 				<div class="details">
 				<div class="number">
-					<span data-counter="counterup" data-value="1349"><?php print_r($this->Mrs_detail_m->get_done_po()); ?></span>
+					<span class="tempCounterUp" v-bind:data-value="[counter.done_po? counter.done_po:0]">0</span>
 				</div>
 				<div class="desc"> DONE PO</div>
 				</div>
@@ -127,7 +127,7 @@
 				</div>
 				<div class="details">
 				<div class="number">
-					<span data-counter="counterup" data-value="1349"><?php print_r($this->Mrs_detail_m->get_overdue_items()); ?></span>
+					<span class="tempCounterUp" v-bind:data-value="[counter.overdue_item? counter.overdue_item:0]">0</span>
 				</div>
 				<div class="desc"> Overdue Item</div>
 				</div>
@@ -137,7 +137,110 @@
 
 		<?php }
 		} ?>
+		</div>
 	</section>
 	<!--END CONTENT-->
+	<!-- script src="<?php echo base_url('node_modules/socket.io-client/dist/socket.io.js'); ?>"></script -->
+	<script>
+		/*** var tempSocket = false;
+		if(tempSocket){
+			var socket = io.connect('http://'+window.location.hostname+':6996');
+			socket.on( 'update_dashboard' , function( data ) {
+				if(data.reload == true){
+					console.log(data);
+					updateCurrentComments();
+				}
+			});
+		} ***/
+
+		var _tempRecordCount = {};
+		var _tempComments = {};
+
+		var getCurrentRecordCount = function(){
+			$.ajax({
+				url: "<?php echo site_url("dashboard/get_current_record_count"); ?>",
+				dataType: "json",
+				beforeSend: function(){
+					App.blockUI({
+						target: "#dashboard-page_content",
+						boxed: !0,
+						message: "Loading data, please wait..."
+					});
+				},
+				success: function(json){
+					tempDataCount.counter = Object.assign({}, json);
+					tempDataCount.$mount();
+					App.unblockUI("#dashboard-page_content");
+				}
+			});
+		}
+
+		/*** var getCurrentComments = function(){
+			$.ajax({
+				url: "<?php echo site_url("request/dashboard_unseen_comments_summary"); ?>",
+				dataType: "json",
+				beforeSend: function(){
+					App.blockUI({
+						target: "#dashboard-comment_block",
+						boxed: !0,
+						message: "Loading data, please wait..."
+					});
+				},
+				success: function(json){
+					tempCommentData.comments = Object.assign({}, json.data);
+					tempCommentData.comment_count = json.count;
+					App.unblockUI("#dashboard-comment_block");
+				}
+			});
+		}
+		var updateCurrentComments = function(){
+			$.ajax({
+				url: "<?php echo site_url("request/dashboard_unseen_comments_summary"); ?>",
+				dataType: "json",
+				global: false,
+				beforeSend: function(){
+					App.blockUI({
+						target: "#dashboard-comment_block",
+						boxed: !0,
+						message: "Loading data, please wait..."
+					});
+				},
+				success: function(json){
+					tempCommentData.comments = Object.assign({}, json.data);
+					tempCommentData.comment_count = json.count;
+					App.unblockUI("#dashboard-comment_block");
+				}
+			});
+		} ***/
+
+		var tempDataCount = new Vue({
+			el: "#dashboard-record_count",
+			data: { counter: _tempRecordCount },
+			mounted: function(){
+				$('.tempCounterUp').counterUp({
+					delay: 10,
+					time: 1000,
+				});
+				setTimeout(function(){
+				}, 200);
+			}
+		});
+
+		/*** var tempCommentData = new Vue({
+			el: "#dashboard-comment_data",
+			data: { comments: _tempComments, comment_count: 0 },
+			mounted: function(){
+
+			}
+		}); ***/
+
+		jQuery(document).ready(function(){
+			getCurrentRecordCount();
+			/*** getCurrentComments();
+			$('.scroller').slimScroll({
+				height: "180px"
+			}); ***/
+		});
+		</script>
 	</div>
 </div>

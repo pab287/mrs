@@ -309,6 +309,7 @@ class Request_item_m extends CI_Model {
 	}
 
 	function requestItemPerProject($status="pending", $project=null, $section=null){
+		$status = ($status == "pending")? "FOR CANVASSING": $status;
 		$this->db->select("b.project, COUNT(*) as records");
 		$this->db->from("{$this->mrsdetailsTable} a");
 		$this->db->join("{$this->mrsheadTable} b", "b.id = a.mrshead_id");

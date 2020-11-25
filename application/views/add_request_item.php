@@ -58,7 +58,6 @@
                                         </div>
                                     </div>
                                     <div class="row">
-
                                         <div class="col-12 col-md-12">
                                             <div class="form-group">
                                                 <label>Purpose Remarks *</label>
@@ -83,6 +82,29 @@
                                             <div class="form-group">
                                                 <label>Delivery Location *</label>
                                                 <select id="delivery_location" name="delivery_location" class="form-control select2" data-validation="required"></select>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-4 col-md-4">
+                                            <div class="form-group">
+                                                <label>Urgency *</label>
+                                                <select id="isUrgent" class="form-control select2" name="purpose" data-validation="required">
+                                                    <option value="">&nbsp;</option>
+                                                    <option value="0">Regular</option>
+                                                    <option value="1">Urgent</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                        <div class="col-2 col-md-2">
+                                            <div class="form-group">
+                                                <label>Date Needed *</label>
+                                                <div class="input-group date dt_ndd_rsd">
+                                                    <span class="input-group-addon">
+                                                        <i class="fa fa-calendar"></i>
+                                                    </span>
+                                                    <input id="urgency_date" type="text" class="form-control" data-validation="required" autocomplete="off" />
+                                                </div>
                                             </div>
                                         </div>
                                     </div>
@@ -209,6 +231,23 @@
                     delay: 250,
                     processResults: function (data) {
                         return data;
+                    }
+                }
+            });
+
+            var select2Urgency = $("select#isUrgent").select2({
+                width: "100%",
+                placeholder: "Select an option",
+            }).on('select2:select', function (e) {
+                var data = e.params.data;
+                if(typeof data.id !== "undefined"){
+                    tempUrgency = data.id;
+                    var parentDiv = $(e.target).parent("div");
+                    tempUrgencyType = parentDiv.find("select#urgency_type");
+                    if(tempUrgency == "1" && tempUrgencyType.length == 0){
+                        parentDiv.append("<select id='urgency_type' name='urgency_type' class='form-control' data-validation='required' />");
+                    }else{
+                        tempUrgencyType.remove();
                     }
                 }
             });
