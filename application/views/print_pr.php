@@ -203,13 +203,13 @@ table .test2{
                   <th class="table1">U.PRICE </th>
                   <th class="table1">AMOUNT </th>
                </tr>
-                                        </thead>
-                                        <tbody class="">
-                                           <?php
-                                           $get_purposes = "";
-                                           $get_sec = "";
-                                           $get_proj = "";
-                                           $get_subsec = "";
+              </thead>
+              <tbody class="">
+                  <?php
+                  $get_purposes = "";
+                  $get_sec = "";
+                  $get_proj = "";
+                  $get_subsec = "";
           $get_pr_body = $ci->Pr_body_m->get_approved_pr($id);  
             $total = 0;
             $cnt =1;

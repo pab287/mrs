@@ -66,26 +66,139 @@
 </div>
 </div>
   <script type="text/javascript">
-          var save_method;
-          //for save method string
-          var getId;
-          var table;
-          $(document).ready(function() {
-            role();
-            //join_mrs_detail_canvas
+var save_method;
+//for save method string
+var getId;
+var table;
+var getUrlParameter = function getUrlParameter(sParam) {
+  var sPageURL = decodeURIComponent(window.location.search.substring(1)),
+  sURLVariables = sPageURL.split('&'), sParameterName, i;
+  for (i = 0; i < sURLVariables.length; i++) {
+    sParameterName = sURLVariables[i].split('=');
+    if (sParameterName[0] === sParam) {
+      return sParameterName[1] === undefined ? true : sParameterName[1];
+    }
+  }
+};
 
-                  var getUrlParameter = function getUrlParameter(sParam) {
-            var sPageURL = decodeURIComponent(window.location.search.substring(1)),
-                sURLVariables = sPageURL.split('&'),
-                sParameterName,
-                i;
-            for (i = 0; i < sURLVariables.length; i++) {
-              sParameterName = sURLVariables[i].split('=');
-              if (sParameterName[0] === sParam) {
-                return sParameterName[1] === undefined ? true : sParameterName[1];
-              }
-            }
-          };
+$(document).on("submit", "#frmSubmitApproval", function(e){
+  e.preventDefault();
+  $.ajax({
+    url: e.target.action,
+    type: e.target.method,
+    dataType: "json",
+    data: $(e.target).serialize(),
+    success: function(json){
+      if(json.response){
+        toastr.success(json.toastr_msg, "Mass Approval", {timeOut: 5000});
+        $("#modal_form_mass_action").modal("hide");
+        $("#table-pr_approval").bootstrapTable("refresh");
+      }else{
+        toastr.success("Failed to update PR Status!", "Mass Approval", {timeOut: 5000});
+      }
+    }
+  });
+});
+
+$(document).on("click", "#toggle-mass_action", function(){
+  var _self = $(this);
+  var isChecked = _self.is(":checked");
+  if(isChecked){
+    $("#temp-pr").addClass("hidden");
+    $("#temp-pr_approval").removeClass("hidden");
+    $("#table-pr_approval").bootstrapTable("refresh");
+  }else{
+    $("#table").bootstrapTable("destroy");
+    pr_list();
+    $("#temp-pr_approval").addClass("hidden");
+    $("#temp-pr").removeClass("hidden");
+  }
+});
+
+$(document).ready(function() {
+  role();
+  tech = getUrlParameter('status');
+  pr_list();
+  if(tech=="approved"){
+    $("#MrsBtn").addClass('hidden');
+  }
+  $("#table-pr_approval").bootstrapTable();
+});
+
+function canvas_report(id) {
+  $.ajax({
+    url: "<?php echo site_url('mrsdetails/ajax_editMRS')?>"+"/"+id,
+    type: "GET",
+    dataType: "JSON",
+    success: function(data) {
+      window.location.replace("<?php echo site_url('mrsdetails?id=')?>" + data.id);
+    },
+    error: function(jqXHR, textStatus, errorThrown) {
+      alert('Error get data from ajax');
+    }
+  });
+}
+
+function edit_Mrs(id) {
+  save_method = 'update';
+  $('#form')[0].reset();
+  $.ajax({
+    url: "<?php echo site_url('Mrsdetails/ajax_editMRS/')?>/" + id,
+    type: "GET",
+    dataType: "JSON",
+    success: function(data) {
+      window.location.replace("<?php echo site_url('Mrsdetails?id=')?>" + data.id);
+    }, error: function(jqXHR, textStatus, errorThrown) {
+      alert('Error get data from ajax');
+    }
+  });
+}
+
+function save() {
+  var url;
+  if (save_method == 'add') {
+    url = "<?php echo site_url('Mrs/ajax_add')?>";
+  }else {
+    url = "<?php echo site_url('Mrs/ajax_update')?>";
+  }
+
+  $.ajax({
+    url: url,
+    type: "POST",
+    data: $('#form').serialize(),
+    dataType: "JSON",
+    success: function(data) {
+      $('#modal_form').modal('hide');
+    }, error: function(jqXHR, textStatus, errorThrown) {
+      alert('Error adding / update data');
+    }
+  });
+}
+
+function delete_Mrs(id) {
+  if (confirm('Are you sure delete this data?')) {
+    $.ajax({
+    url: "<?php echo site_url('Mrs/ajax_delete')?>/" + id,
+    type: "GET",
+    dataType: "JSON",
+    success: function(data) {
+      window.location.replace("<?php echo site_url('Mrs')?>");
+    }, error: function(jqXHR, textStatus, errorThrown) {
+      alert('Error adding / update data');
+    }
+    });
+  }
+}
+
+function selectMassApproval(status='approve', pr_status='Approved PR'){
+  var tempSelected = [];
+  var selected = $("#table-pr_approval").bootstrapTable("getSelections");
+  if(typeof selected == "object" && selected.length > 0){
+    if(typeof status !== "undefined" && typeof pr_status !== "undefined"){
+      var tempSelected = [];
+      $.each(selected, function(i, v){
+        tempSelected.push(v.id);
+      });
 
           tech = getUrlParameter('status');
 

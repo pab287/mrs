@@ -1,4 +1,4 @@
-<div class="page-content-wrapper">
+<div id="page-content_block" class="page-content-wrapper">
     <div class="page-content">
     <div class="page-bar"></div>
     <div class="clearfix"></div>
@@ -151,7 +151,7 @@
                                     <a href="#tab_item-list" class="active" data-toggle="tab">Item List</a>
                                 </li>
                                 <li>
-                                    <a href="#tab_activity-log" data-toggle="tab">Activity Log</a>
+                                    <a href="#tab_image-upload" data-toggle="tab">Images</a>
                                 </li>
                             </ul>
                         </div>
@@ -172,8 +172,40 @@
                                     </thead>
                                 </table>
                             </div>
-                            <div class="tab-pane" id="tab_activity-log">
-                                <table id="table-request_item_log" class="table table-bordered table-striped" style="width: 100%;">
+                            <div class="tab-pane" id="tab_image-upload">
+                                <div id="page-content_block-images">
+                                    <div class="row justify-content-center">
+                                        <div class="col-md-12">
+                                            <template v-if="count > 0">
+                                                <div class="portlet box blue" v-for="(item, index) in rows">
+                                                    <div class="portlet-title">
+                                                        <div class="caption">{{item.label}}</div>
+                                                    </div>
+                                                    <div class="portlet-body">
+                                                        <div class="row">
+                                                            <div class="col-md-1" v-for="(itemx, indexx) in item.data">
+                                                                <a :href="itemx.filename" :data-lightbox="'image-'+index" :data-title="itemx.description">
+                                                                    <img :src="itemx.thumbnail" width="60" height="50" />
+                                                                </a>
+                                                                <p class="text-center">
+                                                                    <button type="button" class="btn btn-danger btn-xs" @click="removeUploadedImage(itemx.id)">Delete <i class="fa fa-trash"></i></button>
+                                                                </p>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </template>
+                                            <template v-else>
+                                                <div class="note note-warning">
+                                                    <h4 class="block">Image Uploads</h4>
+                                                    <p>No available image, upload some image on the item list.</p>
+                                                </div>
+                                            </template>
+                                        </div>
+                                    </div>
+                                </div>
+                                <!-- table id="table-request_item_attachment" class="table table-bordered" width="100%"></table -->
+                                <!-- table id="table-request_item_log" class="table table-bordered table-striped" style="width: 100%;">
                                     <thead>
                                         <tr>
                                             <th>Log Notification</th>
@@ -181,7 +213,7 @@
                                             <th>Date</th>
                                         </tr>
                                     </thead>
-                                </table>
+                                </table -->
                             </div>
                             </div>
                         </div>
@@ -230,22 +262,59 @@
                             </div>
                         </div>
                     </div>
+                    <template v-if="log_count > 0">
                     <div class="portlet light portlet-fit bordered">
                         <div class="portlet-title">
                             <div class="caption">
-                                <span class="caption-subject bold font-dark uppercase">Attachments</span>
+                                <span class="caption-subject bold font-dark uppercase">Activity Log</span>
                             </div>
                         </div>
                         <div class="portlet-body">
-                            <table id="table-request_item_attachment" class="table table-bordered" width="100%"></table>
+                            <div id="tempLogs" class="temp-feed">
+                                    <div class="scroller" style="min-height: 100px; max-height: 336px;" data-always-visible="1" data-rail-visible="0">
+                                        <ul class="feeds">
+                                            <li v-for="(item, index) in logs">
+                                                <div class="col1">
+                                                    <div class="cont">
+                                                        <div class="cont-col1">
+                                                            <div class="label label-sm label-success">
+                                                                <i class="fa fa-bell-o"></i>
+                                                            </div>
+                                                        </div>
+                                                        <div class="cont-col2">
+                                                            <div class="desc">{{item.notification}}</div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="col2">
+                                                    <div class="date">{{item.logged_time}}</div>
+                                                </div>
+                                            </li>
+                                        </ul>
+                                    </div>
+                            </div>
                         </div>
                     </div>
+                    </template>
                 </div>
             </div>
         </section>
     </div>
     <div class="modal fade" id="modalTempContent" tabindex="-1" role="dialog">
         <div class="modal-dialog" role="document">
+            <div id="modalTempContainer" class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="exampleModalLabel">Temp Title</h5>
+                    <button type="button" class="close modalClose" aria-label="Close" data-dismiss="modal">
+                        <span aria-hidden="true">×</span>
+                    </button>
+                </div>
+                <div class="modal-body">test</div>
+            </div>
+        </div>
+    </div>
+    <div class="modal fade" id="modalTempContentLg" tabindex="-1" role="dialog">
+        <div class="modal-dialog modal-lg" role="document">
             <div id="modalTempContainer" class="modal-content">
                 <div class="modal-header">
                     <h5 class="modal-title" id="exampleModalLabel">Temp Title</h5>
@@ -276,7 +345,9 @@ var verifyRequestItemModalWindow = $("#modalVerifyRequestItem");
 var editRequestItemModalWindow = $("#modalUpdateRequestItem");
 
 var tempModalWindow = $("#modalTempContent");
+var tempModalWindowLg = $("#modalTempContentLg");
 var _requestItemVerification = false;
+var _warehouseRequestItemVerification = false;
 var _tempRegular = "";
 
 var _tempData = {};
@@ -285,7 +356,14 @@ var tempTable, tempLogTable, tempProject;
 <?php if(isset($data) && $data): ?>
 _tempData = <?php echo json_encode($data); ?>;
 _requestItemVerification = (_tempData.allow_verification == true)? true: false;
+_warehouseRequestItemVerification = (_tempData.warehouse_allow_verification == true)? true: false;
 <?php endif; ?>
+
+lightbox.option({
+    resizeDuration: 200,
+    wrapAround: true,
+    showImageNumberLabel: true,
+});
 
 var leftColumnPane = $("#col-left_pane");
 
@@ -331,10 +409,57 @@ var vmData = new Vue({
 
         var parentDivSection = $(_tempSection).parent("div");
         var tempTextAreaSection = parentDivSection.find("textarea#other_section");
-        if(sectionId == "other section" && tempTextAreaSection.length == 0){
-            parentDivSection.append("<textarea id='other_section' name='other_section' class='form-control temp-other_control' style='resize: vertical; min-height: 120px;' rows='5' data-validation='required'>"+otherSection+"</textarea>");
-        }else{
-            tempTextAreaSection.remove();
+        var tempSelectSubSection = parentDivSection.find("select#sub_section");
+        if(hasOtherSection){
+            if(isTextarea){
+                parentDivSection.append("<textarea id='other_section' name='other_section' class='form-control temp-other_control' style='resize: vertical; min-height: 120px;' rows='5' data-validation='required'>"+otherSection+"</textarea>");
+            }else{
+                tempTextAreaSection.remove();
+                $.ajax({
+                    url: "<?php echo site_url("section/get_parent_section_by_id"); ?>"+"/"+sectionId,
+                    dataType: "json",
+                    success: function(json){
+                        if(json.response){
+                            if(typeof tempSelectSubSection !== "undefined" && tempSelectSubSection.length == 0){
+                                parentDivSection.append("<select id='sub_section' name='other_section[]' class='form-control' multiple data-validation='required' />");
+                            }
+                            parentDivSection.find("select#sub_section").select2({
+                                containerCssClass: "font-control temp-other_control",
+                                width: "100%",
+                                placeholder: "Select an option",
+                                ajax: {
+                                    url: "<?php echo site_url("section/get_parent_section_data"); ?>",
+                                    global: false,
+                                    dataType: "json",
+                                    delay: "250",
+                                    data: function (params) {
+                                        params.parent_id = sectionId;
+                                        return params;
+                                    }
+                                }
+                            });
+                            if(item.arr_sub_section == true){
+                                var subId = item.other_section;
+                                var subDesc = item.other_section_description;
+                                var _tempSubSection = leftColumnPane.find("select#sub_section");
+                                _tempSubSection.empty();
+                                $.each(subId, function(i, v){
+                                    var subSectionOption = new Option(subDesc[i], v, true, true);
+                                    _tempSubSection.append(subSectionOption);
+                                });
+                                _tempSubSection.trigger("change");
+                            }
+
+                        }else{
+                            parentDivSection.find("select#sub_section")
+                            .empty()
+                            .select2()
+                            .select2("destroy")
+                            .remove();
+                        }
+                    }
+                });
+            }
         }
 
         var parentDivProject = $(_tempProject).parent("div");
@@ -356,7 +481,7 @@ var vmData = new Vue({
 });
 var vmRightPane = new Vue({
     el: "#col-right_pane",
-    data: { right_pane: _tempData },
+    data: { right_pane: _tempData, log_count: 0, logs: {} },
 });
 
 var backToRequestListing = function(){
@@ -445,9 +570,10 @@ var dtTable = function(){
                 if(typeof tempStatus !== "undefined" && tempStatus == "PENDING"){
                     if(typeof isEditable !== "undefined" && isEditable == true){
                         /* user and requestor section */
-                        _tempButton += "<li><a href='javascript:void(0);' onclick='attachmentImageTrigger("+row.id+")'><i class='fa fa-file-image-o'></i> Attachment <small>Image</small></a></li>";
-                        _tempButton += "<li><a href='javascript:void(0);' onclick='updateModalTrigger("+row.id+")'><i class='fa fa-edit'></i> Update <small>Item</small></a></li>";
-                    }else if(_requestItemVerification && (typeof rowStatus !== "undefined" && rowStatus == "PENDING")){
+                        _tempButton += "<li><a href='javascript:void(0);' onclick='attachmentImageTrigger("+row.id+")'><i class='fa fa-file-image-o'></i> Attach Image</a></li>";
+                        _tempButton += "<li><a href='javascript:void(0);' onclick='updateModalTrigger("+row.id+")'><i class='fa fa-edit'></i> Update</a></li>";
+                    }
+                    if(_warehouseRequestItemVerification && (typeof rowStatus !== "undefined" && rowStatus == "FOR VERIFICATION")){
                         /* validator section */
                         _tempButton += "<li><a href='javascript:void(0);' onclick='onHandModalTrigger("+row.id+")'><i class='fa fa-thumbs-o-up'></i> On-hand <small>Item</small></a></li>";
                         _tempButton += "<li><a href='javascript:void(0);' onclick='verifyModalTrigger("+row.id+")'><i class='fa fa-edit'></i> Update <small>Item</small></a></li>";
@@ -462,7 +588,7 @@ var dtTable = function(){
                 html += "</ul>";
                 html += "</div>";
 
-                if(_tempButton == "" || rowStatus !== "PENDING"){ html = "---"; }
+                if(_tempButton == "" || ((rowStatus !== "FOR VERIFICATION" || rowStatus !== "PENDING") && rowStatus !== "NO STOCK")){ html = "---"; }
                 return html;
             }
         }],
@@ -504,7 +630,7 @@ var dtTable = function(){
 
 var dtAttachmentTable = function(){
     var _tempColumns = [
-        { data: "filename", width: "95%", title: "Filename" },
+        { data: "filename", width: "*", title: "Filename" },
         { data: null, width: "5%", title: "Action", className: "text-center" }
     ];
     var _tempColumnDefs = [
@@ -1403,6 +1529,30 @@ var onHandRequestItem = function(){
     }
 }
 
+var noStockRequestItem = function(){
+    var tempForm = $("#formNoStockRequestItem");
+    if(typeof tempForm !== "undefined"){
+        var actionUrl = tempForm.attr("action");
+        var formData = tempForm.serialize();
+
+        $.ajax({
+            url: actionUrl,
+            type: "post",
+            dataType: "json",
+            data: formData,
+            success: function(json){
+                if(json.response){
+                    toastr.info(json.toastr_msg, "No stock Request Item", 5000);
+                    tempModalWindow.modal("hide");
+                    tempTable.ajax.reload();
+                }else{
+                    toastr.error(json.toastr_msg, "On-hand Request Item", 5000);
+                }
+            }
+        })
+    }
+}
+
 var fileUploadAttachmentImage = function (id, tempUrl) {
     if(id && tempUrl){
         var url = tempUrl;
@@ -1425,8 +1575,11 @@ var fileUploadAttachmentImage = function (id, tempUrl) {
                             toastr.error(result.toastr_msg, "Upload Image", 5000);
                         }
                     },
+                    completed: function(){
+                        generateImageUploads();
+                    },
                     progressall: function (e, data) {
-                        modalContent.find("#progress").show();
+                        modalContent.find("#progress").removeClass("hidden");
                         var progress = parseInt((data.loaded / data.total) * 100, 10);
                         var progressTotal = 0;
 
@@ -1444,7 +1597,7 @@ var fileUploadAttachmentImage = function (id, tempUrl) {
 
                         if (progress == 100) {
                             setTimeout(function () {
-                                $("#progress").hide();
+                                $("#progress").addClass("hidden");
                             }, 1000);
                         }
                     }
@@ -1477,6 +1630,112 @@ jQuery(document).ready(function(){
     setTimeout(function(){
         $("table tbody tr > td:first-child").removeAttr("tabindex");
     }, 500);
+    App.setGlobalImgPath("../../../assets/global/img/");
+    updateRequestStatus();
+    generateImageUploads();
+    getActivityLog();
+});
+
+var updateRequestStatus = function(){
+    var currentId = _tempData.id;
+    if(typeof currentId !== "undefined" && currentId){
+        $.ajax({
+            url: "<?php echo site_url("request/update_current_request_item_status"); ?>"+"/"+currentId,
+            dataType: "json",
+            beforeSend: function(){
+                App.blockUI({
+                    target: "#page-content_block",
+                    boxed: !0,
+                    message: "Loading data, please wait..."
+                });
+            }, success: function(json){
+                if(json.response){
+                    window.location.reload();
+                }
+                App.unblockUI("#page-content_block");
+            }
+        });
+    }
+}
+
+var vmUploadImage = new Vue({
+    el: "#tab_image-upload",
+    data: { count: 0, rows: {} },
+    methods: {
+        removeUploadedImage: function(id){
+            $.ajax({
+                url: "<?php echo site_url("request/remove_uploaded_image"); ?>"+"/"+id,
+                dataType: "json",
+                beforeSend: function(){
+                    App.blockUI({
+                        target: "#page-content_block-images",
+                        boxed: !0,
+                        message: "Loading data, please wait..."
+                    });
+                }, success: function(json){
+                    if(json.response){
+                        generateImageUploads();
+                    }
+                }
+            });
+        }
+    }
+});
+
+var generateImageUploads = function(){
+    var currentId = _tempData.id;
+    if(typeof currentId !== "undefined" && currentId){
+        $.ajax({
+            url: "<?php echo site_url("request/generate_image_uploads"); ?>"+"/"+currentId,
+            dataType: "json",
+            beforeSend: function(){
+                App.blockUI({
+                    target: "#page-content_block-images",
+                    boxed: !0,
+                    message: "Loading data, please wait..."
+                });
+            }, success: function(json){
+                if(json.response){
+                    vmUploadImage.count = json.count;
+                    vmUploadImage.rows = Object.assign({}, json.rows);
+                }else{
+                    vmUploadImage.count = 0;
+                    vmUploadImage.rows = {};
+                }
+                App.unblockUI("#page-content_block-images");
+            }
+        });
+    }
+}
+
+var getActivityLog = function(){
+    var currentId = _tempData.id;
+    if(typeof currentId !== "undefined" && currentId){
+        $.ajax({
+            url: "<?php echo site_url("request/get_activity_log"); ?>"+"/"+currentId,
+            dataType: "json",
+            success: function(json){
+                if(json.response){
+                    vmRightPane.log_count = json.count;
+                    vmRightPane.logs = Object.assign({}, json.rows);
+                    setTimeout(function(){
+                        App.initSlimScroll();
+                        App.initComponents();
+                        console.log("test");
+                    }, 1500);
+                }else{
+                    vmRightPane.log_count = 0;
+                    vmRightPane.logs = {};
+                }
+            }
+        });
+    }
+}
+socket.on( 'update_global_conversation' , function( data ) {
+    console.log(data);
+    if(data.reload == true){
+        getCurrentComments(_tempData.id, false);
+    }
 });
 </script>
 <style>

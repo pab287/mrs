@@ -24,7 +24,7 @@ if($privileges){
 		<div class="portlet light bordered">
 			<div id="toolbar-rs_item">
 				<?php if(in_array("Mrs_add", $privNames)): ?>
-				<button class="btn btn-info btn-sm" id="MrsBtn" onclick="redirectNewRequest()"><i class="glyphicon glyphicon-plus"></i> ADD REQUEST</button> 
+				<button class="btn btn-info btn-sm" id="MrsBtn" onclick="redirectNewRequest()"><i class="glyphicon glyphicon-plus"></i> ADD REQUEST</button>
 				<?php endif; ?>
 				<button type="button" class="btn btn-sm btn-primary btnAdvanceSearch" onclick="advanceSearchRequestItem()"><i class="fa fa-search"></i> ADVANCE SEARCH</button>
 				<button type="button" class="btn btn-danger btn-sm btnResetFilter" onclick="resetFilterRequestItem()"><i class="fa fa-refresh"></i>  RESET FILTER</button>
@@ -37,11 +37,11 @@ if($privileges){
 					data-url="<?php echo site_url("request/get_item_request"); ?>"
 					data-side-pagination="server"
 					data-pagination="true"
-					data-id-field="mrsnumber" 
+					data-id-field="mrsnumber"
 					data-unique-id="id"
 					data-detail-view="true"
 					data-detail-formatter="detailFormatter"
-					data-page-list="[10, 20, 30, 50, 100, 500, ALL]" 
+					data-page-list="[10, 20, 30, 50, 100, 500, ALL]"
 					data-sort-order="desc"
 					data-query-params="postQueryParams">
 				<thead>
@@ -127,7 +127,7 @@ function detailFormatter(index, row) {
 	html.push("</tr>");
 	html.push("</tbody>");
 	html.push("</table>");
-	
+
 	html.push("<table class='table table-bordered' style='margin-top: 20px;'>");
 	html.push("<thead>");
 	html.push("<tr>");
@@ -152,7 +152,7 @@ function detailFormatter(index, row) {
 	html.push("</tr>");
 	html.push("</tbody>");
 	html.push("</table>");
-	
+
 	return html.join('')
 }
 
@@ -266,12 +266,12 @@ function postQueryParams(d){
 jQuery(document).on("click", ".btnSearchNow", function(){
 	var form = _modalRequestItemSearch.find("form");
 	var formData = form.serializeArray();
-	
+
 	var _params = {};
 	jQuery.each(formData, function(k, v){
 		_params[v.name] = v.value;
 	});
-	
+
 	globalParams = Object.assign({}, _params);
 	$('#table_request').bootstrapTable('refresh');
 });

@@ -1236,7 +1236,7 @@ class Mrs extends CI_Controller{
                 $row[] = ($date_reuqested2<date('Y-m-d')&&$Mrslist->itempr==null?'<font color="red">'.$date_reuqested.'</font>':$date_reuqested);
                 $row[] = ($emp!=""?$emp->firstname.' '.$emp->lastname:$Mrslist->prepared_by);
 
-                if($Mrslist->status=="PENDING" || $Mrslist->status=="Pending"){
+                if($Mrslist->status=="FOR CANVASSING" || $Mrslist->status=="PENDING"){
                     $row[] = '<button type="button" class="btn" style="background-color:#dab3ff !important; width: 100%; font-size: 12px;">'.$Mrslist->status.'</button>';
                 }
                 else if($Mrslist->status=="CANCELLED" || $Mrslist->status=="Cancelled Item"){
@@ -1304,7 +1304,7 @@ class Mrs extends CI_Controller{
 
                 $row[] = '';//$mrs_status;
                 //$row[] = '<a title="View Content" onclick="viewSuppliers('. "'" .$Mrslist->body_id. "'" .')">'.$Mrslist->description.'</a>';
-                $row[] = $Mrslist->description;// ($Mrslist->status=="PENDING"||$Mrslist->status=="CANVASSED"?'<a title="View Content" target="_blank" onclick="award_supplier('. "'" .$Mrslist->body_id. "'" .')">'.$Mrslist->description.'</a>': $Mrslist->description);
+                $row[] = $Mrslist->description;// ($Mrslist->status=="PENDING" || $Mrslist->status=="FOR CANVASSING" || $Mrslist->status=="CANVASSED"?'<a title="View Content" target="_blank" onclick="award_supplier('. "'" .$Mrslist->body_id. "'" .')">'.$Mrslist->description.'</a>': $Mrslist->description);
 
                 /*$row[] = $Mrslist->prno;
                 $row[] = $Mrslist->pono;*/
@@ -3276,6 +3276,7 @@ class Mrs extends CI_Controller{
             $row[] = $Mrslist->mrsnumber;
             $row[] = $Mrslist->mrscontrolno;
             $row[] = $date_reuqested;
+            $row[] = $Mrslist->project;
             $row[] = $tempSection;
             $row[] = $Mrslist->purpose;
             //$row[] = $Mrslist->domain_code;
@@ -3283,8 +3284,6 @@ class Mrs extends CI_Controller{
             //$row[] = $Mrslist->department_code;
             //$row[] = 'error emp name';//$emp->employee_name;
             //$row[] = $status;
-
-
             //add html for action
             $btns = '';
 

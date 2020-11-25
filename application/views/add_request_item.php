@@ -58,7 +58,7 @@
                                         </div>
                                     </div>
                                     <div class="row">
-                                        
+
                                         <div class="col-12 col-md-12">
                                             <div class="form-group">
                                                 <label>Purpose Remarks *</label>
@@ -270,11 +270,53 @@
                 }
             }).on('select2:select', function (e) {
                 var data = e.params.data;
-                if(typeof data.id !== "undefined"){
-                    var tempSection = data.id;
-                    var parentDiv = $(e.target).parent("div");
-                    var tempTextArea = parentDiv.find("textarea#other_section");
-                    if(tempSection == "other" && tempTextArea.length == 0){
+                var tempSectionId = e.target.value;
+                var parentDiv = $(e.target).parent("div");
+                var tempTextArea = parentDiv.find("textarea#other_section");
+                var tempSubSection = parentDiv.find("select#sub_section");
+                if($.isNumeric(tempSectionId) && tempSectionId !== "other section"){
+                    if(typeof tempTextArea !== "undefined" && tempTextArea.length > 0){ tempTextArea.remove(); }
+                    $.ajax({
+                        url: "<?php echo site_url("section/get_parent_section_by_id"); ?>"+"/"+tempSectionId,
+                        dataType: "json",
+                        success: function(json){
+                            if(json.response){
+                                if(typeof tempSubSection !== "undefined" && tempSubSection.length == 0){
+                                    parentDiv.append("<select id='sub_section' name='other_section[]' class='form-control' multiple />");
+                                }
+                                $("#sub_section").select2({
+                                    width: "100%",
+                                    placeholder: "Select an option",
+                                    ajax: {
+                                        url: "<?php echo site_url("section/get_parent_section_data"); ?>",
+                                        global: false,
+                                        dataType: "json",
+                                        delay: "250",
+                                        data: function (params) {
+                                            params.parent_id = tempSectionId;
+                                            return params;
+                                        }
+                                    }
+                                });
+                                $("#sub_section").val("").trigger("change");
+                            }else{
+                                parentDiv.find("select#sub_section")
+                                .empty()
+                                .select2()
+                                .select2("destroy")
+                                .remove();
+                            }
+                        }
+                    });
+                }else{
+                    if(typeof tempSubSection !== "undefined" && tempSubSection.length == 1){
+                        parentDiv.find("select#sub_section")
+                            .empty()
+                            .select2()
+                            .select2("destroy")
+                            .remove();
+                    }
+                    if(tempTextArea.length == 0){
                         parentDiv.append("<textarea id='other_section' name='other_section' class='form-control temp-other_control' style='resize: vertical;' rows='5' data-validation='required'></textarea>");
                     }else{
                         tempTextArea.remove();
@@ -405,7 +447,7 @@ var search_item = function(){
             var uom = ui.item.unit;
             var itemCode = ui.item.item_code;
             itemCode = (itemCode)? itemCode: "";
-            
+
             var tempUom = tempModalWindow.find("#unit");
             var tempItemCode = tempModalWindow.find("#itemcode");
 
@@ -482,7 +524,7 @@ var validateAddRequestForm = function(){
         var currentForm = form[0];
         var formUrl = currentForm.action;
         var formData = $(currentForm).serialize();
-        
+
         var requestItemCount = tempTable.data().count();
         if(requestItemCount > 0){
             $.ajax({
@@ -526,7 +568,7 @@ var addItemModalDate = function(){
 	var y = d.getFullYear();
 	var m = d.getMonth()+1;
     var t = d.getDate();
-    
+
     var datesArray = [];
     for(var i=0; i<=6; i++){
         var tempDate = new Date(y, m - 1, t+i);

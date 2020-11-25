@@ -6,9 +6,9 @@
         <span class="btn btn-success fileinput-button">
             <i class="glyphicon glyphicon-plus"></i>
             <span>Select file</span>
-            <input type="file" id="fileupload" name="files">
+            <input type="file" id="fileupload" name="files" multiple />
         </span>
-        <div id="progress" class="progress">
+        <div id="progress" class="progress hidden" style="margin-top: 10px;">
             <div class="progress-bar progress-bar-success"></div>
         </div>
         <div id="files" class="files"></div>

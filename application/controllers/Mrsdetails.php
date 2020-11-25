@@ -145,9 +145,19 @@ class Mrsdetails extends CI_Controller{
         if($this->session->userdata('logged_in')){
             if($id){
                 $this->core_layout->addCss("plugins/jQueryFileUpload/css/jquery.fileupload.css");
+                $this->core_layout->addCss("plugins/lightbox2/dist/css/lightbox.min.css");
+
+                $this->core_layout->addJs("plugins/lightbox2/dist/js/lightbox.min.js");
                 $this->core_layout->addJs("plugins/jQueryFileUpload/js/vendor/jquery.ui.widget.js");
+                /*** $this->core_layout->addJs("plugins/jQueryFileUpload/js/templates/tmpl.min.js");
+                $this->core_layout->addJs("plugins/jQueryFileUpload/js/templates/load-image.all.min.js");
+                $this->core_layout->addJs("plugins/jQueryFileUpload/js/templates/canvas-to-blob.min.js");
+                $this->core_layout->addJs("plugins/jQueryFileUpload/js/templates/jquery.blueimp-gallery.min.js"); ***/
                 $this->core_layout->addJs("plugins/jQueryFileUpload/js/jquery.iframe-transport.js");
                 $this->core_layout->addJs("plugins/jQueryFileUpload/js/jquery.fileupload.js");
+                $this->core_layout->addJs("plugins/jQueryFileUpload/js/jquery.fileupload-process.js");
+                $this->core_layout->addJs("plugins/jQueryFileUpload/js/jquery.fileupload-image.js");
+                $this->core_layout->addJs("plugins/jQueryFileUpload/js/jquery.fileupload-ui.js");
 
                 $ndata = $this->mrsdetails->getCurrentRequestFormData($id);
                 $session_data = $this->session->userdata('logged_in');
@@ -162,6 +172,11 @@ class Mrsdetails extends CI_Controller{
                     $ndata->allow_verification = true;
                 }else{
                     $ndata->allow_verification = false;
+                }
+                if(in_array("warehouse_verification", $privNames)){
+                    $ndata->warehouse_allow_verification = true;
+                }else{
+                    $ndata->warehouse_allow_verification = false;
                 }
 
                 $data = array();
@@ -234,6 +249,13 @@ class Mrsdetails extends CI_Controller{
         ->set_output(json_encode($data));
     }
 
+    function modal_attachment_multiple_image($id=null){
+        $data = $this->mrsdetails->modalAttachmentMultipleImage($id);
+		$this->output
+        ->set_content_type('json')
+        ->set_output(json_encode($data));
+    }
+
     function get_modal_onhand_request($id=null){
         $data = $this->mrsdetails->getModalOnhandRequest($id);
 		$this->output
@@ -241,8 +263,22 @@ class Mrsdetails extends CI_Controller{
         ->set_output(json_encode($data));
     }
 
+    function get_modal_no_stock_request($id=null){
+        $data = $this->mrsdetails->getModalNoStockRequest($id);
+		$this->output
+        ->set_content_type('json')
+        ->set_output(json_encode($data));
+    }
+
     function set_onhand_request_item(){
         $data = $this->mrsdetails->setOnhandRequestItem();
+		$this->output
+        ->set_content_type('json')
+        ->set_output(json_encode($data));
+    }
+
+    function set_nostock_request_item(){
+        $data = $this->mrsdetails->setNoStockRequestItem();
 		$this->output
         ->set_content_type('json')
         ->set_output(json_encode($data));
@@ -467,8 +503,7 @@ class Mrsdetails extends CI_Controller{
         echo json_encode($data);
     }
 
-    public function ajax_list_item()
-    {
+    public function ajax_list_item(){
         $data1 = $this->items->get_items();
         $data  = array();
         foreach ($data1 as $Item_list) {
@@ -481,64 +516,6 @@ class Mrsdetails extends CI_Controller{
         echo json_encode($data);
     }
 
-    /*public function ajax_list($last_id)
-    {
-        $list  = $this->mrsdetails->get_datatables_list_mrshead($last_id);
-        $data  = array();
-        $mrsno = 0;
-        foreach ($list as $Mrslist) {
-            $row = array();
-            $st = array();
-            $itemname = $this->items->get_by_asset($Mrslist->itemcode);
-            $status = $this->canvas_model->get_datatables_supplier_canvased($Mrslist->id);
-            $getStat=null;
-            $dt = array();
-            $supplierStatus;
-
-             foreach ($status as $stats) {
-                    $getStat = $stats->isAwarded;
-                    $st[] = $stats->isAwarded;
-                    $dt[] = $st;
-             }
-
-            //ITEM DETAIL IS ALREADY GETTING INFO IN ASSET DB
-            $uom      = $this->uom->get_by_id($Mrslist->uom);
-            $row[]    = $Mrslist->requested_qty;//qty
-            //$row[]    = $Mrslist->id;
-
-
-            $row[]    = "uom";//$itemname->uom;
-            $row[]    = "assetcode";//$itemname->assetacode;//itemcode
-            $row[]    = "description";//$itemname->assetname;//description
-            $row[]    = "specs";//$itemname->specs;//specification
-
-
-             if(in_array(true,$dt)){
-                $supplierStatus="CANVASED";
-             }else{
-                $supplierStatus="PENDING";
-             }
-
-            $row[]    = $supplierStatus;//status
-            //add html for actions
-            $row[] = '<a class="btn btn-sm btn-primary" href="javascript:void(0);" title="Edit" onclick="edit_mrs(' . "'" . $Mrslist->id . "'" . ')"><i class="glyphicon glyphicon-pencil"></i></a>
-                      <a class="btn btn-sm btn-danger" href="javascript:void(0);" title="Delete" onclick="delete_mrs(' . "'" . $Mrslist->id . "'" . ')"><i class="glyphicon glyphicon-trash"></i> </a>
-                      <a class="btn btn-sm btn-info" href="javascript:void(0);"   title="Recommend" onclick="recommend_mrs(' . "'" . $Mrslist->id . "'" . ')"><i class="glyphicon glyphicon-edit"></i> </a>';
-
-            $mrsno  = $Mrslist->mrshead_id;
-            $data[] = $row;
-        }
-
-        $output = array(
-            "recordsTotal" => $this->mrsdetails->count_all(),
-            "recordsFiltered" => $this->mrsdetails->count_filtered(),
-            "data" => $data,
-            "mrsno" => $mrsno,
-            "count" => $this->items->count_all()
-        );
-        //output to json format
-        echo json_encode($output);
-    }*/
     public function ajax_list($last_id){
         $data  = array();
         $list  = $this->mrsdetails->get_by_id_2($last_id);
@@ -1123,10 +1100,11 @@ class Mrsdetails extends CI_Controller{
     }
 
     public function ajax_updateMRS(){
-        date_default_timezone_set('Asia/Singapore');
-
         $session_data = $this->session->userdata('logged_in');
         $isUrgent = $this->input->post('isUrgent');
+        $urgent;
+        $budgeted;
+        date_default_timezone_set('Asia/Singapore');
         $currDate  = date("Y-m-d H:i:s");
         $isBudgeted = $this->input->post('isBudgeted');
 
@@ -1537,7 +1515,7 @@ class Mrsdetails extends CI_Controller{
             'category' => $this->input->post('item_cat'),
             'date_needed'=>$dneeded,
             'urgent'=>$this->input->post('urgent'),
-            'itemStatus' => "PENDING",
+            'itemStatus' => "FOR CANVASSING",
             'itempurpose'=>$this->input->post('purpose2'),
             //'model'=>$this->input->post('model'),
             //'itempr' => "pending",
@@ -1581,7 +1559,7 @@ class Mrsdetails extends CI_Controller{
             'category' => $this->input->post('item_cat'),
             'date_needed'=>$dneeded,
             'urgent'=>$this->input->post('urgent'),
-            'itemStatus' => "PENDING",
+            'itemStatus' => "FOR CANVASSING",
             'itempurpose'=>$this->input->post('purpose2'),
             //'model'=>$this->input->post('model'),
             //'itempr' => "pending",
@@ -1593,6 +1571,7 @@ class Mrsdetails extends CI_Controller{
        $update = $this->mrsdetails->update(array(
             'id' => $this->input->post('id')
         ), $data);
+        
         echo json_encode(array(
             "status" => TRUE,
             "datas" => $data,
@@ -1616,10 +1595,8 @@ class Mrsdetails extends CI_Controller{
         ));
     }
 
-    public function ajax_update()
-    {
-        $dateNeeded = $this->input->post('date_needed2');
-        $a = new DateTime($dateNeeded);
+    public function ajax_update(){
+        $a = new DateTime($this->input->post('date_needed2'));
         $timestamp = $a->getTimestamp(); // Unix timestamp
         $formatted_date = $a->format('Y-m-d'); // 2003-10-16
         $currDate  = date("Y-m-d");
@@ -1806,24 +1783,12 @@ class Mrsdetails extends CI_Controller{
         ));
     }
 
-    public function UpdateStatus($id)
-    {
-
+    public function UpdateStatus($id){
         $get_data = $this->mrsdetails->get_by_id($id);
-        if($get_data->itemStatus=='PENDING')
-        {
-            $mrsdetails = array(
-                //'itemStatus' => 'CANVASED'
-                'itemStatus' => 'CANVASSED'
-            );
+        if($get_data->itemStatus=='FOR CANVASSING'){
+            $mrsdetails = array('itemStatus' => 'CANVASSED');
             $this->mrsdetails->update(array('id' => $id), $mrsdetails);
         }
-
-
-        /*echo json_encode(array(
-            "status" => TRUE,
-        ));*/
-
     }
 
     public function supplier_list($last_id)
