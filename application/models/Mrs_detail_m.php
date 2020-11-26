@@ -26,12 +26,29 @@ class Mrs_detail_m extends CI_Model {
 		$post = $this->input->post();
 		if(isset($post) && $post){
 			$id = $post["id"];
-			unset($post["id"]);
+			$tempUrgent = $post["temp_urgent"];
+			unset($post["id"], $post["temp_urgent"]);
 			$employeeId = $this->core_layout->getCurrentEmployeeId();
-			$otherSection = $post["other_section"];
-			if(is_array($otherSection)){
+			$otherSection = (isset($post["other_section"]) && $post["other_section"])? $post["other_section"]: array();
+			if(is_array($otherSection) && count($otherSection) > 0){
 				$post["other_section"] = serialize($post["other_section"]);
 			}
+			if(isset($post["isUrgent"]) && $post["isUrgent"] == "0"){
+				$post["urgent_type"] = "Not Urgent";
+			}
+			if(isset($post["urgency_date"]) && $post["urgency_date"]){
+				$post["urgency_date"] = date("Y-m-d", strtotime($post["urgency_date"]));
+			}
+			if(isset($post["urgent_type"]) && $tempUrgent !== $post["urgent_type"]){
+				switch(strtolower($post["urgent_type"])){
+					case "safety":
+					case "stop operation":
+					$post["urgency_date"] = date("Y-m-d"); break;
+					case "last item":
+					$post["urgency_date"] = date("Y-m-d", strtotime("+2 days")); break;
+				}
+			}
+
 			$update = $this->db->update($this->mrsHeadTable, $post, array("id"=>$id));
 			$affectedRows = $this->db->affected_rows();
 			if($affectedRows == 1){
@@ -44,6 +61,7 @@ class Mrs_detail_m extends CI_Model {
 
 				$resultset["response"] = true;
 				$resultset["toastr_msg"] = "Request form data has been updated.";
+				$resultset["data"] = $this->getCurrentRequestFormData($id);
 			}else{
 				$resultset["response"] = false;
 				$resultset["toastr_msg"] = "Failed to update request form data, nothing to update!";
@@ -133,14 +151,17 @@ class Mrs_detail_m extends CI_Model {
 		$arrData = array();
 		if($id){
 			$currentId = $this->core_layout->getCurrentEmployeeId();
-			$this->db->select("a.*, b.desc as section_description, c.desc as project_description");
+			$this->db->select("a.*, b.desc as section_description, c.desc as project_description, d.desc as other_section_description");
 			$this->db->from("{$this->mrsHeadTable} a");
 			$this->db->join("{$this->mrsSectionTable} b", "b.id = a.section", "LEFT");
 			$this->db->join("{$this->mrsProjectTable} c", "c.code = a.project", "LEFT");
+			$this->db->join("{$this->mrsSectionTable} d", "d.id = a.other_section", "LEFT");
 			$this->db->where("a.id", $id);
 			$query = $this->db->get();
 			if($query->num_rows() == 1){
 				$rowData = $query->row();
+				$rowData->has_other_section = false;
+				$rowData->is_textarea = false;
 				$tempPreparedName = $this->core_layout->getEmployeeData($rowData->prepared_by);
 				$tempCreatedName = $this->core_layout->getUserData($rowData->created_by);
 				$rowData->prepared_by_name = (isset($tempPreparedName["display_name_1"]) && $tempPreparedName["display_name_1"])? $tempPreparedName["display_name_1"]: "No Assigned Name";
@@ -151,6 +172,38 @@ class Mrs_detail_m extends CI_Model {
 				}
 				$rowData->section = strtolower($rowData->section);
 				$rowData->created_dt = Date("F d, Y", strtotime($rowData->created_dt));
+				$rowData->urgency_date = ($rowData->urgency_date && $rowData->urgency_date !== "0000-00-00")? Date("M d, Y", strtotime($rowData->urgency_date)): "";
+
+				$rowData->arr_sub_section = false;
+				$tempSubSection = @unserialize($rowData->other_section);
+				if($tempSubSection == true && is_array($tempSubSection)){
+					$rowData->arr_sub_section = true;
+					$this->db->from($this->mrsSectionTable);
+					$this->db->where_in("id", $tempSubSection);
+					$qSection = $this->db->get();
+					if($qSection->num_rows() > 0){
+						$tempSectionId = array();
+						$tempSectionDesc = array();
+						foreach($qSection->result() as $kk => $vv){
+							$tempSectionId[$kk] = $vv->id;
+							$tempSectionDesc[$kk] = $vv->desc;
+						}
+						$rowData->other_section = $tempSectionId;
+						$rowData->other_section_description = $tempSectionDesc;
+					}
+				}
+				if($rowData->section == "other section" || $rowData->section == "other"){
+					$rowData->has_other_section = true;
+					$rowData->is_textarea = true;
+				}else{
+					$querySubSection = $this->db->get_where($this->mrsSectionTable, array("parent_id"=>$rowData->section));
+					if($querySubSection->num_rows() > 0){
+						$rowData->has_other_section = true;
+						$rowData->is_textarea = false;
+					}else{
+						$rowData->has_other_section = false;
+					}
+				}
 				$arrData = $rowData;
 			}
 		}
@@ -586,7 +639,7 @@ class Mrs_detail_m extends CI_Model {
 		$employeeId = $this->core_layout->getCurrentEmployeeId();
 		if($post){
 			$orderx = (isset($post["order"]) && $post["order"])? $post["order"]: false;
-			$columns = array("item_name", "category", "urgency", "needed_date", "qty", "id", "user_id");
+			$columns = array("item_name", "qty", "unit", "category", "id", "user_id");
 			$dir = "DESC";
 			$order = "id";
 			if($orderx){
@@ -621,10 +674,9 @@ class Mrs_detail_m extends CI_Model {
 				foreach ($posts as $pst){
 					$nestedData['id'] = $pst->id;
 					$nestedData['item_name'] = $pst->item_name;
-					$nestedData['category'] = $pst->category;
-					$nestedData['urgency'] = $pst->urgency;
-					$nestedData['needed_date'] = Date("F d, Y", strtotime($pst->needed_date));
 					$nestedData['qty'] = $pst->qty;
+					$nestedData['unit'] = $pst->unit;
+					$nestedData['category'] = $pst->category;
 					$data[] = $nestedData;
 				}
 			}
@@ -796,12 +848,12 @@ class Mrs_detail_m extends CI_Model {
 		$post = $this->input->post();
 		if(isset($post) && $post){
 			$employeeId = $this->core_layout->getCurrentEmployeeId();
-			$neededDate = (isset($post["needed_date"]) && $post["needed_date"])? $post["needed_date"]: Date("Y-m-d");
+			/*** $neededDate = (isset($post["needed_date"]) && $post["needed_date"])? $post["needed_date"]: Date("Y-m-d");
 			if(isset($post["urgency"]) && $post["urgency"] == "Urgent"){
 				$neededDate = Date("Y-m-d");
 			}
 
-			$post["needed_date"] = date("Y-m-d", strtotime($neededDate));
+			$post["needed_date"] = date("Y-m-d", strtotime($neededDate)); ***/
 			$post["user_id"] = $employeeId;
 
 			$inserted = $this->db->insert($this->tempTable, $post);
@@ -826,10 +878,10 @@ class Mrs_detail_m extends CI_Model {
 		$post = $this->input->post();
 		if(isset($post) && $post){
 			$employeeId = $this->core_layout->getCurrentEmployeeId();
-			$neededDate = (isset($post["needed_date"]) && $post["needed_date"])? $post["needed_date"]: Date("Y-m-d");
+			/*** $neededDate = (isset($post["needed_date"]) && $post["needed_date"])? $post["needed_date"]: Date("Y-m-d");
 			if(isset($post["urgency"]) && $post["urgency"] == "Urgent"){
 				$neededDate = Date("Y-m-d");
-			}
+			} ***/
 
 			$arrData = array();
 			$arrData["mrshead_id"] = $post["mrshead_id"];
@@ -838,12 +890,12 @@ class Mrs_detail_m extends CI_Model {
 			$arrData["uom"] = $post["unit"];
 			$arrData["itemcode"] = $post["itemcode"];
 			$arrData["category"] = $post["category"];
-			$arrData["urgent"] = $post["urgency"];
+			/*** $arrData["urgent"] = $post["urgency"];
 			if(isset($post["urgency"]) && $post["urgency"] == "Urgent"){
 				$arrData["urgent_type"] = $post["urgency_type"];
 			}
-			$arrData["itemStatus"] = "PENDING";
-			$arrData["date_needed"] = $neededDate;
+			/*** $arrData["date_needed"] = $neededDate; ***/
+			$arrData["itemStatus"] = "FOR VERIFICATION";
 			$arrData["specs"] = $post["specification"];
 
 			$inserted = $this->db->insert($this->table, $arrData);
@@ -894,11 +946,22 @@ class Mrs_detail_m extends CI_Model {
 				$post["created_dt"] = date("Y-m-d", strtotime($currentDate));
 				$post["date_needed"] = (isset($post["date_needed"]) && $post["date_needed"])? Date("M d, Y", strtotime($post["date_needed"])): Date("M d, Y");
 				$post["section"] = (isset($post["section"]) && $post["section"] !== "other")? $post["section"]: "other section";
-				$post["urgent_type"] = "Not Urgent";
+				
+				$post["urgent_type"] = (isset($post["urgent_type"]) && $post["urgent_type"])? $post["urgent_type"]: "Not Urgent";
+				$tempDate = (isset($post["urgency_date"]) && $post["urgency_date"])? $post["urgency_date"]: "0000-00-00";
+				$tempUrgency = $post["urgent_type"];
+				switch($tempUrgency){
+					case "Safety":
+					case "Stop Operation": $tempDate = date("Y-m-d"); break;
+					case "Last Item": $tempDate = date("Y-m-d", strtotime("+2 days")); break;
+					default: $tempDate = (isset($post["urgency_date"]) && $post["urgency_date"])? $post["urgency_date"]: "0000-00-00";
+				}
+				$post["urgency_date"] = date("Y-m-d", strtotime($tempDate));
+
 				$post["status"] = "FOR VERIFICATION";
 
-				$otherSection = $post["other_section"];
-				if(is_array($otherSection)){
+				$otherSection = (isset($post["other_section"]) && $post["other_section"])? $post["other_section"]: array();
+				if(is_array($otherSection) && count($otherSection) > 0){
 					$post["other_section"] = serialize($post["other_section"]);
 				}
 
@@ -946,25 +1009,31 @@ class Mrs_detail_m extends CI_Model {
 
 	function insertTempRequestItems($id=null, $loggedId=null){
 		if($id && $loggedId){
-			$query = $this->db->get_where($this->tempTable, array("user_id"=>$loggedId));
-			if($query->num_rows() > 0){
-				foreach ($query->result() as $key => $value) {
-					$rowData = array();
-					$rowData["mrshead_id"] = $id;
-					$rowData["description"] = $value->item_name;
-					$rowData["itemcode"] = $value->itemcode;
-					$rowData["requested_qty"] = $value->qty;
-					$rowData["uom"] = $value->unit;
-					$rowData["category"] = $value->category;
-					$rowData["urgent"] = $value->urgency;
-					if(isset($value->urgency_type) && $value->urgency_type){
-						$rowData["urgent_type"] = $value->urgency_type;
+			$qTemp = $this->db->get_where($this->mrsHeadTable, array("id"=>$id));
+			if($qTemp->num_rows() == 1){
+				$tempRow = $qTemp->row();
+				$query = $this->db->get_where($this->tempTable, array("user_id"=>$loggedId));
+				if($query->num_rows() > 0){
+					foreach ($query->result() as $key => $value) {
+						$rowData = array();
+						$rowData["mrshead_id"] = $id;
+						$rowData["description"] = $value->item_name;
+						$rowData["itemcode"] = $value->itemcode;
+						$rowData["requested_qty"] = $value->qty;
+						$rowData["uom"] = $value->unit;
+						$rowData["category"] = $value->category;
+						$rowData["urgent"] = (isset($tempRow->isUrgent) && $tempRow->isUrgent == "1")? "Urgent": "Regular";
+						if(isset($tempRow->urgency_type) && $tempRow->urgency_type){
+							$rowData["urgent_type"] = $tempRow->urgency_type;
+						}
+						if(isset($tempRow->urgency_date) && $tempRow->urgency_date){
+							$rowData["date_needed"] = Date("Y-m-d", strtotime($tempRow->urgency_date));
+						}
+						$rowData["specs"] = $value->specification;
+						$rowData["itemStatus"] = "FOR VERIFICATION";
+	
+						$data = $this->db->insert($this->table, $rowData);
 					}
-					$rowData["date_needed"] = Date("Y-m-d", strtotime($value->needed_date));
-					$rowData["specs"] = $value->specification;
-					$rowData["itemStatus"] = "PENDING";
-
-					$data = $this->db->insert($this->table, $rowData);
 				}
 			}
 		}

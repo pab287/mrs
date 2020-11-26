@@ -20,6 +20,7 @@ class Mrsdetails extends CI_Controller{
         $this->load->model('itemsupplier_m', 'tblItemSupplier');
         $this->load->model('Pr_head_m', 'tblPrhead');
         $this->load->model('Pr_body_m', 'tblPrbody');
+        $this->load->model('Category_m', 'tblCategory');
         $getGeneratedMrsNo="";
         $this->load->library('session');
     }
@@ -426,6 +427,13 @@ class Mrsdetails extends CI_Controller{
 
     function get_select2_delivery(){
         $data = $this->tblLocation->getSelect2DeliveryLocation();
+		$this->output
+        ->set_content_type('json')
+        ->set_output(json_encode($data));
+    }
+
+    function get_select2_category(){
+        $data = $this->tblCategory->getSelect2Category();
 		$this->output
         ->set_content_type('json')
         ->set_output(json_encode($data));

@@ -5,6 +5,7 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 class Inventoryitems_m extends CI_Model {
 
 	var $table = 'gccmaster.items';
+	var $itemsTable = 'gccmrs.inventoryitems';
 	var $column = array('id','inventorycode','barcode','item_description','uom','non_stock','stock_level','item_category');
 	var $order = array('id' => 'item_description');
 
@@ -239,5 +240,37 @@ class Inventoryitems_m extends CI_Model {
 		$this->db->like('item_description',$item);
 		$query = $this->db->get();
 		return $query->row();
-    }
+	}
+	
+	function getSelect2Items(){
+		$arrData = array();
+		$data = array();
+		$get = $this->input->get();
+		
+		$this->db->from($this->itemsTable);
+		$this->db->where("inventorycode !=", "");
+		$this->db->where("item_description !=", "");
+		if(isset($get["term"]) && $get["term"]){
+			$this->db->like("inventorycode", $get["term"], "both");
+			$this->db->like("item_description", $get["term"], "both");
+		}else{
+			$this->db->limit(20);
+		}
+		$this->db->order_by("inventorycode", "ASC");
+		$query = $this->db->get();
+
+		if($query->num_rows() > 0){
+			foreach($query->result() as $rs){
+				$row = array();
+				$row["id"] = $rs->item_description;
+				$row["text"] = "{$rs->inventorycode} | {$rs->item_description}";
+				$row["item_id"] = $rs->id;
+				$row["itemcode"] = $rs->inventorycode;
+				$data[] = $row;
+			}
+		}
+		
+		$arrData["results"] = $data;
+		return $arrData;
+	}
 }

@@ -145,7 +145,7 @@ class Section_m extends CI_Model {
 				}
 			}
 		}
-		$data[] = array("id"=>"other section", "text"=>"other section");
+		$data[] = array("id"=>"other", "text"=>"other");
 		
 		$arrData["results"] = $data;
 		return $arrData;

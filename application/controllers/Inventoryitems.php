@@ -350,6 +350,13 @@ public function index()
     {
         $list = $this->tblInventoryitems->get_datatables2();
         echo json_encode($list);
-    }
+	}
+	
+	public function get_select2_items(){
+		$data = $this->tblInventoryitems->getSelect2Items();
+		$this->output
+        ->set_content_type('json')
+        ->set_output(json_encode($data));
+	}
 
 }
