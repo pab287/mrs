@@ -8,6 +8,8 @@
     <input type="hidden" name="urgency" />
     <input type="hidden" name="urgency_type" />
     <input type="hidden" name="needed_date" />
+    <input type="hidden" name="itemcode" id="itemcode" />
+    <input type="hidden" name="item_id" id="item_id" />
 <div class="modal-body">
     <div class="row">
         <div class="col-12 col-md-12">
@@ -16,7 +18,6 @@
                 <select id="item_name" class="form-control select2" name="item_name" data-validation="required">
                     <option>&nbsp;</option>
                 </select>
-                <input type="hidden" name="itemcode" id="itemcode" />
                 <!-- input type="text" name="item_name" id="item_name" class="form-control ui-autocomplete-input" autocomplete="off" data-validation="required" />
                 <div id="tempSearchList"></div -->
             </div>
