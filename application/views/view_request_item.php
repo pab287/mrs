@@ -1260,6 +1260,14 @@ var modalAdditem = function($id=null){
                                     return data;
                                 }
                             }
+                        }).on("select2:select", function(e){
+                            var data = e.params.data;
+                            if(typeof data.itemcode !== "undefined" && data.itemcode){
+                                tempModalWindow.find("#itemcode").val(data.itemcode);
+                            }
+                            if(typeof data.item_id !== "undefined" && data.item_id){
+                                tempModalWindow.find("#item_id").val(data.item_id);
+                            }
                         });
                     }
             }

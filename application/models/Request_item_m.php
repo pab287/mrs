@@ -657,7 +657,7 @@ class Request_item_m extends CI_Model {
 					$cancelledCount = 0;
 					$inProgressCount = 0;
 
-					$inProgressState = array("for_canvassing", "canvassed", "awarded", "pr_for_approval", "approved_pr");
+					$inProgressState = array("no_stock", "for_canvassing", "canvassed", "awarded", "pr_for_approval", "approved_pr");
 					foreach($requestItems->result() as $kk => $vv){
 						$arrStatex = strtolower(str_replace(" ","_", $vv->itemStatus));
 						if($arrStatex){

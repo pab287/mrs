@@ -88,7 +88,7 @@ var _modalRequestItemSearch = $("#modal-request_item-search");
 
 var redirectNewRequest = function(){
 	/*** tempWindow = window.open("<?php echo site_url('mrsdetails?id=0'); ?>", "_blank"); ***/
-	tempWindow = window.open("<?php echo site_url('mrsdetails/rework'); ?>", "_blank");
+	tempWindow = window.open("<?php echo site_url('mrsdetails/new_request_item'); ?>", "_blank");
 }
 
 var redirectRequest = function(id){

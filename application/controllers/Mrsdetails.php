@@ -100,7 +100,7 @@ class Mrsdetails extends CI_Controller{
         }
     }
 
-    public function rework(){
+    public function new_request_item(){
         if($this->session->userdata('logged_in')){
             $this->mrsdetails->resetTempRequestItem();
             $session_data = $this->session->userdata('logged_in');
