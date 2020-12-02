@@ -1,6 +1,8 @@
 <?php defined('BASEPATH') OR exit('No direct script access allowed');
 class Mrs extends CI_Controller{
-	protected $sessionData;
+    protected $sessionData;
+    private $requestLogTable = 'gccmrs.request_item_log';
+
     public function __construct()
     {
         parent::__construct();
@@ -3593,28 +3595,68 @@ class Mrs extends CI_Controller{
     public function ajax_cancel_request($id)
     {
         $session_data = $this->session->userdata('logged_in');
-        $data = array(
-            'status' => 'CANCELLED',
-            'cancelled_reason' => $this->input->post('reason'),
-            'DateCancelled' => date("Y-m-d"),
-            'cancelled_by' =>$session_data['id'],
-        );
+        $post = $this->input->post();
+        $tempId = 0;
+        $employeeId = $this->core_layout->getCurrentEmployeeId();
 
-        $this->test->update(array(
-            'id' => $id
-        ), $data);
-
-        $items = $this->mrsdetails->get_datatables_list_mrshead($id);
-
-        foreach ($items as $key ) {
-          $data2 = array(
-            'itemStatus' => 'CANCELLED'
-            );
-
-             $this->mrsdetails->update(array(
-                'mrshead_id' => $id
-            ), $data2);
+        if(isset($post["id"]) && $post["id"]){
+            $tempId = $post["id"];
+            unset($post["id"]);
         }
+        if($tempId){
+            $cancelData = array('itemStatus' => 'CANCELLED');
+            $qTemp = $this->mrsdetails->get_by_id($tempId);
+            if($qTemp){
+                $updatedItem = $this->mrsdetails->update(array('id' => $qTemp->id), $cancelData);
+                if($updatedItem){
+                    $ndata = array();
+                    $ndata["mrshead_id"] = $qTemp->mrshead_id;
+                    $ndata["mrsdetail_id"] = $qTemp->id;
+                    $ndata["notification"] = "Request form item named `{$qTemp->description}` has been cancelled.";
+                    $ndata["remarks"] = $post['reason'];
+                    $ndata["type"] = "cancelled";
+                    $ndata["employee_id"] = $employeeId;
+                    $this->db->insert($this->requestLogTable, $ndata);
+                }
+            }
+        }else{
+            $data = array(
+                'status' => 'CANCELLED',
+                'cancelled_reason' => $post['reason'],
+                'DateCancelled' => date("Y-m-d"),
+                'cancelled_by' =>$session_data['id'],
+            );
+    
+            $hasUpdated = $this->test->update(array('id' => $id), $data);
+            if($hasUpdated){
+                $ndata = array();
+                $ndata["mrshead_id"] = $id;
+                $ndata["notification"] = "Request form data has been cancelled with remarks `{$data['cancelled_reason']}`";
+                $ndata["remarks"] = $data['cancelled_reason'];
+                $ndata["type"] = "cancelled";
+                $ndata["employee_id"] = $employeeId;
+                $this->db->insert($this->requestLogTable, $ndata);
+    
+                $items = $this->mrsdetails->get_datatables_list_mrshead($id);
+                foreach ($items as $key ) {
+                    $data2 = array('itemStatus' => 'CANCELLED');    
+                    $updatedItem = $this->mrsdetails->update(array('id' => $key->id), $data2);
+                    if($updatedItem){
+                        $ndata = array();
+                        $ndata["mrshead_id"] = $key->mrshead_id;
+                        $ndata["mrsdetail_id"] = $key->id;
+                        $ndata["notification"] = "Request form item named `{$key->description}` has been cancelled.";
+                        $ndata["remarks"] = $data['cancelled_reason'];
+                        $ndata["type"] = "cancelled";
+                        $ndata["employee_id"] = $employeeId;
+                        $this->db->insert($this->requestLogTable, $ndata);
+                    }
+                }
+            }
+
+        }
+        
+
         echo json_encode(array(
             "status" => TRUE,
             "id"=>$id

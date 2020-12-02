@@ -19,6 +19,7 @@ class Mrs_detail_m extends CI_Model {
 		parent::__construct();
 		$this->load->model('referencenumber_m', 'refno');
 		$this->load->model('upload_model', 'file_upload');
+		$this->load->model('request_item_m', 'adm_request_item');
 		$this->load->database();
 	}
 
@@ -134,7 +135,19 @@ class Mrs_detail_m extends CI_Model {
 			$query = $this->db->get_where($this->table, array("id"=>$mrsid));
 			if($query->num_rows() == 1){
 				$row = $query->row();
-				$row->date_needed = ($row->date_needed && $row->date_needed !== "0000-00-00")? date("M d, Y", strtotime($row->date_needed)): "";
+				$qq = $this->db->get_where($this->mrsHeadTable, array("id"=>$row->mrshead_id));
+				if($qq->num_rows() == 1){
+					$tempRow = $qq->row();
+					if(!$row->date_needed && $tempRow->urgency_date){
+						$row->date_needed = $tempRow->urgency_date;
+					}
+					if(!$row->urgent_type && $tempRow->urgent_type){
+						$row->urgent_type = $tempRow->urgent_type;
+					}
+					if(!$row->urgent){
+						$row->urgent = ($tempRow->isUrgent !== "0")? "Urgent": "Regular";
+					}
+				}
 				$resultset["response"] = true;
 				$resultset["data"] = $row;
 			}else{
@@ -169,7 +182,9 @@ class Mrs_detail_m extends CI_Model {
 				$rowData->created_by_name = (isset($tempCreatedName["display_name_1"]) && $tempCreatedName["display_name_1"])? $tempCreatedName["display_name_1"]: "No Assigned Name";
 				$rowData->is_editable = false;
 				if($rowData->prepared_by == $currentId || $rowData->created_by == $currentId || $currentId == 1){
-					$rowData->is_editable = true;
+					if($rowData->status !== "CANCELLED" && $rowData->status !== "DONE PO"){
+						$rowData->is_editable = true;
+					}
 				}
 				$rowData->section = strtolower($rowData->section);
 				$rowData->created_dt = Date("F d, Y", strtotime($rowData->created_dt));
@@ -191,6 +206,7 @@ class Mrs_detail_m extends CI_Model {
 						}
 						$rowData->other_section = $tempSectionId;
 						$rowData->other_section_description = $tempSectionDesc;
+						$rowData->other_section_count = count($tempSectionDesc);
 					}
 				}
 				if($rowData->section == "other section" || $rowData->section == "other"){
@@ -605,7 +621,7 @@ class Mrs_detail_m extends CI_Model {
 					$nestedData['category'] = $pst->category;
 					$nestedData['urgency'] = $pst->urgent;
 					$nestedData['needed_date'] = Date("F d, Y", strtotime($pst->date_needed));
-					$nestedData['qty'] = $pst->requested_qty;
+					$nestedData['qty'] = number_format($pst->requested_qty, 2, ".", ",");
 					$nestedData['item_status'] = $pst->itemStatus;
 					$nestedData['unit'] = $pst->uom;
 					$nestedData['specs'] = $pst->specs;
@@ -747,9 +763,11 @@ class Mrs_detail_m extends CI_Model {
 			$query = $this->db->get_where($this->table, array("id"=>$id));
 			if($query->num_rows() == 1){
 				$row = $query->row();
+				$comments = $this->adm_request_item->getCurrentRequestItemComments($row->mrshead_id, $row->id);
 				$row->date_needed = ($row->date_needed && $row->date_needed !== "0000-00-00")? date("M d, Y", strtotime($row->date_needed)): "";
 				$resultset["response"] = true;
 				$resultset["data"] = $row;
+				$resultset["comments"] = $comments;
 			}else{
 				$resultset["response"] = false;
 			}
@@ -792,7 +810,7 @@ class Mrs_detail_m extends CI_Model {
 					$logData["remarks"] = $remarks;
 					$logData["type"] = "update";
 					$logData["employee_id"] = $employeeId;
-					$logData["notification"] = "Request Item `{$row->description}` quantity has been update from [ {$currentQty} to {$requestedQty} ] quantity.<br><small>Remarks: {$remarks}</small>";
+					$logData["notification"] = "Request Item `{$row->description}` quantity has been update from [ {$currentQty} to {$requestedQty} ] quantity. `Remarks: {$remarks}`";
 					$this->db->insert($this->requestLogTable, $logData);
 					$resultset["response"] = true;
 					$resultset["toastr_msg"] = "Request item has been updated.";
@@ -1146,7 +1164,8 @@ class Mrs_detail_m extends CI_Model {
 	function get_datatables_list_mrshead($id)
 	{
 		$this->db->from($this->table);
-		$this->db->where('mrshead_id',$id);
+		$this->db->where('mrshead_id', $id);
+		$this->db->where('itemStatus !=', 'DONE PO');
 		$query = $this->db->get();
 		return $query->result();
 	}

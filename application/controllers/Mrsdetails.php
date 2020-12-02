@@ -164,6 +164,7 @@ class Mrsdetails extends CI_Controller{
                 $session_data = $this->session->userdata('logged_in');
 
                 $privileges = $session_data['privileges'];
+                $canCancelRequest = false;
                 $privNames = array();
                 foreach ($privileges as $key => $value) {
                     $privNames[] = $value->privilege_name;
@@ -178,6 +179,11 @@ class Mrsdetails extends CI_Controller{
                     $ndata->warehouse_allow_verification = true;
                 }else{
                     $ndata->warehouse_allow_verification = false;
+                }
+                if(in_array("cancel_request_item", $privNames)){
+                    $ndata->allow_cancel_request = true;
+                }else{
+                    $ndata->allow_cancel_request = false;
                 }
 
                 $data = array();

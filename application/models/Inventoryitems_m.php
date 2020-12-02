@@ -251,8 +251,10 @@ class Inventoryitems_m extends CI_Model {
 		$this->db->where("inventorycode !=", "");
 		$this->db->where("item_description !=", "");
 		if(isset($get["term"]) && $get["term"]){
+			$this->db->group_start();
 			$this->db->like("inventorycode", $get["term"], "both");
-			$this->db->like("item_description", $get["term"], "both");
+			$this->db->or_like("item_description", $get["term"], "both");
+			$this->db->group_end();
 		}else{
 			$this->db->limit(20);
 		}

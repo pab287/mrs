@@ -5,6 +5,7 @@ class Request_item_m extends CI_Model {
 	private $mrsdetailsTable = "gccmrs.mrsdetails";
 	private $mrsheadTable = "gccmrs.mrshead";
 	private $sectionTable = "gccmrs.section";
+	private $conversationTable = "gccmrs.conversation";
 
 	function __construct(){
 		parent::__construct();
@@ -80,7 +81,8 @@ class Request_item_m extends CI_Model {
 			$this->db->where("h.created_by", $this->sessionId);
 		}
 		$this->db->limit($limit, $offset);
-		$this->db->order_by('h.mrscontrolno','desc');
+		/*** $this->db->order_by('h.mrscontrolno','desc'); ***/
+		$this->db->order_by('h.id','desc');
 
 		$query = $this->db->get();
 		if($query->num_rows() > 0){ return $query->result(); }
@@ -393,7 +395,7 @@ class Request_item_m extends CI_Model {
 		if($id){
 			$employeeId = $this->core_layout->getCurrentEmployeeId();
 
-			$this->db->order_by("id", "DESC");
+			$this->db->order_by("id", "ASC");
 			$tempWhere = array();
 			$tempWhere["mrshead_id"] = $id;
 			if($mrsdetail_id){ $tempWhere["mrsdetail_id"] = $mrsdetail_id; }
@@ -401,6 +403,15 @@ class Request_item_m extends CI_Model {
 			$query = $this->db->get_where($this->conversationTable, $tempWhere);
 			if($query->num_rows() > 0){
 				foreach($query->result() as $rs){
+					$rs->has_item = false;
+					$rs->item_name = "";
+					if($rs->mrsdetail_id){
+						$qTemp = $this->db->get_where($this->mrsdetailsTable, array("id"=>$rs->mrsdetail_id));
+						if($qTemp->num_rows() == 1){
+							$rs->has_item = true;
+							$rs->item_name = $qTemp->row()->description;
+						}
+					}
 					$rs->has_action = (($rs->created_by == $employeeId) && (date("Y-m-d") == date("Y-m-d", strtotime($rs->created_at))))? true: false;
 					$rs->created_at = date("F d, Y H:i A", strtotime($rs->created_at));
 					$empData = $this->core_layout->getEmployeeData($rs->created_by);
