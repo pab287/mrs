@@ -434,10 +434,10 @@ class Add_supplier extends CI_Controller
 						$total = floatval($Mrslist->requested_qty) * floatval($Mrslist->s1amount);
 						
 						$detail = $this->mrsdetails->get_by_id($Mrslist->mrsdetailid);
-						$head = $this->mrs->get_by_id($detail->mrshead_id);
+                        $head = $this->mrs->get_by_id($detail->mrshead_id);
 						/*** $row["desc"] = $Mrslist->s1item; ***/
 						$row["desc"] = $tempDescription;
-                        $row["section"] = $head->section;
+                        $row["section"] = $head->section_description;
                         $tempLocation = $head->delivery_location;
                         if($tempLocation == "other" && $head->other_location){
                             $tempLocation = $head->other_location;
@@ -480,7 +480,7 @@ class Add_supplier extends CI_Controller
 						$head = $this->mrs->get_by_id($detail->mrshead_id);
 						/*** $row["desc"] = $Mrslist->s2item; ***/
                         $row["desc"] = $tempDescription;
-                        $row["section"] = $head->section;
+                        $row["section"] = $head->section_description;
 						$tempLocation = $head->delivery_location;
                         if($tempLocation == "other" && $head->other_location){
                             $tempLocation = $head->other_location;
@@ -523,7 +523,7 @@ class Add_supplier extends CI_Controller
 						$head = $this->mrs->get_by_id($detail->mrshead_id);
 						/*** $row["desc"] = $Mrslist->s3item; ***/
                         $row["desc"] = $tempDescription;
-                        $row["section"] = $head->section;
+                        $row["section"] = $head->section_description;
 						$tempLocation = $head->delivery_location;
                         if($tempLocation == "other" && $head->other_location){
                             $tempLocation = $head->other_location;
@@ -566,7 +566,7 @@ class Add_supplier extends CI_Controller
 						$head = $this->mrs->get_by_id($detail->mrshead_id);
 						/*** $row["desc"] = $Mrslist->s4item; ***/
                         $row["desc"] = $tempDescription;
-                        $row["section"] = $head->section;
+                        $row["section"] = $head->section_description;
 						$tempLocation = $head->delivery_location;
                         if($tempLocation == "other" && $head->other_location){
                             $tempLocation = $head->other_location;
@@ -609,7 +609,7 @@ class Add_supplier extends CI_Controller
 						$head = $this->mrs->get_by_id($detail->mrshead_id);
 						/*** $row["desc"] = $Mrslist->s5item; ***/
                         $row["desc"] = $tempDescription;
-                        $row["section"] = $head->section;
+                        $row["section"] = $head->section_description;
 						$tempLocation = $head->delivery_location;
                         if($tempLocation == "other" && $head->other_location){
                             $tempLocation = $head->other_location;

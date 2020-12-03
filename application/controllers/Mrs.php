@@ -3308,8 +3308,8 @@ class Mrs extends CI_Controller{
             }*/
 
             $row[] = $btns;
-            $row[] = $Mrslist->project;
-            $row[] = $Mrslist->section;
+            /*** $row[] = $Mrslist->project;
+            $row[] = $Mrslist->section; ***/
 
             $data[] = $row;
         }

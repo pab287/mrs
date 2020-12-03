@@ -120,7 +120,7 @@ function detailFormatter(index, row) {
 	html.push("<td>Date Needed</td>");
 	html.push("<td>PR No</td>");
 	html.push("<td>PO No</td>");
-	html.push("<td>Section</td>");
+	html.push("<td>Project</td>");
 	html.push("</tr>");
 	html.push("</thead>");
 	html.push("<tbody>");

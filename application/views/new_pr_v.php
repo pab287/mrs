@@ -76,7 +76,7 @@
 								 <th data-field="state" data-checkbox="true"></th>
 								  <th data-field="sc" data-width="140px">Stock Code</th>
 								  <th data-field="desc" data-width="420px">Description</th>
-								  <th data-field="section">Section</th>
+								  <th data-field="section">Project</th>
 								  <th data-field="loc">Location</th>
 								  <th data-field="qty">QTY</th>
 								  <th data-field="uom">UOM</th>

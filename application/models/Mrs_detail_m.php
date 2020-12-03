@@ -791,7 +791,7 @@ class Mrs_detail_m extends CI_Model {
 				$row = $query->row();
 
 				$currentQty = $post["current_qty"];
-				$requestedQty = $post["requested_qty"];
+				$requestedQty = (isset($post["requested_qty"]) && $post["requested_qty"])? $post["requested_qty"]: $post["current_qty"];
 				$remarks = $post["remarks"];
 
 				$data = array();

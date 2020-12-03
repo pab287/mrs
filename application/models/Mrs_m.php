@@ -287,7 +287,7 @@ class Mrs_m extends CI_Model {
 	{
 		$tempRow = array();
 		/*** $sqlSelect = "a.*, IFNULL(IF(a.section = 'other section', IFNULL(a.section, a.other_section), IF(a.section > 0, b.desc, a.section)), b.desc) as section"; ***/
-		$sqlSelect = "a.*, IFNULL(IF(a.section = 'other section', IFNULL(a.section, a.other_section), IF(a.section > 0, a.section, b.desc)), a.section) as section, ";
+		$sqlSelect = "a.*, IFNULL(IF(a.section = 'other section' OR a.section = 'other', IFNULL(a.section, a.other_section), IF(a.section > 0, a.section, b.desc)), a.section) as section, ";
 		$sqlSelect .= "IFNULL(c.desc, '') as parent_section";
 		$this->db->select($sqlSelect);
 		$this->db->from("{$this->table} a");
@@ -298,6 +298,15 @@ class Mrs_m extends CI_Model {
 
 		if($query->num_rows() == 1){
 			$tempRow = $query->row();
+			if(is_numeric($tempRow->section)){
+				$qTemp = $this->db->get_where($this->sectionTable, array("id"=>$tempRow->section));
+				if($qTemp->num_rows() == 1){
+					$tempRow->section_description = $qTemp->row()->desc;
+				}
+			}else{
+				$tempRow->section_description = $tempRow->section;
+			}
+
 			$tempRow->arr_other_section = false;
 			$tempRow->has_other_section = false;
 			$tempRow->is_textarea = false;
