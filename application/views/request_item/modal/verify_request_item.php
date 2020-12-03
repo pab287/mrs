@@ -35,16 +35,16 @@
         <div class="row text-left">
             <div class="col-4 col-md-4">
                 <div class="form-group">
-                    <label>Quantity *</label>
-                    <input id="requested_qty" type="text" class="form-control m-input__decimal" name="requested_qty" data-validation="number" data-validation-allowing="range[0.01;100000],float" autocomplete="off" />
+                    <label>Quantity</label>
+                    <input id="requested_qty" type="text" class="form-control m-input__decimal" name="requested_qty" autocomplete="off" />
                 </div>
             </div>
         </div>
         <div class="row text-left">
             <div class="col-12 col-md-12">
                 <div class="form-group">
-                    <label>Remarks *</label>
-                    <textarea class="form-control" name="remarks" rows="5" style="resize: vertical; min-height: 120px;" data-validation="required" autocomplete="off"></textarea>
+                    <label>Remarks</label>
+                    <textarea class="form-control" name="remarks" rows="5" style="resize: vertical; min-height: 120px;" autocomplete="off"></textarea>
                 </div>
             </div>
         </div>

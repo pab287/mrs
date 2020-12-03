@@ -159,6 +159,7 @@ class Mrsdetails extends CI_Controller{
                 $this->core_layout->addJs("plugins/jQueryFileUpload/js/jquery.fileupload-process.js");
                 $this->core_layout->addJs("plugins/jQueryFileUpload/js/jquery.fileupload-image.js");
                 $this->core_layout->addJs("plugins/jQueryFileUpload/js/jquery.fileupload-ui.js");
+                $this->core_layout->addJs("js/maskMoney/jquery.maskMoney.min.js");
 
                 $ndata = $this->mrsdetails->getCurrentRequestFormData($id);
                 $session_data = $this->session->userdata('logged_in');
@@ -440,6 +441,13 @@ class Mrsdetails extends CI_Controller{
 
     function get_select2_category(){
         $data = $this->tblCategory->getSelect2Category();
+		$this->output
+        ->set_content_type('json')
+        ->set_output(json_encode($data));
+    }
+
+    function get_rs_canvass_image($id=null){
+        $data = $this->mrsdetails->getRsCanvassImage($id);
 		$this->output
         ->set_content_type('json')
         ->set_output(json_encode($data));

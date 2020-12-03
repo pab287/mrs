@@ -45,6 +45,29 @@
 		<div class="modal-content"></div>
 	  </div>
 	</div>
+	<div class="modal fade in" id="modal-canvass-images">
+	  <div class="modal-dialog modal-m">
+	  	<div class="modal-content">
+			<div class="modal-header">
+				<button type="button" class="close" data-dismiss="modal" aria-hidden="true"></button>
+				<h4 class="modal-title">Request Item Images</h4>
+			</div>
+			<div class="modal-body" id="canvassImages">
+				<div class="row">
+					<div class="col-md-2" v-for="(item, index) in images">
+						<a :href="item.image" :data-lightbox="'image-'+index" :data-title="item.description">
+							<img :src="item.thumbnail" width="60" height="50" />
+						</a>
+					</div>
+				</div>
+			</div>
+			<!-- div class="modal-footer">
+				<button type="button" class="btn dark btn-outline" data-dismiss="modal">Close</button>
+				<button type="button" class="btn green">Save changes</button>
+			</div -->
+		</div>
+	  </div>
+	</div>
 </div>
 <script>
 var _globalSearchForm;
@@ -72,6 +95,7 @@ var _globalSearchParameter = {};
 var _dtCanvassed;
 var _tableCanvassed = $("#tbl_canvassed");
 var _modalCanvassAdvancedSearch = $("#modal-canvass-search");
+var _tempVmImage = [];
 
 var _executeCanvassTable = function(){
 	_dtCanvassed = $("#tbl_canvassed").DataTable({
@@ -138,13 +162,15 @@ var _executeCanvassTable = function(){
 				}else{
 					_tempRequestedQty = _tempRequestedQty.toLocaleString(undefined, {minimumFractionDigits: 2});
 				}
-
+				var tempCount = parseInt(row.image_count);
+				var tempImage = (tempCount > 0)? "<a href='javascript:void(0);' @click='renderCanvassImages("+row.body_id+")'><span class='badge badge-danger pull-right' style='position: relative;top: -10px;left: -5px;'>"+tempCount+"</span><i class='fa-3x fa fa-image pull-right'></i></a>":"";
 				var _tempUom = (row.uom)? row.uom: "No Unit";
-				var _html = "<div class='custom-content'>";
+				var _html = "<div id='tempImages_"+row.body_id+"' class='custom-content'>";
 				_html += "<p>"+data+"</p>";
-				_html += "<p style='margin-top: 10px;'><strong>Qty : "+_tempRequestedQty+" / "+_tempUom+"</strong></p>";
+				_html += "<p style='margin-top: 10px;'><strong>Qty : "+_tempRequestedQty+" / "+_tempUom+"</strong>"+tempImage+"</p>";
 				_html += "<p style='margin-top: 10px;'><strong>Stock Code : "+_tempStockCode+"</strong></p>";
 				_html += "<p><strong>Category : "+row.category+"</strong></p>";
+				_html += "<vm-temp_"+row.body_id+" :images='images' />";
 				_html += "</div>";
 				return _html;
 			}
@@ -223,6 +249,36 @@ var _executeCanvassTable = function(){
 				var _responseJSON = _xhr.responseJSON;
 				var _totalRecords = _responseJSON.resultsTotal;
 				$("#records_total").text(_totalRecords);
+
+				$.each(_responseJSON.data, function(i, v){
+					if(parseInt(v.image_count) > 0){
+						Vue.component('vm-temp_'+v.body_id, {
+							props: { images: {} },
+							template: `<div class="row">
+								<div class="col-md-2 text-center" v-for="(item, index) in images" style='padding: 0'>
+									<a :href="item.image" :data-lightbox="'image-'+item.set_id" :data-title="item.description">
+										<img :src="item.thumbnail" style="width: 50px; height: 50px; object-fit: cover;" />
+									</a>
+								</div>
+							</div>`
+						});
+						_tempVmImage["vm_"+v.body_id] = new Vue({
+							el: "#tempImages_"+v.body_id,
+							data: { images: {}, toggle: false },
+							methods: {
+								renderCanvassImages: function(id){
+									var _this = this;
+									_this.toggle = _this.toggle == true? false: true;
+									if(_this.toggle == true){
+										_renderCanvassImages(id);
+									}else{
+										_this.images = Object.assign({});
+									}
+								}
+							}
+						});
+					}
+				});
 				_clearBindings();
 			}
 		},
@@ -257,6 +313,35 @@ var _setBindings = function(milliseconds=100){
 		ko.applyBindings(viewMdl, document.getElementById('vue_datatable'));
 	}, milliseconds);
 }
+
+var _renderCanvassImages = function(id){
+	if(id){
+		$.ajax({
+			url: "<?php echo site_url("mrsdetails/get_rs_canvass_image"); ?>"+"/"+id,
+			dataType: "json",
+			global: false,
+			success: function(json){
+				if(json.response){
+					_tempVmImage["vm_"+id].images = Object.assign({}, json.images);
+					//$("#modal-canvass-images").modal("show");
+				}else{
+					_tempVmImage["vm_"+id].images = Object.assign({});
+				}
+			}
+		});
+	}
+}
+
+var vmImages = new Vue({
+	el: "#canvassImages",
+	data: { images: {}}
+});
+
+lightbox.option({
+    resizeDuration: 200,
+    wrapAround: true,
+    showImageNumberLabel: true,
+});
 
 jQuery(document).on("click","#tbl_canvassed .btnApproveCanvass", function(){
 	var _self = $(this);

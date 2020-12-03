@@ -850,10 +850,14 @@ var dtTable = function(){
                 /*** if(typeof tempStatus !== "undefined" && (tempStatus !== "FOR VERIFICATION" || tempStatus !== "PENDING")){
                     _tempButton += "<li><a href='javascript:void(0);' onclick='updateModalTrigger("+row.id+")'><i class='fa fa-edit'></i> Update</a></li>";
                 } ***/
+                if(typeof tempStatus !== "undefined" && (tempStatus !== "CANCELLED" || tempStatus == "DONE PO") && 
+                typeof rowStatus !== "undefined" && (rowStatus !== "CANCELLED" || rowStatus == "DONE PO") && 
+                typeof isEditable !== "undefined" && isEditable == true){
+                    _tempButton += "<li><a href='javascript:void(0);' onclick='attachmentImageTrigger("+row.id+")'><i class='fa fa-file-image-o'></i> Attach Image</a></li>";
+                }
                 if(typeof tempStatus !== "undefined" && (tempStatus == "FOR VERIFICATION" || tempStatus == "PENDING")){
                     if(typeof isEditable !== "undefined" && isEditable == true){
                         /* user and requestor section */
-                        _tempButton += "<li><a href='javascript:void(0);' onclick='attachmentImageTrigger("+row.id+")'><i class='fa fa-file-image-o'></i> Attach Image</a></li>";
                         _tempButton += "<li><a href='javascript:void(0);' onclick='updateModalTrigger("+row.id+")'><i class='fa fa-edit'></i> Edit</a></li>";
                         _tempButton += "<li><a href='javascript:void(0);' onclick='cancelModalTrigger("+row.id+")'><i class='fa fa-ban'></i> Cancel</a></li>";
                     }

@@ -796,7 +796,7 @@ class Mrs_detail_m extends CI_Model {
 
 				$data = array();
 				$data["requested_qty"] = $requestedQty;
-				$data["itemStatus"] = "For Canvassing";
+				$data["itemStatus"] = "FOR CANVASSING";
 
 				$updated = $this->db->update($this->table, $data, $where);
 				$affectedRow = $this->db->affected_rows();
@@ -1536,5 +1536,39 @@ class Mrs_detail_m extends CI_Model {
 
             return $getrefno;
         }
-    }
+	}
+	
+	public function getRsCanvassImage($id=null){
+		$resultset = array();
+		if($id){
+			$images = array();
+			$temp = $this->db->get_where($this->attachmentTable, array("mrsdetail_id"=>$id));
+			if($temp->num_rows() > 0){
+				foreach($temp->result() as $kk => $vv){
+					$tempImage = explode("/", $vv->filename);
+					if(count($tempImage) == 2){
+						$tempThumbnail = $tempImage[0]."/thumbnails/".$tempImage[1];
+						$tempPath = "./uploads/files/images/attachments/{$vv->filename}";
+						if(file_exists($tempPath)){
+							$tempRow = array();
+							$tempRow["image"] = base_url("uploads/files/images/attachments/{$vv->filename}");
+							$tempRow["thumbnail"] = base_url("uploads/files/images/attachments/{$tempThumbnail}");
+							$tempRow["description"] = $tempImage[1];
+							$tempRow["set_id"] = $vv->mrsdetail_id;
+							$images[] = $tempRow;
+						}
+					}
+				}
+			}
+			if($images && count($images) > 0){
+				$resultset["response"] = true;
+				$resultset["images"] = $images;
+			}else{
+				$resultset["response"] = false;
+			}
+		}else{
+			$resultset["response"] = false;
+		}
+		return $resultset;
+	}
 }
