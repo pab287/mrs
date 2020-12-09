@@ -1,3 +1,9 @@
+<?php
+$currencyData = array();
+$currencyData["php"] = "&#8369; PHP";
+$currencyData["usd"] = "&#36; USD";
+$currencyData["eur"] = "&#8364; EUR";
+?>
 <div class="page-content-wrapper">
 <div class="page-content">
 <div class="page-bar"></div>
@@ -23,7 +29,7 @@
 <div class="portlet light bordered">
 	<div class="portlet-body">
 		<div class="row">
-			<div class="col-md-4">
+			<div class="col-md-6">
 				<div class="portlet box blue">
 					<div class="portlet-title">
 						<div class="caption">
@@ -37,32 +43,32 @@
 						<div class="row">
 							<div class="col-md-12">
 								<div class="form-group">
-									<label class="control-label col-xs-4 col-sm-4 col-md-4">PR NO:</label>
-									<div class="col-xs-8 col-sm-8 col-md-8" id="prno"></div>
+									<label class="control-label col-xs-12 col-sm-12 col-md-2">PR NO:</label>
+									<div class="col-xs-12 col-sm-12 col-md-10" id="prno"></div>
 								</div>
 							</div>
 						</div>
 						<div class="row">
 							<div class="col-md-12">
 								<div class="form-group">
-									<label class="control-label col-xs-4 col-sm-4 col-md-4">QNE PR NO:</label>
-									<div class="col-xs-8 col-sm-8 col-md-8" id="qne_prno"></div>
+									<label class="control-label col-xs-12 col-sm-12 col-md-2">QNE PR NO:</label>
+									<div class="col-xs-12 col-sm-12 col-md-10" id="qne_prno"></div>
 								</div>
 							</div>
 						</div>
 						<div class="row">
 							<div class="col-md-12">
 								<div class="form-group">
-									<label class="control-label col-xs-4 col-sm-4 col-md-4">Status:</label>
-									<div class="col-xs-8 col-sm-8 col-md-8" id="status"></div>
+									<label class="control-label col-xs-12 col-sm-12 col-md-2">Status:</label>
+									<div class="col-xs-12 col-sm-12 col-md-10" id="status"></div>
 								</div>
 							</div>
 						</div>
 						<div class="row">
 							<div class="col-md-12">
 								<div class="form-group">
-									<label class="control-label col-xs-4 col-sm-4 col-md-4">Company:</label>
-									<div class="col-xs-8 col-sm-8 col-md-8" id="company"></div>
+									<label class="control-label col-xs-12 col-sm-12 col-md-2">Company:</label>
+									<div class="col-xs-12 col-sm-12 col-md-10" id="company"></div>
 								</div>
 							</div>
 						</div>
@@ -70,43 +76,50 @@
 					</div>
 				</div>
 			</div>
-			<div class="col-md-8">
+			<div class="col-md-6">
 				<div class="portlet box blue">
 					<div class="portlet-title">
 						<div class="caption">
 							<i class="fa fa-gift"></i>Supplier - <small>Information</small></div>
+							<div class="actions">
+								<?php if($this->core_layout->getUserPrivilege("pr_change_supplier") == true): ?>
+								<a href="javascript:void(0);" class="btn btn-default btn-sm" onclick="changeSupplierModal()">
+									<i class="fa fa-pencil"></i> Change Supplier
+								</a>
+								<?php endif; ?>
+							</div>
 					</div>
 					<div class="portlet-body form">
 						<div class="form-body">
 						<div class="row">
 							<div class="col-md-12">
 								<div class="form-group">
-									<label class="control-label col-sm-3 col-md-2">Supplier Name:</label>
-									<div class="col-sm-9 col-md-10" id="supplier"></div>
+									<label class="control-label col-xs-12 col-sm-12 col-md-2">Supplier Name:</label>
+									<div class="col-xs-12 col-sm-12 col-md-10" id="supplier"></div>
 								</div>
 							</div>
 						</div>
 						<div class="row">
 							<div class="col-md-12">
 								<div class="form-group">
-									<label class="control-label col-sm-3 col-md-2">Address:</label>
-									<div class="col-sm-9 col-md-10" id="address"></div>
+									<label class="control-label col-xs-12 col-sm-12 col-md-2">Address:</label>
+									<div class="col-xs-12 col-sm-12 col-md-10" id="address"></div>
 								</div>
 							</div>
 						</div>
 						<div class="row">
 							<div class="col-md-12">
 								<div class="form-group">
-									<label class="control-label col-sm-3 col-md-2">PR Date:</label>
-									<div class="col-sm-9 col-md-10" id="created_dt"></div>
+									<label class="control-label col-xs-12 col-sm-12 col-md-2">PR Date:</label>
+									<div class="col-xs-12 col-sm-12 col-md-10" id="created_dt"></div>
 								</div>
 							</div>
 						</div>
 						<div class="row">
 							<div class="col-md-12">
 								<div class="form-group">
-									<label class="control-label col-sm-3 col-md-2">Terms:</label>
-									<div class="col-sm-9 col-md-10" id="term"></div>
+									<label class="control-label col-xs-12 col-sm-12 col-md-2">Terms:</label>
+									<div class="col-xs-12 col-sm-12 col-md-10" id="term"></div>
 								</div>
 							</div>
 						</div>
@@ -150,9 +163,9 @@
 			<tr>
 			  <th data-field="code" data-width="10%" data-class="code">Stock Code</th>
 			  <th data-field="item" data-width="30%" data-class="item">Item Name</th>
-			  <th data-field="delivery_location" data-width="10%" data-class="location">Delivery Location</th>
+			  <th data-field="delivery_location" data-width="15%" data-class="location">Delivery Location</th>
 			  <th data-field="qty" data-width="10%" data-halign="center" data-align="center" data-class="qty">Qty</th>
-			  <th data-field="uom" data-width="10%" data-halign="center" data-align="center">Uom</th>
+			  <th data-field="uom" data-width="5%" data-halign="center" data-align="center">Uom</th>
 			  <th data-field="price" data-width="10%" data-halign="right" data-align="right" data-class="price">Price</th>
 			  <th data-field="total" data-width="10%" data-halign="right" data-align="right" data-class="total">Total</th>
 			  <th data-field="status" data-width="10%" data-halign="center" data-align="center" data-class="status">Status</th>
@@ -219,6 +232,57 @@
 </section>
 </div>
 </div>
+
+<div class="modal fade" id="modal-change_supplier" role="dialog">
+	<div class="modal-dialog modal-xl"> 
+		<div class="modal-content">
+			<div class="modal-header">
+			<button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+			<h3 class="modal-title">Change Supplier - Purchase Request</h3>
+			</div>
+			<div class="modal-body form" id="form-supplier_content">
+			<form id="frmUpdatePrSupplier" class="horizontal-form" action="<?php echo site_url("pr_head/update_pr_supplier"); ?>">
+			<input type="hidden" name="id" v-model="row.id" />
+			<div class="form-body">
+				<div class="row no-margin">
+					<div class="col-md-6">
+						<div class="form-group">
+							<label class="control-label">New Supplier *</label>
+							<input type="hidden" name="supplier_name" id="supplier_name" />
+							<select id="supplier_id" class="form-control select2" name="supplier_id" v-bind:data-supplier_id="row.supplier_id"></select>
+						</div>
+					</div>
+					<div class="col-md-6">
+						<div class="form-group">
+							<label class="control-label">Current Supplier</label>
+							<h5>{{row.supplier}}</h5>
+						</div>
+					</div>
+				</div>
+				<div class="row no-margin">
+					<div class="col-md-12">
+						<div class="form-group">
+							<label class="control-label">Remarks (Optional)</label>
+							<textarea id="remarks" class="form-control" name="remarks" rows="5" style="resize: none;"></textarea>
+						</div>
+					</div>
+				</div>
+				<div class="row no-margin">
+					<div class="col-md-12">
+						<table id="tbl-update_items" class="table table-striped table-bordered" width="100%">
+						</table>
+					</div>
+				</div>
+			</div>
+			</form>
+			</div>
+			<div class="modal-footer">
+				<button type="button" class="btn btn-primary" onclick="submitPrSupplierUpdate()">Save</button>
+				<button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+			</div>
+		</div><!-- /.modal-content -->
+	</div><!-- /.modal-dialog -->
+</div><!-- /.modal -->
 <script type="text/javascript">
 var prno;
 var _awardedItemList = $("#awarded-item_list");
@@ -240,6 +304,15 @@ if(_isTicked == true){
 		});		
 	}
 }
+
+var dtUpdateSupplierItems;
+var tempCurrencyData = [];
+tempCurrencyData = <?php echo json_encode($currencyData); ?>;
+
+var submitPrSupplierUpdate = function(){
+	$("#frmUpdatePrSupplier").submit();
+}
+
 $(document).ready(function() {
 	$('#btnClose').prop('disabled', false);
 	pr_details();
@@ -259,62 +332,179 @@ $(document).ready(function() {
 			var _data = result.data;
 			_modalRemarks();
 			returnNumeric();
+			doneTypingQty("pr_qty");
 			
 			$("#table_pr tfoot span#total_records").empty().text(_data.length);
 			
 			setTimeout(function(){
 				_disableCancelledItems(_data);
-				doneTypingQty("pr_qty");
-			}, 500);
+			}, 200);
 		},
 	});
+
+	dtUpdateSupplierItems = $("#tbl-update_items").DataTable({
+		dom: "tr",
+		ordering: false,
+		ajax: {
+			url: "<?php echo site_url("pr_head/get_temp_item_datatable_request"); ?>",
+			type: "post",
+			dataType: "json",
+			data: function(d){
+				d.id = getTempUrlParameter("id");
+				return d;
+			},
+		},
+		columns: [
+			{ data: "item", title: "Item Name", orderable: false },
+			{ data: "currency", title: "Currency", orderable: false, className: "dt-col_currency",
+				render: function(data, type, row, meta){
+					var tempHtml = "<select class='form-control' id='currency_"+row.id+"' name='currency["+row.id+"]' data-id='"+row.id+"' data-field='currency'>";
+						tempHtml += "<option selected disabled> --- </option>";
+					if(typeof tempCurrencyData == "object"){
+						$.each(tempCurrencyData, function(i, v){
+							tempHtml += "<option value='"+i+"'>"+v+"</option>";
+						});
+					}
+					tempHtml += "</select>";
+					return tempHtml; 
+				}
+			},
+			{ data: "qty", title: "Qty", orderable: false, className: "text-right dt-col_qty text-right",
+				render: function(data, type, row, meta){
+					var tempHtml = "<div class='form-group'><input type='text' class='form-control text-right' name='qty["+row.id+"]' value='"+data+"' data-id='"+row.id+"' data-field='qty' /></div>";
+					return tempHtml; 
+				}
+			},
+			{ data: "price", title: "Price", orderable: false, className: "text-right dt-col_price text-right",
+				render: function(data, type, row, meta){
+					var tempHtml = "<div class='form-group'><input type='text' class='form-control text-right' name='price["+row.id+"]' value='"+data+"' data-id='"+row.id+"' data-field='price' /></div>";
+					return tempHtml; 
+				}
+			},
+			{ data: null, title: "Total", orderable: false, className: "text-right", 
+				render: function(data, type, row, meta){
+					var _tempNumber = parseFloat(row.qty) * parseFloat(row.price);
+					_tempNumber = numberFormat(_tempNumber);
+					return _tempNumber;
+				}  
+			},
+		], drawCallback: function(settings){
+			_self = $(this);
+			setTimeout(function(){
+				var json = settings.json;
+				if(typeof json !== "undefined"){
+					var jsonData = json.data;
+					$.each(jsonData, function(i, v){
+						var tempId = v.id;
+						var tempCurrency = v.currency;
+						_self.find("#currency_"+tempId).val(tempCurrency);
+					});
+				}
+			}, 500);
+
+			_self.find("select").on("change", function(e){ tempCallback(e); });
+
+			var timer = undefined, timeout = 200;
+
+			_self.find("input").keyup(function(e) {
+				if(typeof timer == "undefined") {
+				timer = setTimeout(function() {
+					tempCallback(e);
+				}, timeout);
+				}
+			}).keydown(function(e) {
+				if(typeof timer !== "undefined") {
+				clearTimeout(timer);
+				timer = undefined;
+				}
+			});
+		}
+	});
+
+	var tempCallback = function(e){
+		var cValue = e.target.value;
+		var cId = $(e.target).data("id");
+		var cField = $(e.target).data("field");
+		updateTempField(cId, cField, cValue);
+	}
+
+	function updateTempField(id=0, field=null, value=null){
+		if((typeof id !== "undefined" && typeof field !== "undefined" && typeof value !== "undefined") && (id !== 0 && field !== null && value !== null)){
+			$.ajax({
+				url: "<?php echo site_url("pr_head/update_temp_field"); ?>",
+				type: "post",
+				dataType: "json",
+				data: { id: id, field: field, value: value },
+				success: function(json){
+					if(json.response){
+						console.log(json);
+					}
+				} 
+			});
+		}
+	}
+
+	setTimeout(function(){
+		$("#modal-change_supplier select#supplier_id").select2({
+			width: "100%",
+			placeholder: "Select an option",
+			dropdownParent: $("#modal-change_supplier"),
+			ajax: {
+				url: "<?php echo site_url("pr_head/get_supplier_select2_data"); ?>",
+				dataType: "json",
+				delay: 250,
+				data: function (params) {
+					params.supplier_id = $(this).data("supplier_id");
+					return params;
+				},
+				processResults: function (data) {
+					return data;
+				}
+			}
+		}).on("select2:select", function (e) {
+			var target = $(e.target);
+			var currentValue = e.target.value;
+			var currentText = target.text();
+			$("#modal-change_supplier input#supplier_name").val(currentText);
+		});
+	}, 200);
 });
 
 jQuery(document).on("click", ".btnSaveChanges", function(){
-	$("#frmPrItems").submit();
-});
-
-var prFormValidation = function(){
-	$.validate({
-        form: "#frmPrItems",
-        lang: "en",
-        scrollToTopOnError : false,
-        onSuccess: function (form) {
-			var currentForm = form[0];
-			var formUrl = currentForm.action;
-			var formData = $(currentForm).serialize();
-
-			var prId = $(currentForm).data("id");
-			var _editedContent = $(currentForm).find(".edited-content").length;
-			
-			if(typeof $(currentForm) !== "undefined"){
-				var _prQty = $(currentForm).find(".pr_qty");
-
-				if(typeof _prQty !== "undefined" && _prQty.length > 0){
-					if(_editedContent > 0){	formData += "&id="+prId+"&edited_content=true"; }
-					else{ formData += "&id="+prId+"&edited_content=false"; }
-					
-					$.ajax({
-						url: formUrl,
-						type: "post",
-						dataType: "json",
-						data: formData,
-						success: function(json){
-							if(json.response){
-								location.reload();
-							}else{
-								toastr.error("Purchase Request - View", json.toastr_msg);
-							}
+	var prId = $(this).data("id");
+	var _form = $("#frmPrItems");
+	var _editedContent = $(".edited-content").length;
+	
+	if(typeof _form !== "undefined"){
+		var _prQty = $(".pr_qty");
+		if(typeof _prQty !== "undefined" && _prQty.length > 0){
+			var _action = _form.attr("action");
+			if(typeof _action !== "undefined"){
+				var _formData = _form.serialize();
+				
+				if(_editedContent > 0){	_formData += "&id="+prId+"&edited_content=true"; }
+				else{ _formData += "&id="+prId+"&edited_content=false"; }
+				
+				$.ajax({
+					url: _action,
+					type: "post",
+					dataType: "json",
+					data: _formData,
+					success: function(json){
+						if(json.response){
+							location.reload();
+						}else{
+							/*** toastr.error("Purchase Request - View", "Error saving changes!"); ***/
+							toastr.error("Purchase Request - View", json.toastr_msg);
 						}
-					});	
-				}else{
-					location.reload();
-				}
-			}
-			return false;
+					}
+				});
+			}			
+		}else{
+			location.reload();
 		}
-	})
-}
+	}
+});
 
 jQuery(document).on("change", "#item_status", function(){
 	var _self = $(this);
@@ -322,17 +512,14 @@ jQuery(document).on("change", "#item_status", function(){
 	var _value = _self.val();
 	var _title = "";
 	
-	if(_value == "Recanvass PR"){
+	if(_value == "Recanvass Item"){
 		_title = "Purchase Request - Recanvass Item";
 	}
-	if(_value == "Cancelled PR"){
+	if(_value == "Cancelled Item"){
 		_title = "Purchase Request - Cancelled Item";	
 	}
 	
-	if(typeof _value !== "undefined" && _value !== "PR For Approval"){
-		console.log(_title);
-		console.log(_value);
-
+	if(typeof _value !== "undefined" && _value !== "Pending Item"){
 		var _htmlx = "<p>Leave your remarks?</p>";
 		_htmlx += "<textarea id='txtRemarks' class='form-control' rows='5' placeholder='Enter Remarks (Optional)'></textarea>";
 		swal({
@@ -370,50 +557,9 @@ jQuery(document).on("click", ".btnEditList", function(){
 						
 						_modalRemarks();
 						returnNumeric();
+						doneTypingQty("pr_qty");
 						_editableContent();
 						$("#table_pr tfoot span#total_records").empty().text(_data.length);
-						setTimeout(function(){
-							var tempSelect = $(".form-control.select2.temp_stockcode").select2({ 
-								width: "100%", 
-								placeholder: "Select an option",
-								ajax: {
-                                url: "<?php echo site_url("inventoryitems/get_item_select2_data"); ?>",
-                                dataType: "json",
-                                delay: 250,
-								global: false,
-                                processResults: function (data) {
-                                    return data;
-                                }
-                            }
-							});
-							tempSelect.on("select2:select", function (e) {
-								var currentSelect2 = $(e.target);
-								var dataIndex = currentSelect2.data("index");
-								var currentSelectedValue = currentSelect2.val();
-
-								$.ajax({
-									url: "<?php echo site_url("inventoryitems/get_current_select2"); ?>"+"/"+currentSelectedValue,
-									dataType: "json",
-									success: function(json){
-										if(json.response){
-											var tempSelect2Data = json.data;
-											var currentPrCode = $("#pr_code-"+dataIndex);
-											var currentPrItem = $("#pr_item-"+dataIndex);
-											var currentPrUnit = $("#pr_unit-"+dataIndex);
-
-											if(typeof currentPrCode !== "undefined"){ currentPrCode.empty().text(tempSelect2Data.inventorycode); }
-											if(typeof currentPrItem !== "undefined"){ currentPrItem.empty().text(tempSelect2Data.item_description); }
-											if(typeof currentPrUnit !== "undefined"){ currentPrUnit.val(tempSelect2Data.uom); }
-										}else{
-											toastr.error("Selected item not found!", "PR Item", 5000);
-										}
-									}
-								});
-							});
-
-							doneTypingQty("pr_qty");
-							prFormValidation();
-						}, 500);
 					},
 				});
 			}else{
@@ -1290,6 +1436,61 @@ alert('Error get data from ajax');
 }
 });
 }
+
+var vmChangeSupplier = new Vue({
+	el: "#form-supplier_content",
+	data: { row: {} },
+});
+
+var changeSupplierModal = function(){
+	$.ajax({
+		url: "<?php echo site_url('pr_head/get_current_pr_supplier'); ?>"+"/"+getTempUrlParameter("id"),
+		dataType: "json",
+		success: function(json){
+			if(json.response){
+				vmChangeSupplier.row = Object.assign({}, json.row);
+				dtUpdateSupplierItems.ajax.reload();
+				$("#modal-change_supplier").modal("show");
+			}
+		}
+	});
+}
+
+var getTempUrlParameter = function getTempUrlParameter(sParam){
+	var sPageURL = decodeURIComponent(window.location.search.substring(1)), sURLVariables = sPageURL.split('&'), sParameterName, i;
+	for (i = 0; i < sURLVariables.length; i++){
+		sParameterName = sURLVariables[i].split('=');
+		if (sParameterName[0] === sParam){
+			return sParameterName[1] === undefined ? true : sParameterName[1];
+		}
+	}
+}
+
+$.validate({
+	form: "#frmUpdatePrSupplier",
+	lang: "en",
+	onSuccess: function(form){
+		var currentForm = form[0];
+		var formUrl = currentForm.action;
+		var formData = $(currentForm).serialize();
+
+		$.ajax({
+			url: formUrl,
+			type: "post",
+			dataType: "json",
+			data: formData,
+			success: function(json){
+				if(json.response){
+					$("#modal-change_supplier").modal("hide");
+					setTimeout(function(){
+						toastr.success("Updating supplier", "Supplier", { timeOut: 5000 });
+					}, 1500);
+				}
+			}
+		});
+		return false;
+	}
+});
 </script>
 <div class="modal fade" id="modal-resend_pr" role="dialog">
 <div class="modal-dialog"> 
@@ -1365,9 +1566,11 @@ alert('Error get data from ajax');
 .custom-content { padding: 5px; }
 .custom-content p:first-child { font-weight: bold; }
 .custom-content p { margin: 0; font-size: 12px; line-height: 16px; }
-.custom-content .item-stock{ margin: 10px 0px; }
-form.table-no_border .bootstrap-table {
-    border: none !important;
-    margin: 0;
+input.form-control.custom-input_field {
+    width: auto;
+	position: relative;
+    display: inline-block;
 }
+.dt-col_qty, .dt-col_price{ width: 150px; }
+.dt-col_currency{ width: 90px; }
 </style>

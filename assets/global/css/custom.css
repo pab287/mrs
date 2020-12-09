@@ -195,6 +195,10 @@ span.select2-selection.select2-selection--single.font-control.temp-other_control
 	}	
 }
 
+@media (min-width: 1200px){
+  .modal-xl { width: 1140px; }
+}
+
 @media only screen and (min-device-width: 375px) and (max-device-width: 667px) and (orientation : portrait),
 only screen and (min-device-width: 360px) and (max-device-width: 640px) and (orientation : portrait),
 only screen and (min-device-width: 320px) and (max-device-width: 568px) and (orientation : portrait) { 

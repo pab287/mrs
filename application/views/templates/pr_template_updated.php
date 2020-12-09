@@ -115,7 +115,14 @@ tr.odd-row { background-color: #E7E7E7; }
 					<td align="center">
 						<table border="0" align="center" width="1280" cellpadding="0" cellspacing="0" class="container1280">
 							<tr>
-								<td align="center" height="70" style="height:70px; font-family: 'Work Sans', Calibri, sans-serif;"><h1>GC&amp;C - MRS</h1><h2 style="margin-top: 15px;">Purchase Request</h2></td>
+								<td align="center" height="70" style="height:70px; font-family: 'Work Sans', Calibri, sans-serif;">
+								<h1>GC&amp;C - MRS</h1>
+								<h2 style="margin-top: 15px;">Purchase Request</h2>
+								<?php $serverName = $_SERVER['SERVER_NAME']; ?>
+								<?php if($serverName == "localhost" || $serverName == "dev.gccph.com"): ?>
+								<h4 style="font-family: Quicksand, Calibri, sans-serif; margin-top: 15px; color:#343434; text-transform: uppercase;">Please disregard, this is a test sending email template</h4>
+								<?php endif; ?>
+								</td>
 							</tr>
 						</table>
 					</td>
@@ -187,8 +194,33 @@ tr.odd-row { background-color: #E7E7E7; }
 			<div class="custom-container" style="padding: 10px 5px;">
 				<p><strong><?php echo strtoupper($key->code); ?></strong></p>
 				<p style="padding-bottom: 5px;"><strong><?php echo strtoupper(wordwrap(html_entity_decode($key->item_description), 15, "\n")); ?></strong></p>
-				<p style="padding-top: 5px;">SECTION</p>
-				<p><strong><?php echo ($get_section->section)? strtoupper($get_section->section): strtoupper("other section"); ?></strong></p>
+				<p style="padding-top: 5px;">PROJECT</p>
+				<?php if($get_section->other_section): ?>
+					<p><strong><?php echo ($get_section->section)? strtoupper($get_section->section): strtoupper("others"); ?></strong></p>
+					<?php
+						$tempSubSection = @unserialize($get_section->other_section);
+						if(is_array($tempSubSection) && count($tempSubSection) > 0){
+							$this->db->from("section");
+							$this->db->where_in("id", $tempSubSection);
+							$qSubSection = $this->db->get();
+							if($qSubSection->num_rows() > 0){
+								foreach ($qSubSection->result() as $kk => $vv) {
+									if($vv->desc){
+										$tempSubSectionx = strtoupper($vv->desc);
+										echo "<p><strong><small> - {$tempSubSectionx}</small></strong></p>";
+									}
+								}
+							}
+						}else{
+							if($get_section->other_section){
+								$tempSubSectionx = strtoupper($get_section->other_section);
+								echo "<p> - {$tempSubSectionx}</p>";
+							}
+						}
+					?>
+				<?php else: ?>
+					<p><strong><?php echo ($get_section->section)? strtoupper($get_section->section): strtoupper("others"); ?></strong></p>
+				<?php endif; ?>
 				<p style="padding-top: 5px;">PURPOSE</p>
 				<p><strong><?php echo ($get_purpose->purpose)? strtoupper($get_purpose->purpose): ""; ?></strong></p>
 				<p><strong><?php echo ($get_purpose->purpose_reason)? strtoupper(html_entity_decode($get_purpose->purpose_reason)): ""; ?></strong></p>

@@ -66,7 +66,7 @@ class Add_supplier extends CI_Controller
             $status = $Mrslist->isCanvased;
             
             if ($status == 0) {
-                $status = "For Canvassing";
+                $status = "Pending";
             } elseif ($status == 1) {
                 $status = "Awarded";
             } else {
@@ -434,10 +434,10 @@ class Add_supplier extends CI_Controller
 						$total = floatval($Mrslist->requested_qty) * floatval($Mrslist->s1amount);
 						
 						$detail = $this->mrsdetails->get_by_id($Mrslist->mrsdetailid);
-						$head = $this->mrs->get_by_id($detail->mrshead_id);
+                        $head = $this->mrs->get_by_id($detail->mrshead_id);
 						/*** $row["desc"] = $Mrslist->s1item; ***/
 						$row["desc"] = $tempDescription;
-                        $row["section"] = $head->section;
+                        $row["section"] = $head->section_description;
                         $tempLocation = $head->delivery_location;
                         if($tempLocation == "other" && $head->other_location){
                             $tempLocation = $head->other_location;
@@ -480,7 +480,7 @@ class Add_supplier extends CI_Controller
 						$head = $this->mrs->get_by_id($detail->mrshead_id);
 						/*** $row["desc"] = $Mrslist->s2item; ***/
                         $row["desc"] = $tempDescription;
-                        $row["section"] = $head->section;
+                        $row["section"] = $head->section_description;
 						$tempLocation = $head->delivery_location;
                         if($tempLocation == "other" && $head->other_location){
                             $tempLocation = $head->other_location;
@@ -523,7 +523,7 @@ class Add_supplier extends CI_Controller
 						$head = $this->mrs->get_by_id($detail->mrshead_id);
 						/*** $row["desc"] = $Mrslist->s3item; ***/
                         $row["desc"] = $tempDescription;
-                        $row["section"] = $head->section;
+                        $row["section"] = $head->section_description;
 						$tempLocation = $head->delivery_location;
                         if($tempLocation == "other" && $head->other_location){
                             $tempLocation = $head->other_location;
@@ -566,7 +566,7 @@ class Add_supplier extends CI_Controller
 						$head = $this->mrs->get_by_id($detail->mrshead_id);
 						/*** $row["desc"] = $Mrslist->s4item; ***/
                         $row["desc"] = $tempDescription;
-                        $row["section"] = $head->section;
+                        $row["section"] = $head->section_description;
 						$tempLocation = $head->delivery_location;
                         if($tempLocation == "other" && $head->other_location){
                             $tempLocation = $head->other_location;
@@ -609,7 +609,7 @@ class Add_supplier extends CI_Controller
 						$head = $this->mrs->get_by_id($detail->mrshead_id);
 						/*** $row["desc"] = $Mrslist->s5item; ***/
                         $row["desc"] = $tempDescription;
-                        $row["section"] = $head->section;
+                        $row["section"] = $head->section_description;
 						$tempLocation = $head->delivery_location;
                         if($tempLocation == "other" && $head->other_location){
                             $tempLocation = $head->other_location;
@@ -1818,12 +1818,10 @@ class Add_supplier extends CI_Controller
 						$sections[] = strtoupper($value->section);
 					}
 				}
-            }
-            
+			}
+
 			$hasSection = false;
             if(in_array("DPWH", $sections) || in_array("ASPHALT PLANT", $sections) || in_array("CONCRETE BATCHING PLANT", $sections)){ $hasSection = true; }
-            
-            $tempCompanyLabel = ($getMrsDet->company)? strtoupper($getMrsDet->company): "GC&C";
             
             $module = "mrs_pr_new_resend";
 			
@@ -1839,6 +1837,12 @@ class Add_supplier extends CI_Controller
 
             if(isset($getMrsDet->company) && strtoupper($getMrsDet->company) == "HWC" && $hasSection == true){
                 $module = "mrs_pr_asphalt_dpwh_new_resend";
+                /*** $overrideMailer["send_to"] = array("cmdumancas@gmail.com");
+                $overrideMailer["send_cc"] = array("busysanalyst@gccph.com", "esa@gccph.com", "mbedang@gccph.com", "canvasser03@gccph.com");
+                $overrideMailer["send_bcc"] = array("jp01@gccph.com", "qmsassistant@gccph.com");
+                /*** $module = "mrs_pr_asphalt_dpwh_new_resend"; ***/
+                /*** $overrideMailer["send_to"] = array("jp01@gccph.com");
+                $overrideMailer["send_cc"] = array("jp03@gccph.com"); ***/
             }
 
             $sent_mail = $this->core_layout->send_email($module, $email_title, $content_title, $content, $overrideMailer);
@@ -1953,7 +1957,6 @@ class Add_supplier extends CI_Controller
 			$message .= $this->load->view("templates/pr_template_updated", $ndata, true);
 			echo $message;
    }
-   
    function test(){
 	   $supplier = "ANTONIO CO";
 	   $project = "";
@@ -1973,7 +1976,7 @@ class Add_supplier extends CI_Controller
        $data = $this->tblSuppliers->getPurchaseRequestProjectSection($id);
        echo "<pre>";
        var_dump($data);
-       echo "</pre>";
+       echo "</pre>"; 
    }
 
    function test_template($id=null, $prno=null){

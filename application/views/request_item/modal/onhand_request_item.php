@@ -25,6 +25,12 @@
                 </table>
             </div>
         </div>
+        <div class="row">
+            <div class="col-12 col-md-12">
+                <label>Remarks (Optional)</label>
+                <textarea class="form-control" name="remarks"></textarea>
+            </div>
+        </div>
         <h5 class="bold">Please confirm if this item is on hand?</h5>
 	</div>
 </form>

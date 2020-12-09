@@ -5,58 +5,50 @@
 <?php if(isset($id) && $id): ?>
     <input type="hidden" name="mrshead_id" value="<?php echo $id; ?>" />
 <?php endif; ?>
+    <input type="hidden" name="urgency" />
+    <input type="hidden" name="urgency_type" />
+    <input type="hidden" name="needed_date" />
+    <input type="hidden" name="itemcode" id="itemcode" />
+    <input type="hidden" name="item_id" id="item_id" />
 <div class="modal-body">
     <div class="row">
         <div class="col-12 col-md-12">
             <div class="form-group">
                 <label>Item *</label>
-                <input type="text" name="item_name" id="item_name" class="form-control ui-autocomplete-input" autocomplete="off" data-validation="required" />
-                <input type="hidden" name="itemcode" id="itemcode" />
-                <div id="tempSearchList"></div>
+                <select id="item_name" class="form-control select2" name="item_name" data-validation="required">
+                    <option>&nbsp;</option>
+                </select>
+                <!-- input type="text" name="item_name" id="item_name" class="form-control ui-autocomplete-input" autocomplete="off" data-validation="required" />
+                <div id="tempSearchList"></div -->
             </div>
         </div>
     </div>
     <div class="row">
-        <div class="col-3 col-md-3">
-            <div class="form-group">
-                <label for="qty">Quantity *</label>
-                <input id="qty" type="text" class="form-control m-input__decimal" name="qty" data-validation="required" autocomplete="off" />
-            </div>
-        </div>
-        <div class="col-3 col-md-3">
-            <div class="form-group">
-                <label for="unit">Unit *</label>
-                <input id="unit" type="text" class="form-control" name="unit" data-validation="required" autocomplete="off" />
-            </div>
-        </div>
         <div class="col-6 col-md-6">
             <div class="form-group">
                 <label for="category">Category *</label>
                 <select id="category" class="form-control select2" name="category" data-validation="required">
                     <option>&nbsp;</option>
-                    <option value="Hardware">Hardware</option>
-                    <option value="Auto Supply">Auto Supply</option>
-                    <option value="Lubricant">Lubricant</option>
-                    <option value="Gas">Gas</option>
-                    <option value="Aggregate">Aggregate</option>
-                    <option value="Office Supplies">Office Supplies</option>
-                    <option value="Others">Others</option>
-                    <option value="Electrical">Electrical</option>
-                    <option value="Con. SVC">Con. SVC</option>
-                    <option value="Fertilizer">Fertilizer</option>
-                    <option value="Fuel">Fuel</option>
-                    <option value="Glass">Glass</option>
-                    <option value="Recapped">Recapped</option>
-                    <option value="Shirt">Shirt</option>
-                    <option value="Feeds">Feeds</option>
-                    <option value="Diesel">Diesel</option>
-                    <option value="Safety">Safety</option>
-                    <option value="Industrial">Industrial</option>
                 </select>
+                <input type="hidden" name="category_id" id="category_id" />
             </div>
         </div>
     </div>
-    <div id="item-urgency" class="row">
+    <div class="row">
+        <div class="col-3 col-md-6">
+            <div class="form-group">
+                <label for="unit">Unit *</label>
+                <input id="unit" type="text" class="form-control" name="unit" data-validation="required" autocomplete="off" />
+            </div>
+        </div>
+        <div class="col-3 col-md-6">
+            <div class="form-group">
+                <label for="qty">Quantity *</label>
+                <input id="qty" type="text" class="form-control m-input__decimal text-right" name="qty" data-validation="required" autocomplete="off" />
+            </div>
+        </div>
+    </div>
+    <!-- div id="item-urgency" class="row">
         <div class="col-3 col-md-4">
             <div class="form-group">
                 <label for="urgency">Urgency *</label>
@@ -87,7 +79,7 @@
                 </div>
             </div>
         </div>
-    </div>
+    </div -->
     <div class="row">
         <div class="col-12 col-md-12">
             <div class="form-group">

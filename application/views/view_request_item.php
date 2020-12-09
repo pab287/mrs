@@ -1,4 +1,4 @@
-<div class="page-content-wrapper">
+<div id="page-content_block" class="page-content-wrapper">
     <div class="page-content">
     <div class="page-bar"></div>
     <div class="clearfix"></div>
@@ -26,6 +26,7 @@
                         <div class="portlet-body">
                             <form id="form-request_item_form" method="post" role="form" action="<?php echo site_url("mrsdetails/update_request_form_data"); ?>">
                                 <input type="hidden" v-if="item.is_editable == true" name="id" v-model="item.id" />
+                                <input type="hidden" v-if="item.is_editable == true" name="temp_urgent" v-model="item.urgent_type" />
                                 <div class="form-body">
                                     <div class="row">
                                         <div class="col-4 col-md-4">
@@ -84,15 +85,65 @@
                                         </div>
                                     </div>
                                     <div class="row">
-
                                         <div class="col-12 col-md-12">
                                             <div class="form-group">
                                                 <label>Purpose Remarks *</label>
                                                 <template v-if="item.is_editable == true">
-                                                <input id="other_purpose" name="purpose_reason"  type="text" class="form-control" autocomplete="off" v-model="item.purpose_reason" data-validation="required" />
+                                                <input id="other_purpose" name="purpose_reason" type="text" class="form-control" autocomplete="off" v-model="item.purpose_reason" data-validation="required" />
                                                 </template>
                                                 <template v-else>
                                                 <p class="form-control" disabled>{{item.purpose_reason}}</p>
+                                                </template>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-4 col-md-4">
+                                            <div class="form-group">
+                                                <label>Urgency *</label>
+                                                <template v-if="item.is_editable == true">
+                                                <select id="isUrgent" class="form-control select2" name="isUrgent" data-validation="required" v-model="item.isUrgent">
+                                                    <option value="">&nbsp;</option>
+                                                    <option value="0">Regular</option>
+                                                    <option value="1">Urgent</option>
+                                                </select>
+                                                </template>
+                                                <template v-else>
+                                                <p class="form-control" disabled>{{item.isUrgent === '1'? 'Urgent': 'Regular'}}</p>
+                                                </template>
+                                            </div>
+                                        </div>
+                                        <div id="urgency_type-content">
+                                            <template v-if="item.isUrgent == '1'">
+                                            <div class="col-4 col-md-4">
+                                                <div class="form-group">
+                                                    <label>Urgency Type *</label>
+                                                    <template v-if="item.is_editable == true">
+                                                    <select id="urgent_type" class="form-control select2" name="urgent_type" data-validation="required" v-model="item.urgent_type">
+                                                        <option>&nbsp;</option>
+                                                        <option v-for="(item, index) in urgency_option" :value="item.id">{{item.text}}</option>
+                                                    </select>
+                                                    </template>
+                                                    <template v-else>
+                                                        <p class="form-control" disabled>{{item.urgent_type === 'Safety'? 'Safety Related': item.urgent_type}}</p>
+                                                    </template>
+                                                </div>
+                                            </div>
+                                            </template>
+                                        </div>
+                                        <div class="col-2 col-md-2">
+                                            <div class="form-group">
+                                                <label>Date Needed *</label>
+                                                <template v-if="item.is_editable == true">
+                                                <div class="input-group date dt_rsneeded">
+                                                    <span class="input-group-addon">
+                                                        <i class="fa fa-calendar"></i>
+                                                    </span>
+                                                    <input id="urgency_date" name="urgency_date" type="text" class="form-control" data-validation="required" autocomplete="off" v-bind:disabled="item.isUrgent === '1'? true: false" v-model="item.urgency_date" />
+                                                </div>
+                                                </template>
+                                                <template v-else>
+                                                <p class="form-control" disabled>{{item.urgency_date? item.urgency_date: ''}}</p>
                                                 </template>
                                             </div>
                                         </div>
@@ -117,10 +168,15 @@
                                                 </template>
                                                 <template v-else>
                                                 <p class="form-control" v-if="item.section > 0" disabled>{{item.section_description}}</p>
-                                                <p class="form-control" v-else-if="item.section == 'other section'" disabled style="margin-bottom: 1.5px;">{{item.section}}</p>
+                                                <p class="form-control" v-else-if="item.section == 'other'" disabled style="margin-bottom: 1.5px;">{{item.section}}</p>
                                                 <p class="form-control" v-else disabled>{{item.section}}</p>
-                                                <template v-if="item.section == 'other section' && item.other_section !== ''">
-                                                <p class="form-control" disabled>{{item.other_section}}</p>
+                                                <template v-if="item.section == 'other' && item.other_section !== ''">
+                                                    <p class="form-control" disabled>{{item.other_section}}</p>
+                                                </template>
+                                                <template v-if="item.other_section_count > 0">
+                                                    <p class="form-control" disabled>
+                                                        <span v-for="(item, index) in item.other_section_description" class="label label-success">{{item}}</span>
+                                                    </p>
                                                 </template>
                                                 </template>
                                             </div>
@@ -151,7 +207,7 @@
                                     <a href="#tab_item-list" class="active" data-toggle="tab">Item List</a>
                                 </li>
                                 <li>
-                                    <a href="#tab_activity-log" data-toggle="tab">Activity Log</a>
+                                    <a href="#tab_image-upload" data-toggle="tab">Images</a>
                                 </li>
                                 <li id="comment_counter">
                                     <a href="#tab_conversation" data-toggle="tab" @click="seenCommentTrigger">
@@ -178,8 +234,40 @@
                                     </thead>
                                 </table>
                             </div>
-                            <div class="tab-pane" id="tab_activity-log">
-                                <table id="table-request_item_log" class="table table-bordered table-striped" style="width: 100%;">
+                            <div class="tab-pane" id="tab_image-upload">
+                                <div id="page-content_block-images">
+                                    <div class="row justify-content-center">
+                                        <div class="col-md-12">
+                                            <template v-if="count > 0">
+                                                <div class="portlet box blue" v-for="(item, index) in rows">
+                                                    <div class="portlet-title">
+                                                        <div class="caption">{{item.label}}</div>
+                                                    </div>
+                                                    <div class="portlet-body">
+                                                        <div class="row">
+                                                            <div class="col-md-1 text-center" v-for="(itemx, indexx) in item.data">
+                                                                <a :href="itemx.filename" :data-lightbox="'image-'+index" :data-title="itemx.description">
+                                                                    <img :src="itemx.thumbnail" width="60" height="50" />
+                                                                </a>
+                                                                <p class="text-center">
+                                                                    <button type="button" class="btn btn-danger btn-xs" @click="removeUploadedImage(itemx.id)">Delete <i class="fa fa-trash"></i></button>
+                                                                </p>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </template>
+                                            <template v-else>
+                                                <div class="note note-warning">
+                                                    <h4 class="block">Image Uploads</h4>
+                                                    <p>No available image, upload some image on the item list.</p>
+                                                </div>
+                                            </template>
+                                        </div>
+                                    </div>
+                                </div>
+                                <!-- table id="table-request_item_attachment" class="table table-bordered" width="100%"></table -->
+                                <!-- table id="table-request_item_log" class="table table-bordered table-striped" style="width: 100%;">
                                     <thead>
                                         <tr>
                                             <th>Log Notification</th>
@@ -187,11 +275,11 @@
                                             <th>Date</th>
                                         </tr>
                                     </thead>
-                                </table>
+                                </table -->
                             </div>
                             <div class="tab-pane" id="tab_conversation">
                                 <div id="comment-section">
-                                    <div class="scroller" style="height: 310px; max-height: 310px;" data-always-visible="1" data-rail-visible1="1">
+                                    <div id="convScroller" class="scroller" style="height: 310px; max-height: 310px;" data-always-visible="1" data-rail-visible1="1" data-start="bottom">
                                         <div class="mt-comments">
                                             <template v-if="count > 0">
                                                 <div class="mt-comment" v-for="(row, index) in rows" :class="row.temp_seen === false ? 'bg-default':''">
@@ -203,7 +291,13 @@
                                                             <span class="mt-comment-author">{{row.created_name}}</span>
                                                             <span class="mt-comment-date">{{row.created_at}}</span>
                                                         </div>
-                                                        <template v-if="row.status == 1">
+                                                        <template v-if="row.status == 0">
+                                                            <div class="mt-comment-text">
+                                                                <div class="alert alert-danger">
+                                                                This comment has been <strong>Removed!</strong></div>
+                                                                </div>
+                                                        </template>
+                                                        <template v-else-if="row.status == 1">
                                                             <div class="mt-comment-text">{{row.message}}</div>
                                                             <div class="mt-comment-details">
                                                                 <span class="mt-comment-status">&nbsp;</span>
@@ -214,9 +308,31 @@
                                                         </template>
                                                         <template v-else>
                                                             <div class="mt-comment-text">
-                                                                <div class="alert alert-danger">
-                                                                This comment has been <strong>Removed!</strong></div>
-                                                                </div>
+                                                            <template v-if="row.has_item === true">
+                                                                <h5 class="bold">{{row.item_name}}</h5>
+                                                            </template>
+                                                            {{row.message}}
+                                                            </div>
+                                                            <div class="mt-comment-details">
+                                                                <template v-if="row.status == 2">
+                                                                    <span class="mt-comment-status">
+                                                                        <span class="badge badge-info">Edited</span>
+                                                                    </span>
+                                                                </template>
+                                                                <template v-else-if="row.status == 3">
+                                                                    <span class="mt-comment-status">
+                                                                        <span class="badge temp--badge badge-warning">No Stock</span>
+                                                                    </span>
+                                                                </template>
+                                                                <template v-else-if="row.status == 4">
+                                                                    <span class="mt-comment-status">
+                                                                        <span class="badge temp--badge badge-warning">On Hand</span>
+                                                                    </span>
+                                                                </template>
+                                                                <ul class="mt-comment-actions mt-comment-actions_float" v-if="row.has_action === true">
+                                                                    <li><button type="button" class="btn btn-sm btn-circle btn-icon-only btn-outline red" v-bind:data-id="row.id" v-on:click="remove_comment(row.id)"><i class="fa fa-trash"></i></button></li>
+                                                                </ul>
+                                                            </div>
                                                         </template>
                                                     </div>
                                                 </div>
@@ -260,14 +376,14 @@
                                 <label class="col-md-6 control-label"><strong>MRS No</strong></label>
                                 <div class="col-md-6 text-right"><p style="margin: 0; font-weight: bold; font-size: 20px; color: #364150;">{{right_pane.mrsnumber}}</p></div>
                             </div>
-                            <div class="form-group row">
+                            <!-- div class="form-group row">
                                 <label class="col-md-6 control-label"><strong>Requisition Slip No</strong></label>
                                 <div class="col-md-6 text-right"><p style="margin: 0; font-weight: bold; font-size: 20px; color: #364150;">{{right_pane.mrscontrolno}}</p></div>
-                            </div>
+                            </div-->
                             <div class="form-group row">
                                 <label class="col-md-6 control-label"><strong>Status</strong></label>
                                 <div class="col-md-6 text-right">
-                                <p style="margin: 0;"><span style="margin: 0px; font-weight: bold; font-size: 20px; color: rgb(54, 65, 80);">{{right_pane.status}}</span></p>
+                                <h4 v-bind:class="getStatusClass()" class="bold">{{right_pane.status}}</h4>
                                 </div>
                             </div>
                             </template>
@@ -283,29 +399,69 @@
                         </div>
                         <div class="portlet-footer">
                             <div class="form-actions text-right">
-                                <template v-if="right_pane.is_editable == true">
+                            <template v-if="right_pane.is_editable == true && right_pane.allow_cancel_request == true">
+                                <button type="button" class="btn btn-lg btn-warning" data-toggle="modal" data-target="#modal_cancel_request" onclick="cancelAllRequest()"><i class="fa fa-ban"></i> Cancel</button>
+                            </template>
+                            <template v-if="right_pane.is_editable == true">
                                 <button type="button" class="btn btn-lg btn-success" onclick="requestItemSubmit()">Save</button>
-                                </template>
+                            </template>
                                 <button type="button" class="btn btn-lg btn-danger" onclick="backToRequestListing()">Back</button>
                             </div>
                         </div>
                     </div>
+                    <template v-if="log_count > 0">
                     <div class="portlet light portlet-fit bordered">
                         <div class="portlet-title">
                             <div class="caption">
-                                <span class="caption-subject bold font-dark uppercase">Attachments</span>
+                                <span class="caption-subject bold font-dark uppercase">Activity Log</span>
                             </div>
                         </div>
                         <div class="portlet-body">
-                            <table id="table-request_item_attachment" class="table table-bordered" width="100%"></table>
+                            <div id="tempLogs" class="temp-feed">
+                                    <div class="scroller" style="min-height: 100px; max-height: 336px;" data-always-visible="1" data-rail-visible="0" data-start="bottom">
+                                        <ul class="feeds">
+                                            <li v-for="(item, index) in logs">
+                                                <div class="col1">
+                                                    <div class="cont">
+                                                        <div class="cont-col1">
+                                                            <div class="label label-sm label-success">
+                                                                <i class="fa fa-bell-o"></i>
+                                                            </div>
+                                                        </div>
+                                                        <div class="cont-col2">
+                                                            <div class="desc">{{item.notification}}</div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="col2">
+                                                    <div class="date">{{item.logged_time}}</div>
+                                                </div>
+                                            </li>
+                                        </ul>
+                                    </div>
+                            </div>
                         </div>
                     </div>
+                    </template>
                 </div>
             </div>
         </section>
     </div>
     <div class="modal fade" id="modalTempContent" tabindex="-1" role="dialog">
         <div class="modal-dialog" role="document">
+            <div id="modalTempContainer" class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="exampleModalLabel">Temp Title</h5>
+                    <button type="button" class="close modalClose" aria-label="Close" data-dismiss="modal">
+                        <span aria-hidden="true">×</span>
+                    </button>
+                </div>
+                <div class="modal-body">test</div>
+            </div>
+        </div>
+    </div>
+    <div class="modal fade" id="modalTempContentLg" tabindex="-1" role="dialog">
+        <div class="modal-dialog modal-lg" role="document">
             <div id="modalTempContainer" class="modal-content">
                 <div class="modal-header">
                     <h5 class="modal-title" id="exampleModalLabel">Temp Title</h5>
@@ -324,13 +480,13 @@
             </div>
         </div>
     </div>
-    <div class="modal fade" id="modalRequestItemComment" tabindex="-1" role="dialog" data-backdrop="static" data-keyboard="false">
+    <!-- div class="modal fade" id="modalRequestItemComment" tabindex="-1" role="dialog" data-backdrop="static" data-keyboard="false">
         <div class="modal-dialog modal-lg" role="document">
             <div id="modalRequestItemCommentContainer" class="modal-content">
                 <?php echo $this->load->view("request_item/modal/request_item_comment", null, true); ?>
             </div>
         </div>
-    </div>
+    </div -->
     <div class="modal fade" id="modalVerifyRequestItem" tabindex="-1" role="dialog">
         <div class="modal-dialog" role="document">
             <div id="modalVerifyRequestItemContainer" class="modal-content">
@@ -362,13 +518,51 @@
             </div><!-- /.modal-content -->
         </div><!-- /.modal-dialog -->
     </div><!-- /.modal -->
-<script src="<?php echo base_url('node_modules/socket.io-client/dist/socket.io.js'); ?>"></script>
+    <div class="modal fade" id="modal_cancel_request" role="dialog" data-keyboard="false" data-backdrop="static">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                    <h3 class="modal-title">Cancel Request</h3>
+                </div>
+                <div class="modal-body form">
+                    <form id="form_cancel_all_request" class="form-horizontal" method="post" action="<?php echo site_url("mrs/ajax_cancel_request"); ?>">
+                    <input type="hidden" name="id" v-model="row.id" v-if="row.id > 0" />
+                    <div class="form-body">
+                        <template v-if="row.id > 0">
+                        <div class="note note-warning">
+                            <h4 class="block bold">{{row.description}}</h4>
+                            <p>Are you sure you want to cancel this item?</p>
+                        </div>
+                        </template>
+                        <div class="form-group">
+                        <label class="col-md-12">Please indicate the  reason for cancelling this Request.</label>
+                        </div>
+                        <div class="form-group">
+                        <div class="col-md-12">
+                            <textarea name="reason" id="reason" class="form-control" rows="6"></textarea>
+                            <div name="last_edited_remarks_v"></div>
+                        </div>
+                        </div>
+                    </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" onclick="cancelRequest()" class="btn btn-primary">Save</button>
+                    <button type="button" class="btn btn-danger" data-dismiss="modal">Close</button>
+                </div>
+            </div><!-- /.modal-content -->
+        </div><!-- /.modal-dialog -->
+    </div><!-- /.modal -->
+<!-- script src="<?php echo base_url('node_modules/socket.io-client/dist/socket.io.js'); ?>"></script -->
 <script>
 var verifyRequestItemModalWindow = $("#modalVerifyRequestItem");
 var editRequestItemModalWindow = $("#modalUpdateRequestItem");
 
 var tempModalWindow = $("#modalTempContent");
+var tempModalWindowLg = $("#modalTempContentLg");
 var _requestItemVerification = false;
+var _warehouseRequestItemVerification = false;
 var _tempRegular = "";
 
 var _tempData = {};
@@ -378,15 +572,27 @@ var hasOtherSection = false, isTextarea = false;
 <?php if(isset($data) && $data): ?>
 _tempData = <?php echo json_encode($data); ?>;
 _requestItemVerification = (_tempData.allow_verification == true)? true: false;
+_warehouseRequestItemVerification = (_tempData.warehouse_allow_verification == true)? true: false;
 <?php endif; ?>
+
+lightbox.option({
+    resizeDuration: 200,
+    wrapAround: true,
+    showImageNumberLabel: true,
+});
 
 var leftColumnPane = $("#col-left_pane");
 
-var socket = io.connect('http://'+window.location.hostname+':6996');
+/*** var socket = io.connect('http://'+window.location.hostname+':6996'); ***/
+var _tempItems = [
+    { id: "Safety", text: "Safety Related" }, 
+    { id: "Stop Operation", text: "Stop Operation" },
+    { id: "Last Item", text: "Last Item" },
+];
 
 var vmData = new Vue({
     el: "#form-request_item_form",
-    data: { item: _tempData },
+    data: { item: _tempData, urgency_option: _tempItems },
     mounted: function(){
         var item = this._data.item;
         tempProject = item.project;
@@ -400,17 +606,17 @@ var vmData = new Vue({
         var otherProject = item.other_project;
         var otherLocation = item.other_location;
 
-        if(typeof item.section !== "undefined" && item.section == "other section" && (typeof item.other_section !== "undefined" && item.other_section)){
-            sectionDescription = "other section";
+        if(typeof item.section !== "undefined" && item.section == "other" && (typeof item.other_section !== "undefined" && item.other_section)){
+            sectionDescription = "other";
             otherSection = item.other_section;
-        }else if(typeof item.section !== "undefined" && item.section == "other section" && (typeof item.other_section !== "undefined" && item.other_section == null)){
-            sectionDescription = "other section";
-            otherSection = "other section";
+        }else if(typeof item.section !== "undefined" && item.section == "other" && (typeof item.other_section !== "undefined" && item.other_section == null)){
+            sectionDescription = "other";
+            otherSection = "other";
         }else if(typeof item.section !== "undefined" && ($.isNumeric(item.section) == true && item.section > 0)){
             sectionDescription = item.section_description;
-        }else if(typeof item.section !== "undefined" && ($.isNumeric(item.section) == false && item.section !== "other section")){
-            sectionId = "other section";
-            sectionDescription = "other section";
+        }else if(typeof item.section !== "undefined" && ($.isNumeric(item.section) == false && item.section !== "other")){
+            sectionId = "other";
+            sectionDescription = "other";
             otherSection = item.other_section;
         }
 
@@ -496,11 +702,66 @@ var vmData = new Vue({
         }else{
             tempTextAreaLocation.remove();
         }
+        setTimeout(function(){
+            if(item.isUrgent == "0"){
+                var rsNeeded = $(".dt_rsneeded");
+                if(typeof rsNeeded !== "undefined"){
+                    var d = new Date();
+                    var y = d.getFullYear();
+                    var m = d.getMonth()+1;
+                    var t = d.getDate();
+
+                    var datesArray = [];
+                    for(var i=0; i<=6; i++){
+                        var tempDate = new Date(y, m - 1, t+i);
+                        datesArray.push(tempDate);
+                    }
+                    var tempMinDate = moment(new Date(y, m - 1, t+7));
+
+                    rsNeeded.find("#urgency_date").prop("disabled", false);
+                    rsNeeded.datetimepicker({
+                        format: "MMM DD, YYYY",
+                        locale: "en",
+                        allowInputToggle: true,
+                        minDate: tempMinDate,
+                        disabledDates: datesArray,
+                    });
+                    rsNeeded.find("#urgency_date").val(item.urgency_date);
+                }
+            }
+        }, 500);
     }
 });
 var vmRightPane = new Vue({
     el: "#col-right_pane",
-    data: { right_pane: _tempData },
+    data: { right_pane: _tempData, log_count: 0, logs: {} },
+    methods: {
+        getStatusClass: function(){
+            var tempState = "text-warning";
+            var data = this.right_pane;
+            if(typeof data.status !== "undefined"){
+                var tempx = data.status;
+                tempx = tempx.toLowerCase();
+
+                switch (tempx) {
+                    case "for verification" || "pending":
+                    tempState = "text-warning";
+                    break;
+                    case "in progress":
+                    tempState = "font-purple-sharp";
+                    break;
+                    case "completed":
+                    tempState = "text-success";
+                    break;
+                    default:
+                    tempState = "text-warning";
+                    break;
+                }
+            }
+
+            return tempState;
+        }
+    }
 });
 
 var backToRequestListing = function(){
@@ -537,7 +798,7 @@ var dtTable = function(){
         },{
             data: "item_name",
             targets: 1,
-            orderable: false,
+            orderable: false, 
             defaultContent: "",
             render: function(data, type, row){
                 var tempItemCode = (typeof row.itemcode !== "undefined" && row.itemcode)? row.itemcode: "No stock code";
@@ -551,15 +812,17 @@ var dtTable = function(){
         },{
             data: "item_status",
             targets: 2,
-            orderable: false,
+            orderable: false, 
             defaultContent: "",
             render: function(data, type, row){
-                var tempClass = "badge temp--badge bg-orange";
+                var tempClass = "badge temp--badge badge-warning";
+                data = data.toLowerCase();
                 switch(data){
-                    case "ONHAND": tempClass = "badge temp--badge badge-success"; break;
-                    case "FOR CANVASSING": tempClass = "badge temp--badge badge-primary"; break;
-                    case "FOR VERIFICATION": tempClass = "badge temp--badge bg-orange"; break;
-                    default: tempClass = "badge temp--badge bg-orange"; break;
+                    case "onhand": tempClass = "badge temp--badge badge-success"; break;
+                    case "for canvassing": tempClass = "badge temp--badge badge-primary"; break;
+                    case "pending": tempClass = "badge temp--badge badge-warning"; break;
+                    case "cancelled": tempClass = "badge temp--badge badge-danger"; break;
+                    default: tempClass = "badge temp--badge badge-warning"; break;
                 }
                 var html = "";
                 html += "<span class='"+tempClass+"'>"+data+"</span>";
@@ -578,22 +841,27 @@ var dtTable = function(){
                 tempId = (typeof _tempData.id !== "undefined" && _tempData.id)? _tempData.id: 0;
                 var html = "";
                 var _tempButton = "";
-                html += "<div class='btn-group dropup'>";
+                html += "<div class='btn-group'>";
                 html += "<a class='btn btn-success btn-sm dropdown-toggle' data-toggle='dropdown' href='javascript:void(0);'>";
                 html += "<span class='drop-text'>Action</span>";
                 html += "<i class='fa fa-angle-down'></i></a>";
                 html += "<ul class='dropdown-menu'>";
-                    _tempButton += "<li><a href='javascript:void(0);' onclick='getCurrentItemComments("+tempId+","+row.id+")'><i class='fa fa-comments-o'></i> Comment</a></li>";
-                if(typeof tempStatus !== "undefined" && tempStatus !== "FOR VERIFICATION"){
+                /*** _tempButton += "<li><a href='javascript:void(0);' onclick='getCurrentItemComments("+tempId+","+row.id+")'><i class='fa fa-comments-o'></i> Comment</a></li>"; ***/
+                /*** if(typeof tempStatus !== "undefined" && (tempStatus !== "FOR VERIFICATION" || tempStatus !== "PENDING")){
                     _tempButton += "<li><a href='javascript:void(0);' onclick='updateModalTrigger("+row.id+")'><i class='fa fa-edit'></i> Update</a></li>";
+                } ***/
+                if(typeof tempStatus !== "undefined" && (tempStatus !== "CANCELLED" || tempStatus == "DONE PO") && 
+                typeof rowStatus !== "undefined" && (rowStatus !== "CANCELLED" || rowStatus == "DONE PO") && 
+                typeof isEditable !== "undefined" && isEditable == true){
+                    _tempButton += "<li><a href='javascript:void(0);' onclick='attachmentImageTrigger("+row.id+")'><i class='fa fa-file-image-o'></i> Attach Image</a></li>";
                 }
-                if(typeof tempStatus !== "undefined" && tempStatus == "FOR VERIFICATION"){
+                if(typeof tempStatus !== "undefined" && (tempStatus == "FOR VERIFICATION" || tempStatus == "PENDING")){
                     if(typeof isEditable !== "undefined" && isEditable == true){
                         /* user and requestor section */
-                        _tempButton += "<li><a href='javascript:void(0);' onclick='attachmentImageTrigger("+row.id+")'><i class='fa fa-file-image-o'></i> Attach Image</a></li>";
-                        _tempButton += "<li><a href='javascript:void(0);' onclick='updateModalTrigger("+row.id+")'><i class='fa fa-edit'></i> Update</a></li>";
+                        _tempButton += "<li><a href='javascript:void(0);' onclick='updateModalTrigger("+row.id+")'><i class='fa fa-edit'></i> Edit</a></li>";
+                        _tempButton += "<li><a href='javascript:void(0);' onclick='cancelModalTrigger("+row.id+")'><i class='fa fa-ban'></i> Cancel</a></li>";
                     }
-                    if(_requestItemVerification && (typeof rowStatus !== "undefined" && rowStatus == "FOR VERIFICATION")){
+                    if(_warehouseRequestItemVerification && (typeof rowStatus !== "undefined" && (rowStatus == "FOR VERIFICATION" || rowStatus == "PENDING"))){
                         /* validator section */
                         _tempButton += "<li><a href='javascript:void(0);' onclick='onHandModalTrigger("+row.id+")'><i class='fa fa-thumbs-o-up'></i> On-hand</a></li>";
                         _tempButton += "<li><a href='javascript:void(0);' onclick='noStockModalTrigger("+row.id+")'><i class='fa fa-thumbs-o-down'></i> No Stock</a></li>";
@@ -601,7 +869,7 @@ var dtTable = function(){
                     if(_requestItemVerification && (typeof rowStatus !== "undefined" && rowStatus == "NO STOCK")){
                         _tempButton += "<li><a href='javascript:void(0);' onclick='verifyModalTrigger("+row.id+")'><i class='fa fa-edit'></i> For Canvassing</a></li>";
                     }
-                    if(_requestItemVerification && (typeof rowStatus !== "undefined" && rowStatus == "FOR VERIFICATION")){
+                    if(_requestItemVerification && (typeof rowStatus !== "undefined" && (rowStatus == "FOR VERIFICATION"|| rowStatus == "PENDING"))){
                         _tempButton += "<li class='divider'></li>";
                         _tempButton += "<li><a href='javascript:void(0);' onclick='confirmRemoveItem("+row.id+")'><i class='fa fa-trash'></i> Remove</a></li>";
                     }
@@ -612,14 +880,14 @@ var dtTable = function(){
                 html += "</ul>";
                 html += "</div>";
 
-                if(_tempButton == "" || rowStatus !== "FOR VERIFICATION"){ html = "---"; }
+                if(_tempButton == "" && (rowStatus !== "FOR VERIFICATION" || rowStatus !== "PENDING" || rowStatus !== "NO STOCK")){ html = "---"; }
                 return html;
             }
         }],
         drawCallback: function(){
             var isEditable = _tempData.is_editable;
             var tempStatus = _tempData.status;
-            if((typeof isEditable !== "undefined" && isEditable == true) && (typeof tempStatus !== "undefined" && tempStatus == "FOR VERIFICATION")){
+            if((typeof isEditable !== "undefined" && isEditable == true) && (typeof tempStatus !== "undefined" && (tempStatus == "FOR VERIFICATION" || tempStatus == "PENDING"))){
                 var tempId = (typeof _tempData.id !== "undefined")? _tempData.id: 0;
                 var toolbar = jQuery("#toolbar-request_item");
                 toolbar.empty().append("<div class='toolbar-actions'><button type='button' class='btn btn-primary' onClick='modalAdditem("+tempId+")'><i class='fa fa-plus'></i> Add Item</button></div>");
@@ -644,7 +912,7 @@ var dtTable = function(){
             }
         }
     });
-
+    
     tempTable.on( 'draw', function () {
         $.each( detailRows, function ( i, id ) {
             $('#'+id+' td.details-control').trigger('click');
@@ -654,13 +922,13 @@ var dtTable = function(){
 
 var dtAttachmentTable = function(){
     var _tempColumns = [
-        { data: "filename", width: "95%", title: "Filename" },
+        { data: "filename", width: "*", title: "Filename" },
         { data: null, width: "5%", title: "Action", className: "text-center" }
     ];
     var _tempColumnDefs = [
         { defaultContent: "", orderable: false },
         {
-            targets: 0,
+            targets: 0, 
             data: "filename",
             render: function(data, type, row){
                 var html = "";
@@ -671,22 +939,22 @@ var dtAttachmentTable = function(){
                 return html;
             }
         },
-        { targets: -1, defaultContent: "", orderable: false,
+        { targets: -1, defaultContent: "", orderable: false, 
         render: function(data, type, row){
                 return "<button type='button' class='btn btn-sm btn-danger'><i class='fa fa-trash'></i></button>";
             }
-        }
+        }  
     ];
 
     var tempStatus = _tempData.status;
     var isEditable = _tempData.is_editable;
 
-    if((_requestItemVerification == true && isEditable == false) && (typeof tempStatus !== "undefined" && tempStatus == "FOR VERIFICATION")){
+    if((_requestItemVerification == true && isEditable == false) && (typeof tempStatus !== "undefined" && (tempStatus == "PENDING" || tempStatus == "FOR VERIFICATION"))){
         _tempColumns = [
             { data: "filename", width: "100%", title: "Filename" }
         ];
         _tempColumnDefs = [{
-                targets: 0,
+                targets: 0, 
                 data: "filename",
                 render: function(data, type, row){
                     var html = "";
@@ -696,14 +964,14 @@ var dtAttachmentTable = function(){
                     html += "</div>";
                     return html;
                 }
-            },{ defaultContent: "", orderable: false }
+            },{ defaultContent: "", orderable: false }  
         ];
-    }else if(typeof tempStatus !== "undefined" && tempStatus !== "FOR VERIFICATION"){
+    }else if(typeof tempStatus !== "undefined" && (tempStatus !== "PENDING" || tempStatus !== "FOR VERIFICATION")){
         _tempColumns = [
             { data: "filename", width: "100%", title: "Filename" }
         ];
         _tempColumnDefs = [{
-                targets: 0,
+                targets: 0, 
                 data: "filename",
                 render: function(data, type, row){
                     var html = "";
@@ -713,10 +981,10 @@ var dtAttachmentTable = function(){
                     html += "</div>";
                     return html;
                 }
-            },{
-                defaultContent: "",
+            },{ 
+                defaultContent: "", 
                 orderable: false
-            }
+            }  
         ];
     }
 
@@ -761,7 +1029,7 @@ var dtLogTable = function(){
             { data: "created_at", width: "15%", className: "text-center" },
         ],
         columnDefs: [
-          { defaultContent: "", orderable: false }
+          { defaultContent: "", orderable: false }  
         ]
     });
 }
@@ -861,7 +1129,12 @@ var verifyModalTrigger = function(mrsid){
         success: function(json){
             if(json.response){
                 var tempJsonData = json.data;
+                var tempComments = json.comments;
                 vmVerifyRequestItem.items = Object.assign({}, tempJsonData);
+
+                if(tempComments.response){
+                    vmVerifyRequestItem.conversation = Object.assign({}, tempComments.data);
+                }
                 verifyRequestItemModalWindow.modal("show");
             }
         }
@@ -879,6 +1152,20 @@ var conversationModalTrigger = function(mrsid){
         }
     });
 }
+
+var cancelModalTrigger = function(mrsid){
+    $.ajax({
+        url: "<?php echo site_url("mrsdetails/get_modal_request_update"); ?>"+"/"+mrsid,
+        dataType: "json",
+        success: function(json){
+            if(json.response){
+                vmTempCancelRequest.row = Object.assign({}, json.data);
+                $("#modal_cancel_request").modal("show");
+            }
+        }
+    });
+}
+
 var updateModalTrigger = function(mrsid){
     $.ajax({
         url: "<?php echo site_url("mrsdetails/get_modal_request_update"); ?>"+"/"+mrsid,
@@ -887,14 +1174,78 @@ var updateModalTrigger = function(mrsid){
             if(json.response){
                 var tempJsonData = json.data;
                 _tempRegular = (tempJsonData.urgent == "Regular")? tempJsonData.date_needed: "";
-
+                
                 vmUpdateRequestItem.items = Object.assign({}, tempJsonData);
-                update_search_item(editRequestItemModalWindow);
-                addItemModalDate(tempJsonData.date_needed, editRequestItemModalWindow);
-
+                /*** update_search_item(editRequestItemModalWindow);
+                addItemModalDate(tempJsonData.date_needed, editRequestItemModalWindow); ***/
+                
                 var modalContent = editRequestItemModalWindow.find(".modal-content");
+                var tempText0 = (tempJsonData.itemcode)? tempJsonData.itemcode+ " | "+tempJsonData.description : tempJsonData.description;
+                var tempItem0 = new Option(tempText0, tempJsonData.description, true, true);
+                modalContent.find("#description").empty().html(tempItem0);
+
+                var tempText1 = tempJsonData.category;
+                var tempItem1 = new Option(tempText1, tempJsonData.category, true, true);
+                modalContent.find("#category").empty().html(tempItem1);
+                
                 if(typeof modalContent !== "undefined" && typeof tempJsonData.date_needed !== "undefined"){
-                    var tempSelect2 = modalContent.find(".form-control.select2");
+                    var category = modalContent.find("#category");
+                    var itemName = modalContent.find("#description");
+
+                    if(typeof category !== "undefined"){
+                        category.select2({
+                            width: "100%", 
+                            dropdownParent: editRequestItemModalWindow, 
+                            placeholder: "Select an option",
+                            ajax: {
+                                global: false,
+                                url: "<?php echo site_url('mrsdetails/get_select2_category'); ?>",
+                                dataType: "json",
+                                delay: 250,
+                                processResults: function (data) {
+                                    return data;
+                                }
+                            }
+                        }).on("select2:select", function(e){
+                            var data = e.params.data;
+                            if(typeof data.category_id !== "undefined"){
+                                vmUpdateRequestItem.items = Object.assign({}, vmUpdateRequestItem.items,  { category_id: data.category_id });
+                            }
+                        });
+                    }
+                    if(typeof itemName !== "undefined"){
+                        itemName.select2({
+                            width: "100%", 
+                            dropdownParent: editRequestItemModalWindow, 
+                            placeholder: "Select an option",
+                            ajax: {
+                                global: false,
+                                url: "<?php echo site_url('inventoryitems/get_select2_items'); ?>",
+                                dataType: "json",
+                                delay: 250,
+                                processResults: function (data) {
+                                    return data;
+                                }
+                            }
+                        }).on("select2:select", function(e){
+                            var currentSelect2 = $(e.target);
+                            var data = e.params.data;
+                            var tempX = new Option(data.text, data.id, true, true);
+                            currentSelect2.empty();
+                            setTimeout(() => {
+                                currentSelect2.html(tempX);                            
+                            }, 200);
+
+                            if(typeof data.itemcode !== "undefined" && data.itemcode){
+                                editRequestItemModalWindow.find("#itemcode").val(data.itemcode);
+                            }
+                            if(typeof data.item_id !== "undefined" && data.item_id){
+                                editRequestItemModalWindow.find("#item_id").val(data.item_id);
+                            }
+                        });
+                    }
+
+                    /*** var tempSelect2 = modalContent.find(".form-control.select2");
                     if(typeof tempSelect2 !== "undefined"){
                         var temp_select = tempSelect2.select2({ width: "100%", dropdownParent: editRequestItemModalWindow, placeholder: "Select an option" });
                         var urgency = modalContent.find("#urgent");
@@ -967,7 +1318,7 @@ var updateModalTrigger = function(mrsid){
                             }
                             temp_select.trigger("change");
                         }, 200);
-                    }
+                    } ***/
                 }
                 inputFieldDoneTypingScript();
                 validateUpdateRequestItem();
@@ -986,16 +1337,20 @@ var modalAdditem = function($id=null){
                 var modalContent = tempModalWindow.find(".modal-content");
                 modalContent.empty().html(json.html);
                 tempModalWindow.modal("show");
-                search_item();
                 validateAddRequestItem();
-                addItemModalDate();
+                /*** search_item();
+                addItemModalDate(); ***/
 
                 var tempSelect2 = modalContent.find(".form-control.select2");
                 if(typeof tempSelect2 !== "undefined"){
                     var temp_select = tempSelect2.select2({ width: "100%", dropdownParent: tempModalWindow, placeholder: "Select an option" });
                 }
+
+                var category = modalContent.find("#category");
                 var urgency = modalContent.find("#urgency");
                 var urgencyType = modalContent.find("#urgency_type");
+                var itemName = modalContent.find("#item_name");
+
                 if(typeof urgency !== "undefined"){
                     urgency.on('select2:select', function (e) {
                         var data = e.params.data;
@@ -1029,6 +1384,53 @@ var modalAdditem = function($id=null){
                         $(e.target).valid();
                     });
                 }
+
+                if(typeof category !== "undefined"){
+                        category.select2({
+                            width: "100%", 
+                            dropdownParent: tempModalWindow, 
+                            placeholder: "Select an option",
+                            ajax: {
+                                global: false,
+                                url: "<?php echo site_url('mrsdetails/get_select2_category'); ?>",
+                                dataType: "json",
+                                delay: 250,
+                                processResults: function (data) {
+                                    return data;
+                                }
+                            }
+                        }).on("select2:select", function(e){
+                            var data = e.params.data;
+                            if(typeof data.category_id !== "undefined"){
+                                var tempCategoryId = modalContent.find("#category_id");
+                                tempCategoryId.val(data.category_id);
+                            }
+                        });
+                    }
+                    if(typeof itemName !== "undefined"){
+                        itemName.select2({
+                            width: "100%", 
+                            dropdownParent: tempModalWindow, 
+                            placeholder: "Select an option",
+                            ajax: {
+                                global: false,
+                                url: "<?php echo site_url('inventoryitems/get_select2_items'); ?>",
+                                dataType: "json",
+                                delay: 250,
+                                processResults: function (data) {
+                                    return data;
+                                }
+                            }
+                        }).on("select2:select", function(e){
+                            var data = e.params.data;
+                            if(typeof data.itemcode !== "undefined" && data.itemcode){
+                                tempModalWindow.find("#itemcode").val(data.itemcode);
+                            }
+                            if(typeof data.item_id !== "undefined" && data.item_id){
+                                tempModalWindow.find("#item_id").val(data.item_id);
+                            }
+                        });
+                    }
             }
         }
     });
@@ -1059,7 +1461,7 @@ var search_item = function(){
             var uom = ui.item.unit;
             var itemCode = ui.item.item_code;
             itemCode = (itemCode)? itemCode: "";
-
+            
             var tempUom = tempModalWindow.find("#unit");
             var tempItemCode = tempModalWindow.find("#itemcode");
 
@@ -1106,7 +1508,7 @@ var update_search_item = function(modalWindow=null){
                 var uom = ui.item.unit;
                 var itemCode = ui.item.item_code;
                 itemCode = (itemCode)? itemCode: "";
-
+                
                 var tempUom = modalWindowObject.find("#uom");
                 var tempItemCode = modalWindowObject.find("#itemcode");
 
@@ -1136,7 +1538,7 @@ var validateUpdateRequestForm = function(){
         var currentForm = form[0];
         var formUrl = currentForm.action;
         var formData = $(currentForm).serialize();
-
+        
         var requestItemCount = tempTable.data().count();
         if(requestItemCount > 0){
             $.ajax({
@@ -1157,6 +1559,7 @@ var validateUpdateRequestForm = function(){
                     "Request Item Form - Update",
                     5000
                     );
+                    vmData.item = Object.assign({}, json.data);
                 } else {
                     toastr.error(
                     json.toastr_msg,
@@ -1188,7 +1591,7 @@ var validateUpdateRequestItem = function(){
         var currentForm = form[0];
         var formUrl = currentForm.action;
         var formData = $(currentForm).serialize();
-
+        
             $.ajax({
                 url: formUrl,
                 type: "post",
@@ -1353,7 +1756,7 @@ var addItemModalDate = function(currentDate=null, modalWindow=null){
                 var nDatex = new Date();
                 var _tempMinDate = moment(nDatex);
                 var _currentDate = moment(currentDate);
-
+                
                 var _diffDays = _tempMinDate.diff(_currentDate, "days");
                 for(x=0; x<=_diffDays; x++){
                     var nDate = moment(currentDate).add(x, "days");
@@ -1479,7 +1882,7 @@ var triggerSelect2Dropdown = function(){
                 var parentDiv = $(e.target).parent("div");
                 var tempTextArea = parentDiv.find("textarea#other_section");
                 var tempSubSection = parentDiv.find("select#sub_section");
-                if($.isNumeric(tempSectionId) && tempSectionId !== "other section"){
+                if($.isNumeric(tempSectionId) && tempSectionId !== "other"){
                     if(typeof tempTextArea !== "undefined" && tempTextArea.length > 0){ tempTextArea.remove(); }
                     $.ajax({
                         url: "<?php echo site_url("section/get_parent_section_by_id"); ?>"+"/"+tempSectionId,
@@ -1487,9 +1890,10 @@ var triggerSelect2Dropdown = function(){
                         success: function(json){
                             if(json.response){
                                 if(typeof tempSubSection !== "undefined" && tempSubSection.length == 0){
-                                    parentDiv.append("<select id='sub_section' name='other_section' class='form-control' />");
+                                    parentDiv.append("<select id='sub_section' name='other_section[]' class='form-control' multiple data-validation='required' />");
                                 }
                                 $("#sub_section").select2({
+                                    containerCssClass: "font-control temp-other_control",
                                     width: "100%",
                                     placeholder: "Select an option",
                                     ajax: {
@@ -1552,6 +1956,64 @@ var triggerSelect2Dropdown = function(){
                 }
             });
 
+            var select2Urgent = $("select#isUrgent").select2({
+                width: "100%",
+                placeholder: "Select an option",
+            }).on('select2:select', function (e) {
+                var data = e.params.data;
+                if(typeof data.id !== "undefined"){
+                    tempUrgency = data.id;
+                    var urgencyContent = $("#urgency_type-content");
+                    var rsNeeded = $(".dt_rsneeded");
+                    if(typeof urgencyContent !== "undefined"){
+                        var tempHtml = `<div class="col-4 col-md-4">
+                                            <div class="form-group">
+                                                <label>Urgency Type *</label>
+                                                <select id="urgent_type" class="form-control select2" name="urgent_type" data-validation="required">
+                                                    <option>&nbsp;</option>
+                                                </select>
+                                            </div>
+                                        </div>`;
+                        tempUrgencyType = urgencyContent.find("select#urgent_type");
+                        if(tempUrgency == "1" && tempUrgencyType.length == 0){
+                            urgencyContent.empty().html(tempHtml);
+                            urgencyContent.find("select#urgent_type").select2({
+                                width: "100%",
+                                placeholder: "Select an option",
+                                data: _tempItems,
+                            });
+                            rsNeeded.find("#urgency_date").val("").prop("disabled", true);
+                        }else{
+                            urgencyContent.empty();
+                            var d = new Date();
+                            var y = d.getFullYear();
+                            var m = d.getMonth()+1;
+                            var t = d.getDate();
+
+                            var datesArray = [];
+                            for(var i=0; i<=6; i++){
+                                var tempDate = new Date(y, m - 1, t+i);
+                                datesArray.push(tempDate);
+                            }
+                            var tempMinDate = moment(new Date(y, m - 1, t+7));
+
+                            rsNeeded.find("#urgency_date").prop("disabled", false);
+                            rsNeeded.datetimepicker({
+                                format: "MMM DD, YYYY",
+                                locale: "en",
+                                allowInputToggle: true,
+                                minDate: tempMinDate,
+                                disabledDates: datesArray,
+                            });
+                        }
+                    }
+                }
+            });
+
+            var select2UrgentType = $("select#urgent_type").select2({
+                width: "100%",
+                placeholder: "Select an option",
+            });
         }, 200);
 }
 
@@ -1561,12 +2023,33 @@ var requestItemSubmit = function(){
 
 var vmUpdateRequestItem = new Vue({
     el: "#form-update_request_item",
-    data: { items: {}}
+    data: { items: {}},
+    methods: {
+        renderSelect2Data: function($el){
+            var currentRow = this.items;
+            var currentElement = $(this.$el);
+            var tempItem;
+            if($el == "description"){
+                var tempText = (currentRow.itemcode)? currentRow.itemcode+ " | "+currentRow.description : currentRow.description;
+                tempItem = new Option(tempText, currentRow.description, true, true);
+                currentElement.find("#"+$el).empty();
+            }else if($el == "category"){
+                var tempText = currentRow.category;
+                tempItem = new Option(tempText, currentRow.category, true, true);
+                currentElement.find("#"+$el).empty();
+            }
+            if(tempItem){
+                setTimeout(() => {
+                    currentElement.find("#"+$el).html(tempItem);
+                }, 800);
+            }
+        }
+    }
 });
 
 var vmVerifyRequestItem = new Vue({
     el: "#form-verify_request_item",
-    data: { items: {}}
+    data: { items: {}, conversation: {}}
 });
 
 
@@ -1581,13 +2064,13 @@ var inputFieldDoneTypingScript = function(){
             var _self = $(this);
             clearTimeout(typingTimer);
             typingTimer = setTimeout(function(){
-                var _fieldName = _self.attr("name");
+                var _fieldName = _self.attr("name"); 
                 var _fieldValue = _self.val();
                 vmUpdateRequestItem.items = Object.assign({}, vmUpdateRequestItem.items, { [_fieldName]: _fieldValue });
             }, doneTypingInterval);
         });
 
-        //on keydown, clear the countdown
+        //on keydown, clear the countdown 
         $input.on('keydown', function () {
             clearTimeout(typingTimer);
         });
@@ -1642,6 +2125,30 @@ var onHandRequestItem = function(){
     }
 }
 
+var noStockRequestItem = function(){
+    var tempForm = $("#formNoStockRequestItem");
+    if(typeof tempForm !== "undefined"){
+        var actionUrl = tempForm.attr("action");
+        var formData = tempForm.serialize();
+
+        $.ajax({
+            url: actionUrl,
+            type: "post",
+            dataType: "json",
+            data: formData,
+            success: function(json){
+                if(json.response){
+                    toastr.info(json.toastr_msg, "No stock Request Item", 5000);
+                    tempModalWindow.modal("hide");
+                    tempTable.ajax.reload();
+                }else{
+                    toastr.error(json.toastr_msg, "On-hand Request Item", 5000);
+                }
+            }
+        })
+    }
+}
+
 var fileUploadAttachmentImage = function (id, tempUrl) {
     if(id && tempUrl){
         var url = tempUrl;
@@ -1664,8 +2171,11 @@ var fileUploadAttachmentImage = function (id, tempUrl) {
                             toastr.error(result.toastr_msg, "Upload Image", 5000);
                         }
                     },
+                    completed: function(){
+                        generateImageUploads();
+                    },
                     progressall: function (e, data) {
-                        modalContent.find("#progress").show();
+                        modalContent.find("#progress").removeClass("hidden");
                         var progress = parseInt((data.loaded / data.total) * 100, 10);
                         var progressTotal = 0;
 
@@ -1683,7 +2193,7 @@ var fileUploadAttachmentImage = function (id, tempUrl) {
 
                         if (progress == 100) {
                             setTimeout(function () {
-                                $("#progress").hide();
+                                $("#progress").addClass("hidden");
                             }, 1000);
                         }
                     }
@@ -1750,6 +2260,35 @@ var vmCommentCounter = new Vue({
         }
     }
 });
+
+var vmTempCancelRequest = new Vue({
+    el: "#form_cancel_all_request",
+    data: { row: {} }
+});
+
+var cancelAllRequest = function(){
+    vmTempCancelRequest.row = Object.assign({});
+}
+
+var cancelRequest = function(){
+    var tempForm = $("#form_cancel_all_request");
+    if(typeof tempForm !== "undefined"){
+        var tempUrl = tempForm.attr("action");
+        var tempType = tempForm.attr("method");
+        tempUrl += "/"+ _tempData.id;
+        $.ajax({
+            url: tempUrl,
+            type: tempType,
+            data: tempForm.serialize(),
+            dataType: "json",
+            success: function(json){
+                if(json.status){
+                    window.location.reload();
+                }
+            }
+        });
+    }
+}
 
 jQuery(document).on("click", ".setCurrentItemComment", function(){
     var _self = $(this);
@@ -1875,11 +2414,11 @@ function getCurrentComments($id, is_global=true){
         global: is_global,
 		dataType: "json",
 		success: function(json){
+            vmComments.mrs_head = $id;
 			if(json.response){
 				var tempData = json.data;
 				vmComments.rows = Object.assign({}, tempData.rows);
 				vmComments.count = tempData.count;
-				vmComments.mrs_head = $id;
 				vmCommentCounter.counter = tempData.comment_count;
 			}
 		}
@@ -1934,7 +2473,7 @@ jQuery(document).ready(function(){
         locale: "en",
         allowInputToggle: true,
     });
-    getCurrentComments(_tempData.id);
+
     dtTable();
     dtLogTable();
     dtAttachmentTable();
@@ -1943,18 +2482,116 @@ jQuery(document).ready(function(){
     validateVerifyRequestItem();
 
     setTimeout(function(){
-        vmComments.mrs_head = _tempData.id;
         $("table tbody tr > td:first-child").removeAttr("tabindex");
     }, 500);
-
+    App.setGlobalImgPath("../../../assets/global/img/");
+    updateRequestStatus();
+    generateImageUploads();
+    getActivityLog();
+    getCurrentComments(_tempData.id, false);
 });
 
-socket.on( 'update_global_conversation' , function( data ) {
+var updateRequestStatus = function(){
+    var currentId = _tempData.id;
+    if(typeof currentId !== "undefined" && currentId){
+        $.ajax({
+            url: "<?php echo site_url("request/update_current_request_item_status"); ?>"+"/"+currentId,
+            dataType: "json",
+            beforeSend: function(){
+                App.blockUI({
+                    target: "#page-content_block",
+                    boxed: !0,
+                    message: "Loading data, please wait..."
+                });
+            }, success: function(json){
+                if(json.response){
+                    window.location.reload();
+                }
+                App.unblockUI("#page-content_block");
+            }
+        });
+    }
+}
+
+var vmUploadImage = new Vue({
+    el: "#tab_image-upload",
+    data: { count: 0, rows: {} },
+    methods: {
+        removeUploadedImage: function(id){
+            $.ajax({
+                url: "<?php echo site_url("request/remove_uploaded_image"); ?>"+"/"+id,
+                dataType: "json",
+                beforeSend: function(){
+                    App.blockUI({
+                        target: "#page-content_block-images",
+                        boxed: !0,
+                        message: "Loading data, please wait..."
+                    });
+                }, success: function(json){
+                    if(json.response){
+                        generateImageUploads();
+                    }
+                }
+            });
+        }
+    }
+});
+
+var generateImageUploads = function(){
+    var currentId = _tempData.id;
+    if(typeof currentId !== "undefined" && currentId){
+        $.ajax({
+            url: "<?php echo site_url("request/generate_image_uploads"); ?>"+"/"+currentId,
+            dataType: "json",
+            beforeSend: function(){
+                App.blockUI({
+                    target: "#page-content_block-images",
+                    boxed: !0,
+                    message: "Loading data, please wait..."
+                });
+            }, success: function(json){
+                if(json.response){
+                    vmUploadImage.count = json.count;
+                    vmUploadImage.rows = Object.assign({}, json.rows);
+                }else{
+                    vmUploadImage.count = 0;
+                    vmUploadImage.rows = {};
+                }
+                App.unblockUI("#page-content_block-images");
+            }
+        });
+    }
+}
+
+var getActivityLog = function(){
+    var currentId = _tempData.id;
+    if(typeof currentId !== "undefined" && currentId){
+        $.ajax({
+            url: "<?php echo site_url("request/get_activity_log"); ?>"+"/"+currentId,
+            dataType: "json",
+            success: function(json){
+                if(json.response){
+                    vmRightPane.log_count = json.count;
+                    vmRightPane.logs = Object.assign({}, json.rows);
+                    setTimeout(function(){
+                        App.initSlimScroll();
+                        App.initComponents();
+                    }, 1500);
+                }else{
+                    vmRightPane.log_count = 0;
+                    vmRightPane.logs = {};
+                }
+            }
+        });
+    }
+}
+
+/*** socket.on( 'update_global_conversation' , function( data ) {
     console.log(data);
     if(data.reload == true){
         getCurrentComments(_tempData.id, false);
     }
-});
+}); ***/
 </script>
 <style>
 .custom-content { padding: 5px; }
@@ -1963,5 +2600,8 @@ socket.on( 'update_global_conversation' , function( data ) {
 .custom-content.canvass-detail { text-align: right; }
 .custom-content.request-description p:nth-child(3) { margin-top: 5px; color: #606c7d; font-weight: bold; }
 .custom-content.request-description p:nth-child(4) { margin-top: 5px; color: #606c7d; font-weight: bold; }
+input.select2-search__field {
+    text-transform: uppercase;
+}
 </style>
 </div>

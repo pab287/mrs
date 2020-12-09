@@ -29,7 +29,7 @@
                 <!-- <span class="info-box-icon bg-purple"><i class="ion ion-ios-gear-outline"></i></span> -->
                 <span class="info-box-icon bg-purple"><i class="fa fa-paperclip"></i></span>
                 <div class="info-box-content">
-                  <span class="info-box-text"><a href="<?php echo site_url('MRS?Status=pending')?>"> For Canvassing</a></span>
+                  <span class="info-box-text"><a href="<?php echo site_url('MRS?Status=pending')?>"> Pending Request</a></span>
                  <span class="info-box-number" id="pending_request"></span>
                 </div>
               </div>

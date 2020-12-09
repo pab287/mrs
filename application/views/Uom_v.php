@@ -1,4 +1,3 @@
-
 <div class="page-content-wrapper">
 <div class="page-content">
 <div class="page-bar"></div>
@@ -59,39 +58,36 @@ data-page-list="[10, 25, 50, 100, ALL]">
 </div>
 </div>
 <script type="text/javascript">
-<?Php $this->load->view('Uom_js');?> 
+<?Php $this->load->view('Uom_js'); ?> 
 </script>
 <div class="modal fade" id="modal_form_Uom" role="dialog">
-<div class="modal-dialog">
-<div class="modal-content">
-<div class="modal-header">
-<button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
-<h3 class="modal-title">Unit Of Measure</h3>
-</div>
-<div class="modal-body">
-<form id="form_Uom" class="form-horizontal">
-<input type="hidden" value="" name="id" id="id"/> 
-<div class="form-group">
-<label class="control-label col-md-4">Code *</label>
-<div class="col-md-8">
-<input name="code"  id="code" placeholder="Enter Code" class="form-control" type="text" data-validation="required" />
-</div>
-</div>
-
-<div class="form-group">
-<label class="control-label col-md-4">Description *</label>
-<div class="col-md-8">
-<input name="desc" id="desc" placeholder="Enter Desc" class="form-control" type="text" data-validation="required" />
-</div>
-</div>
-
-</form>
-</div>
-<div class="modal-footer">
-<button type="button" id="btnSave" onclick="save_Uom()" class="btn btn-success">Save</button>
-<button type="button" class="btn btn-danger" data-dismiss="modal">Close</button>
-</div>
-</div><!-- /.modal-content -->
-</div><!-- /.modal-dialog -->
-
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+        <h3 class="modal-title">Unit Of Measure</h3>
+      </div>
+      <div class="modal-body">
+      <form id="form_Uom" class="form-horizontal">
+        <input type="hidden" value="" name="id" id="id"/> 
+        <div class="form-group">
+          <label class="control-label col-md-4">Code *</label>
+          <div class="col-md-8">
+            <input name="code"  id="code" placeholder="Enter Code" class="form-control" type="text" data-validation="required" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="control-label col-md-4">Description *</label>
+          <div class="col-md-8">
+            <input name="desc" id="desc" placeholder="Enter Desc" class="form-control" type="text" data-validation="required" />
+          </div>
+        </div>
+      </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="btnSave" onclick="save_Uom()" class="btn btn-success">Save</button>
+        <button type="button" class="btn btn-danger" data-dismiss="modal">Close</button>
+      </div>
+    </div><!-- /.modal-content -->
+  </div><!-- /.modal-dialog -->
 </div>

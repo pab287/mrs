@@ -154,7 +154,14 @@ $totalCurrency = "";
                         <td align="center">
                             <table border="0" align="center" width="980" cellpadding="0" cellspacing="0" class="container980">
 								<tr>
-                                    <td align="center" height="70" style="height:70px; font-family: 'Work Sans', Calibri, sans-serif;"><h1>GC&amp;C - MRS</h1><h2 style="margin-top: 15px;">Purchase Request</h2></td>
+                                    <td align="center" height="70" style="height:70px; font-family: 'Work Sans', Calibri, sans-serif;">
+                                    <h1>GC&amp;C - MRS</h1>
+                                    <h2 style="margin-top: 15px;">Purchase Request</h2>
+                                    <?php $serverName = $_SERVER['SERVER_NAME']; ?>
+                                    <?php if($serverName == "localhost" || $serverName == "dev.gccph.com"): ?>
+                                    <h4 style="font-family: Quicksand, Calibri, sans-serif; margin-top: 15px; color:#343434; text-transform: uppercase;">Please disregard, this is a test sending email template</h4>
+                                    <?php endif; ?>
+                                    </td>
                                 </tr>
                             </table>
                         </td>
@@ -212,7 +219,7 @@ $totalCurrency = "";
 										</tr>
 										<tr>
 											<th width="120" align="right" style="color: #333333; font-size: 14px; font-family: 'Work Sans', Calibri, sans-serif; font-weight: 600; mso-line-height-rule: exactly; line-height: 23px; padding-right: 20px; text-align: right;">ITEM STATUS: </th>
-											<td width="190" align="left" style="color: #333333; font-size: 14px; font-family: 'Work Sans', Calibri, sans-serif; line-height: 24px; font-weight: bold;"><?php echo ($item_status)? strtoupper($item_status): "PR FOR APPROVAL"; ?></td>
+											<td width="190" align="left" style="color: #333333; font-size: 14px; font-family: 'Work Sans', Calibri, sans-serif; line-height: 24px; font-weight: bold;"><?php echo ($item_status)? strtoupper($item_status): "PENDING ITEM"; ?></td>
 										</tr>
 									</tbody>
 								</table>

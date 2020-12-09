@@ -54,10 +54,13 @@
 
 </style>
 <div class="content-wrapper">
+
     <section class="content">
         <div class="box">
             <div class="box-header with-border">
-                <div class="box-tools pull-right"></div>
+                <div class="box-tools pull-right">
+                   
+                </div>
                 <div class="box-body">
                     <div class="modal-body form">
                         <form action="" id="form_items" class="form-horizontal">
@@ -208,7 +211,7 @@
                                         <input type="hidden" id="sec_id">
                                             <select name="sectionx" class="form-control" id="section" onchange="section_change()" data-placeholder="Select Section">
                                             </select>
-                                            <input type="text" name="other_section" id="other_section" class="hidden form-control">
+                                                <input type="text" name="other_section" id="other_section" class="hidden form-control">
                                         </div>
                                         <label class="control-label col-md-1"><small>Delivery Location: <font color="red">*</font></small></label>
                                         <div class="row-md-1 col-md-3">
@@ -2230,7 +2233,7 @@ function section_data() {
              dataType: "JSON",
              success: function(data) {
                  $("#section").empty();
-                 $('#section').append($("<option selected disabled>&nbsp;</option>"));
+                 $('#section').append($("<option selected disabled>Select Section</option>"));
                  $.each(data, function(key, value) {
                      var data = [{
                              id: value.id,
@@ -2250,7 +2253,7 @@ function section_data() {
                       //}
                  });
 
-                 $('#section').append($("<option value='other'>&nbsp;</option>"));
+                 $('#section').append($("<option value='other section'>Other Section</option>"));
 
 
 
@@ -2264,7 +2267,7 @@ function section_data() {
 
                         if($("#section option[value='"+sec_id+"']").length == 0)
                       {
-                        $('#section').select2().val('other').trigger("change");
+                        $('#section').select2().val('other section').trigger("change");
                         $("#other_section").val(sec_id);
                       }
              },
@@ -2318,7 +2321,7 @@ function section_change() {
                        // $("#other_section").val($("#section").val());
                      // }
 
-                     if($("#section").val()=="other")
+                     if($("#section").val()=="other section")
                      {
                           $("#other_section").removeClass('hidden');
                           $("#other_section").val('');

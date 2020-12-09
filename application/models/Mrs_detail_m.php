@@ -7,6 +7,7 @@ class Mrs_detail_m extends CI_Model {
 	private $mrsSectionTable = 'gccmrs.section';
 	private $mrsProjectTable = 'gccmrs.project';
 	private $attachmentTable = 'gccmrs.tblattachments';
+	private $conversationTable = 'gccmrs.conversation';
 
 	private $column = array('mrshead_id', 'itemcode', 'uom', 'requested_qty',
 		'served_qty', 'budgeted', 'rfqnumber', 'mrs_number',
@@ -18,6 +19,7 @@ class Mrs_detail_m extends CI_Model {
 		parent::__construct();
 		$this->load->model('referencenumber_m', 'refno');
 		$this->load->model('upload_model', 'file_upload');
+		$this->load->model('request_item_m', 'adm_request_item');
 		$this->load->database();
 	}
 
@@ -26,12 +28,29 @@ class Mrs_detail_m extends CI_Model {
 		$post = $this->input->post();
 		if(isset($post) && $post){
 			$id = $post["id"];
-			unset($post["id"]);
+			$tempUrgent = $post["temp_urgent"];
+			unset($post["id"], $post["temp_urgent"]);
 			$employeeId = $this->core_layout->getCurrentEmployeeId();
-			$otherSection = $post["other_section"];
-			if(is_array($otherSection)){
+			$otherSection = (isset($post["other_section"]) && $post["other_section"])? $post["other_section"]: array();
+			if(is_array($otherSection) && count($otherSection) > 0){
 				$post["other_section"] = serialize($post["other_section"]);
 			}
+			if(isset($post["isUrgent"]) && $post["isUrgent"] == "0"){
+				$post["urgent_type"] = "Not Urgent";
+			}
+			if(isset($post["urgency_date"]) && $post["urgency_date"]){
+				$post["urgency_date"] = date("Y-m-d", strtotime($post["urgency_date"]));
+			}
+			if(isset($post["urgent_type"]) && $tempUrgent !== $post["urgent_type"]){
+				switch(strtolower($post["urgent_type"])){
+					case "safety":
+					case "stop operation":
+					$post["urgency_date"] = date("Y-m-d"); break;
+					case "last item":
+					$post["urgency_date"] = date("Y-m-d", strtotime("+2 days")); break;
+				}
+			}
+
 			$update = $this->db->update($this->mrsHeadTable, $post, array("id"=>$id));
 			$affectedRows = $this->db->affected_rows();
 			if($affectedRows == 1){
@@ -44,6 +63,7 @@ class Mrs_detail_m extends CI_Model {
 
 				$resultset["response"] = true;
 				$resultset["toastr_msg"] = "Request form data has been updated.";
+				$resultset["data"] = $this->getCurrentRequestFormData($id);
 			}else{
 				$resultset["response"] = false;
 				$resultset["toastr_msg"] = "Failed to update request form data, nothing to update!";
@@ -115,7 +135,19 @@ class Mrs_detail_m extends CI_Model {
 			$query = $this->db->get_where($this->table, array("id"=>$mrsid));
 			if($query->num_rows() == 1){
 				$row = $query->row();
-				$row->date_needed = ($row->date_needed && $row->date_needed !== "0000-00-00")? date("M d, Y", strtotime($row->date_needed)): "";
+				$qq = $this->db->get_where($this->mrsHeadTable, array("id"=>$row->mrshead_id));
+				if($qq->num_rows() == 1){
+					$tempRow = $qq->row();
+					if(!$row->date_needed && $tempRow->urgency_date){
+						$row->date_needed = $tempRow->urgency_date;
+					}
+					if(!$row->urgent_type && $tempRow->urgent_type){
+						$row->urgent_type = $tempRow->urgent_type;
+					}
+					if(!$row->urgent){
+						$row->urgent = ($tempRow->isUrgent !== "0")? "Urgent": "Regular";
+					}
+				}
 				$resultset["response"] = true;
 				$resultset["data"] = $row;
 			}else{
@@ -150,10 +182,13 @@ class Mrs_detail_m extends CI_Model {
 				$rowData->created_by_name = (isset($tempCreatedName["display_name_1"]) && $tempCreatedName["display_name_1"])? $tempCreatedName["display_name_1"]: "No Assigned Name";
 				$rowData->is_editable = false;
 				if($rowData->prepared_by == $currentId || $rowData->created_by == $currentId || $currentId == 1){
-					$rowData->is_editable = true;
+					if($rowData->status !== "CANCELLED" && $rowData->status !== "DONE PO"){
+						$rowData->is_editable = true;
+					}
 				}
 				$rowData->section = strtolower($rowData->section);
 				$rowData->created_dt = Date("F d, Y", strtotime($rowData->created_dt));
+				$rowData->urgency_date = ($rowData->urgency_date && $rowData->urgency_date !== "0000-00-00")? Date("M d, Y", strtotime($rowData->urgency_date)): "";
 
 				$rowData->arr_sub_section = false;
 				$tempSubSection = @unserialize($rowData->other_section);
@@ -171,6 +206,7 @@ class Mrs_detail_m extends CI_Model {
 						}
 						$rowData->other_section = $tempSectionId;
 						$rowData->other_section_description = $tempSectionDesc;
+						$rowData->other_section_count = count($tempSectionDesc);
 					}
 				}
 				if($rowData->section == "other section" || $rowData->section == "other"){
@@ -251,6 +287,21 @@ class Mrs_detail_m extends CI_Model {
 			$resultset["response"] = true;
 			$resultset["id"] = $id;
 			$resultset["url"] = site_url("mrsdetails/upload_request_item_attachments");
+			$resultset["html"] = $html;
+		}else{
+			$resultset["response"] = false;
+		}
+
+		return $resultset;
+	}
+
+	function modalAttachmentMultipleImage($id=null){
+		$resultset = array();
+		if($id){
+			$html = $this->load->view("request_item/modal/multiple_attachment_content", null, true);
+			$resultset["response"] = true;
+			$resultset["id"] = $id;
+			$resultset["url"] = site_url("mrsdetails/upload_request_item_multiple_attachments");
 			$resultset["html"] = $html;
 		}else{
 			$resultset["response"] = false;
@@ -605,7 +656,7 @@ class Mrs_detail_m extends CI_Model {
 		$employeeId = $this->core_layout->getCurrentEmployeeId();
 		if($post){
 			$orderx = (isset($post["order"]) && $post["order"])? $post["order"]: false;
-			$columns = array("item_name", "category", "urgency", "needed_date", "qty", "id", "user_id");
+			$columns = array("item_name", "qty", "unit", "category", "id", "user_id");
 			$dir = "DESC";
 			$order = "id";
 			if($orderx){
@@ -640,10 +691,9 @@ class Mrs_detail_m extends CI_Model {
 				foreach ($posts as $pst){
 					$nestedData['id'] = $pst->id;
 					$nestedData['item_name'] = $pst->item_name;
-					$nestedData['category'] = $pst->category;
-					$nestedData['urgency'] = $pst->urgency;
-					$nestedData['needed_date'] = Date("F d, Y", strtotime($pst->needed_date));
 					$nestedData['qty'] = $pst->qty;
+					$nestedData['unit'] = $pst->unit;
+					$nestedData['category'] = $pst->category;
 					$data[] = $nestedData;
 				}
 			}
@@ -713,9 +763,11 @@ class Mrs_detail_m extends CI_Model {
 			$query = $this->db->get_where($this->table, array("id"=>$id));
 			if($query->num_rows() == 1){
 				$row = $query->row();
+				$comments = $this->adm_request_item->getCurrentRequestItemComments($row->mrshead_id, $row->id);
 				$row->date_needed = ($row->date_needed && $row->date_needed !== "0000-00-00")? date("M d, Y", strtotime($row->date_needed)): "";
 				$resultset["response"] = true;
 				$resultset["data"] = $row;
+				$resultset["comments"] = $comments;
 			}else{
 				$resultset["response"] = false;
 			}
@@ -739,7 +791,7 @@ class Mrs_detail_m extends CI_Model {
 				$row = $query->row();
 
 				$currentQty = $post["current_qty"];
-				$requestedQty = $post["requested_qty"];
+				$requestedQty = (isset($post["requested_qty"]) && $post["requested_qty"])? $post["requested_qty"]: $post["current_qty"];
 				$remarks = $post["remarks"];
 
 				$data = array();
@@ -758,7 +810,7 @@ class Mrs_detail_m extends CI_Model {
 					$logData["remarks"] = $remarks;
 					$logData["type"] = "update";
 					$logData["employee_id"] = $employeeId;
-					$logData["notification"] = "Request Item `{$row->description}` quantity has been update from [ {$currentQty} to {$requestedQty} ] quantity.<br><small>Remarks: {$remarks}</small>";
+					$logData["notification"] = "Request Item `{$row->description}` quantity has been update from [ {$currentQty} to {$requestedQty} ] quantity. `Remarks: {$remarks}`";
 					$this->db->insert($this->requestLogTable, $logData);
 					$resultset["response"] = true;
 					$resultset["toastr_msg"] = "Request item has been updated.";
@@ -784,14 +836,95 @@ class Mrs_detail_m extends CI_Model {
 
 		$post = $this->input->post();
 		if(isset($post) && $post){
+			$employeeId = $this->core_layout->getCurrentEmployeeId();
+			$tempRemarks = $post["remarks"];
+			unset($post["remarks"]);
+
 			$data = array();
 			$data["itemStatus"] = "ONHAND";
 
 			$updated = $this->db->update($this->table, $data, $post);
 			$affectedRow = $this->db->affected_rows();
 			if($updated && $affectedRow == 1){
+				$qTempLogs = $this->db->get_where($this->table, $post);
+				if($qTempLogs->num_rows() == 1){
+					$row = $qTempLogs->row();
+					$tempQty = number_format($row->requested_qty, 2, ".", ",");
+					$logData = array();
+					$logData["mrshead_id"] = $row->mrshead_id;
+					$logData["mrsdetail_id"] = $row->id;
+					$logData["current_qty"] = $row->requested_qty;
+					$logData["unit"] = $row->uom;
+					$logData["remarks"] = $tempRemarks;
+					$logData["type"] = "update";
+					$logData["employee_id"] = $employeeId;
+					$logData["notification"] = "Request Item `{$row->description}` verification from warehouse with quantity of {$tempQty} has been set to on hand!";
+					$this->db->insert($this->requestLogTable, $logData);
+				}
+				$this->db->select("id as mrsdetail_id, mrshead_id");
+				$qTemp = $this->db->get_where($this->table, $post);
+				if($qTemp->num_rows() == 1){
+					$tempRow = $qTemp->row();
+					$tempRow->message = $tempRemarks;
+					$tempRow->status = 4;
+					$tempRow->created_by = $employeeId;
+					$this->db->insert($this->conversationTable, $tempRow);
+				}
 				$resultset["response"] = true;
 				$resultset["toastr_msg"] = "Request item has been set to Onhand.";
+			}else{
+				$resultset["response"] = false;
+				$resultset["toastr_msg"] = "Failed to update the status of request item!";
+			}
+		}else{
+			$resultset["response"] = false;
+			$resultset["toastr_msg"] = "No post data found!";
+		}
+
+		return $resultset;
+	}
+
+	function setNoStockRequestItem(){
+		$resultset = array();
+
+		$post = $this->input->post();
+		if(isset($post) && $post){
+			$employeeId = $this->core_layout->getCurrentEmployeeId();
+			$tempRemarks = $post["remarks"];
+			unset($post["remarks"]);
+
+			$data = array();
+			$data["itemStatus"] = "NO STOCK";
+
+			$updated = $this->db->update($this->table, $data, $post);
+			$affectedRow = $this->db->affected_rows();
+			if($updated && $affectedRow == 1){
+				$qTempLogs = $this->db->get_where($this->table, $post);
+				if($qTempLogs->num_rows() == 1){
+					$row = $qTempLogs->row();
+					$tempQty = number_format($row->requested_qty, 2, ".", ",");
+					$logData = array();
+					$logData["mrshead_id"] = $row->mrshead_id;
+					$logData["mrsdetail_id"] = $row->id;
+					$logData["current_qty"] = $row->requested_qty;
+					$logData["unit"] = $row->uom;
+					$logData["remarks"] = $tempRemarks;
+					$logData["type"] = "update";
+					$logData["employee_id"] = $employeeId;
+					$logData["notification"] = "Request Item `{$row->description}` verification from warehouse with quantity of {$tempQty} has been set to no stock!";
+					$this->db->insert($this->requestLogTable, $logData);
+				}
+				$this->db->select("id as mrsdetail_id, mrshead_id");
+				$qTemp = $this->db->get_where($this->table, $post);
+				if($qTemp->num_rows() == 1){
+					$tempRow = $qTemp->row();
+					$tempRow->message = $tempRemarks;
+					$tempRow->status = 3;
+					$tempRow->created_by = $employeeId;
+					$this->db->insert($this->conversationTable, $tempRow);
+				}
+				$resultset["response"] = true;
+				$resultset["toastr_msg"] = "Request item has been set to no stock.";
 			}else{
 				$resultset["response"] = false;
 				$resultset["toastr_msg"] = "Failed to update the status of request item!";
@@ -810,12 +943,12 @@ class Mrs_detail_m extends CI_Model {
 		$post = $this->input->post();
 		if(isset($post) && $post){
 			$employeeId = $this->core_layout->getCurrentEmployeeId();
-			$neededDate = (isset($post["needed_date"]) && $post["needed_date"])? $post["needed_date"]: Date("Y-m-d");
+			/*** $neededDate = (isset($post["needed_date"]) && $post["needed_date"])? $post["needed_date"]: Date("Y-m-d");
 			if(isset($post["urgency"]) && $post["urgency"] == "Urgent"){
 				$neededDate = Date("Y-m-d");
 			}
 
-			$post["needed_date"] = date("Y-m-d", strtotime($neededDate));
+			$post["needed_date"] = date("Y-m-d", strtotime($neededDate)); ***/
 			$post["user_id"] = $employeeId;
 
 			$inserted = $this->db->insert($this->tempTable, $post);
@@ -840,45 +973,46 @@ class Mrs_detail_m extends CI_Model {
 		$post = $this->input->post();
 		if(isset($post) && $post){
 			$employeeId = $this->core_layout->getCurrentEmployeeId();
-			$neededDate = (isset($post["needed_date"]) && $post["needed_date"])? $post["needed_date"]: Date("Y-m-d");
-			if(isset($post["urgency"]) && $post["urgency"] == "Urgent"){
-				$neededDate = Date("Y-m-d");
-			}
+			$qTemp = $this->db->get_where($this->mrsHeadTable, array("id"=>$post["mrshead_id"]));
+			if($qTemp->num_rows() == 1){
+				$tempRow = $qTemp->row();
+				$arrData = array();
+				$arrData["mrshead_id"] = $post["mrshead_id"];
+				$arrData["description"] = $post["item_name"];
+				$arrData["requested_qty"] = $post["qty"];
+				$arrData["uom"] = $post["unit"];
+				$arrData["item_id"] = $post["item_id"];
+				$arrData["itemcode"] = $post["itemcode"];
+				$arrData["category"] = $post["category"];
+				$arrData["urgent"] = (isset($tempRow->isUrgent) && $tempRow->isUrgent == "1")? "Urgent": "Regular";
+				$arrData["urgent_type"] = (isset($tempRow->urgent_type) && $tempRow->urgent_type)? $tempRow->urgent_type: "Not Urgent";
+				$arrData["date_needed"] = (isset($tempRow->urgency_date) && $tempRow->urgency_date !== "0000-00-00")? $tempRow->urgency_date: Date("Y-m-d");
+				$arrData["itemStatus"] = "FOR VERIFICATION";
+				$arrData["specs"] = $post["specification"];
 
-			$arrData = array();
-			$arrData["mrshead_id"] = $post["mrshead_id"];
-			$arrData["description"] = $post["item_name"];
-			$arrData["requested_qty"] = $post["qty"];
-			$arrData["uom"] = $post["unit"];
-			$arrData["itemcode"] = $post["itemcode"];
-			$arrData["category"] = $post["category"];
-			$arrData["urgent"] = $post["urgency"];
-			if(isset($post["urgency"]) && $post["urgency"] == "Urgent"){
-				$arrData["urgent_type"] = $post["urgency_type"];
-			}
-			$arrData["itemStatus"] = "FOR VERIFICATION";
-			$arrData["date_needed"] = $neededDate;
-			$arrData["specs"] = $post["specification"];
+				$inserted = $this->db->insert($this->table, $arrData);
+				if($inserted){
+					$lastId = $this->db->insert_id();
+					$ndata = array();
+					$ndata["mrshead_id"] = $post["mrshead_id"];
+					$ndata["mrsdetail_id"] = $lastId;
+					$ndata["notification"] = "Request item `{$post["item_name"]}` has been added.";
+					$ndata["current_qty"] = $post["qty"];
+					$ndata["unit"] = $post["unit"];
+					$ndata["type"] = "added";
+					$ndata["employee_id"] = $employeeId;
 
-			$inserted = $this->db->insert($this->table, $arrData);
-			if($inserted){
-				$lastId = $this->db->insert_id();
-				$ndata = array();
-				$ndata["mrshead_id"] = $post["mrshead_id"];
-				$ndata["mrsdetail_id"] = $lastId;
-				$ndata["notification"] = "Request item `{$post["item_name"]}` has been added.";
-				$ndata["current_qty"] = $post["qty"];
-				$ndata["unit"] = $post["unit"];
-				$ndata["type"] = "added";
-				$ndata["employee_id"] = $employeeId;
+					$this->db->insert($this->requestLogTable, $ndata);
 
-				$this->db->insert($this->requestLogTable, $ndata);
-
-				$resultset["response"] = true;
-				$resultset["toastr_msg"] = "Request item has been added.";
+					$resultset["response"] = true;
+					$resultset["toastr_msg"] = "Request item has been added.";
+				}else{
+					$resultset["response"] = false;
+					$resultset["toastr_msg"] = "Failed to add request item!";
+				}
 			}else{
 				$resultset["response"] = false;
-				$resultset["toastr_msg"] = "Failed to add request item!";
+				$resultset["toastr_msg"] = "Request item data not found!";
 			}
 		}else{
 			$resultset["response"] = false;
@@ -907,12 +1041,23 @@ class Mrs_detail_m extends CI_Model {
 				$post["date_requested"] = date("Y-m-d", strtotime($currentDate));
 				$post["created_dt"] = date("Y-m-d", strtotime($currentDate));
 				$post["date_needed"] = (isset($post["date_needed"]) && $post["date_needed"])? Date("M d, Y", strtotime($post["date_needed"])): Date("M d, Y");
-				$post["section"] = (isset($post["section"]) && $post["section"] !== "other section")? $post["section"]: "other section";
-				$post["urgent_type"] = "Not Urgent";
+				$post["section"] = (isset($post["section"]) && $post["section"] !== "other")? $post["section"]: "other section";
+				
+				$post["urgent_type"] = (isset($post["urgent_type"]) && $post["urgent_type"])? $post["urgent_type"]: "Not Urgent";
+				$tempDate = (isset($post["urgency_date"]) && $post["urgency_date"])? $post["urgency_date"]: "0000-00-00";
+				$tempUrgency = $post["urgent_type"];
+				switch($tempUrgency){
+					case "Safety":
+					case "Stop Operation": $tempDate = date("Y-m-d"); break;
+					case "Last Item": $tempDate = date("Y-m-d", strtotime("+2 days")); break;
+					default: $tempDate = (isset($post["urgency_date"]) && $post["urgency_date"])? $post["urgency_date"]: "0000-00-00";
+				}
+				$post["urgency_date"] = date("Y-m-d", strtotime($tempDate));
+
 				$post["status"] = "FOR VERIFICATION";
 
-				$otherSection = $post["other_section"];
-				if(is_array($otherSection)){
+				$otherSection = (isset($post["other_section"]) && $post["other_section"])? $post["other_section"]: array();
+				if(is_array($otherSection) && count($otherSection) > 0){
 					$post["other_section"] = serialize($post["other_section"]);
 				}
 
@@ -960,25 +1105,32 @@ class Mrs_detail_m extends CI_Model {
 
 	function insertTempRequestItems($id=null, $loggedId=null){
 		if($id && $loggedId){
-			$query = $this->db->get_where($this->tempTable, array("user_id"=>$loggedId));
-			if($query->num_rows() > 0){
-				foreach ($query->result() as $key => $value) {
-					$rowData = array();
-					$rowData["mrshead_id"] = $id;
-					$rowData["description"] = $value->item_name;
-					$rowData["itemcode"] = $value->itemcode;
-					$rowData["requested_qty"] = $value->qty;
-					$rowData["uom"] = $value->unit;
-					$rowData["category"] = $value->category;
-					$rowData["urgent"] = $value->urgency;
-					if(isset($value->urgency_type) && $value->urgency_type){
-						$rowData["urgent_type"] = $value->urgency_type;
+			$qTemp = $this->db->get_where($this->mrsHeadTable, array("id"=>$id));
+			if($qTemp->num_rows() == 1){
+				$tempRow = $qTemp->row();
+				$query = $this->db->get_where($this->tempTable, array("user_id"=>$loggedId));
+				if($query->num_rows() > 0){
+					foreach ($query->result() as $key => $value) {
+						$rowData = array();
+						$rowData["mrshead_id"] = $id;
+						$rowData["description"] = $value->item_name;
+						$rowData["itemcode"] = $value->itemcode;
+						$rowData["item_id"] = $value->item_id;
+						$rowData["requested_qty"] = $value->qty;
+						$rowData["uom"] = $value->unit;
+						$rowData["category"] = $value->category;
+						$rowData["urgent"] = (isset($tempRow->isUrgent) && $tempRow->isUrgent == "1")? "Urgent": "Regular";
+						if(isset($tempRow->urgency_type) && $tempRow->urgency_type){
+							$rowData["urgent_type"] = $tempRow->urgency_type;
+						}
+						if(isset($tempRow->urgency_date) && $tempRow->urgency_date){
+							$rowData["date_needed"] = Date("Y-m-d", strtotime($tempRow->urgency_date));
+						}
+						$rowData["specs"] = $value->specification;
+						$rowData["itemStatus"] = "FOR VERIFICATION";
+	
+						$data = $this->db->insert($this->table, $rowData);
 					}
-					$rowData["date_needed"] = Date("Y-m-d", strtotime($value->needed_date));
-					$rowData["specs"] = $value->specification;
-					$rowData["itemStatus"] = "FOR VERIFICATION";
-
-					$data = $this->db->insert($this->table, $rowData);
 				}
 			}
 		}
@@ -1012,7 +1164,8 @@ class Mrs_detail_m extends CI_Model {
 	function get_datatables_list_mrshead($id)
 	{
 		$this->db->from($this->table);
-		$this->db->where('mrshead_id',$id);
+		$this->db->where('mrshead_id', $id);
+		$this->db->where('itemStatus !=', 'DONE PO');
 		$query = $this->db->get();
 		return $query->result();
 	}
@@ -1158,7 +1311,8 @@ class Mrs_detail_m extends CI_Model {
 		return $this->db->count_all_results();
 	}
 
-	public function get_receiving_items(){
+	public function get_receiving_items()
+	{
 		$this->db->from($this->table);
 		$this->db->where('itemStatus','PR APPROVED');
 		$this->db->where('itempo !=',null);
@@ -1169,7 +1323,8 @@ class Mrs_detail_m extends CI_Model {
 		$this->db->from('mrsdetails b');
 		$this->db->join('mrshead h', 'b.mrshead_id = h.id');
 		$this->db->join('itemsupplier i', 'b.id = i.mrsdetailid', 'left');
-		$this->db->where('itemStatus','FOR VERIFICATION');
+		$this->db->where('itemStatus','PENDING');
+		$this->db->or_where('itemStatus','FOR CANVASSING');
 		$this->db->group_by("b.id, h.id");
 		$query = $this->db->get();
 		return $query->num_rows();
@@ -1177,10 +1332,17 @@ class Mrs_detail_m extends CI_Model {
 
 	public function get_canvassed_items()
 	{
-		$this->db->from('mrsdetails b');
-		$this->db->join('mrshead h', 'b.mrshead_id = h.id');
+		$hasPrivilege = $this->core_layout->getUserPrivilege("mrs_view_cnvass_sheet");
+		$this->db->from('mrsdetails b');		
+		$this->db->join('mrshead h', 'b.mrshead_id = h.id');	
 		$this->db->join('itemsupplier i', 'b.id = i.mrsdetailid', 'left');
 		$this->db->where('itemStatus','CANVASSED');
+		if($hasPrivilege == false){
+			$this->db->group_start();
+			$this->db->where("h.prepared_by", $this->core_layout->getCurrentEmployeeId());
+			$this->db->or_where("h.created_by", $this->core_layout->getUserId());
+			$this->db->group_end();
+		}
 		$this->db->group_by("b.id, h.id");
 		$query = $this->db->get();
 		return $query->num_rows();
@@ -1204,22 +1366,33 @@ class Mrs_detail_m extends CI_Model {
 		return $this->db->count_all_results();
 	}
 
-	public function get_pending_pr(){
+	public function get_pending_pr()
+	{
+		/*$this->db->from($this->table);
+		$this->db->where('itemStatus','PENDING PR');*/
+		/*$this->db->from('pr_head');
+		$this->db->where('pr_status','Pending PR');		
+		return $this->db->count_all_results();*/
+
 		$this->db->select('b.*,b.id as body_id,h.*,h.id as head_id');
 		$this->db->from('pr_body b');
 		$this->db->join('pr_head h', 'b.pr_id = h.id');
 		$this->db->where('h.pr_status','PR For Approval');
 		$query = $this->db->get();
+		//return $query->result();
 		return $this->db->count_all_results();
 	}
 
-	public function get_hold_pr(){
+	public function get_hold_pr()
+	{
+		//$this->db->from($this->table);
 		$this->db->from('pr_head');
 		$this->db->where('pr_status','PR HOLD');
 		return $this->db->count_all_results();
 	}
 
-	public function get_pending_pr2(){
+	public function get_pending_pr2()
+	{
 		$this->db->from('pr_head');
 		$this->db->where('pr_status','PR For Approval');
 		return $this->db->count_all_results();
@@ -1363,5 +1536,39 @@ class Mrs_detail_m extends CI_Model {
 
             return $getrefno;
         }
-    }
+	}
+	
+	public function getRsCanvassImage($id=null){
+		$resultset = array();
+		if($id){
+			$images = array();
+			$temp = $this->db->get_where($this->attachmentTable, array("mrsdetail_id"=>$id));
+			if($temp->num_rows() > 0){
+				foreach($temp->result() as $kk => $vv){
+					$tempImage = explode("/", $vv->filename);
+					if(count($tempImage) == 2){
+						$tempThumbnail = $tempImage[0]."/thumbnails/".$tempImage[1];
+						$tempPath = "./uploads/files/images/attachments/{$vv->filename}";
+						if(file_exists($tempPath)){
+							$tempRow = array();
+							$tempRow["image"] = base_url("uploads/files/images/attachments/{$vv->filename}");
+							$tempRow["thumbnail"] = base_url("uploads/files/images/attachments/{$tempThumbnail}");
+							$tempRow["description"] = $tempImage[1];
+							$tempRow["set_id"] = $vv->mrsdetail_id;
+							$images[] = $tempRow;
+						}
+					}
+				}
+			}
+			if($images && count($images) > 0){
+				$resultset["response"] = true;
+				$resultset["images"] = $images;
+			}else{
+				$resultset["response"] = false;
+			}
+		}else{
+			$resultset["response"] = false;
+		}
+		return $resultset;
+	}
 }

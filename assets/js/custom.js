@@ -17,7 +17,7 @@ jQuery(document).ready(function () {
             }
         });
     }
-	App.setAssetsPath("./assets/");
+    App.setAssetsPath("./assets/");
 });
 jQuery(document).on("keypress", ".m-input__decimal", function (evt) {
     return (/^[0-9]*\.?[0-9]*$/).test($(this).val() + evt.key);
@@ -38,3 +38,29 @@ jQuery(document).on("keypress", ".m-input__decimal", function (evt) {
         }
     }
 })(jQuery);
+
+/*** Number Format ***/
+var numberFormat = function (numbers) {
+    if (numbers) {
+        var _num = numbers.toString().replace(/,/g, "");
+        _num = parseFloat(_num).toFixed(2);
+
+        var components = _num.toString().split(".");
+        components[0] = components[0].replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+
+        return components.join(".");
+    } else {
+        return "0.00";
+    }
+}
+
+var toNumber = function (numbers) {
+    if (numbers) {
+        var _num = numbers.toString().replace(/,/g, "");
+        _num = parseFloat(_num).toFixed(2);
+        return _num;
+    } else {
+        return "0.00";
+    }
+}
+/*** Number Format ***/

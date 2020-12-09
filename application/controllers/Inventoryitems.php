@@ -1,6 +1,8 @@
-<?php defined('BASEPATH') OR exit('No direct script access allowed');
-class Inventoryitems extends CI_Controller {
-	private $inventoryItemTable = "gccmrs.inventoryitems";
+<?php
+	defined('BASEPATH') OR exit('No direct script access allowed');
+
+	class Inventoryitems extends CI_Controller {
+
 	public function __construct()
 	{
 		parent::__construct();
@@ -350,15 +352,11 @@ public function index()
         echo json_encode($list);
 	}
 	
-	public function get_current_select2($id=null){
-		$data = $this->tblInventoryitems->getCurrentSelect2($id);
-		echo json_encode($data);
+	public function get_select2_items(){
+		$data = $this->tblInventoryitems->getSelect2Items();
+		$this->output
+        ->set_content_type('json')
+        ->set_output(json_encode($data));
 	}
 
-	public function get_item_select2_data(){
-		$data = $this->tblInventoryitems->getItemSelect2Data();
-        $this->output
-			->set_content_type('json')
-			->set_output(json_encode($data));
-	}
 }

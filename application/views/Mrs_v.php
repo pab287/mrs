@@ -1,7 +1,9 @@
-<?php $privNames = array();
+<?php
+$privNames = array();
 if($privileges){
 	foreach($privileges as $priv){ $privNames[] = $priv->privilege_name; }
-} ?>
+}
+?>
 <div class="page-content-wrapper">
 <div class="page-content">
 <div class="page-bar"></div>
@@ -29,6 +31,7 @@ if($privileges){
 			</div>
 			<div class="portlet-body">
 				<table id="table_request" class="table"
+					data-toggle="table"
 					data-search="true"
 					data-search-on-enter-key="true"
 					data-show-search-clear-button="true"
@@ -85,7 +88,7 @@ var _modalRequestItemSearch = $("#modal-request_item-search");
 
 var redirectNewRequest = function(){
 	/*** tempWindow = window.open("<?php echo site_url('mrsdetails?id=0'); ?>", "_blank"); ***/
-	tempWindow = window.open("<?php echo site_url('mrsdetails/rework'); ?>", "_blank");
+	tempWindow = window.open("<?php echo site_url('mrsdetails/new_request_item'); ?>", "_blank");
 }
 
 var redirectRequest = function(id){
@@ -97,7 +100,7 @@ function detailFormatter(index, row) {
 	var html = []
 	var _supplier = "---";
 	var _price = "0.00";
-
+	
 	for(var i=1; i<=5; i++){
 		var awarded = row["s"+i+"isawarded"];
 		if(awarded == 1){
@@ -105,10 +108,10 @@ function detailFormatter(index, row) {
 			_price = row["s"+i+"amount"];
 		}
 	}
-
+	
 	var rowPR = (typeof row.prno !== "undefined" && row.prno)? row.prno: "---";
 	var rowPO = (typeof row.pono !== "undefined" && row.pono)? row.pono: "---";
-
+	
 	html.push("<table class='table table-bordered'>");
 	html.push("<thead>");
 	html.push("<tr>");
@@ -117,7 +120,7 @@ function detailFormatter(index, row) {
 	html.push("<td>Date Needed</td>");
 	html.push("<td>PR No</td>");
 	html.push("<td>PO No</td>");
-	html.push("<td>Section</td>");
+	html.push("<td>Project</td>");
 	html.push("</tr>");
 	html.push("</thead>");
 	html.push("<tbody>");
@@ -180,6 +183,9 @@ function statusFormatter(value, row, index){
 	var _htmlObject = "";
 	switch(value){
 		case "FOR VERIFICATION": _htmlObject = "<span class='label label-sm label-custom_status bg-orange bg-font-orange'>"+value+"</span>"; break;
+		case "PENDING": _htmlObject = "<span class='label label-sm label-custom_status bg-orange bg-font-orange'>"+value+"</span>"; break;
+		case "NO STOCK": _htmlObject = "<span class='label label-sm label-custom_status label-danger'>"+value+"</span>"; break;
+		case "ON HAND": _htmlObject = "<span class='label label-sm label-custom_status label-success'>"+value+"</span>"; break;
 		case "FOR CANVASSING": _htmlObject = "<span class='label label-sm label-custom_status label-warning'>"+value+"</span>"; break;
 		case "CANVASSED": _htmlObject = "<span class='label label-sm label-custom_status label-success'>"+value+"</span>"; break;
 		case "AWARDED": _htmlObject = "<span class='label label-sm label-custom_status label-success'>"+value+"</span>"; break;
@@ -263,6 +269,11 @@ function advanceSearchRequestItem(){
 					}
 				}
 			});
+			_modalRequestItemSearch.find("#itemStatus").select2({
+				width: "100%",
+				placeholder: "Select an option",
+				allowClear: true,
+			});
 		}
 	});
 }
@@ -313,6 +324,5 @@ jQuery(document).ready(function(){
 	width: 100%;
 }
 tr.detail-view { background: #f3f4f6!important; }
-/*** .bootstrap-table .bars.pull-left{ width: 100% !important; } ***/
 .bootstrap-table .bars.pull-left{ width: auto !important; }
 </style>

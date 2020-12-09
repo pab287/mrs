@@ -35,16 +35,48 @@
         <div class="row text-left">
             <div class="col-4 col-md-4">
                 <div class="form-group">
-                    <label>Quantity *</label>
-                    <input id="requested_qty" type="text" class="form-control m-input__decimal" name="requested_qty" data-validation="number" data-validation-allowing="range[0.01;100000],float" autocomplete="off" />
+                    <label>Quantity</label>
+                    <input id="requested_qty" type="text" class="form-control m-input__decimal" name="requested_qty" autocomplete="off" />
                 </div>
             </div>
         </div>
         <div class="row text-left">
             <div class="col-12 col-md-12">
                 <div class="form-group">
-                    <label>Remarks *</label>
-                    <textarea class="form-control" name="remarks" rows="5" style="resize: vertical; min-height: 120px;" data-validation="required" autocomplete="off"></textarea>
+                    <label>Remarks</label>
+                    <textarea class="form-control" name="remarks" rows="5" style="resize: vertical; min-height: 120px;" autocomplete="off"></textarea>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal-footer">
+	<div class="box-body">
+        <div class="row text-left">
+            <div class="col-12 col-md-12">
+                <h4>Remarks</h4>
+                <div class="mt-comments">
+                    <div class="mt-comment" v-if="conversation.count > 0" v-for="(item, index) in conversation.rows">
+                        <div class="mt-comment-body">
+                            <div class="mt-comment-info">
+                                <span class="mt-comment-author">{{item.created_name}}</span>
+                                <span class="mt-comment-date">{{item.created_at}}</span>
+                            </div>
+                            <div class="mt-comment-text">{{item.message}}</div>
+                            <div class="mt-comment-details">
+                                <template v-if="item.status == '3'">
+                                    <span class="mt-comment-status mt-comment-status-nostock pull-right">
+                                        <span class="badge badge-warning temp--badge">No Stock</span>
+                                    </span>
+                                </template>
+                                <template v-else-if="item.status == '4'">
+                                    <span class="mt-comment-status mt-comment-status-onhand">
+                                    <span class="badge badge-warning temp--badge">On Hand</span>
+                                    </span>
+                                </template>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>

@@ -155,7 +155,14 @@ $updatedQtyItems = array();
                         <td align="center">
                             <table border="0" align="center" width="980" cellpadding="0" cellspacing="0" class="container980">
 								<tr>
-                                    <td align="center" height="70" style="height:70px; font-family: 'Work Sans', Calibri, sans-serif;"><h1>GC&amp;C - MRS</h1><h2 style="margin-top: 15px;">Purchase Request</h2></td>
+                                    <td align="center" height="70" style="height:70px; font-family: 'Work Sans', Calibri, sans-serif;">
+                                    <h1>GC&amp;C - MRS</h1>
+                                    <h2 style="margin-top: 15px;">Purchase Request</h2>
+                                    <?php $serverName = $_SERVER['SERVER_NAME']; ?>
+                                    <?php if($serverName == "localhost" || $serverName == "dev.gccph.com"): ?>
+                                    <h4 style="font-family: Quicksand, Calibri, sans-serif; margin-top: 15px; color:#343434; text-transform: uppercase;">Please disregard, this is a test sending email template</h4>
+                                    <?php endif; ?>
+                                    </td>
                                 </tr>
                             </table>
                         </td>

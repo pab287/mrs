@@ -81,7 +81,8 @@ class Request_item_m extends CI_Model {
 			$this->db->where("h.created_by", $this->sessionId);
 		}
 		$this->db->limit($limit, $offset);
-		$this->db->order_by('h.mrscontrolno','desc');
+		/*** $this->db->order_by('h.mrscontrolno','desc'); ***/
+		$this->db->order_by('h.id','desc');
 
 		$query = $this->db->get();
 		if($query->num_rows() > 0){ return $query->result(); }
@@ -107,7 +108,7 @@ class Request_item_m extends CI_Model {
 				if(in_array("view_own_request", $this->privilegeNames)){
 					$this->db->where("h.created_by", $this->sessionId);
 				}
-
+				
 				$this->db->group_start();
 				foreach ($arrLikeFields as $key => $value) {
 					if($key == 0){ $this->db->like($value, $tempSearch, "both"); }
@@ -199,7 +200,6 @@ class Request_item_m extends CI_Model {
 		$ids = array();
 
 		if($filter){
-			$arrLikeFields = array();
 			$arrFields = array();
 			if(isset($filter["all"]) && $filter["all"]){
 				$tempSearch = $filter["all"];
@@ -216,7 +216,7 @@ class Request_item_m extends CI_Model {
 				if(in_array("view_own_request", $this->privilegeNames)){
 					$this->db->where("h.created_by", $this->sessionId);
 				}
-
+				
 				$this->db->group_start();
 				foreach ($arrLikeFields as $key => $value) {
 					if($key == 0){ $this->db->like($value, $tempSearch, "both"); }
@@ -267,7 +267,6 @@ class Request_item_m extends CI_Model {
 					}
 				}
 			}
-
 		}
 
 		return $ids;
@@ -298,7 +297,8 @@ class Request_item_m extends CI_Model {
 	function getSearchFilterOptions(){
 		$resultset = array();
 		$projectx = array();
-		$itemStatus = array("FOR VERIFICATION", "FOR CANVASSING", "CANCELLED", "CANVASSED", "AWARDED", "DONE PO", "Complete", "PR For Approval", "Approved PR", "Dispproved PR", "Cancelled PR");
+		$itemStatus = array("FOR VERIFICATION", "ON HAND", "NO STOCK", "FOR CANVASSING", "CANCELLED", 
+		"CANVASSED", "AWARDED", "DONE PO", "Complete", "PR For Approval", "Approved PR", "Dispproved PR", "Cancelled PR");
 
 		$projects = $this->db->get("project");
 		if($projects->num_rows() > 0){
@@ -313,7 +313,7 @@ class Request_item_m extends CI_Model {
 		return $resultset;
 	}
 
-	function requestItemCount($status="FOR VERIFICATION"){
+	function requestItemCount($status="pending"){
 		$this->db->from("{$this->mrsdetailsTable} a");
 		$this->db->where("a.itemStatus", $status);
 		$query = $this->db->get();
@@ -321,7 +321,8 @@ class Request_item_m extends CI_Model {
 		return $query->num_rows();
 	}
 
-	function requestItemPerProject($status="FOR VERIFICATION", $project=null, $section=null){
+	function requestItemPerProject($status="pending", $project=null, $section=null){
+		$status = ($status == "pending")? "FOR CANVASSING": $status;
 		$this->db->select("b.project, COUNT(*) as records");
 		$this->db->from("{$this->mrsdetailsTable} a");
 		$this->db->join("{$this->mrsheadTable} b", "b.id = a.mrshead_id");
@@ -405,7 +406,7 @@ class Request_item_m extends CI_Model {
 		if($id){
 			$employeeId = $this->core_layout->getCurrentEmployeeId();
 
-			$this->db->order_by("id", "DESC");
+			$this->db->order_by("id", "ASC");
 			$tempWhere = array();
 			$tempWhere["mrshead_id"] = $id;
 			if($mrsdetail_id){ $tempWhere["mrsdetail_id"] = $mrsdetail_id; }
@@ -413,6 +414,15 @@ class Request_item_m extends CI_Model {
 			$query = $this->db->get_where($this->conversationTable, $tempWhere);
 			if($query->num_rows() > 0){
 				foreach($query->result() as $rs){
+					$rs->has_item = false;
+					$rs->item_name = "";
+					if($rs->mrsdetail_id){
+						$qTemp = $this->db->get_where($this->mrsdetailsTable, array("id"=>$rs->mrsdetail_id));
+						if($qTemp->num_rows() == 1){
+							$rs->has_item = true;
+							$rs->item_name = $qTemp->row()->description;
+						}
+					}
 					$rs->has_action = (($rs->created_by == $employeeId) && (date("Y-m-d") == date("Y-m-d", strtotime($rs->created_at))))? true: false;
 					$rs->created_at = date("F d, Y H:i A", strtotime($rs->created_at));
 					$empData = $this->core_layout->getEmployeeData($rs->created_by);
@@ -651,5 +661,196 @@ class Request_item_m extends CI_Model {
 		}
 
 		return $arrData;
+	}
+
+	function updateCurrentRequestItemStatus($id=null){
+		$resultset = array();
+		if($id){
+			$request = $this->db->get_where("mrshead", array("id"=>$id));
+			if($request->num_rows() == 1){
+				$tempRow = $request->row();
+				$tempStatus = $tempRow->status;
+				$requestItems = $this->db->get_where("mrsdetails", array("mrshead_id"=>$tempRow->id));
+				if($requestItems->num_rows() > 0){
+					$tempState = "FOR VERIFICATION";
+					$tempArrStatus = array();
+					$xTempStatus = array();
+					$forVerificationCount = 0;
+					$cancelledCount = 0;
+					$inProgressCount = 0;
+
+					$inProgressState = array("for_canvassing", "canvassed", "awarded", "pr_for_approval", "approved_pr");
+					foreach($requestItems->result() as $kk => $vv){
+						$arrStatex = strtolower(str_replace(" ","_", $vv->itemStatus));
+						if($arrStatex){
+							if(in_array($arrStatex, $inProgressState)){ $inProgressCount++; }
+							else if($arrStatex == "for_verification" || $arrStatex == "no_stock"){ $forVerificationCount++; }
+							else if($arrStatex == "cancelled"){ $cancelledCount++; }
+						}
+					}
+
+					if($inProgressCount == 0 && $forVerificationCount == 0 && ($cancelledCount >= 0 && $cancelledCount !== $requestItems->num_rows())){
+						$tempState = "COMPLETED";
+					}else if($inProgressCount > 0 && $forVerificationCount == 0 && ($cancelledCount >= 0 && $cancelledCount !== $requestItems->num_rows())){
+						$tempState = "IN PROGRESS";
+					}else if($inProgressCount == 0 && $forVerificationCount == 0 && ($cancelledCount >= 0 && $cancelledCount == $requestItems->num_rows())){
+						$tempState = "CANCELLED";
+					}else{
+						$tempState = "FOR VERIFICATION";
+					}
+
+					/*** foreach($requestItems->result() as $kk => $vv){
+						if(!in_array($vv->itemStatus, $xTempStatus)){
+							$xTempStatus[] = $vv->itemStatus;
+							$tempArrStatus[$vv->itemStatus] = 1;
+						}else{
+							$tempArrStatus[$vv->itemStatus] += 1;
+						}
+					}
+					$maxValue = max($tempArrStatus);
+					$maxKey = array_keys($tempArrStatus, $maxValue);
+
+					if(count($maxKey) == 1){
+						$tempState = implode(",", $maxKey);
+					}else if(count($maxKey) > 1){
+						$xTempCount = array();
+						$nTemp = array("FOR VERIFICATION", "FOR CANVASSING");
+						foreach($maxKey as $kkx => $vvx){
+							$vvx = ($vvx !== "PENDING")? $vvx: "FOR VERIFICATION";
+							if(in_array($vvx, $nTemp)){
+								$tempKey = array_keys($nTemp, $vvx);
+								$xTempCount[] = $tempKey;
+							}
+						}
+						if(count($xTempCount) > 0 && $xTempCount){
+							$xMaxValue = max($xTempCount);
+							$xxx = intval($xMaxValue[0]);
+							if($nTemp[$xxx]){
+								$tempState = $nTemp[$xxx];
+							}
+						}
+					} ***/
+
+					if($tempState){
+						if(strtolower($tempState) !== strtolower($tempStatus)){
+							$updated = $this->db->update("mrshead", array("status"=>$tempState), array("id"=>$id));
+							if($updated && $this->db->affected_rows() == 1){
+								$resultset["response"] = true;
+								$resultset["data"] = $tempState;
+							}else{
+								$resultset["response"] = false;
+							}
+						}else{
+							$resultset["response"] = false;
+						}
+					}else{
+						$resultset["response"] = false;
+					}
+				}else{
+					$resultset["response"] = false;
+				}
+			}else{
+				$resultset["response"] = false;
+			}
+		}else{
+			$resultset["response"] = false;
+		}
+		return $resultset;
+	}
+
+	function generateImageUploads($id=null){
+		$resultset = array();
+		if($id){
+			$query = $this->db->get_where("mrsdetails", array("mrshead_id"=>$id));
+			if($query->num_rows() > 0){
+				$tempData = array();
+				foreach($query->result() as $kk => $vv){
+					$this->db->select("id, filename");
+					$qAttachment = $this->db->get_where("tblattachments", array("mrsdetail_id"=>$vv->id));
+					if($qAttachment->num_rows() > 0){
+						foreach($qAttachment->result() as $xx => $ii){
+							$tempFile = realpath("uploads/files/images/attachments/{$ii->filename}");
+							if(file_exists($tempFile)){
+								$tempFilex = explode("/", $ii->filename);
+								$ii->description = $tempFilex[1];
+								$ii->filename = base_url("uploads/files/images/attachments/".$ii->filename);
+								$ii->thumbnail = base_url("uploads/files/images/attachments/".$tempFilex[0]."/thumbnails/".$tempFilex[1]);
+								$tempData[$vv->id]["label"] = $vv->description;
+								$tempData[$vv->id]["data"][] = $ii;
+							}
+						}
+					}
+				}
+
+				if(count($tempData) > 0 && $tempData){
+					$resultset["response"] = true;
+					$resultset["count"] = count($tempData);
+					$resultset["rows"] = $tempData;
+				}else{
+					$resultset["response"] = false;
+				}
+			}else{
+				$resultset["response"] = false;
+			}
+		}else{
+			$resultset["response"] = false;
+		}
+
+		return $resultset;
+	}
+
+	function removeUploadedImage($id=null){
+		$resultset = array();
+		if($id){
+			$tempQuery = $this->db->get_where("tblattachments", array("id"=>$id));
+			if($tempQuery->num_rows() == 1){
+				$tempRow = $tempQuery->row();
+				$tempFile = explode("/", $tempRow->filename);
+				$tempPath = "uploads/files/images/attachments";
+				$thumbnail = $tempPath."/".$tempFile[0]."/thumbnails/".$tempFile[1];
+				$imageFile = $tempPath."/".$tempRow->filename;
+
+				$removed = $this->db->delete("tblattachments", array("id"=>$id));
+				if($removed){
+					if(file_exists(realpath($thumbnail)) && file_exists(realpath($imageFile))){
+						unlink(realpath($thumbnail));
+						unlink(realpath($imageFile));
+					}
+					$resultset["response"] = true;
+				}else{
+					$resultset["response"] = false;
+				}
+			}else{
+				$resultset["response"] = false;
+			}
+		}else{
+			$resultset["response"] = false;
+		}
+
+		return $resultset;
+	}
+
+	function getActivityLog($id=null){
+		$resultset = array();
+		if($id){
+			$tempDate = date('Y-m-d', strtotime('-7 days last sunday'));
+			$this->db->order_by("created_at", "DESC");
+			$query = $this->db->get_where("request_item_log", array("mrshead_id"=>$id, "created_at >="=>$tempDate));
+			if($query->num_rows() > 0){
+				$tempRs = array();
+				foreach($query->result() as $kk => $vv){
+					$vv->logged_time = $this->core_layout->getTimeAgo($vv->created_at);
+					$tempRs[$kk] = $vv;
+				}
+				$resultset["response"] = true;
+				$resultset["count"] = $query->num_rows();
+				$resultset["rows"] = $tempRs;
+			}else{
+				$resultset["response"] = false;
+			}
+		}else{
+			$resultset["response"] = false;
+		}
+		return $resultset;
 	}
 }

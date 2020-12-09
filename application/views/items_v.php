@@ -71,7 +71,7 @@ for ($i=0; $i<sizeof($privileges); $i++) {
 <div class="modal-body">
 <form action="#" id="form_Inventoryitems" class="form-horizontal">
   <input type="hidden" value="" name="id"/>                    
-  <input name="id" placeholder="" class="form-control" type="hidden" >
+  <input name="id" class="form-control" type="hidden" >
   <div class="form-group">
     <label class="control-label col-md-4">Code *</label>
     <div class="col-md-8">
@@ -81,7 +81,7 @@ for ($i=0; $i<sizeof($privileges); $i++) {
   <div class="form-group">
     <label class="control-label col-md-4">Item Description *</label>
     <div class="col-md-8">
-      <input name="item_description" placeholder="" class="form-control" type="text" data-validation="required" />
+      <input name="item_description" class="form-control" type="text" data-validation="required" />
     </div>
   </div>
   <div class="form-group">

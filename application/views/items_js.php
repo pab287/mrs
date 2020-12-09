@@ -130,7 +130,7 @@ function edit_Inventoryitems(id){
   save_method = 'update';
   $('#form_Inventoryitems')[0].reset()
   $.ajax({
-    url : "<?php echo site_url('Inventoryitems/ajax_edit/')?>/" + id,
+    url : "<?php echo site_url('Inventoryitems/ajax_edit')?>"+"/"+id,
     type: "GET",
     dataType: "JSON",
     success: function(data){         
@@ -214,7 +214,7 @@ function delete_Inventoryitems(id){
 function view_Inventoryitems(id){
   save_method = 'update';
   $.ajax({
-    url : "<?php echo site_url('Inventoryitems/ajax_edit/')?>/" + id,
+    url : "<?php echo site_url('Inventoryitems/ajax_edit')?>"+"/"+id,
     type: "GET",
     dataType: "JSON",
     success: function(data)

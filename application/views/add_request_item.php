@@ -36,7 +36,7 @@
                                         <div class="col-2 col-md-2">
                                             <div class="form-group">
                                                 <label>RS Number *</label>
-                                                <input type="text" name="mrscontrolno" class="form-control" size="20" maxlength="20" autocomplete="off" />
+                                                <input type="text" name="mrscontrolno" class="form-control" autocomplete="off" />
                                             </div>
                                         </div>
                                         <div class="col-2 col-md-2">
@@ -58,11 +58,34 @@
                                         </div>
                                     </div>
                                     <div class="row">
-
                                         <div class="col-12 col-md-12">
                                             <div class="form-group">
                                                 <label>Purpose Remarks *</label>
-                                                <input id="other_purpose" name="purpose_reason"  type="text" class="form-control" autocomplete="off" size="255" maxlength="255" data-validation="required" />
+                                                <input id="other_purpose" name="purpose_reason"  type="text" class="form-control" autocomplete="off" data-validation="required" />
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-4 col-md-4">
+                                            <div class="form-group">
+                                                <label>Urgency *</label>
+                                                <select id="isUrgent" class="form-control select2" name="isUrgent" data-validation="required">
+                                                    <option value="">&nbsp;</option>
+                                                    <option value="0">Regular</option>
+                                                    <option value="1">Urgent</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                        <div id="urgency_type-content"></div>
+                                        <div class="col-2 col-md-2">
+                                            <div class="form-group">
+                                                <label>Date Needed *</label>
+                                                <div class="input-group date dt_rsneeded">
+                                                    <span class="input-group-addon">
+                                                        <i class="fa fa-calendar"></i>
+                                                    </span>
+                                                    <input id="urgency_date" name="urgency_date" type="text" class="form-control" data-validation="required" autocomplete="off" disabled />
+                                                </div>
                                             </div>
                                         </div>
                                     </div>
@@ -101,10 +124,9 @@
                                 <thead>
                                     <tr>
                                         <th>Description</th>
-                                        <th>Category</th>
-                                        <th>Urgency</th>
-                                        <th>Date Needed</th>
                                         <th>Quantity</th>
+                                        <th>Unit</th>
+                                        <th>Category</th>
                                         <th>Action</th>
                                     </tr>
                                 </thead>
@@ -172,11 +194,10 @@
                 type: "post",
             },
             columns: [
-                { data: "item_name", width: "48%" },
-                { data: "category", width: "15%" },
-                { data: "urgency", width: "10%" },
-                { data: "needed_date", width: "12%" },
+                { data: "item_name", width: "*" },
                 { data: "qty", width: "10%", orderable: false },
+                { data: "unit", width: "10%" },
+                { data: "category", width: "15%" },
                 { data: null, width: "5%", className: "text-center" },
             ],
             columnDefs: [{
@@ -207,8 +228,63 @@
                     url: "<?php echo site_url('mrsdetails/get_select2_employee'); ?>",
                     dataType: "json",
                     delay: 250,
+                    global: false,
                     processResults: function (data) {
                         return data;
+                    }
+                }
+            });
+
+            var select2Urgent = $("select#isUrgent").select2({
+                width: "100%",
+                placeholder: "Select an option",
+            }).on('select2:select', function (e) {
+                var data = e.params.data;
+                if(typeof data.id !== "undefined"){
+                    tempUrgency = data.id;
+                    var urgencyContent = $("#urgency_type-content");
+                    var rsNeeded = $(".dt_rsneeded");
+                    if(typeof urgencyContent !== "undefined"){
+                        var tempHtml = `<div class="col-4 col-md-4">
+                                            <div class="form-group">
+                                                <label>Urgency Type *</label>
+                                                <select id="urgent_type" class="form-control select2" name="urgent_type" data-validation="required">
+                                                    <option>&nbsp;</option>
+                                                </select>
+                                            </div>
+                                        </div>`;
+                        tempUrgencyType = urgencyContent.find("select#urgent_type");
+                        if(tempUrgency == "1" && tempUrgencyType.length == 0){
+                            urgencyContent.empty().html(tempHtml);
+                            urgencyContent.find("select#urgent_type").select2({
+                                width: "100%",
+                                placeholder: "Select an option",
+                                data: _tempItems,
+                            });
+                            rsNeeded.find("#urgency_date").val("").prop("disabled", true);
+                        }else{
+                            urgencyContent.empty();
+                            var d = new Date();
+                            var y = d.getFullYear();
+                            var m = d.getMonth()+1;
+                            var t = d.getDate();
+
+                            var datesArray = [];
+                            for(var i=0; i<=6; i++){
+                                var tempDate = new Date(y, m - 1, t+i);
+                                datesArray.push(tempDate);
+                            }
+                            var tempMinDate = moment(new Date(y, m - 1, t+7));
+
+                            rsNeeded.find("#urgency_date").prop("disabled", false);
+                            rsNeeded.datetimepicker({
+                                format: "MMM DD, YYYY",
+                                locale: "en",
+                                allowInputToggle: true,
+                                minDate: tempMinDate,
+                                disabledDates: datesArray,
+                            });
+                        }
                     }
                 }
             });
@@ -218,6 +294,7 @@
                 placeholder: "Select an option",
                 ajax: {
                     url: "<?php echo site_url('mrsdetails/get_select2_purpose'); ?>",
+                    global: false,
                     dataType: "json",
                     delay: 250,
                     processResults: function (data) {
@@ -231,6 +308,7 @@
                 placeholder: "Select an option",
                 ajax: {
                     url: "<?php echo site_url('mrsdetails/get_select2_project'); ?>",
+                    global: false,
                     dataType: "json",
                     delay: 250,
                     processResults: function (data) {
@@ -256,6 +334,7 @@
                 placeholder: "Select an option",
                 ajax: {
                     url: "<?php echo site_url('mrsdetails/get_select2_section'); ?>",
+                    global: false,
                     dataType: "json",
                     delay: 250,
                     data: function (params) {
@@ -278,6 +357,7 @@
                     if(typeof tempTextArea !== "undefined" && tempTextArea.length > 0){ tempTextArea.remove(); }
                     $.ajax({
                         url: "<?php echo site_url("section/get_parent_section_by_id"); ?>"+"/"+tempSectionId,
+                        global: false,
                         dataType: "json",
                         success: function(json){
                             if(json.response){
@@ -318,6 +398,8 @@
                     }
                     if(tempTextArea.length == 0){
                         parentDiv.append("<textarea id='other_section' name='other_section' class='form-control temp-other_control' style='resize: vertical;' rows='5' data-validation='required'></textarea>");
+                    }else{
+                        tempTextArea.remove();
                     }
                 }
             });
@@ -326,6 +408,7 @@
                 width: "100%",
                 placeholder: "Select an option",
                 ajax: {
+                    global: false,
                     url: "<?php echo site_url('mrsdetails/get_select2_delivery'); ?>",
                     dataType: "json",
                     delay: 250,
@@ -338,7 +421,7 @@
                 if(typeof data.id !== "undefined"){
                     var tempSection = data.id;
                     var parentDiv = $(e.target).parent("div");
-                    var tempTextArea = parentDiv.find("textarea#other_section");
+                    var tempTextArea = parentDiv.find("textarea#other_location");
                     if(tempSection == "other" && tempTextArea.length == 0){
                         parentDiv.append("<textarea id='other_location' name='other_location' class='form-control temp-other_control' style='resize: vertical;' rows='5' data-validation='required'></textarea>");
                     }else{
@@ -372,22 +455,25 @@
                     var modalContent = tempModalWindow.find(".modal-content");
                     modalContent.empty().html(json.html);
                     tempModalWindow.modal("show");
-                    search_item();
                     validateAddRequestItem();
-                    addItemModalDate();
+                    /*** search_item(); ***/
+                    /*** addItemModalDate(); ***/
 
                     var tempSelect2 = modalContent.find(".form-control.select2");
                     if(typeof tempSelect2 !== "undefined"){
                         var temp_select = tempSelect2.select2({ width: "100%", dropdownParent: tempModalWindow, placeholder: "Select an option" });
                     }
+                    var category = modalContent.find("#category");
                     var urgency = modalContent.find("#urgency");
-                    var urgencyType = modalContent.find("#urgency_type");
+                    var urgencyType = modalContent.find("#urgent_type");
+                    var itemName = modalContent.find("#item_name");
+
                     if(typeof urgency !== "undefined"){
                         urgency.on('select2:select', function (e) {
                             var data = e.params.data;
                             if(typeof data.id !== "undefined"){
                                 var tempUrgency = data.id;
-                                var tempUrgencyType = modalContent.find("#urgency_type");
+                                var tempUrgencyType = modalContent.find("#urgent_type");
                                 var neededDate = modalContent.find("#needed_date");
                                 if(tempUrgency == "Urgent"){
                                     if(typeof tempUrgencyType !== "undefined"){
@@ -413,6 +499,52 @@
                     if(typeof urgencyType !== "undefined"){
                         urgencyType.on('select2:select', function (e) {
                             $(e.target).valid();
+                        });
+                    }
+                    if(typeof category !== "undefined"){
+                        category.select2({
+                            width: "100%", 
+                            dropdownParent: tempModalWindow, 
+                            placeholder: "Select an option",
+                            ajax: {
+                                global: false,
+                                url: "<?php echo site_url('mrsdetails/get_select2_category'); ?>",
+                                dataType: "json",
+                                delay: 250,
+                                processResults: function (data) {
+                                    return data;
+                                }
+                            }
+                        }).on("select2:select", function(e){
+                            var data = e.params.data;
+                            if(typeof data.category_id !== "undefined"){
+                                var tempCategoryId = modalContent.find("#category_id");
+                                tempCategoryId.val(data.category_id);
+                            }
+                        });
+                    }
+                    if(typeof itemName !== "undefined"){
+                        itemName.select2({
+                            width: "100%", 
+                            dropdownParent: tempModalWindow, 
+                            placeholder: "Select an option",
+                            ajax: {
+                                global: false,
+                                url: "<?php echo site_url('inventoryitems/get_select2_items'); ?>",
+                                dataType: "json",
+                                delay: 250,
+                                processResults: function (data) {
+                                    return data;
+                                }
+                            }
+                        }).on("select2:select", function(e){
+                            var data = e.params.data;
+                            if(typeof data.itemcode !== "undefined" && data.itemcode){
+                                tempModalWindow.find("#itemcode").val(data.itemcode);
+                            }
+                            if(typeof data.item_id !== "undefined" && data.item_id){
+                                tempModalWindow.find("#item_id").val(data.item_id);
+                            }
                         });
                     }
                 }
@@ -632,5 +764,16 @@ var removeRequestFormItem = function(){
         })
     }
 }
+
+var _tempItems = [
+    { id: "Safety", text: "Safety Related" }, 
+    { id: "Stop Operation", text: "Stop Operation" },
+    { id: "Last Item", text: "Last Item" },
+];
 </script>
+<style>
+input.select2-search__field {
+    text-transform: uppercase;
+}
+</style>
 </div>

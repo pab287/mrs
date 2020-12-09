@@ -1,13 +1,21 @@
-<?php defined('BASEPATH') OR exit('No direct script access allowed');
+<?php
+
+defined('BASEPATH') OR exit('No direct script access allowed');
+
 class Inventoryitems_m extends CI_Model {
-	var $table = 'gccmrs.inventoryitems';
+
+	var $table = 'gccmaster.items';
+	var $itemsTable = 'gccmrs.inventoryitems';
 	var $column = array('id','inventorycode','barcode','item_description','uom','non_stock','stock_level','item_category');
 	var $order = array('id' => 'item_description');
 
-	public function __construct(){
+	public function __construct()
+	{
 		parent::__construct();
 		$this->load->database();
 	}
+
+
 
 	private function _get_datatables_query()
 	{
@@ -221,7 +229,9 @@ class Inventoryitems_m extends CI_Model {
 		$this->db->like('item_description',$item);
 		$this->db->or_like('inventorycode',$item);
 		$query = $this->db->get();
-		echo json_encode($query->result_array());
+	 	echo json_encode($query->result_array());
+	 	/*$query = $this->db->query('SELECT * FROM `inventoryitems` where item_description like "%'.$item.'%" ');
+		return $query->result();*/
     }
 
 	public function search_item2($item)
@@ -232,45 +242,12 @@ class Inventoryitems_m extends CI_Model {
 		return $query->row();
 	}
 	
-	public function getSelect2ItemsByCode(){
+	function getSelect2Items(){
 		$arrData = array();
-		$this->db->select("id, CONCAT(IFNULL(inventorycode, 'No stock code'), ' | ', IFNULL(item_description, 'No item name')) as text");
-		$this->db->from($this->table);
-		$this->db->where("inventorycode !=", "");
-		$this->db->where("item_description !=", "");
-		$this->db->order_by("inventorycode, item_description", "ASC");
-		$query = $this->db->get();
-		if($query->num_rows() > 0){
-			$arrData = $query->result();
-		}
-		
-		return $arrData;
-	}
-
-	public function getCurrentSelect2($id=null){
-		$resultset = array();
-		if($id){
-			$query = $this->db->get_where($this->table, array("id"=>$id));
-			if($query->num_rows() == 1){
-				$resultset["response"] = true;
-				$resultset["data"] = $query->row();
-			}else{
-				$resultset["response"] = false;
-			}
-		}else{
-			$resultset["response"] = false;
-		}
-
-		return $resultset;
-	}
-
-	public function getItemSelect2Data(){
-		$resultset = array();
-		$arrData = array();
-
+		$data = array();
 		$get = $this->input->get();
-		$this->db->select("id, CONCAT(IFNULL(inventorycode, 'No stock code'), ' | ', IFNULL(item_description, 'No item name')) as text");
-		$this->db->from($this->table);
+		
+		$this->db->from($this->itemsTable);
 		$this->db->where("inventorycode !=", "");
 		$this->db->where("item_description !=", "");
 		if(isset($get["term"]) && $get["term"]){
@@ -278,15 +255,24 @@ class Inventoryitems_m extends CI_Model {
 			$this->db->like("inventorycode", $get["term"], "both");
 			$this->db->or_like("item_description", $get["term"], "both");
 			$this->db->group_end();
+		}else{
+			$this->db->limit(20);
 		}
-		$this->db->order_by("inventorycode, item_description", "ASC");
+		$this->db->order_by("inventorycode", "ASC");
 		$query = $this->db->get();
 
 		if($query->num_rows() > 0){
-			$arrData = $query->result();
+			foreach($query->result() as $rs){
+				$row = array();
+				$row["id"] = $rs->item_description;
+				$row["text"] = "{$rs->inventorycode} | {$rs->item_description}";
+				$row["item_id"] = $rs->id;
+				$row["itemcode"] = $rs->inventorycode;
+				$data[] = $row;
+			}
 		}
 		
-		$resultset["results"] = $arrData;
-		return $resultset;
+		$arrData["results"] = $data;
+		return $arrData;
 	}
 }

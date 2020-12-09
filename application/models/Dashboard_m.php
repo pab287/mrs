@@ -1,8 +1,11 @@
-<?php defined('BASEPATH') OR exit('No direct script access allowed');
+<?php
+defined('BASEPATH') OR exit('No direct script access allowed');
+
 class Dashboard_m extends CI_Model {
-	public function __construct(){
+
+	public function __construct()
+	{
 		parent::__construct();
-		$this->load->model('Mrs_detail_m');
 		$this->load->database();
 	}
 
@@ -25,7 +28,7 @@ class Dashboard_m extends CI_Model {
 	    $this->db->select('tblprivilegeusers.privilege_id, tblprivileges.privilege_name');
 	    $this->db->from('tblprivilegeusers');
 	    $this->db->join('tblprivileges','tblprivileges.id = tblprivilegeusers.privilege_id');
-	    $this->db->where('tblprivilegeusers.user_id', $id);
+	    $this->db->where('tblprivilegeusers.user_id',$id);
 	    $this->db->order_by('tblprivilegeusers.privilege_id','asc');
 	    $query = $this->db->get();
 	    return $query->result();
