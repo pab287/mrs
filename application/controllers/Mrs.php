@@ -3246,7 +3246,6 @@ class Mrs extends CI_Controller{
         $data = array();
 
         foreach ($list as $Mrslist) {
-
             $status;
             //1 - check 2 - approv 3 - cancel 0 - pending
             if ($Mrslist->status == 1) {
@@ -3281,6 +3280,7 @@ class Mrs extends CI_Controller{
             $row[] = $Mrslist->project;
             $row[] = $tempSection;
             $row[] = $Mrslist->purpose;
+            $row[] = $Mrslist->status;
             //$row[] = $Mrslist->domain_code;
             //$row[] = $Mrslist->id;
             //$row[] = $Mrslist->department_code;

@@ -41,7 +41,7 @@
 		  </div>
 		</div>
 		<div class="form-group">
-		  <label for="project" class="col-md-3 control-label">Project</label>
+		  <label for="project" class="col-md-3 control-label">Company</label>
 		  <div class="col-md-9">
 			<select class="form-control" id="project" name="project">
 				<option value="" disabled selected>CHOOSE AN OPTION</option>
@@ -54,13 +54,13 @@
 		  </div>
 		</div>
 		<div class="form-group">
-		  <label for="section" class="col-md-3 control-label">Section</label>
+		  <label for="section" class="col-md-3 control-label">Project</label>
 		  <div class="col-md-9">
 		  	<select class="form-control" id="section" name="section"></select>
 		  </div>
 		</div>
 		<div class="form-group">
-		  <label for="other_section" class="col-md-3 control-label">Sub Section</label>
+		  <label for="other_section" class="col-md-3 control-label">Section</label>
 		  <div class="col-md-9">
 		  <select class="form-control" id="other_section" name="other_section"></select>
 		  </div>

@@ -31,6 +31,7 @@
 		data-page-list="[10, 20, 30, 50, ALL]"  data-sort-order="desc" data-toolbar="#toolbar-rs">
 		<thead>
 		<tr>                                          
+		<th data-field="status" data-align="center">Status</th>
 		<th data-field="mrs" data-filter-control="input" data-width="105px">MRS #</th>
 		<th data-field="rs" data-filter-control="input" data-width="105px">RS #</th>
 		<th data-field="dr" data-sortable="true" data-filter-control="datepicker" data-filter-datepicker-options='{"autoclose":true, "clearBtn": true, "todayHighlight": true, "orientation": "top"}'>Date Requested</th>
@@ -233,7 +234,8 @@
                     "comp": data.data[x][3],
                     "sec": data.data[x][4],
                     "pur": data.data[x][4],
-                    "action": data.data[x][6],
+                    "status": data.data[x][6],
+                    "action": data.data[x][7],
                   };
        
                     //b.push({field:data.data[x][8],title:'project'});

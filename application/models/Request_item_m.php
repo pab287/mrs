@@ -297,7 +297,8 @@ class Request_item_m extends CI_Model {
 	function getSearchFilterOptions(){
 		$resultset = array();
 		$projectx = array();
-		$itemStatus = array("FOR VERIFICATION", "FOR CANVASSING", "CANCELLED", "CANVASSED", "AWARDED", "DONE PO", "Complete", "PR For Approval", "Approved PR", "Dispproved PR", "Cancelled PR");
+		$itemStatus = array("FOR VERIFICATION", "ON HAND", "NO STOCK", "FOR CANVASSING", "CANCELLED", 
+		"CANVASSED", "AWARDED", "DONE PO", "Complete", "PR For Approval", "Approved PR", "Dispproved PR", "Cancelled PR");
 
 		$projects = $this->db->get("project");
 		if($projects->num_rows() > 0){
