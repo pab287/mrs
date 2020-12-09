@@ -191,7 +191,7 @@ if($loggedIn){
 						<li class="nav-item mf_section">
 							<a href="<?php echo site_url("section"); ?>" class="nav-link ">
 								<i class="fa fa-file-text"></i>
-								<span class="title">Section</span>
+								<span class="title">Project</span>
 								<span class="selected"></span>
 							</a>
 						</li>

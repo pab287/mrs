@@ -431,6 +431,10 @@ class Core_model extends CI_Model{
     }
 
 	private function doMailer($email_title=null, $overrideMailer=array()){
+		$serverName = $_SERVER['SERVER_NAME'];
+        $serverName = strtolower($serverName);
+		$email_title = ($serverName == "localhost" || $serverName == "dev.gccph.com")? $email_title." [ DEVELOPMENT SERVER ] ": $email_title;
+		
 		$smtpUser = (isset($overrideMailer["email_user"]) && $overrideMailer["email_user"])? $overrideMailer["email_user"]: "gcceforms@gmail.com";
 		$smtpPassword = (isset($overrideMailer["email_pass"]) && $overrideMailer["email_pass"])? $overrideMailer["email_pass"]: "Sc0t2366";
 

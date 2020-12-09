@@ -108,8 +108,13 @@ class Request_item_m extends CI_Model {
 				if(in_array("view_own_request", $this->privilegeNames)){
 					$this->db->where("h.created_by", $this->sessionId);
 				}
-				$this->db->where($arrFields);
-				if($arrLikeDescription){ $this->db->like("b.description", $arrLikeDescription); }
+				
+				$this->db->group_start();
+				foreach ($arrLikeFields as $key => $value) {
+					if($key == 0){ $this->db->like($value, $tempSearch, "both"); }
+					else{ $this->db->or_like($value, $tempSearch, "both"); }
+				}
+				$this->db->group_end();
 				$query = $this->db->get();
 
 				$resultTotal = $query->num_rows();
@@ -212,9 +217,14 @@ class Request_item_m extends CI_Model {
 					$this->db->where("h.created_by", $this->sessionId);
 				}
 				
-				$this->db->where($arrFields);
-				if($arrLikeDescription){ $this->db->like("b.description", $arrLikeDescription); }
+				$this->db->group_start();
+				foreach ($arrLikeFields as $key => $value) {
+					if($key == 0){ $this->db->like($value, $tempSearch, "both"); }
+					else{ $this->db->or_like($value, $tempSearch, "both"); }
+				}
+				$this->db->group_end();
 				$query = $this->db->get();
+
 				if($query->num_rows() > 0){
 					foreach($query->result() as $rs){
 						$ids[] = $rs->id;

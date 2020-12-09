@@ -16,31 +16,10 @@
                   });
 
                  // Section_create_query_builder();
-                 $(".select2").select2({
+                 /*** $(".select2").select2({
                    width: "100%",
                    placeholder: "Select an option",
-                 });
-
-                $("#company").select2({
-                  width: "100%",
-                  placeholder: "Select an option"
-                }).on("select2:select", function(e){
-                  tempCompanyCode = e.target.value;
-                  $("#parent_id").val("").trigger("change");
-                });
-
-                $("#parent_id").select2({
-                  placeholder: "Select an option",
-                  ajax: {
-                    url: "<?php echo site_url("section/get_parent_section"); ?>",
-                    dataType: "JSON",
-                    delay: 250,
-                    data: function (params) {
-                      params.company = tempCompanyCode;
-                      return params;
-                    }
-                  },
-                });
+                 }); ***/
                   Sectionlist();
                 });
 
@@ -68,6 +47,28 @@
                       alert('Error get data from ajax');
                     }
                   });
+                  setTimeout(function(){
+                    $("#company").select2({
+                      width: "100%",
+                      placeholder: "Select an option"
+                    }).on("select2:select", function(e){
+                      tempCompanyCode = e.target.value;
+                      $("#parent_id").val("").trigger("change");
+                    });
+
+                    $("#parent_id").select2({
+                      placeholder: "Select an option",
+                      ajax: {
+                        url: "<?php echo site_url("section/get_parent_section"); ?>",
+                        dataType: "JSON",
+                        delay: 250,
+                        data: function (params) {
+                          params.company = tempCompanyCode;
+                          return params;
+                        }
+                      },
+                    });
+                  }, 200);
                 }
 
                 function Section_load_table_querybuilder(){                  

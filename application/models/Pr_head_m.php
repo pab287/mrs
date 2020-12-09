@@ -578,4 +578,48 @@ class Pr_head_m extends CI_Model {
 		}
 		return $resultset;
 	}
+
+	function updatePrStatus(){
+		$resultset = array();
+		$post = $this->input->post();
+		$ctr = 0;
+		$tempStatus = (isset($post["pr_status"]) && $post["pr_status"])? $post["pr_status"]: "";
+		$tempRemarks = (isset($post["remarks"]) && $post["remarks"])? $post["remarks"]: "";
+		if(isset($post["selected"]) && $post["selected"]){
+			$session = $this->session->userdata('logged_in');
+			$tempIds = explode(",", $post["selected"]);
+			if($tempIds && count($tempIds) > 0){
+				if($tempStatus){
+					foreach($tempIds as $kk => $vv){
+						$tempQ = $this->db->get_where($this->table, array("id"=>$vv, "pr_status"=>"PR For Approval"));
+						if($tempQ->num_rows() == 1){
+							$tempRow = $tempQ->row();
+							$tempData = array();
+							$tempData["pr_status"] = $tempStatus;
+							$tempData["remarks"] = $tempRemarks;
+							$tempData["approved_by"] = $session["emp_id"];
+							$tempData["approved_dt"] = date("Y-m-d");
+
+							$updatedPR = $this->db->update($this->table, $tempData, array("id"=>$tempRow->id));
+							if($updatedPR && $this->db->affected_rows() > 0){
+								$_tempData = array();
+								$_tempData["itemstatus"] = $tempStatus;
+								$_tempData["remarks"] = $tempRemarks;
+								$updatePrBody = $this->db->update($this->tableBody, $_tempData, array("pr_id"=>$tempRow->id, "itemstatus"=>"PR For Approval"));
+								$ctr++;
+							}
+						}
+					}
+				}
+			}
+		}
+
+		if($ctr > 0){
+			$resultset["response"] = true;
+			$resultset["toastr_msg"] = "Mass approval with `{$tempStatus}` status has been made.";
+		}else{
+			$resultset["response"] = false;
+		}
+		return $resultset;
+	}
 }

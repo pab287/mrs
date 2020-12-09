@@ -106,7 +106,14 @@ class Pr_head extends CI_Controller
 			return false;
 		}
 	}
-	
+    
+    function pr_mass_approval(){
+        $data = $this->prheadtbl->updatePrStatus();
+        $this->output
+            ->set_content_type('json')
+            ->set_output(json_encode($data));
+    }
+    
 	function email_pr(){
 		$session_data = $this->session->userdata('logged_in');
 		$data['id'] = $session_data['id'];
@@ -489,7 +496,83 @@ class Pr_head extends CI_Controller
 		
 		echo json_encode($resultset);
 	}
-	
+    
+    private function generateRsNumberByPrId($id=null){
+        $arrData = array();
+        if($id){
+            $this->db->select("rsno");
+            $this->db->order_by("rsno", "ASC");
+            $query = $this->db->get_where("gccmrs.pr_body2", array("pr_id"=>$id));
+            if($query->num_rows() > 0){
+                foreach($query->result() as $rs){
+                    if(!in_array($rs->rsno, $arrData)){
+                        $arrData[] = $rs->rsno;
+                    }
+                }
+            }
+        }
+
+        return $arrData;
+    }
+
+    public function get_pr_listing($status=null){
+        $session_data = $this->session->userdata('logged_in');
+        $privileges = $session_data['privileges'];
+
+        $list = array();
+        if($status=='approved'){
+            $list = $this->prheadtbl->get_pr_approved2();
+        }else if($status=='hold'){
+            $list = $this->prheadtbl->get_pr_hold();
+        }else if($status=='pending'){
+            $list = $this->prheadtbl->get_pr_pending2();
+        }else if($status=='donepo'){
+            $list = $this->prheadtbl->get_donepo();
+        }else{
+            $list = $this->prheadtbl->get_datatables();
+        }
+
+        if($list && count($list) > 0){
+            $tempList = array();
+            foreach ($list as $key => $lst) {
+                $st = 'undefined';
+                $btn = "";
+                switch(strtolower($lst->pr_status)){
+                    case "done po": $st = "prDonePO"; break;
+                    case "approved pr": $st = "prApproved"; break;
+                    case "disapproved pr": $st = "prDisapproved"; break;
+                    case "pr for approval": $st = "ForApproved"; break;
+                    case "cancelled pr": $st = "prCancelled"; break;
+                    case "pr for approval": $st = "prRecanvassed"; break;
+                }
+
+                for ($i=0; $i<sizeof($privileges); $i++) {
+                    if($privileges[$i]->privilege_name == "pr_view_only" || $privileges[$i]->privilege_name == "purchasers_action"){
+                        $btn .='<a class="btn btn-xs btn-warning" href="javascript:void()" title="View" onclick="view_pr(' . "'" . $lst->id . "'" . ')"><i class="fa fa-eye"></i></a>';
+                    }
+                    if ($privileges[$i]->privilege_name == "purchasers_action") {
+                        $btn .='<a class="btn btn-xs yellow-soft" href="javascript:void()" title="Print" onclick="print_pr(' . "'" . $lst->id . "'" . ')"><i class="fa fa-print"></i></a>';
+                        $btn .='<a class="btn btn-xs green-dark" href="javascript:void()" title="QNE Status" onclick="qne_stat(' . "'" . $lst->id . "'" . ')"><i class="fa fa-file"></i></a>';
+                    }
+                    if ($privileges[$i]->privilege_name == "cmd_view_pr_dt") {
+                        $btn .= '<a class="btn btn-xs red" href="javascript:void(0);" title="View" onclick="check_pr(' . "'" . $lst->id . "','".$st."'".')"><i class="fa fa-eye"></i></a>';
+                    }
+                    if ($privileges[$i]->privilege_name == "view_receiving") {
+                        $btn .= '<a class="btn btn-xs red" href="'.base_url().'pr_head/receiving?id='. $lst->id .'" title="Receive"><i class="fa fa-inbox"></i></a>';
+                    }
+                }
+                $rsno = $this->generateRsNumberByPrId($lst->id);
+                $lst->rsno = ($rsno)? $rsno: "";
+                $lst->has_checkbox = (strtolower($lst->pr_status) == "pr for approval")? true: false;
+                $lst->actions = $btn;
+                $tempList[$key] = $lst;
+            }
+            $list = $tempList;
+        }
+
+        echo json_encode($list);
+    }
+    
     public function ajax_pr_list($status) 
     {
         $session_data = $this->session->userdata('logged_in');
@@ -509,8 +592,17 @@ class Pr_head extends CI_Controller
         }
 
         $data = array();        
-        foreach ($list as $myList)
-        {
+        foreach ($list as $myList){
+            $rsno = $this->generateRsNumberByPrId($myList->id);
+            $tempRsNo = "";
+            if($rsno){
+                foreach($rsno as $rs){
+                    $tempRsNo .= "<span class='custom-badge badge badge-info'>{$rs}</span>";
+                }
+            }else{
+                $tempRsNo = "";
+            }
+
             $row = array();
             $sup  = $this->tblSuppliers->get_by_id($myList->supplier);
             $row[] = $myList->pr_status;
@@ -564,6 +656,8 @@ class Pr_head extends CI_Controller
                 }
             }
 
+            $hasCheckbox = ($st == "ForApproved")? true: false;
+
             $row[] = $btn;   
             $row[] = $myList->pono;
             $row[] = $myList->qne_status;    
@@ -571,7 +665,10 @@ class Pr_head extends CI_Controller
             $row[] = $myList->approved_dt;  
             $row[] = '';//$myList->item;  
             $row[] = $myList->created_dt;   
-            $row[] = $myList->qne_prno;   
+            $row[] = $tempRsNo;
+            $row[] = $myList->qne_prno;
+            $row[] = $hasCheckbox;
+            $row[] = $myList->id;
             $data[] = $row;
         }
 

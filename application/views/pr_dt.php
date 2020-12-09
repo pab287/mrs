@@ -29,7 +29,7 @@ $currencyData["eur"] = "&#8364; EUR";
 <div class="portlet light bordered">
 	<div class="portlet-body">
 		<div class="row">
-			<div class="col-md-4">
+			<div class="col-md-6">
 				<div class="portlet box blue">
 					<div class="portlet-title">
 						<div class="caption">
@@ -43,32 +43,32 @@ $currencyData["eur"] = "&#8364; EUR";
 						<div class="row">
 							<div class="col-md-12">
 								<div class="form-group">
-									<label class="control-label col-xs-4 col-sm-4 col-md-4">PR NO:</label>
-									<div class="col-xs-8 col-sm-8 col-md-8" id="prno"></div>
+									<label class="control-label col-xs-12 col-sm-12 col-md-2">PR NO:</label>
+									<div class="col-xs-12 col-sm-12 col-md-10" id="prno"></div>
 								</div>
 							</div>
 						</div>
 						<div class="row">
 							<div class="col-md-12">
 								<div class="form-group">
-									<label class="control-label col-xs-4 col-sm-4 col-md-4">QNE PR NO:</label>
-									<div class="col-xs-8 col-sm-8 col-md-8" id="qne_prno"></div>
+									<label class="control-label col-xs-12 col-sm-12 col-md-2">QNE PR NO:</label>
+									<div class="col-xs-12 col-sm-12 col-md-10" id="qne_prno"></div>
 								</div>
 							</div>
 						</div>
 						<div class="row">
 							<div class="col-md-12">
 								<div class="form-group">
-									<label class="control-label col-xs-4 col-sm-4 col-md-4">Status:</label>
-									<div class="col-xs-8 col-sm-8 col-md-8" id="status"></div>
+									<label class="control-label col-xs-12 col-sm-12 col-md-2">Status:</label>
+									<div class="col-xs-12 col-sm-12 col-md-10" id="status"></div>
 								</div>
 							</div>
 						</div>
 						<div class="row">
 							<div class="col-md-12">
 								<div class="form-group">
-									<label class="control-label col-xs-4 col-sm-4 col-md-4">Company:</label>
-									<div class="col-xs-8 col-sm-8 col-md-8" id="company"></div>
+									<label class="control-label col-xs-12 col-sm-12 col-md-2">Company:</label>
+									<div class="col-xs-12 col-sm-12 col-md-10" id="company"></div>
 								</div>
 							</div>
 						</div>
@@ -76,7 +76,7 @@ $currencyData["eur"] = "&#8364; EUR";
 					</div>
 				</div>
 			</div>
-			<div class="col-md-8">
+			<div class="col-md-6">
 				<div class="portlet box blue">
 					<div class="portlet-title">
 						<div class="caption">
@@ -94,32 +94,32 @@ $currencyData["eur"] = "&#8364; EUR";
 						<div class="row">
 							<div class="col-md-12">
 								<div class="form-group">
-									<label class="control-label col-sm-3 col-md-2">Supplier Name:</label>
-									<div class="col-sm-9 col-md-10" id="supplier"></div>
+									<label class="control-label col-xs-12 col-sm-12 col-md-2">Supplier Name:</label>
+									<div class="col-xs-12 col-sm-12 col-md-10" id="supplier"></div>
 								</div>
 							</div>
 						</div>
 						<div class="row">
 							<div class="col-md-12">
 								<div class="form-group">
-									<label class="control-label col-sm-3 col-md-2">Address:</label>
-									<div class="col-sm-9 col-md-10" id="address"></div>
+									<label class="control-label col-xs-12 col-sm-12 col-md-2">Address:</label>
+									<div class="col-xs-12 col-sm-12 col-md-10" id="address"></div>
 								</div>
 							</div>
 						</div>
 						<div class="row">
 							<div class="col-md-12">
 								<div class="form-group">
-									<label class="control-label col-sm-3 col-md-2">PR Date:</label>
-									<div class="col-sm-9 col-md-10" id="created_dt"></div>
+									<label class="control-label col-xs-12 col-sm-12 col-md-2">PR Date:</label>
+									<div class="col-xs-12 col-sm-12 col-md-10" id="created_dt"></div>
 								</div>
 							</div>
 						</div>
 						<div class="row">
 							<div class="col-md-12">
 								<div class="form-group">
-									<label class="control-label col-sm-3 col-md-2">Terms:</label>
-									<div class="col-sm-9 col-md-10" id="term"></div>
+									<label class="control-label col-xs-12 col-sm-12 col-md-2">Terms:</label>
+									<div class="col-xs-12 col-sm-12 col-md-10" id="term"></div>
 								</div>
 							</div>
 						</div>

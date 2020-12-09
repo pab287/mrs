@@ -168,9 +168,9 @@
                                                 </template>
                                                 <template v-else>
                                                 <p class="form-control" v-if="item.section > 0" disabled>{{item.section_description}}</p>
-                                                <p class="form-control" v-else-if="item.section == 'other section'" disabled style="margin-bottom: 1.5px;">{{item.section}}</p>
+                                                <p class="form-control" v-else-if="item.section == 'other'" disabled style="margin-bottom: 1.5px;">{{item.section}}</p>
                                                 <p class="form-control" v-else disabled>{{item.section}}</p>
-                                                <template v-if="item.section == 'other section' && item.other_section !== ''">
+                                                <template v-if="item.section == 'other' && item.other_section !== ''">
                                                     <p class="form-control" disabled>{{item.other_section}}</p>
                                                 </template>
                                                 <template v-if="item.other_section_count > 0">
@@ -606,17 +606,17 @@ var vmData = new Vue({
         var otherProject = item.other_project;
         var otherLocation = item.other_location;
 
-        if(typeof item.section !== "undefined" && item.section == "other section" && (typeof item.other_section !== "undefined" && item.other_section)){
-            sectionDescription = "other section";
+        if(typeof item.section !== "undefined" && item.section == "other" && (typeof item.other_section !== "undefined" && item.other_section)){
+            sectionDescription = "other";
             otherSection = item.other_section;
-        }else if(typeof item.section !== "undefined" && item.section == "other section" && (typeof item.other_section !== "undefined" && item.other_section == null)){
-            sectionDescription = "other section";
-            otherSection = "other section";
+        }else if(typeof item.section !== "undefined" && item.section == "other" && (typeof item.other_section !== "undefined" && item.other_section == null)){
+            sectionDescription = "other";
+            otherSection = "other";
         }else if(typeof item.section !== "undefined" && ($.isNumeric(item.section) == true && item.section > 0)){
             sectionDescription = item.section_description;
-        }else if(typeof item.section !== "undefined" && ($.isNumeric(item.section) == false && item.section !== "other section")){
-            sectionId = "other section";
-            sectionDescription = "other section";
+        }else if(typeof item.section !== "undefined" && ($.isNumeric(item.section) == false && item.section !== "other")){
+            sectionId = "other";
+            sectionDescription = "other";
             otherSection = item.other_section;
         }
 
@@ -1882,7 +1882,7 @@ var triggerSelect2Dropdown = function(){
                 var parentDiv = $(e.target).parent("div");
                 var tempTextArea = parentDiv.find("textarea#other_section");
                 var tempSubSection = parentDiv.find("select#sub_section");
-                if($.isNumeric(tempSectionId) && tempSectionId !== "other section"){
+                if($.isNumeric(tempSectionId) && tempSectionId !== "other"){
                     if(typeof tempTextArea !== "undefined" && tempTextArea.length > 0){ tempTextArea.remove(); }
                     $.ajax({
                         url: "<?php echo site_url("section/get_parent_section_by_id"); ?>"+"/"+tempSectionId,
