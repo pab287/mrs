@@ -12,15 +12,30 @@ $(document).ready(function() {
     $("#company").select2({
       placeholder: "Select an option",
       allowClear: true,
-  });
+    });
     $("#uom").select2({
       placeholder: "Select a option",
       allowClear: true,
-  });
-
+    });
+    
   //Inventoryitems_create_query_builder();
   setTimeout(function(){
     $(".form-control.select2").select2({ width: "100%", allowClear: true });
+    $("#item_category").select2({
+      width: "100%",
+      placeholder: "Select a option",
+      allowClear: true,
+      ajax: {
+          global: false,
+          url: "<?php echo site_url('itemcategory/get_select2_items'); ?>",
+          dataType: "json",
+          delay: 250,
+          processResults: function (data) {
+              return data;
+          }
+      }
+    });
+
   }, 200);
   Inventoryitemslist();
   validate_inventory_items();
@@ -38,7 +53,9 @@ function Inventoryitemslist(){
             "uom": data.data[x][0],
             "item": data.data[x][1],
             "code": data.data[x][2],
-            "action": data.data[x][4], 
+            "company": data.data[x][3],
+            "category": data.data[x][4],
+            "action": data.data[x][5], 
           };
         }
         $('#table_Inventoryitems').bootstrapTable({ data: a });
@@ -122,6 +139,7 @@ function Inventoryitems_reset_table_querybuilder(){
 function add_Inventoryitems(){
 save_method = 'add';
 $('#form_Inventoryitems')[0].reset(); // reset form on modals
+$('#modal_form_Inventoryitems').find(".select2").val("").trigger("change");
 $('#modal_form_Inventoryitems').modal('show'); // show bootstrap modal
 $('.modal-title').text('Add Inventory item'); // Set Title to Bootstrap modal title
 }
@@ -139,12 +157,33 @@ function edit_Inventoryitems(id){
       $('[name="item_code"]').val(data.inventorycode);
       $('[name="item_description"]').val(data.item_description);
       $('#uom').select2().val(data.uom).trigger("change");
-      $('#company').select2().val(data.company).trigger("change");
+      $('#company.select2').val(data.company).trigger("change");
+      
+      $("#item_category").empty();
+      if((typeof data.item_category !== "undefined" && data.item_category !== "0") &&
+      (typeof data.category_desc !== "undefined" && data.category_desc)){
+        var tempCat = new Option(data.category_desc, data.item_category, true, true);
+        $("#item_category").html(tempCat);
+      }
 
       $('#modal_form_Inventoryitems').modal('show'); // show bootstrap modal when complete loaded
       $('.modal-title').text('Edit Inventoryitems'); // Set title to Bootstrap modal title
       setTimeout(function(){
         $(".form-control.select2").select2({ width: "100%" });
+        $("#item_category").select2({
+          width: "100%",
+          placeholder: "Select a option",
+          allowClear: true,
+          ajax: {
+              global: false,
+              url: "<?php echo site_url('itemcategory/get_select2_items'); ?>",
+              dataType: "json",
+              delay: 250,
+              processResults: function (data) {
+                  return data;
+              }
+          }
+        });
       }, 200);
     },  error: function (jqXHR, textStatus, errorThrown){
       alert('Error get data from ajax');

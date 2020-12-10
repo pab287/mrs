@@ -142,6 +142,7 @@ public function index()
 			$row[] = $myList->item_description;
 			$row[] = $myList->inventorycode;
 			$row[] = $myList->company;
+			$row[] = $myList->category_desc;
 			$privileges = $session_data['privileges'];
 			$button = '';
 		    for ($i=0; $i<sizeof($privileges); $i++)
@@ -205,34 +206,31 @@ public function index()
         echo json_encode($count_items);  
     }
 
-	public function ajax_add()
-	{	
-
+	public function ajax_add(){
 		$refno = $this->generateReferenceNumber($this->input->post('items_cat'));
-		
 		$v=str_pad($refno, 2, "0", STR_PAD_LEFT);
-			$data = array(
+		$data = array(
 			'inventorycode' => $this->input->post('item_code'),
 			'item_description' => $this->input->post('item_description'),
+			'item_category' => $this->input->post('item_category'),
 			'uom' => $this->input->post('uom'),
-			);
-			$insert = $this->tblInventoryitems->save($data);
+		);
+		$insert = $this->tblInventoryitems->save($data);
+		$getItem = $this->tblInventoryitems->get_by_grp(substr($this->input->post('inventorycode'), 0,3));
+		/*** echo substr($this->input->post('inventorycode'), 0,3); ***/
+		$Itemdata = array();
+		$ic=null;
+		$iid=null;
+		foreach($getItem as $i) {
+			$row = array();
+			$row[] = substr($i->stockCode, 0,3);
+			$row[] = $i->id;
+			$ic=$i->stockCode;
+			$iid=$i->id;
 
-			$getItem = $this->tblInventoryitems->get_by_grp(substr($this->input->post('inventorycode'), 0,3));
-			//echo substr($this->input->post('inventorycode'), 0,3);
-			$Itemdata = array();
-			$ic=null;
-			$iid=null;
-				foreach($getItem as $i) {
-					$row = array();
-					$row[] = substr($i->stockCode, 0,3);
-					$row[] = $i->id;
-					$ic=$i->stockCode;
-					$iid=$i->id;
-
-					$Itemdata[] = $row;
-				}
-			echo json_encode(array("status" => TRUE,"inventorycode"=>$getItem,"item_ID"=>$getItem,"itemData"=>$Itemdata));
+			$Itemdata[] = $row;
+		}
+		echo json_encode(array("status" => TRUE,"inventorycode"=>$getItem,"item_ID"=>$getItem,"itemData"=>$Itemdata));
 	}
 
 	function generateReferenceNumber($item_cat)
@@ -263,49 +261,16 @@ public function index()
     }
 
 	public function ajax_update()
-	{
-		$refno = $this->generateReferenceNumber($this->input->post('items_cat'));
-
-		$a = $this->input->post('items_cat');
-		
-		$v=str_pad($refno, 2, "0", STR_PAD_LEFT);			
-		$data = array();
-			/*$data = array(
-			'description' => $this->input->post('item_description'),
-			'uom' => $this->input->post('uom'),
-			'unitprice' => $this->input->post('non_stock'),
-			'image' => $this->input->post('stock_level')
-			);
-		*/
-
-		// if($a==null){
-		// 		$data = array(
-		// 		'description' => $this->input->post('item_description'),
-		// 		'uom' => $this->input->post('uom'),
-		// 		'unitprice' => $this->input->post('non_stock'),
-		// 		'image' => $this->input->post('stock_level')
-		// 		);
-		// }else{
-		// 	$data = array(
-		// 	'stockCode' => $this->input->post('items_cat'),
-		// 	'barcode' => $v,
-		// 	'description' => $this->input->post('item_description'),
-		// 	'uom' => $this->input->post('uom'),
-		// 	'unitprice' => $this->input->post('non_stock'),
-		// 	'image' => $this->input->post('stock_level'),
-		// 	'subcat'=>$v,
-		// 	'cat' => $this->input->post('items_cat'),
-		// 	);
-		// }
-
+	{	
 		$data = array(
 			'item_description' => $this->input->post('item_description'),
 			'uom' => $this->input->post('uom'),
 			'inventorycode' => $this->input->post('item_code'),
+			'item_category' => $this->input->post('item_category'),
 			'company' => $this->input->post('company'),
-			);
-			$this->tblInventoryitems->update(array('id' => $this->input->post('id')), $data);
-			echo json_encode(array("status" => TRUE));
+		);
+		$this->tblInventoryitems->update(array('id' => $this->input->post('id')), $data);
+		echo json_encode(array("status" => TRUE));
 	}
 
 
