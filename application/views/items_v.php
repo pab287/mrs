@@ -43,6 +43,8 @@ for ($i=0; $i<sizeof($privileges); $i++) {
       <th data-field="code" data-width="160" data-sortable = "true">Code</th>
       <th data-field="item" data-sortable="true">Item</th>
       <th data-field="uom" data-width="125" data-sortable="true" data-align="center">Uom</th>
+      <th data-field="category" data-width="165" data-sortable="true" data-align="left">Category</th>
+      <th data-field="company" data-width="125" data-sortable="true" data-align="left">Company</th>
       <th data-field="action" data-width="125" data-align="center">Action</th>
     </tr>
   </thead>
@@ -96,16 +98,24 @@ for ($i=0; $i<sizeof($privileges); $i++) {
     </div>
   </div>
   <div class="form-group">
+      <label class="control-label col-md-4">Category</label>
+      <div class="col-md-8">
+        <select data-placeholder="Select an option" name="item_category" class="form-control select2" id="item_category">
+          <option selected disabled>&nbsp;</option>
+        </select>
+      </div>
+    </div>
+  <div class="form-group">
     <label class="control-label col-md-4">Company</label>
     <div class="col-md-8">
-      <select data-placeholder="Select an option" name="company" class="form-control select2" id="company">
-      <option selected disabled>&nbsp;</option>
-      <?php foreach($companies as $row) { 
-        echo '<option value="'.$row->code.'">'.$row->code.'</option>'; 
-      } ?>
-      </select>
+        <select data-placeholder="Select an option" name="company" class="form-control select2" id="company">
+        <option selected disabled>&nbsp;</option>
+        <?php foreach($companies as $row) { 
+          echo '<option value="'.$row->code.'">'.$row->code.'</option>'; 
+        } ?>
+        </select>
+    </div>
    </div>
-  </div>
 </form>
 </div>
 <div class="modal-footer">

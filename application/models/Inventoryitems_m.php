@@ -4,10 +4,11 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 
 class Inventoryitems_m extends CI_Model {
 
-	var $table = 'gccmaster.items';
-	var $itemsTable = 'gccmrs.inventoryitems';
-	var $column = array('id','inventorycode','barcode','item_description','uom','non_stock','stock_level','item_category');
-	var $order = array('id' => 'item_description');
+	protected $table = 'gccmaster.items';
+	protected $itemsTable = 'gccmrs.inventoryitems';
+	protected $itemsCategoryTable = 'gccmrs.itemcategory';
+	protected $column = array('id','inventorycode','barcode','item_description','uom','non_stock','stock_level','item_category');
+	protected $order = array('id' => 'item_description');
 
 	public function __construct()
 	{
@@ -15,36 +16,25 @@ class Inventoryitems_m extends CI_Model {
 		$this->load->database();
 	}
 
-
-
-	private function _get_datatables_query()
-	{
-		
+	private function _get_datatables_query(){
 		$this->db->from($this->table);
-
 		$i = 0;
-	
-		foreach ($this->column as $item) 
-		{
+		foreach ($this->column as $item) {
 			if($_POST['search']['value'])
 				($i===0) ? $this->db->like($item, $_POST['search']['value']) : $this->db->or_like($item, $_POST['search']['value']);
 			$column[$i] = $item;
 			$i++;
 		}
 		
-		if(isset($_POST['order']))
-		{
+		if(isset($_POST['order'])){
 			$this->db->order_by($column[$_POST['order']['0']['column']], $_POST['order']['0']['dir']);
-		} 
-		else if(isset($this->order))
-		{
+		}else if(isset($this->order)){
 			$order = $this->order;
 			$this->db->order_by(key($order), $order[key($order)]);
 		}
 	}
 
-	function get_datatables()
-	{
+	function get_datatables(){
 		/*$query = $this->db->query('SELECT * FROM inventoryitems ORDER BY id ASC'); //$this->db->get();
 		return $query->result();*/
 
@@ -70,9 +60,10 @@ class Inventoryitems_m extends CI_Model {
 	{
 		/*$query = $this->db->query('SELECT * FROM inventoryitems ORDER BY id ASC'); //$this->db->get();
 		return $query->result();*/
-
-		$this->db->from('gccmrs.inventoryitems');
-		$this->db->order_by('id','asc');
+		$this->db->select("a.*, b.description as category_desc");
+		$this->db->from('gccmrs.inventoryitems a');
+		$this->db->join('gccmrs.itemcategory b', 'b.id = a.item_category', 'LEFT');
+		$this->db->order_by('a.id','asc');
 		$query = $this->db->get();
 		return $query->result();
 	}
@@ -136,8 +127,10 @@ class Inventoryitems_m extends CI_Model {
 
 	public function get_by_id($id)
 	{
-		$this->db->from('gccmrs.inventoryitems');
-		$this->db->where('id',$id);
+		$this->db->select('a.*, b.description as category_desc');
+		$this->db->from('gccmrs.inventoryitems a');
+		$this->db->join('gccmrs.itemcategory b', 'b.id = a.item_category', 'LEFT');
+		$this->db->where('a.id', $id);
 		$query = $this->db->get();
 		return $query->row();
 	}
@@ -247,18 +240,20 @@ class Inventoryitems_m extends CI_Model {
 		$data = array();
 		$get = $this->input->get();
 		
-		$this->db->from($this->itemsTable);
-		$this->db->where("inventorycode !=", "");
-		$this->db->where("item_description !=", "");
+		$this->db->select("a.*, b.description as category_desc");
+		$this->db->from($this->itemsTable." a");
+		$this->db->join($this->itemsCategoryTable." b", "b.id = a.item_category", "LEFT");
+		$this->db->where("a.inventorycode !=", "");
+		$this->db->where("a.item_description !=", "");
 		if(isset($get["term"]) && $get["term"]){
 			$this->db->group_start();
-			$this->db->like("inventorycode", $get["term"], "both");
-			$this->db->or_like("item_description", $get["term"], "both");
+			$this->db->like("a.inventorycode", $get["term"], "both");
+			$this->db->or_like("a.item_description", $get["term"], "both");
 			$this->db->group_end();
 		}else{
 			$this->db->limit(20);
 		}
-		$this->db->order_by("inventorycode", "ASC");
+		$this->db->order_by("a.inventorycode", "ASC");
 		$query = $this->db->get();
 
 		if($query->num_rows() > 0){
@@ -268,6 +263,9 @@ class Inventoryitems_m extends CI_Model {
 				$row["text"] = "{$rs->inventorycode} | {$rs->item_description}";
 				$row["item_id"] = $rs->id;
 				$row["itemcode"] = $rs->inventorycode;
+				$row["category_id"] = $rs->item_category;
+				$row["category_desc"] = $rs->category_desc;
+				$row["unit"] = $rs->uom;
 				$data[] = $row;
 			}
 		}

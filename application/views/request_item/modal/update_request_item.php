@@ -23,12 +23,10 @@
         </div>
     </div>
     <div class="row">
-        <div class="col-6 col-md-6">
+        <div class="col-3 col-md-6">
             <div class="form-group">
-                <label for="category">Category *</label>
-                <select id="category" class="form-control select2" name="category" data-validation="required">
-                    <option>&nbsp;</option>
-                </select>
+                <label for="requested_qty">Quantity *</label>
+                <input id="requested_qty" type="text" class="form-control m-input__decimal" name="requested_qty" data-validation="number" data-validation-allowing="range[0.01;1000000000],double" autocomplete="off" v-model="items.requested_qty" />
             </div>
         </div>
     </div>
@@ -39,10 +37,12 @@
                 <input id="uom" type="text" class="form-control" name="uom" data-validation="required" v-model="items.uom" autocomplete="off" />
             </div>
         </div>
-        <div class="col-3 col-md-6">
+        <div class="col-6 col-md-6">
             <div class="form-group">
-                <label for="requested_qty">Quantity *</label>
-                <input id="requested_qty" type="text" class="form-control m-input__decimal" name="requested_qty" data-validation="number" data-validation-allowing="range[0.01;1000000000],double" autocomplete="off" v-model="items.requested_qty" />
+                <label for="category">Category *</label>
+                <select id="category" class="form-control select2" name="category" data-validation="required">
+                    <option>&nbsp;</option>
+                </select>
             </div>
         </div>
     </div>

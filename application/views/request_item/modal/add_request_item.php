@@ -24,13 +24,10 @@
         </div>
     </div>
     <div class="row">
-        <div class="col-6 col-md-6">
+        <div class="col-3 col-md-6">
             <div class="form-group">
-                <label for="category">Category *</label>
-                <select id="category" class="form-control select2" name="category" data-validation="required">
-                    <option>&nbsp;</option>
-                </select>
-                <input type="hidden" name="category_id" id="category_id" />
+                <label for="qty">Quantity *</label>
+                <input id="qty" type="text" class="form-control m-input__decimal text-right" name="qty" data-validation="required" autocomplete="off" />
             </div>
         </div>
     </div>
@@ -41,10 +38,13 @@
                 <input id="unit" type="text" class="form-control" name="unit" data-validation="required" autocomplete="off" />
             </div>
         </div>
-        <div class="col-3 col-md-6">
+        <div class="col-6 col-md-6">
             <div class="form-group">
-                <label for="qty">Quantity *</label>
-                <input id="qty" type="text" class="form-control m-input__decimal text-right" name="qty" data-validation="required" autocomplete="off" />
+                <label for="category">Category *</label>
+                <select id="category" class="form-control select2" name="category" data-validation="required">
+                    <option>&nbsp;</option>
+                </select>
+                <input type="hidden" name="category_id" id="category_id" />
             </div>
         </div>
     </div>

@@ -8,7 +8,7 @@
 	defined('BASEPATH') OR exit('No direct script access allowed');
 
 	class Itemcategory extends CI_Controller {
-
+		protected $itemsCategoryTable = 'gccmrs.itemcategory';
 	public function __construct()
 	{
 		parent::__construct();
@@ -152,8 +152,34 @@ $row[] = $myList->description;
 
 	public function ajax_delete($id)
 	{
-			$this->tblItemcategory->delete_by_id($id);
-			echo json_encode(array("status" => TRUE));
+		$this->tblItemcategory->delete_by_id($id);
+		echo json_encode(array("status" => TRUE));
+	}
+
+	public function get_select2_items(){
+		$arrData = array();
+		$data = array();
+		$get = $this->input->get();
+		
+		$this->db->select("id, description as text");
+		$this->db->from($this->itemsCategoryTable);
+		if(isset($get["term"]) && $get["term"]){
+			$this->db->group_start();
+			$this->db->like("description", $get["term"], "both");
+			$this->db->group_end();
+		}else{
+			$this->db->limit(20);
+		}
+		$this->db->order_by("description", "ASC");
+		$query = $this->db->get();
+
+		if($query->num_rows() > 0){
+			$data = $query->result();
+		}
+		
+		$arrData["results"] = $data;
+		
+		echo json_encode($arrData);
 	}
 
 }
