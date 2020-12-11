@@ -201,6 +201,20 @@
                 { data: null, width: "5%", className: "text-center" },
             ],
             columnDefs: [{
+                data: "item_name",
+                targets: 0,
+                orderable: false,
+                defaultContent: "",
+                render: function(data, type, row){
+                    var tempItemCode = (typeof row.itemcode !== "undefined" && row.itemcode)? row.itemcode: "No stock code";
+                    var html = "";
+                    html += "<div class='custom-content'>";
+                    html += "<p>"+data+"</p>";
+                    html += "<p>"+tempItemCode+"</p>";
+                    html += "</div>";
+                    return html;
+                }
+            },{
                 defaultContent: "",
                 targets: -1,
                 orderable: false,
@@ -551,8 +565,9 @@
                             tempModalWindow.find("#category").empty();
                             if((typeof data.category_id !== "undefined" && data.category_id !== 0) 
                             && (typeof data.category_desc !== "undefined" && data.category_desc)){
-                                var tempCat = new Option(data.category_desc, data.category_id, true, true);
+                                var tempCat = new Option(data.category_desc, data.category_desc, true, true);
                                 tempModalWindow.find("#category").html(tempCat);
+                                tempModalWindow.find("#category_id").val(data.category_id);
                             }
                         });
                     }
@@ -781,7 +796,13 @@ var _tempItems = [
 ];
 </script>
 <style>
-input.select2-search__field {
+.custom-content { padding: 5px; }
+.custom-content p:first-child { font-weight: bold; }
+.custom-content p { margin: 0; font-size: 12px; line-height: 16px; }
+input.select2-search__field, form#form-request_item_form input.form-control, 
+form#form-request_item_form textarea.form-control,
+#modalTempContent form input.form-control, 
+#modalTempContent form textarea.form-control {
     text-transform: uppercase;
 }
 </style>

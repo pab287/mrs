@@ -212,7 +212,7 @@
                                 <li id="comment_counter">
                                     <a href="#tab_conversation" data-toggle="tab" @click="seenCommentTrigger">
                                         Conversation
-                                        <span v-if="counter > 0" class="badge badge-warning" v-text="counter">0</span>
+                                        <span v-if="counter > 0" class="badge badge-danger" v-text="counter">0</span>
                                     </a>
                                 </li>
                             </ul>
@@ -1248,8 +1248,9 @@ var updateModalTrigger = function(mrsid){
                             editRequestItemModalWindow.find("#category").empty();
                             if((typeof data.category_id !== "undefined" && data.category_id !== 0) 
                             && (typeof data.category_desc !== "undefined" && data.category_desc)){
-                                var tempCat = new Option(data.category_id, data.category_desc, true, true);
+                                var tempCat = new Option(data.category_desc, data.category_desc, true, true);
                                 editRequestItemModalWindow.find("#category").html(tempCat);
+                                editRequestItemModalWindow.find("#category_id").val(data.category_id);
                             }
                         });
                     }
@@ -1444,8 +1445,9 @@ var modalAdditem = function($id=null){
                             tempModalWindow.find("#category").empty();
                             if((typeof data.category_id !== "undefined" && data.category_id !== 0) 
                             && (typeof data.category_desc !== "undefined" && data.category_desc)){
-                                var tempCat = new Option(data.category_desc, data.category_id, true, true);
+                                var tempCat = new Option(data.category_desc, data.category_desc, true, true);
                                 tempModalWindow.find("#category").html(tempCat);
+                                tempModalWindow.find("#category_id").val(data.category_id);
                             }
                         });
                     }
