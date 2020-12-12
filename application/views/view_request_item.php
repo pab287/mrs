@@ -321,12 +321,12 @@
                                                                 </template>
                                                                 <template v-else-if="row.status == 3">
                                                                     <span class="mt-comment-status">
-                                                                        <span class="badge temp--badge badge-warning">No Stock</span>
+                                                                        <span class="badge temp--badge badge-danger">No Stock</span>
                                                                     </span>
                                                                 </template>
                                                                 <template v-else-if="row.status == 4">
                                                                     <span class="mt-comment-status">
-                                                                        <span class="badge temp--badge badge-warning">On Hand</span>
+                                                                        <span class="badge temp--badge badge-success">On Hand</span>
                                                                     </span>
                                                                 </template>
                                                                 <ul class="mt-comment-actions mt-comment-actions_float" v-if="row.has_action === true">
@@ -447,7 +447,7 @@
             </div>
         </section>
     </div>
-    <div class="modal fade" id="modalTempContent" tabindex="-1" role="dialog">
+    <div class="modal fade" id="modalTempContent" tabindex="-1" role="dialog" data-backdrop="static" data-keboard="false">
         <div class="modal-dialog" role="document">
             <div id="modalTempContainer" class="modal-content">
                 <div class="modal-header">
@@ -460,7 +460,7 @@
             </div>
         </div>
     </div>
-    <div class="modal fade" id="modalTempContentLg" tabindex="-1" role="dialog">
+    <div class="modal fade" id="modalTempContentLg" tabindex="-1" role="dialog" data-backdrop="static" data-keboard="false">
         <div class="modal-dialog modal-lg" role="document">
             <div id="modalTempContainer" class="modal-content">
                 <div class="modal-header">
@@ -473,7 +473,7 @@
             </div>
         </div>
     </div>
-    <div class="modal fade" id="modalUpdateRequestItem" tabindex="-1" role="dialog">
+    <div class="modal fade" id="modalUpdateRequestItem" tabindex="-1" role="dialog" data-backdrop="static" data-keboard="false">
         <div class="modal-dialog" role="document">
             <div id="modalUpdateRequestItemContainer" class="modal-content">
                 <?php echo $this->load->view("request_item/modal/update_request_item", null, true); ?>
@@ -487,7 +487,7 @@
             </div>
         </div>
     </div -->
-    <div class="modal fade" id="modalVerifyRequestItem" tabindex="-1" role="dialog">
+    <div class="modal fade" id="modalVerifyRequestItem" tabindex="-1" role="dialog" data-backdrop="static" data-keboard="true">
         <div class="modal-dialog" role="document">
             <div id="modalVerifyRequestItemContainer" class="modal-content">
                 <?php echo $this->load->view("request_item/modal/verify_request_item", null, true); ?>
@@ -819,6 +819,7 @@ var dtTable = function(){
                 data = data.toLowerCase();
                 switch(data){
                     case "onhand": tempClass = "badge temp--badge badge-success"; break;
+                    case "no stock": tempClass = "badge temp--badge badge-danger"; break;
                     case "for canvassing": tempClass = "badge temp--badge badge-primary"; break;
                     case "pending": tempClass = "badge temp--badge badge-warning"; break;
                     case "cancelled": tempClass = "badge temp--badge badge-danger"; break;
@@ -881,6 +882,7 @@ var dtTable = function(){
                 html += "</div>";
 
                 if(_tempButton == "" && (rowStatus !== "FOR VERIFICATION" || rowStatus !== "PENDING" || rowStatus !== "NO STOCK")){ html = "---"; }
+                else if(rowStatus == "CANCELLED" || rowStatus == "DONE PO"){ html = "---"; }
                 return html;
             }
         }],

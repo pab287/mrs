@@ -1121,8 +1121,8 @@ class Mrs_detail_m extends CI_Model {
 						$rowData["uom"] = $value->unit;
 						$rowData["category"] = $value->category;
 						$rowData["urgent"] = (isset($tempRow->isUrgent) && $tempRow->isUrgent == "1")? "Urgent": "Regular";
-						if(isset($tempRow->urgency_type) && $tempRow->urgency_type){
-							$rowData["urgent_type"] = $tempRow->urgency_type;
+						if(isset($tempRow->urgent_type) && $tempRow->urgent_type){
+							$rowData["urgent_type"] = $tempRow->urgent_type;
 						}
 						if(isset($tempRow->urgency_date) && $tempRow->urgency_date){
 							$rowData["date_needed"] = Date("Y-m-d", strtotime($tempRow->urgency_date));

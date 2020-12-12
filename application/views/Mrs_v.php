@@ -185,7 +185,7 @@ function statusFormatter(value, row, index){
 		case "FOR VERIFICATION": _htmlObject = "<span class='label label-sm label-custom_status bg-orange bg-font-orange'>"+value+"</span>"; break;
 		case "PENDING": _htmlObject = "<span class='label label-sm label-custom_status bg-orange bg-font-orange'>"+value+"</span>"; break;
 		case "NO STOCK": _htmlObject = "<span class='label label-sm label-custom_status label-danger'>"+value+"</span>"; break;
-		case "ON HAND": _htmlObject = "<span class='label label-sm label-custom_status label-success'>"+value+"</span>"; break;
+		case "ONHAND": _htmlObject = "<span class='label label-sm label-custom_status label-success'>"+value+"</span>"; break;
 		case "FOR CANVASSING": _htmlObject = "<span class='label label-sm label-custom_status label-warning'>"+value+"</span>"; break;
 		case "CANVASSED": _htmlObject = "<span class='label label-sm label-custom_status label-success'>"+value+"</span>"; break;
 		case "AWARDED": _htmlObject = "<span class='label label-sm label-custom_status label-success'>"+value+"</span>"; break;

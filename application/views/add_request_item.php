@@ -163,7 +163,7 @@
             </div>
         </section>
     </div>
-    <div class="modal fade" id="modalTempContent" tabindex="-1" role="dialog">
+    <div class="modal fade" id="modalTempContent" tabindex="-1" role="dialog" data-backdrop="static" data-keboard="false">
         <div class="modal-dialog" role="document">
             <div id="modalTempContainer" class="modal-content">
                 <div class="modal-header">
