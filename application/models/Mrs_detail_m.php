@@ -182,10 +182,14 @@ class Mrs_detail_m extends CI_Model {
 				$rowData->created_by_name = (isset($tempCreatedName["display_name_1"]) && $tempCreatedName["display_name_1"])? $tempCreatedName["display_name_1"]: "No Assigned Name";
 				$rowData->is_editable = false;
 				if($rowData->prepared_by == $currentId || $rowData->created_by == $currentId || $currentId == 1){
-					if($rowData->status !== "CANCELLED" && $rowData->status !== "DONE PO"){
+					if($rowData->status !== "CANCELLED" || $rowData->status !== "DONE PO"){
 						$rowData->is_editable = true;
 					}
 				}
+				if($rowData->status == "CANCELLED" || $rowData->status == "DONE PO"){
+					$rowData->is_editable = false;
+				}
+				
 				$rowData->section = strtolower($rowData->section);
 				$rowData->created_dt = Date("F d, Y", strtotime($rowData->created_dt));
 				$rowData->urgency_date = ($rowData->urgency_date && $rowData->urgency_date !== "0000-00-00")? Date("M d, Y", strtotime($rowData->urgency_date)): "";
