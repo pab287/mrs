@@ -656,7 +656,7 @@ class Mrs_detail_m extends CI_Model {
 		$employeeId = $this->core_layout->getCurrentEmployeeId();
 		if($post){
 			$orderx = (isset($post["order"]) && $post["order"])? $post["order"]: false;
-			$columns = array("item_name", "qty", "unit", "category", "id", "user_id");
+			$columns = array("item_name", "qty", "unit", "category", "id", "user_id", "itemcode");
 			$dir = "DESC";
 			$order = "id";
 			if($orderx){
@@ -691,6 +691,7 @@ class Mrs_detail_m extends CI_Model {
 				foreach ($posts as $pst){
 					$nestedData['id'] = $pst->id;
 					$nestedData['item_name'] = $pst->item_name;
+					$nestedData['itemcode'] = $pst->itemcode;
 					$nestedData['qty'] = $pst->qty;
 					$nestedData['unit'] = $pst->unit;
 					$nestedData['category'] = $pst->category;
@@ -1120,8 +1121,8 @@ class Mrs_detail_m extends CI_Model {
 						$rowData["uom"] = $value->unit;
 						$rowData["category"] = $value->category;
 						$rowData["urgent"] = (isset($tempRow->isUrgent) && $tempRow->isUrgent == "1")? "Urgent": "Regular";
-						if(isset($tempRow->urgency_type) && $tempRow->urgency_type){
-							$rowData["urgent_type"] = $tempRow->urgency_type;
+						if(isset($tempRow->urgent_type) && $tempRow->urgent_type){
+							$rowData["urgent_type"] = $tempRow->urgent_type;
 						}
 						if(isset($tempRow->urgency_date) && $tempRow->urgency_date){
 							$rowData["date_needed"] = Date("Y-m-d", strtotime($tempRow->urgency_date));
