@@ -399,10 +399,10 @@
                         </div>
                         <div class="portlet-footer">
                             <div class="form-actions text-right">
-                            <template v-if="right_pane.is_editable == true && right_pane.allow_cancel_request == true && right_pane.status !== 'COMPLETED'">
+                            <template v-if="right_pane.is_editable == true && right_pane.allow_cancel_request == true">
                                 <button type="button" class="btn btn-lg btn-warning" data-toggle="modal" data-target="#modal_cancel_request" onclick="cancelAllRequest()"><i class="fa fa-ban"></i> Cancel</button>
                             </template>
-                            <template v-if="right_pane.is_editable == true && right_pane.status !== 'COMPLETED'">
+                            <template v-if="right_pane.is_editable == true">
                                 <button type="button" class="btn btn-lg btn-success" onclick="requestItemSubmit()">Save</button>
                             </template>
                                 <button type="button" class="btn btn-lg btn-danger" onclick="backToRequestListing()">Back</button>
