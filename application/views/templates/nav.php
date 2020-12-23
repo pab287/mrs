@@ -174,10 +174,10 @@ if($loggedIn){
 								<span class="selected"></span>
 							</a>
 						</li>
-						<li class="nav-item mf_suppliers">
-							<a href="<?php echo site_url("suppliers"); ?>" class="nav-link ">
-							   <i class="fa fa-file-text"></i>
-								<span class="title">Suppliers</span>
+						<li class="nav-item mf_section">
+							<a href="<?php echo site_url("itemcategory"); ?>" class="nav-link ">
+								<i class="fa fa-file-text"></i>
+								<span class="title">Category</span>
 								<span class="selected"></span>
 							</a>
 						</li>
@@ -185,6 +185,13 @@ if($loggedIn){
 							<a href="<?php echo site_url("uom"); ?>" class="nav-link ">
 								<i class="fa fa-file-text"></i>
 								<span class="title">UOM</span>
+								<span class="selected"></span>
+							</a>
+						</li>
+						<li class="nav-item mf_suppliers">
+							<a href="<?php echo site_url("suppliers"); ?>" class="nav-link ">
+							   <i class="fa fa-file-text"></i>
+								<span class="title">Suppliers</span>
 								<span class="selected"></span>
 							</a>
 						</li>

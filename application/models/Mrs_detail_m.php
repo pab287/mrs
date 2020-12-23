@@ -161,6 +161,27 @@ class Mrs_detail_m extends CI_Model {
 		return $resultset;
 	}
 
+	function getModalRequestTempUpdate($tempId=null){
+		$resultset = array();
+		if($tempId){
+			$query = $this->db->get_where($this->tempTable, array("id"=>$tempId));
+			if($query->num_rows() == 1){
+				$row = $query->row();
+				$tempHtml = $this->load->view("request_item/modal/update_temp_request_item", null, true);
+				$resultset["response"] = true;
+				$resultset["html"] = $tempHtml;
+				$resultset["data"] = $row;
+			}else{
+				$resultset["response"] = false;
+			}
+
+		}else{
+			$resultset["response"] = false;
+		}
+
+		return $resultset;
+	}
+
 	function getCurrentRequestFormData($id=null){
 		$arrData = array();
 		if($id){

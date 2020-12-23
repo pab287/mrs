@@ -26,6 +26,8 @@ class Request_item_m extends CI_Model {
 		$offset = (isset($get["offset"]) && $get["offset"])? $get["offset"]: 0;
 		$filter = (isset($get["advanced_filter"]) && $get["advanced_filter"])? $get["advanced_filter"]: array();
 		$filter = (isset($get["search"]) && $get["search"])? array("all"=>$get["search"]): $filter;
+		$sort = (isset($get["sort"]) && $get["sort"])? $get["sort"]: "id";
+		$order = (isset($get["order"]) && $get["order"])? $get["order"]: "DESC";
 
 		$resultset = array();
 
@@ -34,11 +36,11 @@ class Request_item_m extends CI_Model {
 		$allPostNoFilterCount = 0;
 
 		if($filter){
-			$allPost = $this->get_all_searched_post($limit, $offset, $filter);
+			$allPost = $this->get_all_searched_post($limit, $offset, $filter, $sort, $order);
 			$allPostCount = $this->get_all_searched_count($filter);
 			$allPostNoFilterCount = $this->get_all_searched_count($filter);
 		}else{
-			$allPost = $this->get_all_post($limit, $offset);
+			$allPost = $this->get_all_post($limit, $offset, $sort, $order);
 			$allPostCount = $this->get_all_post_count();
 			$allPostNoFilterCount = $this->get_all_post_count();
 		}
@@ -58,7 +60,18 @@ class Request_item_m extends CI_Model {
 		return $resultset;
 	}
 
-	function get_all_post($limit=10, $offset=0){
+	function get_all_post($limit=10, $offset=0, $sort="id", $order="DESC"){
+		$sortOrder = array(
+			"id"=>"b.id",
+			"mrscontrolno"=>"h.mrscontrolno",
+			"mrsnumber"=>"h.mrsnumber",
+			"description"=>"b.description",
+			"uom"=>"b.uom",
+			"project_desc"=>"x.desc",
+			"category"=>"b.category",
+		);
+
+		$tempSorting = (isset($sortOrder[$sort]) && $sortOrder[$sort])? $sortOrder[$sort]: "h.id";
 		$sqlSelect = "b.served_qty, b.rr, h.cancelled_reason, b.date_needed, b.description, b.update_po_dt, IF(b.edited_qty = 0, b.requested_qty, b.edited_qty) as requested_qty, b.uom, b.itemStatus as status, ";
 		$sqlSelect .= "b.itempr, b.itempo, b.category, b.id as body_id, CONCAT(prep1.lastname, ', ',prep1.firstname, ' ', prep1.middlename) AS created_by, ";
 		$sqlSelect .= "x.desc as project_desc, h.domain_code, h.pono, i.prno, h.mrsnumber, ";
@@ -82,7 +95,7 @@ class Request_item_m extends CI_Model {
 		}
 		$this->db->limit($limit, $offset);
 		/*** $this->db->order_by('h.mrscontrolno','desc'); ***/
-		$this->db->order_by('h.id','desc');
+		$this->db->order_by($tempSorting, $order);
 
 		$query = $this->db->get();
 		if($query->num_rows() > 0){ return $query->result(); }
@@ -154,9 +167,18 @@ class Request_item_m extends CI_Model {
 		return $resultTotal;
 	}
 
-	function get_all_searched_post($limit=10, $offset=0, $filter = array()){
+	function get_all_searched_post($limit=10, $offset=0, $filter = array(), $sort="id", $order="DESC"){
 		$searchFilterIds = $this->search_filter($filter);
-
+		$sortOrder = array(
+			"id"=>"b.id",
+			"mrscontrolno"=>"h.mrscontrolno",
+			"mrsnumber"=>"h.mrsnumber",
+			"description"=>"b.description",
+			"uom"=>"b.uom",
+			"project_desc"=>"x.desc",
+			"category"=>"b.category",
+		);
+		$tempSorting = (isset($sortOrder[$sort]) && $sortOrder[$sort])? $sortOrder[$sort]: "h.id";
 		if($searchFilterIds){
 			$sqlSelect = "b.served_qty, b.rr, h.cancelled_reason, b.date_needed, b.description, b.update_po_dt, IF(b.edited_qty = 0, b.requested_qty, b.edited_qty) as requested_qty, b.uom, b.itemStatus as status, ";
 			$sqlSelect .= "b.itempr, b.itempo, b.category, b.id as body_id, CONCAT(prep1.lastname, ', ',prep1.firstname, ' ', prep1.middlename) AS created_by, ";
@@ -183,7 +205,7 @@ class Request_item_m extends CI_Model {
 			}
 
 			$this->db->limit($limit, $offset);
-			$this->db->order_by('h.mrscontrolno','desc');
+			$this->db->order_by($tempSorting, $order);
 
 			$query = $this->db->get();
 			if($query->num_rows() > 0){

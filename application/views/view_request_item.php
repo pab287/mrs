@@ -823,6 +823,7 @@ var dtTable = function(){
                     case "for canvassing": tempClass = "badge temp--badge badge-primary"; break;
                     case "pending": tempClass = "badge temp--badge badge-warning"; break;
                     case "cancelled": tempClass = "badge temp--badge badge-danger"; break;
+                    case "done po": tempClass = "badge temp--badge badge-success"; break;
                     default: tempClass = "badge temp--badge badge-warning"; break;
                 }
                 var html = "";
