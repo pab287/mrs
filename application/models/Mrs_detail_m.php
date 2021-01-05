@@ -75,6 +75,60 @@ class Mrs_detail_m extends CI_Model {
 		return $resultset;
 	}
 
+	function modalTempUpdateRequestItem(){
+		$resultset = array();
+		$post = $this->input->post();
+		if(isset($post) && $post){
+			$row = array();
+			$where = array();
+			$where["id"] = $post["id"];
+			unset($post["id"]);
+			$employeeId = $this->core_layout->getCurrentEmployeeId();
+
+			/*** $dateNeeded = (isset($post["date_needed"]) && $post["date_needed"])? date("Y-m-d", strtotime($post["date_needed"])): date("Y-m-d");
+			if(isset($post["urgent"]) && $post["urgent"] == "Urgent"){
+				$dateNeeded = date("Y-m-d");
+			}
+			if(isset($post["urgent"]) && $post["urgent"] == "Regular"){
+				$post["urgent_type"] = "Not Urgent";
+			}
+			$post["date_needed"] = $dateNeeded;
+
+			$query = $this->db->get_where($this->tempTable, $where);
+			if($query->num_rows() == 1){
+				$row = $query->row();
+			} ***/
+
+			$update = $this->db->update($this->tempTable, $post, $where);
+			$affectedRows = $this->db->affected_rows();
+			if($update && $affectedRows == 1){
+				/*** if(isset($row) && count($row) > 0){
+					$ndata = array();
+					$ndata["mrshead_id"] = $row->mrshead_id;
+					$ndata["mrsdetail_id"] = $row->id;
+					$ndata["notification"] = "Request item `{$post["description"]}` has been updated.";
+					$ndata["current_qty"] = $row->requested_qty;
+					$ndata["updated_qty"] = $post["requested_qty"];
+					$ndata["unit"] = $post["uom"];
+					$ndata["type"] = "update";
+					$ndata["employee_id"] = $employeeId;
+					$this->db->insert($this->requestLogTable, $ndata);
+				} ***/
+
+				$resultset["response"] = true;
+				$resultset["toastr_msg"] = "Request item data has been updated.";
+			}else{
+				$resultset["response"] = false;
+				$resultset["toastr_msg"] = "No changes has been made!";
+			}
+		}else{
+			$resultset["response"] = false;
+			$resultset["toastr_msg"] = "No post data found!";
+		}
+
+		return $resultset;
+	}
+
 	function modalUpdateRequestItem(){
 		$resultset = array();
 		$post = $this->input->post();
@@ -149,6 +203,27 @@ class Mrs_detail_m extends CI_Model {
 					}
 				}
 				$resultset["response"] = true;
+				$resultset["data"] = $row;
+			}else{
+				$resultset["response"] = false;
+			}
+
+		}else{
+			$resultset["response"] = false;
+		}
+
+		return $resultset;
+	}
+
+	function getModalRequestTempUpdate($tempId=null){
+		$resultset = array();
+		if($tempId){
+			$query = $this->db->get_where($this->tempTable, array("id"=>$tempId));
+			if($query->num_rows() == 1){
+				$row = $query->row();
+				$tempHtml = $this->load->view("request_item/modal/update_temp_request_item", null, true);
+				$resultset["response"] = true;
+				$resultset["html"] = $tempHtml;
 				$resultset["data"] = $row;
 			}else{
 				$resultset["response"] = false;

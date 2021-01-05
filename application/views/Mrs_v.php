@@ -37,6 +37,7 @@ if($privileges){
 					data-show-search-clear-button="true"
 					data-toolbar="#toolbar-rs_item"
 					data-page-size="10"
+					data-ajax-options="ajaxOptions"
 					data-url="<?php echo site_url("request/get_item_request"); ?>"
 					data-side-pagination="server"
 					data-pagination="true"
@@ -51,15 +52,15 @@ if($privileges){
 					data-query-params="postQueryParams">
 				<thead>
 					<tr>
-						<th data-field="mrsnumber" data-width="95" data-align="center" data-halign="center" data-class="text-uppercase" data-formatter="rsActionFormatter">MRS NO</th>
-						<th data-field="mrscontrolno" data-width="125" data-align="center" data-halign="center" data-class="text-uppercase">RS NO</th>
-						<th data-field="description" data-class="text-uppercase" data-formatter="descActionFormatter">ITEM NAME</th>
+						<th data-field="mrsnumber" data-width="95" data-align="center" data-halign="center" data-class="text-uppercase" data-formatter="rsActionFormatter" data-sortable="true">MRS NO</th>
+						<th data-field="mrscontrolno" data-width="125" data-align="center" data-halign="center" data-class="text-uppercase" data-sortable="true">RS NO</th>
+						<th data-field="description" data-class="text-uppercase" data-formatter="descActionFormatter" data-sortable="true">ITEM NAME</th>
 						<!-- th data-field="rr" data-align="center" data-halign="center">REFERENCE NO</th>
 						<th data-field="served_qty" data-align="center" data-halign="center">Served QTY</th --->
 						<th data-field="requested_qty" data-width="95" data-align="center" data-halign="center">QTY</th>
-						<th data-field="uom" data-width="95" data-align="center" data-class="text-uppercase" data-halign="center">UNIT</th>
-						<th data-field="project_desc" data-width="195" data-align="center" data-class="text-uppercase" data-halign="center">COMPANY</th>
-						<th data-field="category" data-align="center" data-halign="center" data-class="text-uppercase" data-width="155">CATEGORY</th>
+						<th data-field="uom" data-width="95" data-align="center" data-class="text-uppercase" data-halign="center" data-sortable="true">UNIT</th>
+						<th data-field="project_desc" data-width="195" data-align="center" data-class="text-uppercase" data-halign="center" data-sortable="true">COMPANY</th>
+						<th data-field="category" data-align="center" data-halign="center" data-class="text-uppercase" data-width="155" data-sortable="true">CATEGORY</th>
 						<th data-field="requested_date" data-align="center" data-halign="center" data-class="text-uppercase" data-width="155">RS DATE</th>
 						<th data-field="status" data-align="center" data-halign="center" data-class="text-uppercase" data-formatter="statusFormatter" data-width="155">STATUS</th>
 					</tr>
@@ -72,7 +73,6 @@ if($privileges){
 	</div>
 </section>
 <!--END CONTENT-->
-
 </div>
 </div>
 <div class="modal fade in" id="modal-request_item-search">
@@ -212,6 +212,7 @@ function resetFilterRequestItem(){
 function advanceSearchRequestItem(){
 	$.ajax({
 		url: "<?php echo site_url('request/get_modal_search_item_request'); ?>",
+		global: false,
 		dataType: "json",
 		beforeSend: function(){
 			globalParams = Object.assign({});
@@ -299,6 +300,10 @@ jQuery(document).on("click", ".btnSearchNow", function(){
 	globalParams = Object.assign({}, _params);
 	$('#table_request').bootstrapTable('refresh');
 });
+
+window.ajaxOptions = {
+	global: false
+}
 
 jQuery(document).ready(function(){
 	$('#table_request').bootstrapTable({

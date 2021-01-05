@@ -198,7 +198,7 @@
                 { data: "qty", width: "10%", orderable: false },
                 { data: "unit", width: "10%" },
                 { data: "category", width: "15%" },
-                { data: null, width: "5%", className: "text-center" },
+                { data: null, width: "8%", className: "text-center" },
             ],
             columnDefs: [{
                 data: "item_name",
@@ -221,6 +221,7 @@
                 render: function(data, type, row){
                     console.log(row);
                     var html = "";
+                    html += "<button class='btn btn-primary btn-sm' onclick='editCurrentItem("+row.id+")'><i class='fa fa-pencil'></i></button>";
                     html += "<button class='btn btn-success btn-sm' onclick='confirmRemoveItem("+row.id+")'><i class='fa fa-trash'></i></button>";
                     return html;
                 }
@@ -757,6 +758,45 @@ var confirmRemoveItem = function(id){
                     var modalTempContent = tempModalWindow.find(".modal-content");
                     if(typeof modalTempContent !== "undefined"){
                         modalTempContent.empty().append(json.html);
+                        tempModalWindow.modal("show");
+                    }
+                }
+            }
+        });
+    }
+}
+
+var editCurrentItem = function(id){
+    if(id){
+        $.ajax({
+            url: "<?php echo site_url('mrsdetails/get_modal_request_temp_update'); ?>" + "/" + id,
+            dataType: "json",
+            success: function(json){
+                if(json.response){
+                    var modalTempContent = tempModalWindow.find(".modal-content");
+                    if(typeof modalTempContent !== "undefined"){
+                        modalTempContent.empty().append(json.html);
+
+                        var tempVm = new Vue({
+                            el: "#form-update_request_item",
+                            data: { items: {}},
+                            methods: {
+                                setSelect2Data: function(){
+                                    var _this = this;
+                                    var currentElement = _this.$el;
+                                    var tempRow = _this.items;
+                                    var tempName = tempRow.itemcode + " | " + tempRow.item_name;
+                                    var tempItem = new Option(tempName, tempRow.item_id, true, true);
+                                    $(currentElement).find("#description").empty().html(tempItem);
+
+                                    var tempItemCat = new Option(tempRow.category, tempRow.category_id, true, true);
+                                    $(currentElement).find("#category").empty().html(tempItemCat);
+                                }
+                            }
+                        });
+
+                        tempVm.items = Object.assign({}, json.data);
+                        tempVm.setSelect2Data();
                         tempModalWindow.modal("show");
                     }
                 }

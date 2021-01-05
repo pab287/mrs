@@ -31,7 +31,7 @@
                 <textarea class="form-control" name="remarks"></textarea>
             </div>
         </div>
-        <h5 class="bold">Please confirm if this item is out of stock?</h5>
+        <h5 class="bold">Please confirm if this item is out of stock.</h5>
 	</div>
 </form>
 </div>
