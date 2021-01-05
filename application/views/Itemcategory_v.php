@@ -55,7 +55,7 @@
     </section>
   </div>
 </div>
-<script><?php echo $this->load->view("itemcategory_js",null, true); ?></script>
+<script><?php echo $this->load->view("Itemcategory_js",null, true); ?></script>
 <!-- MODAL FORM -->
 <div class="modal fade" id="modal_form_Itemcategory" role="dialog">
   <div class="modal-dialog">
