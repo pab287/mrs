@@ -292,6 +292,13 @@ class Mrsdetails extends CI_Controller{
         ->set_output(json_encode($data));
     }
 
+    function modal_temp_update_request_item(){
+        $data = $this->mrsdetails->modalTempUpdateRequestItem();
+		$this->output
+        ->set_content_type('json')
+        ->set_output(json_encode($data));
+    }
+
     function modal_update_request_item(){
         $data = $this->mrsdetails->modalUpdateRequestItem();
 		$this->output
