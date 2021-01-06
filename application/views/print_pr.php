@@ -213,23 +213,31 @@ table .test2{
           $get_pr_body = $ci->Pr_body_m->get_approved_pr($id);  
             $total = 0;
             $cnt =1;
+            $tempPurpose = array();
             foreach ($get_pr_body as $key ) {
-$get_mrs = $ci->Mrs_m->get_by_mrsno($key->mrsno);
-              $total+=floatval($key->qty)*floatval($key->price);
-              echo '<tr class="noBorder"  style="font-size: 10px !important"> <td class="table1">'.$key->code.'</td>
-                        <td class="table1">'.$key->item.'</td>
-                        <td class="table1">'.$get_mrs->delivery_location.'</td>
-                        <td class="table1">'.$key->qty.'</td>
-                        <td class="table1">'.$key->uom.'</td>
-                        <td class="table1">'.$key->price.'</td>
-                        <td class="table1">'.number_format(floatval($key->qty)*floatval($key->price), 2, '.', ',').'</td></tr>';
-                        $get_purposes.="<br>".$cnt.") ".$get_mrs->purpose_reason." </br>";
-                        $get_sec.="<br>".$cnt.") ".$get_mrs->section." </br>";
-                        $get_proj.="<br>".$cnt.") ".$get_mrs->project." </br>";
-                        $get_subsec.="<br>".$cnt.") ".$get_mrs->purpose_reason." </br>";
-                        $cnt++;
-
-                        //var_dump($get_mrs);
+              $tempStatus = strtolower($key->itemstatus);
+              if($tempStatus !== "recanvass pr" && $tempStatus !== "cancelled pr"):
+                $get_mrs = $ci->Mrs_m->get_by_mrsno($key->mrsno);
+                $total+=floatval($key->qty)*floatval($key->price);
+                echo '<tr class="noBorder"  style="font-size: 10px !important"> <td class="table1">'.$key->code.'</td>
+                  <td class="table1">'.$key->item.'</td>
+                  <td class="table1">'.$get_mrs->delivery_location.'</td>
+                  <td class="table1">'.$key->qty.'</td>
+                  <td class="table1">'.$key->uom.'</td>
+                  <td class="table1">'.$key->price.'</td>
+                  <td class="table1">'.number_format(floatval($key->qty)*floatval($key->price), 2, '.', ',').'</td>
+                </tr>';
+                $get_purposes.="<br>".$cnt.") ".$get_mrs->purpose_reason." </br>";
+                $get_sec.="<br>".$cnt.") ".$get_mrs->section." </br>";
+                $get_proj.="<br>".$cnt.") ".$get_mrs->project." </br>";
+                $get_subsec.="<br>".$cnt.") ".$get_mrs->purpose_reason." </br>";
+                $tempPurpose[$get_mrs->id]["item_count"][] = $cnt;
+                $tempPurpose[$get_mrs->id]["purpose"][] = $get_mrs->purpose_reason;
+                $tempPurpose[$get_mrs->id]["section"][] = $get_mrs->section;
+                $tempPurpose[$get_mrs->id]["project"][] = $get_mrs->project;
+                $tempPurpose[$get_mrs->id]["sub_section"][] = $get_mrs->other_section;
+                $cnt++;
+              endif;
             }
 
               ?>
@@ -361,10 +369,59 @@ echo '<u style="font-size: 12px !important">'.strtoupper(convert_number_to_words
       <div class="col-md-6 pull-left">
         <div class="col-sm-6 invoice-col" style="font-size: 12px !important">
            Delivery Term :<?php echo  $get_pr_head->delivery; ?> <br> 
-           Purpose: <?php echo /* $get_pr_head->delivery;*/   $get_purposes;?> 
-           Project: <?php echo /* $get_pr_head->delivery;*/   $get_proj;?> 
-           Section: <?php echo /* $get_pr_head->delivery;*/   $get_sec;?> 
-           Sub-Section: <?php echo /* $get_pr_head->delivery;*/   $get_subsec;?> 
+           Purpose: <br>
+           <?php /*** Purpose: <?php echo $get_purposes; ?> 
+           Project: <?php echo $get_proj; ?> 
+           Section: <?php echo $get_sec; ?> 
+           Sub-Section: <?php echo $get_subsec; ?> ***/ ?>
+          <?php
+            if(count($tempPurpose) > 0 && $tempPurpose):
+              /*** echo "<pre>"; ***/
+              foreach ($tempPurpose as $key => $value) {
+                $tempItemCount = $value["item_count"];
+                $tempPurpose = array_unique($value["purpose"]);
+                $tempSection = array_unique($value["section"]);
+                $tempProject = array_unique($value["project"]);
+                $tempSub = array_unique($value["sub_section"]);
+                echo "<strong>Item/s ".implode(",", $tempItemCount)."</strong>";
+                $tempSubx = array(); 
+                foreach ($tempPurpose as $kk => $vv) {
+                  $tempSubSection = @unserialize($tempSub[$kk]);
+                  if(is_array($tempSubSection) && count($tempSubSection) > 0){
+                    $this->db->from("gccmrs.section");
+                    $this->db->where("parent_id !=", 0);
+                    $this->db->where_in($tempSubSection);
+                    $querySub = $this->db->get();
+                    if($querySub->num_rows() > 0){
+                      foreach ($querySub->result() as $ii => $xx) {
+                        $tempDesc = trim($xx->desc);
+                        if(!in_array($tempDesc, $tempSubx)){
+                          $tempSubx[] = $tempDesc;
+                        }
+                      }
+                    }
+                  }else{
+                    if(isset($tempSub[$kk]) && $tempSub[$kk]){
+                      $tempDescx = trim($tempSub[$kk]);
+                      if(!in_array($tempDescx, $tempSubx)){
+                        $tempSubx[] = $tempDescx; 
+                      }
+                    }
+                  }
+                  echo " - ".$vv." / ".$tempProject[$kk]." / ".$tempSection[$kk];
+                  echo "<br>";
+                }
+                if($tempSubx && count($tempSubx) > 0){
+                  foreach ($tempSubx as $k1 => $v1) {
+                    echo "[ ".$v1." ]&nbsp;";
+                  }
+                  echo "<br>";
+                }
+                echo "<br>";
+              }
+              /*** echo "</pre>"; ***/
+            endif;
+          ?>
         </div>
       </div>
       <div class="col-md-6 pull-right">
