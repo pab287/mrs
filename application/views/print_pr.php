@@ -79,7 +79,7 @@ table .test2{
                   $logo = 'default.jpg';
                 }
               ?>
-              <img src="http://localhost/hris/comp_logos/<?php echo $logo; ?>" style="float: left;width: 100px;">
+              <img src="<?php echo base_url("assets/images/company/{$logo}"); ?>" style="float: left;width: 100px;">
             <!--   <font size="5px" ></font> -->
                <p style="font-size:12px;">Carlos Hilado.,Circumferential Road,Brgy.Bata,Bacolod City<br> Tel. Nos.:(034)441-2409 to 11 * Fax No.:(034)441-0693</p>
             </center>
@@ -231,6 +231,7 @@ table .test2{
                 $get_sec.="<br>".$cnt.") ".$get_mrs->section." </br>";
                 $get_proj.="<br>".$cnt.") ".$get_mrs->project." </br>";
                 $get_subsec.="<br>".$cnt.") ".$get_mrs->purpose_reason." </br>";
+
                 $tempPurpose[$get_mrs->id]["item_count"][] = $cnt;
                 $tempPurpose[$get_mrs->id]["purpose"][] = $get_mrs->purpose_reason;
                 $tempPurpose[$get_mrs->id]["section"][] = $get_mrs->section;
@@ -379,18 +380,19 @@ echo '<u style="font-size: 12px !important">'.strtoupper(convert_number_to_words
               /*** echo "<pre>"; ***/
               foreach ($tempPurpose as $key => $value) {
                 $tempItemCount = $value["item_count"];
-                $tempPurpose = array_unique($value["purpose"]);
-                $tempSection = array_unique($value["section"]);
-                $tempProject = array_unique($value["project"]);
-                $tempSub = array_unique($value["sub_section"]);
+                $_tempPurpose = array_unique($value["purpose"]);
+                $_tempSection = array_unique($value["section"]);
+                $_tempProject = array_unique($value["project"]);
+                $_tempSub = array_unique($value["sub_section"]);
                 echo "<strong>Item/s ".implode(",", $tempItemCount)."</strong>";
-                $tempSubx = array(); 
-                foreach ($tempPurpose as $kk => $vv) {
-                  $tempSubSection = @unserialize($tempSub[$kk]);
+
+                foreach ($_tempPurpose as $kk => $vv) {
+                  $tempSubx = array(); 
+                  $tempSubSection = @unserialize($_tempSub[$kk]);
                   if(is_array($tempSubSection) && count($tempSubSection) > 0){
                     $this->db->from("gccmrs.section");
                     $this->db->where("parent_id !=", 0);
-                    $this->db->where_in($tempSubSection);
+                    $this->db->where_in("id", $tempSubSection);
                     $querySub = $this->db->get();
                     if($querySub->num_rows() > 0){
                       foreach ($querySub->result() as $ii => $xx) {
@@ -401,21 +403,22 @@ echo '<u style="font-size: 12px !important">'.strtoupper(convert_number_to_words
                       }
                     }
                   }else{
-                    if(isset($tempSub[$kk]) && $tempSub[$kk]){
-                      $tempDescx = trim($tempSub[$kk]);
+                    if(isset($_tempSub[$kk]) && $_tempSub[$kk]){
+                      $tempDescx = trim($_tempSub[$kk]);
                       if(!in_array($tempDescx, $tempSubx)){
                         $tempSubx[] = $tempDescx; 
                       }
                     }
                   }
-                  echo " - ".$vv." / ".$tempProject[$kk]." / ".$tempSection[$kk];
+                  
+                  echo " - ".$vv." / ".$_tempSection[$kk];
                   echo "<br>";
-                }
-                if($tempSubx && count($tempSubx) > 0){
-                  foreach ($tempSubx as $k1 => $v1) {
-                    echo "[ ".$v1." ]&nbsp;";
+                  if($tempSubx && count($tempSubx) > 0){
+                    foreach ($tempSubx as $k1 => $v1) {
+                      echo "[ ".$v1." ]&nbsp;";
+                    }
+                    echo "<br>";
                   }
-                  echo "<br>";
                 }
                 echo "<br>";
               }
