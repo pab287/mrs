@@ -375,6 +375,13 @@ class Mrsdetails extends CI_Controller{
         ->set_output(json_encode($data));
     }
 
+    function request_item_image_listing(){
+        $data = $this->mrsdetails->requestItemImageListing();
+		$this->output
+        ->set_content_type('json')
+        ->set_output(json_encode($data));
+    }
+
     function temp_request_item_listing(){
         $data = $this->mrsdetails->tempRequestItemListing();
 		$this->output

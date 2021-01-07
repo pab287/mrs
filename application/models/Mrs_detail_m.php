@@ -362,11 +362,18 @@ class Mrs_detail_m extends CI_Model {
 	function modalAttachmentImage($id=null){
 		$resultset = array();
 		if($id){
-			$html = $this->load->view("request_item/modal/attachment_content", null, true);
-			$resultset["response"] = true;
-			$resultset["id"] = $id;
-			$resultset["url"] = site_url("mrsdetails/upload_request_item_attachments");
-			$resultset["html"] = $html;
+			$qTemp = $this->db->get_where($this->table, array("id"=>$id));
+			if($qTemp->num_rows() == 1){
+				$row = $qTemp->row();
+				$html = $this->load->view("request_item/modal/attachment_content", null, true);
+				$resultset["response"] = true;
+				$resultset["id"] = $row->id;
+				$resultset["mrshead_id"] = $row->mrshead_id;
+				$resultset["url"] = site_url("mrsdetails/upload_request_item_attachments");
+				$resultset["html"] = $html;
+			}else{
+				$resultset["response"] = false;
+			}
 		}else{
 			$resultset["response"] = false;
 		}
@@ -393,9 +400,12 @@ class Mrs_detail_m extends CI_Model {
 		$resultset = array();
 		$post = $this->input->post();
 
-		if (isset($post["id"]) && $post["id"]) {
+		if (isset($post["id"], $post["mrshead_id"]) && $post["id"] && $post["mrshead_id"]) {
+			$tempWhere = array();
+			$tempWhere["id"] = $post["id"];
+
 			$row = array();
-			$query = $this->db->get_where($this->table, $post);
+			$query = $this->db->get_where($this->table, $tempWhere);
 			if($query->num_rows() == 1){
 				$row = $query->row();
 			}
@@ -432,6 +442,7 @@ class Mrs_detail_m extends CI_Model {
 					if ($filename) {
 						$arrData = array();
 						$arrData["mrsdetail_id"] = $post["id"];
+						$arrData["mrshead_id"] = $post["mrshead_id"];
 						$arrData["filename"] = "request_item_{$post["id"]}/{$filename}";
 						$arrData["uploaded_by"] = $session["emp_id"];
 
@@ -706,6 +717,104 @@ class Mrs_detail_m extends CI_Model {
 					$nestedData['specs'] = $pst->specs;
 					$nestedData['urgency_type'] = $pst->urgent_type;
 					$nestedData['itemcode'] = $pst->itemcode;
+					$data[] = $nestedData;
+				}
+			}
+
+			$json_data = array(
+                    "draw" => intval($draw),
+                    "recordsTotal" => intval($totalData),
+                    "recordsFiltered" => intval($totalFiltered),
+					"data"            => $data,
+					"user_id"=>$employeeId,
+                    );
+
+			return $json_data;
+		}else{
+			return array(
+				"draw"=>1,
+				"recordsTotal"=>0,
+				"recordsFiltered"=>0,
+				"data"=>array(),
+				"user_id"=>$employeeId,
+				);
+		}
+	}
+
+	function requestItemImageListing(){
+		$post = $this->input->post();
+		$employeeId = $this->core_layout->getCurrentEmployeeId();
+		if($post){
+			$id = (isset($post["id"]) && $post["id"])? $post["id"]: 0;
+			$orderx = (isset($post["order"]) && $post["order"])? $post["order"]: false;
+			$columns = array("a.filename", "c.description", "a.id", "a.uploaded_by", "a.uploaded_at", "c.itemcode");
+			$dir = "DESC";
+			$order = "c.id, a.id";
+			if($orderx){
+				$dir = $orderx[0]["dir"];
+				$order = $columns[$orderx[0]["column"]];
+			}
+
+			$draw = (isset($post['draw']) && $post['draw'])? $post['draw']: 0;
+			$start = (isset($post["start"]) && $post["start"])? $post["start"]: 0;
+			$limit = (isset($post["length"]) && $post["length"])? $post["length"]: 0;
+			$searchValue = (isset($post["search"]["value"]) && $post["search"]["value"])? $post["search"]["value"]: "";
+			$dtTemp = $this->dt_model->dataTable();
+			$dtTemp->setTable($this->attachmentTable);
+			$dtTemp->setTableAlias("a");
+			$dtTemp->setParameterFields($columns);
+
+			$joinTable = array();
+			$joinTable["table"][$this->mrsHeadTable] = "b";
+			$joinTable["table"][$this->table] = "c";
+			$joinTable["fields"][] = "b.id=a.mrshead_id";
+			$joinTable["fields"][] = "c.id=a.mrsdetail_id";
+			$joinTable["field_loc"][] = "";
+			$joinTable["field_loc"][] = "";
+
+			$dtTemp->setJoinTable($joinTable);
+			$dtTemp->setWhereInField("a.id");
+
+			$parameters = array();
+            $parameters["a.mrshead_id"] = $id;
+			$dtTemp->setWhereParameters($parameters);
+
+			$totalData = $dtTemp->dtAllPostsCount();
+			$totalFiltered = $totalData;
+
+			if(empty($searchValue)){
+				$posts = $dtTemp->dtAllPosts($limit, $start, $order, $dir);
+			}else {
+				$posts = $dtTemp->dtSearch($limit, $start, $searchValue, $order, $dir);
+				$totalFiltered = $dtTemp->dtPostSearchCount($searchValue);
+			}
+
+			$data = array();
+			if(!empty($posts)){
+				foreach ($posts as $pst){
+					$tempFile = realpath("uploads/files/images/attachments/{$pst->filename}");
+					$pst->image_title = "No image preview";
+					$pst->temp_filename = base_url("assets/images/no-image.jpg");
+					$pst->temp_thumbnail = base_url("assets/images/no-image.jpg");
+
+					if(file_exists($tempFile)){
+						$tempFilex = explode("/", $pst->filename);
+						$pst->image_title = $tempFilex[1];
+						$pst->temp_filename = base_url("uploads/files/images/attachments/".$pst->filename);
+						$pst->temp_thumbnail = base_url("uploads/files/images/attachments/".$tempFilex[0]."/thumbnails/".$tempFilex[1]);
+					}
+
+					$empData = $this->core_layout->getEmployeeData($pst->uploaded_by);
+					$displayName = (isset($empData["display_name_1"]) && $empData["display_name_1"])? $empData["display_name_1"]: "No Assigned Name";
+
+					$nestedData['id'] = $pst->id;
+					$nestedData['item_name'] = $pst->description;
+					$nestedData['itemcode'] = $pst->itemcode;
+					$nestedData['image_thumbnail'] = $pst->temp_thumbnail;
+					$nestedData['image_filename'] = $pst->temp_filename;
+					$nestedData['image_title'] = $pst->image_title;
+					$nestedData['uploaded_by'] = $displayName;
+					$nestedData['uploaded_at'] = date("F d, Y h:i A", strtotime($pst->uploaded_at));
 					$data[] = $nestedData;
 				}
 			}

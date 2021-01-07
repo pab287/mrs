@@ -269,6 +269,10 @@ class Pr_head_m extends CI_Model {
 		var_dump($arrData);
 	}
 
+	function getCurrentPrSupplierLogs($id=null){
+		return $id;
+	}
+
 	function getCurrentPrSupplier($id=null){
 		$resultset = array();
 		if($id){
@@ -402,7 +406,7 @@ class Pr_head_m extends CI_Model {
 		$resultset = array();
 		$post = $this->input->post();
 
-		if(isset($post["id"]) && $post["id"]){
+		if(isset($post["id"], $post["supplier_id"]) && $post["id"] && $post["supplier_id"]){
 			$employeeId = $this->core_layout->getCurrentEmployeeId();
 			$id = $post["id"];
 			$where = array("id"=>$post["id"]);

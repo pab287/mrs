@@ -44,7 +44,7 @@ $currencyData["eur"] = "&#8364; EUR";
 							<div class="col-md-12">
 								<div class="form-group">
 									<label class="control-label col-xs-12 col-sm-12 col-md-2">PR NO:</label>
-									<div class="col-xs-12 col-sm-12 col-md-10" id="prno"></div>
+									<div class="col-xs-12 col-sm-12 col-md-10 temp-container" id="prno"></div>
 								</div>
 							</div>
 						</div>
@@ -52,7 +52,7 @@ $currencyData["eur"] = "&#8364; EUR";
 							<div class="col-md-12">
 								<div class="form-group">
 									<label class="control-label col-xs-12 col-sm-12 col-md-2">QNE PR NO:</label>
-									<div class="col-xs-12 col-sm-12 col-md-10" id="qne_prno"></div>
+									<div class="col-xs-12 col-sm-12 col-md-10 temp-container" id="qne_prno"></div>
 								</div>
 							</div>
 						</div>
@@ -60,7 +60,7 @@ $currencyData["eur"] = "&#8364; EUR";
 							<div class="col-md-12">
 								<div class="form-group">
 									<label class="control-label col-xs-12 col-sm-12 col-md-2">Status:</label>
-									<div class="col-xs-12 col-sm-12 col-md-10" id="status"></div>
+									<div class="col-xs-12 col-sm-12 col-md-10 temp-container" id="status"></div>
 								</div>
 							</div>
 						</div>
@@ -68,7 +68,7 @@ $currencyData["eur"] = "&#8364; EUR";
 							<div class="col-md-12">
 								<div class="form-group">
 									<label class="control-label col-xs-12 col-sm-12 col-md-2">Company:</label>
-									<div class="col-xs-12 col-sm-12 col-md-10" id="company"></div>
+									<div class="col-xs-12 col-sm-12 col-md-10 temp-container" id="company"></div>
 								</div>
 							</div>
 						</div>
@@ -82,6 +82,9 @@ $currencyData["eur"] = "&#8364; EUR";
 						<div class="caption">
 							<i class="fa fa-gift"></i>Supplier - <small>Information</small></div>
 							<div class="actions">
+								<a href="javascript:void(0);" class="btn btn-default btn-sm" onclick="supplierLogModal()">
+									<i class="fa fa-pencil"></i> Logs
+								</a>
 								<?php if($this->core_layout->getUserPrivilege("pr_change_supplier") == true): ?>
 								<a href="javascript:void(0);" class="btn btn-default btn-sm" onclick="changeSupplierModal()">
 									<i class="fa fa-pencil"></i> Change Supplier
@@ -95,7 +98,7 @@ $currencyData["eur"] = "&#8364; EUR";
 							<div class="col-md-12">
 								<div class="form-group">
 									<label class="control-label col-xs-12 col-sm-12 col-md-2">Supplier Name:</label>
-									<div class="col-xs-12 col-sm-12 col-md-10" id="supplier"></div>
+									<div class="col-xs-12 col-sm-12 col-md-10 temp-container" id="supplier"></div>
 								</div>
 							</div>
 						</div>
@@ -103,7 +106,7 @@ $currencyData["eur"] = "&#8364; EUR";
 							<div class="col-md-12">
 								<div class="form-group">
 									<label class="control-label col-xs-12 col-sm-12 col-md-2">Address:</label>
-									<div class="col-xs-12 col-sm-12 col-md-10" id="address"></div>
+									<div class="col-xs-12 col-sm-12 col-md-10 temp-container" id="address"></div>
 								</div>
 							</div>
 						</div>
@@ -111,7 +114,7 @@ $currencyData["eur"] = "&#8364; EUR";
 							<div class="col-md-12">
 								<div class="form-group">
 									<label class="control-label col-xs-12 col-sm-12 col-md-2">PR Date:</label>
-									<div class="col-xs-12 col-sm-12 col-md-10" id="created_dt"></div>
+									<div class="col-xs-12 col-sm-12 col-md-10 temp-container" id="created_dt"></div>
 								</div>
 							</div>
 						</div>
@@ -119,7 +122,7 @@ $currencyData["eur"] = "&#8364; EUR";
 							<div class="col-md-12">
 								<div class="form-group">
 									<label class="control-label col-xs-12 col-sm-12 col-md-2">Terms:</label>
-									<div class="col-xs-12 col-sm-12 col-md-10" id="term"></div>
+									<div class="col-xs-12 col-sm-12 col-md-10 temp-container" id="term"></div>
 								</div>
 							</div>
 						</div>
@@ -249,7 +252,7 @@ $currencyData["eur"] = "&#8364; EUR";
 						<div class="form-group">
 							<label class="control-label">New Supplier *</label>
 							<input type="hidden" name="supplier_name" id="supplier_name" />
-							<select id="supplier_id" class="form-control select2" name="supplier_id" v-bind:data-supplier_id="row.supplier_id"></select>
+							<select id="supplier_id" class="form-control select2" name="supplier_id" v-bind:data-supplier_id="row.supplier_id" data-validation="required"></select>
 						</div>
 					</div>
 					<div class="col-md-6">
@@ -278,6 +281,42 @@ $currencyData["eur"] = "&#8364; EUR";
 			</div>
 			<div class="modal-footer">
 				<button type="button" class="btn btn-primary" onclick="submitPrSupplierUpdate()">Save</button>
+				<button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+			</div>
+		</div><!-- /.modal-content -->
+	</div><!-- /.modal-dialog -->
+</div><!-- /.modal -->
+
+<div class="modal fade" id="modal-log_supplier" role="dialog">
+	<div class="modal-dialog modal-lg">
+		<div class="modal-content">
+			<div class="modal-header">
+			<button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+			<h3 class="modal-title">Supplier Logs - Purchase Request</h3>
+			</div>
+			<div class="modal-body" id="form-supplier_content">
+				<div class="portlet-body">
+					<div class="general-item-list">
+						<div class="item">
+							<div class="item-head">
+								<div class="item-details">
+									<img class="item-pic rounded" src="../assets/pages/media/users/avatar4.jpg">
+									<a href="" class="item-name primary-link">Nick Larson</a>
+									<span class="item-label">3 hrs ago</span>
+								</div>
+								<!-- span class="item-status">
+									<span class="badge badge-empty badge-success"></span>
+									Open
+								</span -->
+							</div>
+							<div class="item-body">
+								Supplier has been changed from `test` to `test2` with remarks `test 123`.
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div class="modal-footer">
 				<button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
 			</div>
 		</div><!-- /.modal-content -->
@@ -425,19 +464,39 @@ $(document).ready(function() {
 		var cValue = e.target.value;
 		var cId = $(e.target).data("id");
 		var cField = $(e.target).data("field");
-		updateTempField(cId, cField, cValue);
+		var currentTarget = $(e.target);
+		updateTempField(cId, cField, cValue, currentTarget);
 	}
 
-	function updateTempField(id=0, field=null, value=null){
+	function updateTempField(id=0, field=null, value=null, currentTarget=null){
 		if((typeof id !== "undefined" && typeof field !== "undefined" && typeof value !== "undefined") && (id !== 0 && field !== null && value !== null)){
 			$.ajax({
 				url: "<?php echo site_url("pr_head/update_temp_field"); ?>",
 				type: "post",
 				dataType: "json",
+				global: false,
 				data: { id: id, field: field, value: value },
 				success: function(json){
 					if(json.response){
-						console.log(json);
+						var currentInput = currentTarget.closest("tr").find("input");
+						if(typeof currentInput !== "undefined"){
+							var tempQty = 0;
+							var tempPrice = 0;
+							currentInput.each(function(i, e){
+								if($(e).data("field") == "qty"){
+									tempQty = $(e).val();
+								}else if($(e).data("field") == "price"){
+									tempPrice = $(e).val();
+								}
+							});
+
+							var tempTotal = tempQty * tempPrice;
+							tempTotal = numberFormat(tempTotal);
+							var tdLastChild = currentInput.closest("tr").find("td:last-child");
+							if(typeof tdLastChild !== "undefined"){
+								tdLastChild.text(tempTotal);
+							}
+						}
 					}
 				} 
 			});
@@ -900,13 +959,13 @@ function pr_details(){
 		toastr.warning("The status of this purchase request is `Re-canvassed`.", null, { timeOut: 7000 });
 	}
 	
-	
 	$('#btnClose').prop('disabled', false);
 	$.ajax({
-		url : "<?php echo site_url('Pr_head/ajax_edit')?>"+"/"+getUrlParameter('id'),
+		url : "<?php echo site_url('Pr_head/ajax_edit'); ?>"+"/"+getUrlParameter('id'),
 		type: "GET",
 		dataType: "JSON",
 		success: function(data){
+			$(".temp-container").empty();
 			var _createdAt = moment(data.data.created_dt).format('MMMM DD, YYYY');
 			var _prAddress = (data.data.address)? data.data.address: "No Assigned Address";
 			$('#prno').append('<p style="padding: 0;"><b>'+data.data.prno+'</b></p>');
@@ -1456,6 +1515,19 @@ var changeSupplierModal = function(){
 	});
 }
 
+var supplierLogModal = function(){
+	$.ajax({
+		url: "<?php echo site_url('pr_head/get_current_pr_supplier_logs'); ?>"+"/"+getTempUrlParameter("id"),
+		dataType: "json",
+		success: function(json){
+			if(json.response){
+				//vmLogSupplier.row = Object.assign({}, json.row);
+			}
+			$("#modal-log_supplier").modal("show");
+		}
+	});
+}
+
 var getTempUrlParameter = function getTempUrlParameter(sParam){
 	var sPageURL = decodeURIComponent(window.location.search.substring(1)), sURLVariables = sPageURL.split('&'), sParameterName, i;
 	for (i = 0; i < sURLVariables.length; i++){
@@ -1481,6 +1553,8 @@ $.validate({
 			data: formData,
 			success: function(json){
 				if(json.response){
+					prTableRefresh();
+					pr_details();
 					$("#modal-change_supplier").modal("hide");
 					setTimeout(function(){
 						toastr.success("Updating supplier", "Supplier", { timeOut: 5000 });
