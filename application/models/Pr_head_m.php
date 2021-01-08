@@ -610,6 +610,16 @@ class Pr_head_m extends CI_Model {
 								$_tempData["itemstatus"] = $tempStatus;
 								$_tempData["remarks"] = $tempRemarks;
 								$updatePrBody = $this->db->update($this->tableBody, $_tempData, array("pr_id"=>$tempRow->id, "itemstatus"=>"PR For Approval"));
+								if($updatePrBody && $this->db->affected_rows() > 0){
+									$queryTemp = $this->db->get_where($this->tableBody, array("pr_id"=>$tempRow->id, "itemstatus"=>$tempStatus));
+									if($queryTemp->num_rows() > 0){
+										foreach ($queryTemp->result() as $ii => $vv) {
+											$tempWherex = array("id"=>$vv->mrsbody_id);
+											$tempDatax = array("itemStatus"=>$tempStatus);
+											$this->db->update($this->tableMrsBody, $tempDatax, $tempWherex);
+										}
+									}
+								}
 								$ctr++;
 							}
 						}

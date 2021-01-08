@@ -401,6 +401,7 @@ class Mrs_m extends CI_Model {
 	{
 		$this->db->from($this->table);
 		$this->db->where('status',"PENDING");
+		$this->db->where_or('status',"FOR CANVASSING");
 		return $this->db->count_all_results();
 	}
 

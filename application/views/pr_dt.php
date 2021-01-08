@@ -211,16 +211,21 @@ $currencyData["eur"] = "&#8364; EUR";
 			<div class="row">
 				<div class="col-md-12">
 				<?php if(($_state["recanvass"] == false && $_state["cancelled"] == false) || $_state["pending"] == true): ?>
-				<?php if($_state["disapproved"] == false && $_state["approved"] == false): ?>
-					<?php if($this->core_layout->getUserPrivilege("approved_by_purchaser") || $this->core_layout->getUserPrivilege("manage_pr")): ?>
-						<button id="btnApproved" type="button" class="btn btn-sm btn-success ml-1 pull-right" onclick="save_status('approve','approved')">Approve</button> &#9;
+					<?php if($_state["disapproved"] == false && $_state["approved"] == false): ?>
+						<?php if($this->core_layout->getUserPrivilege("approved_by_purchaser") || $this->core_layout->getUserPrivilege("manage_pr")): ?>
+							<button id="btnCancelled" type="button" class="btn btn-sm btn-warning ml-1 pull-right" onclick="save_status('cancel','cancelled')">Cancel</button> &nbsp;
+						<?php endif; ?>
 					<?php endif; ?>
-				<?php endif; ?>
-				<?php if($_state["approved"] == false): ?>
-					<?php if($this->core_layout->getUserPrivilege("approved_by_purchaser") || $this->core_layout->getUserPrivilege("manage_pr")): ?>
-						<button id="btnDisApproved" type="button" class="btn btn-sm btn-danger pull-right" onclick="save_status('disapprove','disapproved')">Disapprove</button> &#9;
+					<?php if($_state["approved"] == false): ?>
+						<?php if($this->core_layout->getUserPrivilege("approved_by_purchaser") || $this->core_layout->getUserPrivilege("manage_pr")): ?>
+							<button id="btnDisApproved" type="button" class="btn btn-sm btn-danger ml-1 pull-right" onclick="save_status('disapprove','disapproved')">Disapprove</button> &nbsp;
+						<?php endif; ?>
 					<?php endif; ?>
-				<?php endif; ?>
+					<?php if($_state["disapproved"] == false && $_state["approved"] == false): ?>
+						<?php if($this->core_layout->getUserPrivilege("approved_by_purchaser") || $this->core_layout->getUserPrivilege("manage_pr")): ?>
+							<button id="btnApproved" type="button" class="btn btn-sm btn-success ml-1 pull-right" onclick="save_status('approve','approved')">Approve</button> &nbsp;
+						<?php endif; ?>
+					<?php endif; ?>
 				<?php endif; ?>
 				<?php /*** var_dump($_state); ***/ ?>
 				<?php /*** <button id="btnHold" type="button" class="btn btn-sm btn-warning pull-right" onclick="save_status('hold','hold')">Hold</button> ***/ ?>
@@ -1348,7 +1353,7 @@ function finance_approved_btn() {
 	});
 }
 
-function save_status(type,type2){
+function save_status(type, type2){
 	var getUrlParameter = function getUrlParameter(sParam){
 		var sPageURL = decodeURIComponent(window.location.search.substring(1)),sURLVariables = sPageURL.split('&'),sParameterName,i;
 		for (i = 0; i < sURLVariables.length; i++){
@@ -1372,7 +1377,7 @@ function save_status(type,type2){
 	var _htmlx = "<p>Are you sure you want "+type+" this items from purchase request?</p>";
 		_htmlx += "<textarea id='txtRemarks' class='' rows='5' placeholder='Enter Remarks'></textarea>";
 		swal({
-			title: "Purchase Request - "+type+" items(s)",
+			title: "Purchase Request - "+type+" item(s)",
 			text: _htmlx,
 			html: true,
 			showCancelButton: true,
@@ -1382,7 +1387,6 @@ function save_status(type,type2){
 			closeOnConfirm: true,
 		}, function(){
 			var _remarks = document.getElementById("txtRemarks").value;
-			
 			/*** fields: t, ***/
 			$.ajax({
 				url: "<?php echo site_url("pr_head_link_update"); ?>" ,
@@ -1403,13 +1407,13 @@ function save_status(type,type2){
 							window.location.href = json.redirect;
 						}, 3000);
 					}else{
-						toastr.error("PR "+type+" item(s)", "Failed to "+type2+"PR No. "+prno);
+						toastr.error("PR "+type+" item(s)", "Failed to "+type+" PR No. "+prno);
 					}
 					$("#modal_form_loading").modal('hide');
-					if(json.email_sent){ toastr.success("PR "+type+" item(s)", "Email has been sent."); }
+					if(json.email_sent){ toastr.success("PR "+type2+" item(s)", "Email has been sent."); }
 				},
 				error: function(jqXHR, textStatus, errorThrown){
-					toastr.error("PR "+type+" item(s)", "Failed to "+type2+"PR No. "+prno);
+					toastr.error("PR "+type2+" item(s)", "Failed to "+type+" PR No. "+prno);
 				}
 			});         
 		});

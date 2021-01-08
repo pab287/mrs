@@ -190,7 +190,7 @@ class Canvassed_m extends CI_Model {
 					
 					$where2 = array();
 					$where2["id"] = $post["itemsupplier_id"];
-					$where2["status"] = "PENDING";
+					$where2["status"] = "FOR CANVASSING";
 					
 					$data2 = array();
 					$data2["status"] = "PR For Approval";
