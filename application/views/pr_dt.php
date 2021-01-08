@@ -299,89 +299,57 @@ $currencyData["eur"] = "&#8364; EUR";
 			<button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
 			<h3 class="modal-title">Supplier Logs - Purchase Request</h3>
 			</div>
-			<div class="modal-body" id="form-supplier_content">
+			<div class="modal-body" id="form-supplier_log_content">
 				<div class="portlet-body">
-					<div class="general-item-list">
-						<div class="item">
-							<div class="item-head">
-								<div class="item-details">
-									<img class="item-pic rounded" src="../assets/pages/media/users/avatar4.jpg">
-									<a href="" class="item-name primary-link">Nick Larson</a>
-									<span class="item-label">3 hrs ago</span>
+					<template v-if="count > 0">
+						<div class="general-item-list">
+							<div class="item" v-for="(item, index) in rows">
+								<div class="item-head">
+									<div class="item-details">
+										<img class="item-pic rounded" src="<?php echo base_url("assets/images/defaultAvatar.png"); ?>">
+										<a href="javascript:void(0);" class="item-name primary-link" style="text-decoration: none;">{{item.display_name}}</a>
+										<span class="item-label">{{item.display_date}}</span>
+									</div>
+									<!-- span class="item-status">
+										<span class="badge badge-empty badge-success"></span>
+										Open
+									</span -->
 								</div>
-								<!-- span class="item-status">
-									<span class="badge badge-empty badge-success"></span>
-									Open
-								</span -->
-							</div>
-							<div class="item-body">
-								Supplier has been changed from `test` to `test2` with remarks `test 123`.
+								<div class="item-body">
+									<template v-if="item.remarks">
+										Supplier has been changed from <strong>`{{item.previous_supplier}}`</strong> to <strong>`{{item.current_supplier}}`</strong> with remarks `{{item.remarks}}`.
+									</template>
+									<template v-else>
+										Supplier has been changed from <strong>`{{item.previous_supplier}}`</strong> to <strong>`{{item.current_supplier}}`</strong>.
+									</template>
+								</div>
+								<div>
+								<template v-if="item.item_count > 0">
+									<table class="table table-hover table-light">
+										<thead>
+											<tr class="uppercase">
+												<th> ITEM NAME </th>
+												<th> FROM QTY </th>
+												<th> TO QTY </th>
+												<th> FROM PRICE </th>
+												<th> TO PRICE </th>
+											</tr>
+										</thead>
+										<tbody>
+											<tr v-for="(citem, cindex) in item.current_items">
+												<td>{{citem.item}}</td>
+												<td>{{citem.qty}}</td>
+												<td><strong>{{citem.current_qty}}</strong></td>
+												<td>{{citem.price}}</td>
+												<td><strong>{{citem.current_price}}</strong></td>
+											</tr>
+										</tbody>
+									</table>
+								</template>
+								</div>
 							</div>
 						</div>
-					</div>
-					<table class="table table-hover table-light">
-						<thead>
-							<tr class="uppercase">
-								<th colspan="2"> MEMBER </th>
-								<th> Earnings </th>
-								<th> CASES </th>
-								<th> CLOSED </th>
-								<th> RATE </th>
-							</tr>
-						</thead>
-						<tbody><tr>
-							<td class="fit">
-								<img class="user-pic rounded" src="../assets/pages/media/users/avatar4.jpg"> </td>
-							<td>
-								<a href="javascript:;" class="primary-link">Brain</a>
-							</td>
-							<td> $345 </td>
-							<td> 45 </td>
-							<td> 124 </td>
-							<td>
-								<span class="bold theme-font">80%</span>
-							</td>
-						</tr>
-						<tr>
-							<td class="fit">
-								<img class="user-pic rounded" src="../assets/pages/media/users/avatar5.jpg"> </td>
-							<td>
-								<a href="javascript:;" class="primary-link">Nick</a>
-							</td>
-							<td> $560 </td>
-							<td> 12 </td>
-							<td> 24 </td>
-							<td>
-								<span class="bold theme-font">67%</span>
-							</td>
-						</tr>
-						<tr>
-							<td class="fit">
-								<img class="user-pic rounded" src="../assets/pages/media/users/avatar6.jpg"> </td>
-							<td>
-								<a href="javascript:;" class="primary-link">Tim</a>
-							</td>
-							<td> $1,345 </td>
-							<td> 450 </td>
-							<td> 46 </td>
-							<td>
-								<span class="bold theme-font">98%</span>
-							</td>
-						</tr>
-						<tr>
-							<td class="fit">
-								<img class="user-pic rounded" src="../assets/pages/media/users/avatar7.jpg"> </td>
-							<td>
-								<a href="javascript:;" class="primary-link">Tom</a>
-							</td>
-							<td> $645 </td>
-							<td> 50 </td>
-							<td> 89 </td>
-							<td>
-								<span class="bold theme-font">58%</span>
-							</td>
-						</tr>
-					</tbody></table>
+					</template>
 				</div>
 			</div>
 			<div class="modal-footer">
@@ -703,7 +671,6 @@ var _disableCancelledItems = function(_data){
 				var _rows = tbody.find("tr");
 				if(typeof _rows !== "undefined" && _rows.length > 0){
 					var cRow = $(_rows[i]);
-					console.log(_rows[i]);
 					if(typeof cRow !== "undefined"){
 						cRow.addClass("row-disabled");
 						cRow.find("td.bs-checkbox").empty();
@@ -1568,6 +1535,11 @@ var vmChangeSupplier = new Vue({
 	data: { row: {} },
 });
 
+var vmLogSupplier = new Vue({
+	el: "#form-supplier_log_content",
+	data: { rows: {}, count: 0 }
+});
+
 var changeSupplierModal = function(){
 	$.ajax({
 		url: "<?php echo site_url('pr_head/get_current_pr_supplier'); ?>"+"/"+getTempUrlParameter("id"),
@@ -1587,8 +1559,11 @@ var supplierLogModal = function(){
 		url: "<?php echo site_url('pr_head/get_current_pr_supplier_logs'); ?>"+"/"+getTempUrlParameter("id"),
 		dataType: "json",
 		success: function(json){
+			vmLogSupplier.rows = Object.assign({});
+			vmLogSupplier.count = 0;
 			if(json.response){
-				//vmLogSupplier.row = Object.assign({}, json.row);
+				vmLogSupplier.rows = Object.assign({}, json.data);
+				vmLogSupplier.count = json.count;
 			}
 			$("#modal-log_supplier").modal("show");
 		}

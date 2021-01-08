@@ -555,6 +555,42 @@
             </div><!-- /.modal-content -->
         </div><!-- /.modal-dialog -->
     </div><!-- /.modal -->
+    <div class="modal fade" id="modal_cancel_pr_request" role="dialog" data-keyboard="false" data-backdrop="static">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                    <h3 class="modal-title">Cancel Purchase Request</h3>
+                </div>
+                <div class="modal-body form">
+                    <form id="form_cancel_pr_request" class="form-horizontal" method="post" action="<?php echo site_url("mrs/ajax_cancel_pr_request"); ?>">
+                    <input type="hidden" name="id" v-model="row.id" v-if="row.id > 0" />
+                    <div class="form-body">
+                        <template v-if="row.id > 0">
+                        <div class="note note-warning">
+                            <h4 class="block bold">{{row.description}}</h4>
+                            <p>Are you sure you want to cancel this purhcase request item?</p>
+                        </div>
+                        </template>
+                        <div class="form-group">
+                        <label class="col-md-12">Please indicate the  reason for cancelling this Request.</label>
+                        </div>
+                        <div class="form-group">
+                        <div class="col-md-12">
+                            <textarea name="reason" id="reason" class="form-control" rows="6"></textarea>
+                            <div name="last_edited_remarks_v"></div>
+                        </div>
+                        </div>
+                    </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" onclick="cancelPrRequest()" class="btn btn-primary">Save</button>
+                    <button type="button" class="btn btn-danger" data-dismiss="modal">Close</button>
+                </div>
+            </div><!-- /.modal-content -->
+        </div><!-- /.modal-dialog -->
+    </div><!-- /.modal -->
 <!-- script src="<?php echo base_url('node_modules/socket.io-client/dist/socket.io.js'); ?>"></script -->
 <script>
 var verifyRequestItemModalWindow = $("#modalVerifyRequestItem");
@@ -913,6 +949,11 @@ var dtTable = function(){
                 typeof isEditable !== "undefined" && isEditable == true){
                     _tempButton += "<li><a href='javascript:void(0);' onclick='attachmentImageTrigger("+row.id+")'><i class='fa fa-file-image-o'></i> Attach Image</a></li>";
                 }
+                if(typeof tempStatus !== "undefined" && (tempStatus !== "CANCELLED" || tempStatus !== "DONE PO") && 
+                typeof rowStatus !== "undefined" && (rowStatus !== "CANCELLED" || rowStatus == "PR For Approval") && 
+                typeof isEditable !== "undefined" && isEditable == true){
+                    _tempButton += "<li><a href='javascript:void(0);' onclick='cancelPrItemModalTrigger("+row.id+")'><i class='fa fa-ban'></i> Cancel PR</a></li>";
+                }
                 if(typeof tempStatus !== "undefined" && (tempStatus == "FOR VERIFICATION" || tempStatus == "PENDING")){
                     if(typeof isEditable !== "undefined" && isEditable == true){
                         /* user and requestor section */
@@ -1207,6 +1248,19 @@ var conversationModalTrigger = function(mrsid){
         success: function(json){
             if(json.response){
 
+            }
+        }
+    });
+}
+
+var cancelPrItemModalTrigger = function(mrsid){
+    $.ajax({
+        url: "<?php echo site_url("mrsdetails/get_modal_request_update"); ?>"+"/"+mrsid,
+        dataType: "json",
+        success: function(json){
+            if(json.response){
+                vmTempCancelPrRequest.row = Object.assign({}, json.data);
+                $("#modal_cancel_pr_request").modal("show");
             }
         }
     });
@@ -2346,6 +2400,11 @@ var vmTempCancelRequest = new Vue({
     data: { row: {} }
 });
 
+var vmTempCancelPrRequest = new Vue({
+    el: "#form_cancel_pr_request",
+    data: { row: {} }
+});
+
 var cancelAllRequest = function(){
     vmTempCancelRequest.row = Object.assign({});
 }
@@ -2356,6 +2415,25 @@ var cancelRequest = function(){
         var tempUrl = tempForm.attr("action");
         var tempType = tempForm.attr("method");
         tempUrl += "/"+ _tempData.id;
+        $.ajax({
+            url: tempUrl,
+            type: tempType,
+            data: tempForm.serialize(),
+            dataType: "json",
+            success: function(json){
+                if(json.status){
+                    window.location.reload();
+                }
+            }
+        });
+    }
+}
+
+var cancelPrRequest = function(){
+    var tempForm = $("#form_cancel_pr_request");
+    if(typeof tempForm !== "undefined"){
+        var tempUrl = tempForm.attr("action");
+        var tempType = tempForm.attr("method");
         $.ajax({
             url: tempUrl,
             type: tempType,
