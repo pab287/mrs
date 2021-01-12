@@ -238,7 +238,8 @@
                                 <div id="page-content_block-images">
                                     <div class="row justify-content-center">
                                         <div class="col-md-12">
-                                            <template v-if="count > 0">
+                                            <table id="table-item_images" class="table table-bordered table-striped" style="width: 100%;"></table>
+                                            <!-- template v-if="count > 0">
                                                 <div class="portlet box blue" v-for="(item, index) in rows">
                                                     <div class="portlet-title">
                                                         <div class="caption">{{item.label}}</div>
@@ -262,7 +263,7 @@
                                                     <h4 class="block">Image Uploads</h4>
                                                     <p>No available image, upload some image on the item list.</p>
                                                 </div>
-                                            </template>
+                                            </template -->
                                         </div>
                                     </div>
                                 </div>
@@ -554,6 +555,42 @@
             </div><!-- /.modal-content -->
         </div><!-- /.modal-dialog -->
     </div><!-- /.modal -->
+    <div class="modal fade" id="modal_cancel_pr_request" role="dialog" data-keyboard="false" data-backdrop="static">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                    <h3 class="modal-title">Cancel Purchase Request</h3>
+                </div>
+                <div class="modal-body form">
+                    <form id="form_cancel_pr_request" class="form-horizontal" method="post" action="<?php echo site_url("mrs/ajax_cancel_pr_request"); ?>">
+                    <input type="hidden" name="id" v-model="row.id" v-if="row.id > 0" />
+                    <div class="form-body">
+                        <template v-if="row.id > 0">
+                        <div class="note note-warning">
+                            <h4 class="block bold">{{row.description}}</h4>
+                            <p>Are you sure you want to cancel this purhcase request item?</p>
+                        </div>
+                        </template>
+                        <div class="form-group">
+                        <label class="col-md-12">Please indicate the  reason for cancelling this Request.</label>
+                        </div>
+                        <div class="form-group">
+                        <div class="col-md-12">
+                            <textarea name="reason" id="reason" class="form-control" rows="6"></textarea>
+                            <div name="last_edited_remarks_v"></div>
+                        </div>
+                        </div>
+                    </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" onclick="cancelPrRequest()" class="btn btn-primary">Save</button>
+                    <button type="button" class="btn btn-danger" data-dismiss="modal">Close</button>
+                </div>
+            </div><!-- /.modal-content -->
+        </div><!-- /.modal-dialog -->
+    </div><!-- /.modal -->
 <!-- script src="<?php echo base_url('node_modules/socket.io-client/dist/socket.io.js'); ?>"></script -->
 <script>
 var verifyRequestItemModalWindow = $("#modalVerifyRequestItem");
@@ -566,7 +603,7 @@ var _warehouseRequestItemVerification = false;
 var _tempRegular = "";
 
 var _tempData = {};
-var tempTable, tempLogTable, tempProject;
+var tempTable, tempLogTable, tempProject, imagesTable;
 var hasOtherSection = false, isTextarea = false;
 
 <?php if(isset($data) && $data): ?>
@@ -768,6 +805,61 @@ var backToRequestListing = function(){
     window.location.href = "<?php echo site_url('request/index'); ?>";
 }
 
+var dtImagesTable = function(){
+    imagesTable = $("#table-item_images").DataTable({
+        dom: 'frtlip',
+        serverSide: true,
+        processing: true,
+        ordering: false,
+        ajax: {
+            url: "<?php echo site_url("mrsdetails/request_item_image_listing"); ?>",
+            type: "post",
+            global: false,
+            data: function(d){
+                d.id = _tempData.id;
+                return d;
+            }
+        }, columns: [
+            { title: "image", data: "image_thumbnail", width: "1%", className: "text-center", 
+                render: function(data, type, row){
+                    return `<a href="`+row.image_filename+`" data-lightbox="image-7904" data-title="`+row.image_title+`">
+                    <img src="`+data+`" width="35" height="35" />
+                    </a>`;
+                }
+            },
+            { title: "filename", data: "image_title", width: "20%", 
+                render: function(data, type, row){
+                    return `<div class="custom-content">
+                    <p>`+data+`</p>
+                    </div>`;
+                }
+            },
+            { title: "item name", data: "item_name", width: "61%",
+                render: function(data, type, row){
+                    var tempStockCode = (row.itemcode)? row.itemcode: "NO STOCK CODE";
+                    return `<div class="custom-content">
+                    <p>`+data+`</p>
+                    <p>`+tempStockCode+`</p>
+                    </div>`;
+                }
+            },
+            { title: "Uploaded By", data: "uploaded_by", width: "15%",
+                render: function(data, type, row){
+                    return `<div class="custom-content">
+                    <p>`+data+`</p>
+                    <p>`+row.uploaded_at+`</p>
+                    </div>`;
+                }
+            },
+            { title: "action", width: "2%", className: "text-center",
+                render: function(data, type, row){ 
+                    return "<button class='btn btn-sm red' onclick='removeUploadedImage("+row.id+")'><i class='fa fa-trash'></i></button>";
+                }
+            },
+        ],
+    });
+}
+
 var dtTable = function(){
     tempTable = $("#table-request_item").DataTable({
         dom: '<"#toolbar-request_item.dt_request-item toolbar">frtlip',
@@ -856,6 +948,11 @@ var dtTable = function(){
                 typeof rowStatus !== "undefined" && (rowStatus !== "CANCELLED" || rowStatus == "DONE PO") && 
                 typeof isEditable !== "undefined" && isEditable == true){
                     _tempButton += "<li><a href='javascript:void(0);' onclick='attachmentImageTrigger("+row.id+")'><i class='fa fa-file-image-o'></i> Attach Image</a></li>";
+                }
+                if(typeof tempStatus !== "undefined" && (tempStatus !== "CANCELLED" || tempStatus !== "DONE PO") && 
+                typeof rowStatus !== "undefined" && (rowStatus !== "CANCELLED" || rowStatus == "PR For Approval") && 
+                typeof isEditable !== "undefined" && isEditable == true){
+                    _tempButton += "<li><a href='javascript:void(0);' onclick='cancelPrItemModalTrigger("+row.id+")'><i class='fa fa-ban'></i> Cancel PR</a></li>";
                 }
                 if(typeof tempStatus !== "undefined" && (tempStatus == "FOR VERIFICATION" || tempStatus == "PENDING")){
                     if(typeof isEditable !== "undefined" && isEditable == true){
@@ -1062,7 +1159,7 @@ var attachmentImageTrigger = function(id){
                     var modalTempContent = tempModalWindow.find(".modal-content");
                     if(typeof modalTempContent !== "undefined"){
                         modalTempContent.empty().append(json.html);
-                        fileUploadAttachmentImage(json.id, json.url);
+                        fileUploadAttachmentImage(json.id, json.mrshead_id, json.url);
                         tempModalWindow.modal("show");
                     }
                 }
@@ -1151,6 +1248,19 @@ var conversationModalTrigger = function(mrsid){
         success: function(json){
             if(json.response){
 
+            }
+        }
+    });
+}
+
+var cancelPrItemModalTrigger = function(mrsid){
+    $.ajax({
+        url: "<?php echo site_url("mrsdetails/get_modal_request_update"); ?>"+"/"+mrsid,
+        dataType: "json",
+        success: function(json){
+            if(json.response){
+                vmTempCancelPrRequest.row = Object.assign({}, json.data);
+                $("#modal_cancel_pr_request").modal("show");
             }
         }
     });
@@ -2172,8 +2282,8 @@ var noStockRequestItem = function(){
     }
 }
 
-var fileUploadAttachmentImage = function (id, tempUrl) {
-    if(id && tempUrl){
+var fileUploadAttachmentImage = function (id, mrshead_id, tempUrl) {
+    if(id && mrshead_id && tempUrl){
         var url = tempUrl;
         var modalContent = tempModalWindow.find(".modal-content");
         if(typeof modalContent !== "undefined"){
@@ -2181,13 +2291,15 @@ var fileUploadAttachmentImage = function (id, tempUrl) {
                 .fileupload({
                     url: url,
                     dataType: "json",
-                    formData: { id: id },
+                    formData: { id: id, mrshead_id: mrshead_id },
                     done: function (e, data) {
                         var result = data.result;
                         if (result.response) {
                             var avatarImage = result.added_image;
                             var tempImage = result.temp_image;
                             tempLogTable.ajax.reload();
+                            imagesTable.ajax.reload();
+                            getActivityLog();
                             toastr.success(result.toastr_msg, "Upload Image", 5000);
                             tempModalWindow.modal("hide");
                         } else {
@@ -2224,7 +2336,6 @@ var fileUploadAttachmentImage = function (id, tempUrl) {
                 .prop("disabled", !$.support.fileInput)
                 .parent()
                 .addClass($.support.fileInput ? undefined : "disabled");
-
         }
 
     }else{
@@ -2289,6 +2400,11 @@ var vmTempCancelRequest = new Vue({
     data: { row: {} }
 });
 
+var vmTempCancelPrRequest = new Vue({
+    el: "#form_cancel_pr_request",
+    data: { row: {} }
+});
+
 var cancelAllRequest = function(){
     vmTempCancelRequest.row = Object.assign({});
 }
@@ -2299,6 +2415,25 @@ var cancelRequest = function(){
         var tempUrl = tempForm.attr("action");
         var tempType = tempForm.attr("method");
         tempUrl += "/"+ _tempData.id;
+        $.ajax({
+            url: tempUrl,
+            type: tempType,
+            data: tempForm.serialize(),
+            dataType: "json",
+            success: function(json){
+                if(json.status){
+                    window.location.reload();
+                }
+            }
+        });
+    }
+}
+
+var cancelPrRequest = function(){
+    var tempForm = $("#form_cancel_pr_request");
+    if(typeof tempForm !== "undefined"){
+        var tempUrl = tempForm.attr("action");
+        var tempType = tempForm.attr("method");
         $.ajax({
             url: tempUrl,
             type: tempType,
@@ -2499,6 +2634,7 @@ jQuery(document).ready(function(){
 
     dtTable();
     dtLogTable();
+    dtImagesTable();
     dtAttachmentTable();
     triggerSelect2Dropdown();
     validateUpdateRequestForm();
@@ -2560,6 +2696,19 @@ var vmUploadImage = new Vue({
     }
 });
 
+var removeUploadedImage = function(id){
+    $.ajax({
+        url: "<?php echo site_url("request/remove_uploaded_image"); ?>"+"/"+id,
+        dataType: "json",
+        global: false,
+        success: function(json){
+            if(json.response){
+                imagesTable.ajax.reload();
+                getActivityLog();
+            }
+        }
+    });
+}
 var generateImageUploads = function(){
     var currentId = _tempData.id;
     if(typeof currentId !== "undefined" && currentId){

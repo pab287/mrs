@@ -269,6 +269,61 @@ class Pr_head_m extends CI_Model {
 		var_dump($arrData);
 	}
 
+	function getCurrentPrSupplierLogs($id=null){
+		$resultset = array();
+		if($id){
+			$sqlSelect = "a.id, a.remarks, a.created_at, a.created_by, b.supplier_name as current_supplier, c.supplier_name as previous_supplier";
+			$this->db->select($sqlSelect);
+			$this->db->from($this->tablePrUpdate." a");
+			$this->db->join($this->tableSupplier." b", "b.id = a.current_supplier_id");
+			$this->db->join($this->tableSupplier." c", "c.id = a.supplier_id");
+			$this->db->where("a.pr_id", $id);
+			$this->db->order_by("a.id", "DESC");
+			$query = $this->db->get();
+			if($query->num_rows() > 0){
+				$tempData = array();
+				foreach ($query->result() as $kk => $vv) {
+					$tempDate = date("Y-m-d", strtotime($vv->created_at));
+					$formatDate = date("F d, Y h:i A", strtotime($vv->created_at));
+
+					$tempName = (object) $this->core_layout->getEmployeeData($vv->created_by);
+					$tempName =  (isset($tempName->display_name_1) && $tempName->display_name_1)? $tempName->display_name_1: "No assinged name";
+					$vv->display_name = $tempName;
+					$vv->display_date = ($tempDate == date("Y-m-d"))? $this->core_layout->getTimeAgo($vv->created_at): $formatDate;
+
+					$sqlSelect = "a.*, b.item, b.code";
+					$this->db->select($sqlSelect);
+					$this->db->from($this->tablePrUpdateItems." a");
+					$this->db->join($this->tableBody." b", "b.id = a.prbody_id");
+					$this->db->where("a.parent_id", $vv->id);
+					$tempQuery = $this->db->get();
+					if($tempQuery->num_rows() > 0){
+						$tempItems = array();
+						$tempUpdateCount = 0;
+						foreach ($tempQuery->result() as $kx => $vx) {
+							$hasUpdates = ($vx->current_qty !== $vx->qty || $vx->current_price !== $vx->price)? true: false;
+							$vx->has_update = $hasUpdates;
+							$tempItems[$kx] = $vx;
+							if($hasUpdates == true){ $tempUpdateCount++; }
+						}
+						$vv->current_items = $tempItems;
+						$vv->item_count = count($tempUpdateCount);
+					}
+					$tempData[$kk] = $vv;
+				}
+				$resultset["response"] = true;
+				$resultset["data"] = $tempData;
+				$resultset["count"] = count($tempData);
+			}else{
+				$resultset["response"] = false;
+			}
+		}else{
+			$resultset["response"] = false;
+		}
+
+		return $resultset;
+	}
+
 	function getCurrentPrSupplier($id=null){
 		$resultset = array();
 		if($id){
@@ -402,7 +457,7 @@ class Pr_head_m extends CI_Model {
 		$resultset = array();
 		$post = $this->input->post();
 
-		if(isset($post["id"]) && $post["id"]){
+		if(isset($post["id"], $post["supplier_id"]) && $post["id"] && $post["supplier_id"]){
 			$employeeId = $this->core_layout->getCurrentEmployeeId();
 			$id = $post["id"];
 			$where = array("id"=>$post["id"]);
@@ -606,6 +661,16 @@ class Pr_head_m extends CI_Model {
 								$_tempData["itemstatus"] = $tempStatus;
 								$_tempData["remarks"] = $tempRemarks;
 								$updatePrBody = $this->db->update($this->tableBody, $_tempData, array("pr_id"=>$tempRow->id, "itemstatus"=>"PR For Approval"));
+								if($updatePrBody && $this->db->affected_rows() > 0){
+									$queryTemp = $this->db->get_where($this->tableBody, array("pr_id"=>$tempRow->id, "itemstatus"=>$tempStatus));
+									if($queryTemp->num_rows() > 0){
+										foreach ($queryTemp->result() as $ii => $vv) {
+											$tempWherex = array("id"=>$vv->mrsbody_id);
+											$tempDatax = array("itemStatus"=>$tempStatus);
+											$this->db->update($this->tableMrsBody, $tempDatax, $tempWherex);
+										}
+									}
+								}
 								$ctr++;
 							}
 						}

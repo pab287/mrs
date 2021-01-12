@@ -44,7 +44,7 @@ $currencyData["eur"] = "&#8364; EUR";
 							<div class="col-md-12">
 								<div class="form-group">
 									<label class="control-label col-xs-12 col-sm-12 col-md-2">PR NO:</label>
-									<div class="col-xs-12 col-sm-12 col-md-10" id="prno"></div>
+									<div class="col-xs-12 col-sm-12 col-md-10 temp-container" id="prno"></div>
 								</div>
 							</div>
 						</div>
@@ -52,7 +52,7 @@ $currencyData["eur"] = "&#8364; EUR";
 							<div class="col-md-12">
 								<div class="form-group">
 									<label class="control-label col-xs-12 col-sm-12 col-md-2">QNE PR NO:</label>
-									<div class="col-xs-12 col-sm-12 col-md-10" id="qne_prno"></div>
+									<div class="col-xs-12 col-sm-12 col-md-10 temp-container" id="qne_prno"></div>
 								</div>
 							</div>
 						</div>
@@ -60,7 +60,7 @@ $currencyData["eur"] = "&#8364; EUR";
 							<div class="col-md-12">
 								<div class="form-group">
 									<label class="control-label col-xs-12 col-sm-12 col-md-2">Status:</label>
-									<div class="col-xs-12 col-sm-12 col-md-10" id="status"></div>
+									<div class="col-xs-12 col-sm-12 col-md-10 temp-container" id="status"></div>
 								</div>
 							</div>
 						</div>
@@ -68,7 +68,7 @@ $currencyData["eur"] = "&#8364; EUR";
 							<div class="col-md-12">
 								<div class="form-group">
 									<label class="control-label col-xs-12 col-sm-12 col-md-2">Company:</label>
-									<div class="col-xs-12 col-sm-12 col-md-10" id="company"></div>
+									<div class="col-xs-12 col-sm-12 col-md-10 temp-container" id="company"></div>
 								</div>
 							</div>
 						</div>
@@ -82,6 +82,9 @@ $currencyData["eur"] = "&#8364; EUR";
 						<div class="caption">
 							<i class="fa fa-gift"></i>Supplier - <small>Information</small></div>
 							<div class="actions">
+								<a href="javascript:void(0);" class="btn btn-default btn-sm" onclick="supplierLogModal()">
+									<i class="fa fa-pencil"></i> Logs
+								</a>
 								<?php if($this->core_layout->getUserPrivilege("pr_change_supplier") == true): ?>
 								<a href="javascript:void(0);" class="btn btn-default btn-sm" onclick="changeSupplierModal()">
 									<i class="fa fa-pencil"></i> Change Supplier
@@ -95,7 +98,7 @@ $currencyData["eur"] = "&#8364; EUR";
 							<div class="col-md-12">
 								<div class="form-group">
 									<label class="control-label col-xs-12 col-sm-12 col-md-2">Supplier Name:</label>
-									<div class="col-xs-12 col-sm-12 col-md-10" id="supplier"></div>
+									<div class="col-xs-12 col-sm-12 col-md-10 temp-container" id="supplier"></div>
 								</div>
 							</div>
 						</div>
@@ -103,7 +106,7 @@ $currencyData["eur"] = "&#8364; EUR";
 							<div class="col-md-12">
 								<div class="form-group">
 									<label class="control-label col-xs-12 col-sm-12 col-md-2">Address:</label>
-									<div class="col-xs-12 col-sm-12 col-md-10" id="address"></div>
+									<div class="col-xs-12 col-sm-12 col-md-10 temp-container" id="address"></div>
 								</div>
 							</div>
 						</div>
@@ -111,7 +114,7 @@ $currencyData["eur"] = "&#8364; EUR";
 							<div class="col-md-12">
 								<div class="form-group">
 									<label class="control-label col-xs-12 col-sm-12 col-md-2">PR Date:</label>
-									<div class="col-xs-12 col-sm-12 col-md-10" id="created_dt"></div>
+									<div class="col-xs-12 col-sm-12 col-md-10 temp-container" id="created_dt"></div>
 								</div>
 							</div>
 						</div>
@@ -119,7 +122,7 @@ $currencyData["eur"] = "&#8364; EUR";
 							<div class="col-md-12">
 								<div class="form-group">
 									<label class="control-label col-xs-12 col-sm-12 col-md-2">Terms:</label>
-									<div class="col-xs-12 col-sm-12 col-md-10" id="term"></div>
+									<div class="col-xs-12 col-sm-12 col-md-10 temp-container" id="term"></div>
 								</div>
 							</div>
 						</div>
@@ -208,16 +211,21 @@ $currencyData["eur"] = "&#8364; EUR";
 			<div class="row">
 				<div class="col-md-12">
 				<?php if(($_state["recanvass"] == false && $_state["cancelled"] == false) || $_state["pending"] == true): ?>
-				<?php if($_state["disapproved"] == false && $_state["approved"] == false): ?>
-					<?php if($this->core_layout->getUserPrivilege("approved_by_purchaser") || $this->core_layout->getUserPrivilege("manage_pr")): ?>
-						<button id="btnApproved" type="button" class="btn btn-sm btn-success ml-1 pull-right" onclick="save_status('approve','approved')">Approve</button> &#9;
+					<?php if($_state["disapproved"] == false && $_state["approved"] == false): ?>
+						<?php if($this->core_layout->getUserPrivilege("approved_by_purchaser") || $this->core_layout->getUserPrivilege("manage_pr")): ?>
+							<button id="btnCancelled" type="button" class="btn btn-sm btn-warning ml-1 pull-right" onclick="save_status('cancel','cancelled')">Cancel</button> &nbsp;
+						<?php endif; ?>
 					<?php endif; ?>
-				<?php endif; ?>
-				<?php if($_state["approved"] == false): ?>
-					<?php if($this->core_layout->getUserPrivilege("approved_by_purchaser") || $this->core_layout->getUserPrivilege("manage_pr")): ?>
-						<button id="btnDisApproved" type="button" class="btn btn-sm btn-danger pull-right" onclick="save_status('disapprove','disapproved')">Disapprove</button> &#9;
+					<?php if($_state["approved"] == false): ?>
+						<?php if($this->core_layout->getUserPrivilege("approved_by_purchaser") || $this->core_layout->getUserPrivilege("manage_pr")): ?>
+							<button id="btnDisApproved" type="button" class="btn btn-sm btn-danger ml-1 pull-right" onclick="save_status('disapprove','disapproved')">Disapprove</button> &nbsp;
+						<?php endif; ?>
 					<?php endif; ?>
-				<?php endif; ?>
+					<?php if($_state["disapproved"] == false && $_state["approved"] == false): ?>
+						<?php if($this->core_layout->getUserPrivilege("approved_by_purchaser") || $this->core_layout->getUserPrivilege("manage_pr")): ?>
+							<button id="btnApproved" type="button" class="btn btn-sm btn-success ml-1 pull-right" onclick="save_status('approve','approved')">Approve</button> &nbsp;
+						<?php endif; ?>
+					<?php endif; ?>
 				<?php endif; ?>
 				<?php /*** var_dump($_state); ***/ ?>
 				<?php /*** <button id="btnHold" type="button" class="btn btn-sm btn-warning pull-right" onclick="save_status('hold','hold')">Hold</button> ***/ ?>
@@ -249,7 +257,7 @@ $currencyData["eur"] = "&#8364; EUR";
 						<div class="form-group">
 							<label class="control-label">New Supplier *</label>
 							<input type="hidden" name="supplier_name" id="supplier_name" />
-							<select id="supplier_id" class="form-control select2" name="supplier_id" v-bind:data-supplier_id="row.supplier_id"></select>
+							<select id="supplier_id" class="form-control select2" name="supplier_id" v-bind:data-supplier_id="row.supplier_id" data-validation="required"></select>
 						</div>
 					</div>
 					<div class="col-md-6">
@@ -278,6 +286,73 @@ $currencyData["eur"] = "&#8364; EUR";
 			</div>
 			<div class="modal-footer">
 				<button type="button" class="btn btn-primary" onclick="submitPrSupplierUpdate()">Save</button>
+				<button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+			</div>
+		</div><!-- /.modal-content -->
+	</div><!-- /.modal-dialog -->
+</div><!-- /.modal -->
+
+<div class="modal fade" id="modal-log_supplier" role="dialog">
+	<div class="modal-dialog modal-lg">
+		<div class="modal-content">
+			<div class="modal-header">
+			<button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+			<h3 class="modal-title">Supplier Logs - Purchase Request</h3>
+			</div>
+			<div class="modal-body" id="form-supplier_log_content">
+				<div class="portlet-body">
+					<template v-if="count > 0">
+						<div class="general-item-list">
+							<div class="item" v-for="(item, index) in rows">
+								<div class="item-head">
+									<div class="item-details">
+										<img class="item-pic rounded" src="<?php echo base_url("assets/images/defaultAvatar.png"); ?>">
+										<a href="javascript:void(0);" class="item-name primary-link" style="text-decoration: none;">{{item.display_name}}</a>
+										<span class="item-label">{{item.display_date}}</span>
+									</div>
+									<!-- span class="item-status">
+										<span class="badge badge-empty badge-success"></span>
+										Open
+									</span -->
+								</div>
+								<div class="item-body">
+									<template v-if="item.remarks">
+										Supplier has been changed from <strong>`{{item.previous_supplier}}`</strong> to <strong>`{{item.current_supplier}}`</strong> with remarks `{{item.remarks}}`.
+									</template>
+									<template v-else>
+										Supplier has been changed from <strong>`{{item.previous_supplier}}`</strong> to <strong>`{{item.current_supplier}}`</strong>.
+									</template>
+								</div>
+								<div>
+								<template v-if="item.item_count > 0">
+									<table class="table table-hover table-light">
+										<thead>
+											<tr class="uppercase">
+												<th> ITEM NAME </th>
+												<th> FROM QTY </th>
+												<th> TO QTY </th>
+												<th> FROM PRICE </th>
+												<th> TO PRICE </th>
+											</tr>
+										</thead>
+										<tbody>
+											<tr v-for="(citem, cindex) in item.current_items">
+												<td>{{citem.item}}</td>
+												<td>{{citem.qty}}</td>
+												<td><strong>{{citem.current_qty}}</strong></td>
+												<td>{{citem.price}}</td>
+												<td><strong>{{citem.current_price}}</strong></td>
+											</tr>
+										</tbody>
+									</table>
+								</template>
+								</div>
+							</div>
+						</div>
+					</template>
+				</div>
+			</div>
+			<div class="modal-footer">
 				<button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
 			</div>
 		</div><!-- /.modal-content -->
@@ -425,19 +500,39 @@ $(document).ready(function() {
 		var cValue = e.target.value;
 		var cId = $(e.target).data("id");
 		var cField = $(e.target).data("field");
-		updateTempField(cId, cField, cValue);
+		var currentTarget = $(e.target);
+		updateTempField(cId, cField, cValue, currentTarget);
 	}
 
-	function updateTempField(id=0, field=null, value=null){
+	function updateTempField(id=0, field=null, value=null, currentTarget=null){
 		if((typeof id !== "undefined" && typeof field !== "undefined" && typeof value !== "undefined") && (id !== 0 && field !== null && value !== null)){
 			$.ajax({
 				url: "<?php echo site_url("pr_head/update_temp_field"); ?>",
 				type: "post",
 				dataType: "json",
+				global: false,
 				data: { id: id, field: field, value: value },
 				success: function(json){
 					if(json.response){
-						console.log(json);
+						var currentInput = currentTarget.closest("tr").find("input");
+						if(typeof currentInput !== "undefined"){
+							var tempQty = 0;
+							var tempPrice = 0;
+							currentInput.each(function(i, e){
+								if($(e).data("field") == "qty"){
+									tempQty = $(e).val();
+								}else if($(e).data("field") == "price"){
+									tempPrice = $(e).val();
+								}
+							});
+
+							var tempTotal = tempQty * tempPrice;
+							tempTotal = numberFormat(tempTotal);
+							var tdLastChild = currentInput.closest("tr").find("td:last-child");
+							if(typeof tdLastChild !== "undefined"){
+								tdLastChild.text(tempTotal);
+							}
+						}
 					}
 				} 
 			});
@@ -576,7 +671,6 @@ var _disableCancelledItems = function(_data){
 				var _rows = tbody.find("tr");
 				if(typeof _rows !== "undefined" && _rows.length > 0){
 					var cRow = $(_rows[i]);
-					console.log(_rows[i]);
 					if(typeof cRow !== "undefined"){
 						cRow.addClass("row-disabled");
 						cRow.find("td.bs-checkbox").empty();
@@ -900,13 +994,13 @@ function pr_details(){
 		toastr.warning("The status of this purchase request is `Re-canvassed`.", null, { timeOut: 7000 });
 	}
 	
-	
 	$('#btnClose').prop('disabled', false);
 	$.ajax({
-		url : "<?php echo site_url('Pr_head/ajax_edit')?>"+"/"+getUrlParameter('id'),
+		url : "<?php echo site_url('Pr_head/ajax_edit'); ?>"+"/"+getUrlParameter('id'),
 		type: "GET",
 		dataType: "JSON",
 		success: function(data){
+			$(".temp-container").empty();
 			var _createdAt = moment(data.data.created_dt).format('MMMM DD, YYYY');
 			var _prAddress = (data.data.address)? data.data.address: "No Assigned Address";
 			$('#prno').append('<p style="padding: 0;"><b>'+data.data.prno+'</b></p>');
@@ -1226,7 +1320,7 @@ function finance_approved_btn() {
 	});
 }
 
-function save_status(type,type2){
+function save_status(type, type2){
 	var getUrlParameter = function getUrlParameter(sParam){
 		var sPageURL = decodeURIComponent(window.location.search.substring(1)),sURLVariables = sPageURL.split('&'),sParameterName,i;
 		for (i = 0; i < sURLVariables.length; i++){
@@ -1250,7 +1344,7 @@ function save_status(type,type2){
 	var _htmlx = "<p>Are you sure you want "+type+" this items from purchase request?</p>";
 		_htmlx += "<textarea id='txtRemarks' class='' rows='5' placeholder='Enter Remarks'></textarea>";
 		swal({
-			title: "Purchase Request - "+type+" items(s)",
+			title: "Purchase Request - "+type+" item(s)",
 			text: _htmlx,
 			html: true,
 			showCancelButton: true,
@@ -1260,7 +1354,6 @@ function save_status(type,type2){
 			closeOnConfirm: true,
 		}, function(){
 			var _remarks = document.getElementById("txtRemarks").value;
-			
 			/*** fields: t, ***/
 			$.ajax({
 				url: "<?php echo site_url("pr_head_link_update"); ?>" ,
@@ -1281,13 +1374,13 @@ function save_status(type,type2){
 							window.location.href = json.redirect;
 						}, 3000);
 					}else{
-						toastr.error("PR "+type+" item(s)", "Failed to "+type2+"PR No. "+prno);
+						toastr.error("PR "+type+" item(s)", "Failed to "+type+" PR No. "+prno);
 					}
 					$("#modal_form_loading").modal('hide');
-					if(json.email_sent){ toastr.success("PR "+type+" item(s)", "Email has been sent."); }
+					if(json.email_sent){ toastr.success("PR "+type2+" item(s)", "Email has been sent."); }
 				},
 				error: function(jqXHR, textStatus, errorThrown){
-					toastr.error("PR "+type+" item(s)", "Failed to "+type2+"PR No. "+prno);
+					toastr.error("PR "+type2+" item(s)", "Failed to "+type+" PR No. "+prno);
 				}
 			});         
 		});
@@ -1442,6 +1535,11 @@ var vmChangeSupplier = new Vue({
 	data: { row: {} },
 });
 
+var vmLogSupplier = new Vue({
+	el: "#form-supplier_log_content",
+	data: { rows: {}, count: 0 }
+});
+
 var changeSupplierModal = function(){
 	$.ajax({
 		url: "<?php echo site_url('pr_head/get_current_pr_supplier'); ?>"+"/"+getTempUrlParameter("id"),
@@ -1452,6 +1550,22 @@ var changeSupplierModal = function(){
 				dtUpdateSupplierItems.ajax.reload();
 				$("#modal-change_supplier").modal("show");
 			}
+		}
+	});
+}
+
+var supplierLogModal = function(){
+	$.ajax({
+		url: "<?php echo site_url('pr_head/get_current_pr_supplier_logs'); ?>"+"/"+getTempUrlParameter("id"),
+		dataType: "json",
+		success: function(json){
+			vmLogSupplier.rows = Object.assign({});
+			vmLogSupplier.count = 0;
+			if(json.response){
+				vmLogSupplier.rows = Object.assign({}, json.data);
+				vmLogSupplier.count = json.count;
+			}
+			$("#modal-log_supplier").modal("show");
 		}
 	});
 }
@@ -1481,6 +1595,8 @@ $.validate({
 			data: formData,
 			success: function(json){
 				if(json.response){
+					prTableRefresh();
+					pr_details();
 					$("#modal-change_supplier").modal("hide");
 					setTimeout(function(){
 						toastr.success("Updating supplier", "Supplier", { timeOut: 5000 });

@@ -38,12 +38,16 @@ class Mrsdetails extends CI_Controller{
             $privileges = $session_data['privileges'];
             $viewpage = "";
             $canCancelRequest = false;
+            $canAddUpdateRequest = false;
             for ($i=0; $i<sizeof($privileges); $i++) {
                 if ($privileges[$i]->privilege_name == "MrsDetail_view") {
                     $viewpage = TRUE;
                 }
                 if ($privileges[$i]->privilege_name == "cancel_request_item") {
                     $canCancelRequest = true;
+                }
+                if (strtolower($privileges[$i]->privilege_name) == "mrs_add" || strtolower($privileges[$i]->privilege_name) == "mrsdetail_add") {
+                    $canAddUpdateRequest = true;
                 }
             }
             if ($viewpage) {
@@ -72,11 +76,11 @@ class Mrsdetails extends CI_Controller{
                             $passParam["allow_cancel"] = true;
                         }
                         if(($tempRow->prepared_by == $session_data["id"] || $tempRow->prepared_by == $session_data["emp_id"])
-                        || ($tempRow->created_by == $session_data["id"]  || $tempRow->created_by == $session_data["emp_id"])){
+                        || ($tempRow->created_by == $session_data["id"]  || $tempRow->created_by == $session_data["emp_id"])
+                        || $canAddUpdateRequest == true){
                             $passParam["allow_action"] = true;
                         }
                     }
-
                 }
                 if($get["id"] == "0"){ $passParam["allow_action"] = true; }
                 
@@ -370,6 +374,13 @@ class Mrsdetails extends CI_Controller{
 
     function request_item_listing(){
         $data = $this->mrsdetails->requestItemListing();
+		$this->output
+        ->set_content_type('json')
+        ->set_output(json_encode($data));
+    }
+
+    function request_item_image_listing(){
+        $data = $this->mrsdetails->requestItemImageListing();
 		$this->output
         ->set_content_type('json')
         ->set_output(json_encode($data));

@@ -6,6 +6,7 @@ class Request_item_m extends CI_Model {
 	private $mrsheadTable = "gccmrs.mrshead";
 	private $sectionTable = "gccmrs.section";
 	private $conversationTable = "gccmrs.conversation";
+	private $requestLogTable = 'gccmrs.request_item_log';
 
 	function __construct(){
 		parent::__construct();
@@ -837,6 +838,16 @@ class Request_item_m extends CI_Model {
 					if(file_exists(realpath($thumbnail)) && file_exists(realpath($imageFile))){
 						unlink(realpath($thumbnail));
 						unlink(realpath($imageFile));
+						$session = $this->core_layout->getCurrentSession();
+						$tempFilename = $tempFile[1];
+						$ndata = array();
+						$ndata["mrshead_id"] = $tempRow->mrshead_id;
+						$ndata["mrsdetail_id"] = $tempRow->mrsdetail_id;
+						$ndata["notification"] = "Attachment filename `{$tempFilename}` has been removed.";
+						$ndata["type"] = "removed";
+						$ndata["employee_id"] = $session["emp_id"];
+
+						$this->db->insert($this->requestLogTable, $ndata);
 					}
 					$resultset["response"] = true;
 				}else{

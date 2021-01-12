@@ -1511,6 +1511,7 @@ function generateUrgency(tempDiv, value){
 							<option value="Office Supplies">Office Supplies</option>
 							<option value="Computer Supplies">Computer Supplies</option>
 							<option value="Others">Others</option>
+							<option value="Electronics">Electronics</option>
 							<option value="Electrical">Electrical</option>
 							<option value="Con. SVC">Con. SVC</option>
 							<option value="Fertilizer">Fertilizer</option>
@@ -1523,6 +1524,7 @@ function generateUrgency(tempDiv, value){
 							<option value="Safety">Safety</option>
 							<option value="Industrial">Industrial</option>
 							<option value="Asphalt">Asphalt</option>
+							<option value="Lumber">Lumber</option>
 						</select>
 						<div id="uom2_v"></div>
 					</div>

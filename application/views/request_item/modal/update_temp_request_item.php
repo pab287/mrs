@@ -11,7 +11,7 @@
         <div class="col-12 col-md-12">
             <div class="form-group">
                 <label>Item *</label>
-                <select id="description" class="form-control select2" name="description" data-validation="required">
+                <select id="item_name" class="form-control select2" name="item_name" data-validation="required">
                     <option>&nbsp;</option>
                 </select>
             </div>
@@ -21,7 +21,7 @@
         <div class="col-3 col-md-6">
             <div class="form-group">
                 <label for="requested_qty">Quantity *</label>
-                <input id="requested_qty" type="text" class="form-control m-input__decimal" name="qty" data-validation="number" data-validation-allowing="range[0.01;1000000000],double" autocomplete="off" v-model="items.qty" />
+                <input id="requested_qty" type="text" class="form-control m-input__decimal text-right" name="qty" data-validation="required" autocomplete="off" v-model="items.qty" />
             </div>
         </div>
     </div>
@@ -44,8 +44,8 @@
     <div class="row">
         <div class="col-12 col-md-12">
             <div class="form-group">
-                <label for="specs">Specification</label>
-                <textarea name="specs" id="specs" class="form-control" rows="10" style="resize: vertical;" v-model="items.specification"></textarea>
+                <label for="specification">Specification</label>
+                <textarea name="specification" id="specification" class="form-control" rows="10" style="resize: vertical;" v-model="items.specification"></textarea>
             </div>
         </div>
     </div>

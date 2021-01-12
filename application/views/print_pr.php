@@ -79,7 +79,7 @@ table .test2{
                   $logo = 'default.jpg';
                 }
               ?>
-              <img src="http://localhost/hris/comp_logos/<?php echo $logo; ?>" style="float: left;width: 100px;">
+              <img src="<?php echo base_url("assets/images/company/{$logo}"); ?>" style="float: left;width: 100px;">
             <!--   <font size="5px" ></font> -->
                <p style="font-size:12px;">Carlos Hilado.,Circumferential Road,Brgy.Bata,Bacolod City<br> Tel. Nos.:(034)441-2409 to 11 * Fax No.:(034)441-0693</p>
             </center>
@@ -144,9 +144,9 @@ table .test2{
          echo 'Date :'.$get_pr_head->req_date.' <br> ';
 */
          $prno =   $ci->Mrs_m->get_by_prno($get_pr_head->prno); 
-         $pr = '';
+         $pr = array();
         foreach ($prno as $key ) {
-            $pr.=$key->mrscontrolno.','; 
+            $pr[] = $key->mrscontrolno; 
         }
 
 
@@ -164,13 +164,13 @@ table .test2{
 
         echo '<tr class="test">'.
    ' <td>Date:</td>'.
-   ' <td align="left">'.$get_pr_head->req_date.'</td>'.
+   ' <td align="left">'.$get_pr_head->created_dt.'</td>'.
 '  </tr>';
 
 
         echo '<tr class="test">'.
    ' <td>Ref:</td>'.
-   ' <td align="left">'.substr($pr, 0, -1).'</td>'.
+   ' <td align="left">'.implode(", ", $pr).'</td>'.
 '  </tr>';
 
     echo '<tr class="test">'.
@@ -180,7 +180,7 @@ table .test2{
 
   echo '<tr class="test">'.
    ' <td>Project Code:</td>'.
-   ' <td align="left">'.$get_pr_head->req_date.'</td>'.
+   ' <td align="left">'.$get_pr_head->company.'</td>'.
 '  </tr>';
 
       ?>
@@ -213,23 +213,32 @@ table .test2{
           $get_pr_body = $ci->Pr_body_m->get_approved_pr($id);  
             $total = 0;
             $cnt =1;
+            $tempPurpose = array();
             foreach ($get_pr_body as $key ) {
-$get_mrs = $ci->Mrs_m->get_by_mrsno($key->mrsno);
-              $total+=floatval($key->qty)*floatval($key->price);
-              echo '<tr class="noBorder"  style="font-size: 10px !important"> <td class="table1">'.$key->code.'</td>
-                        <td class="table1">'.$key->item.'</td>
-                        <td class="table1">'.$get_mrs->delivery_location.'</td>
-                        <td class="table1">'.$key->qty.'</td>
-                        <td class="table1">'.$key->uom.'</td>
-                        <td class="table1">'.$key->price.'</td>
-                        <td class="table1">'.number_format(floatval($key->qty)*floatval($key->price), 2, '.', ',').'</td></tr>';
-                        $get_purposes.="<br>".$cnt.") ".$get_mrs->purpose_reason." </br>";
-                        $get_sec.="<br>".$cnt.") ".$get_mrs->section." </br>";
-                        $get_proj.="<br>".$cnt.") ".$get_mrs->project." </br>";
-                        $get_subsec.="<br>".$cnt.") ".$get_mrs->purpose_reason." </br>";
-                        $cnt++;
+              $tempStatus = strtolower($key->itemstatus);
+              if($tempStatus !== "recanvass pr" && $tempStatus !== "cancelled pr"):
+                $get_mrs = $ci->Mrs_m->get_by_mrsno($key->mrsno);
+                $total+=floatval($key->qty)*floatval($key->price);
+                echo '<tr class="noBorder"  style="font-size: 10px !important"> <td class="table1">'.$key->code.'</td>
+                  <td class="table1">'.$key->item.'</td>
+                  <td class="table1">'.$get_mrs->delivery_location.'</td>
+                  <td class="table1">'.$key->qty.'</td>
+                  <td class="table1">'.$key->uom.'</td>
+                  <td class="table1">'.$key->price.'</td>
+                  <td class="table1">'.number_format(floatval($key->qty)*floatval($key->price), 2, '.', ',').'</td>
+                </tr>';
+                $get_purposes.="<br>".$cnt.") ".$get_mrs->purpose_reason." </br>";
+                $get_sec.="<br>".$cnt.") ".$get_mrs->section." </br>";
+                $get_proj.="<br>".$cnt.") ".$get_mrs->project." </br>";
+                $get_subsec.="<br>".$cnt.") ".$get_mrs->purpose_reason." </br>";
 
-                        //var_dump($get_mrs);
+                $tempPurpose[$get_mrs->id]["item_count"][] = $cnt;
+                $tempPurpose[$get_mrs->id]["purpose"][] = $get_mrs->purpose_reason;
+                $tempPurpose[$get_mrs->id]["section"][] = $get_mrs->section;
+                $tempPurpose[$get_mrs->id]["project"][] = $get_mrs->project;
+                $tempPurpose[$get_mrs->id]["sub_section"][] = $get_mrs->other_section;
+                $cnt++;
+              endif;
             }
 
               ?>
@@ -239,7 +248,7 @@ $get_mrs = $ci->Mrs_m->get_by_mrsno($key->mrsno);
                             </div>
                       <div style="min-width: 700px;display: none"></div>
                         <!--END CONTENT-->
-                               <label><?php 
+                               <p><?php 
 
   function convert_number_to_words($number) 
   {
@@ -354,57 +363,84 @@ $get_mrs = $ci->Mrs_m->get_by_mrsno($key->mrsno);
   }
 
 echo '<u style="font-size: 12px !important">'.strtoupper(convert_number_to_words($total));
- ?> PHILIPPINES PESOS ONLY </u></label>
- <div style="display:block"></div> 
-
+ ?> PHILIPPINES PESOS ONLY </u>
+ </p>
     <div class="row">
       <div class="col-md-6 pull-left">
-        <div class="col-sm-6 invoice-col" style="font-size: 12px !important">
+        <div class="row">
+        <div class="col-sm-12 col-md-12 invoice-col" style="font-size: 12px !important">
            Delivery Term :<?php echo  $get_pr_head->delivery; ?> <br> 
-           Purpose: <?php echo /* $get_pr_head->delivery;*/   $get_purposes;?> 
-           Project: <?php echo /* $get_pr_head->delivery;*/   $get_proj;?> 
-           Section: <?php echo /* $get_pr_head->delivery;*/   $get_sec;?> 
-           Sub-Section: <?php echo /* $get_pr_head->delivery;*/   $get_subsec;?> 
+           Purpose: <br>
+          <?php
+            if(count($tempPurpose) > 0 && $tempPurpose):
+              foreach ($tempPurpose as $key => $value) {
+                $tempItemCount = $value["item_count"];
+                $_tempPurpose = array_unique($value["purpose"]);
+                $_tempSection = array_unique($value["section"]);
+                $_tempProject = array_unique($value["project"]);
+                $_tempSub = array_unique($value["sub_section"]);
+                echo "<strong>Item/s ".implode(",", $tempItemCount)."</strong>";
+
+                foreach ($_tempPurpose as $kk => $vv) {
+                  $tempSubx = array(); 
+                  $tempSubSection = @unserialize($_tempSub[$kk]);
+                  if(is_array($tempSubSection) && count($tempSubSection) > 0){
+                    $this->db->from("gccmrs.section");
+                    $this->db->where("parent_id !=", 0);
+                    $this->db->where_in("id", $tempSubSection);
+                    $querySub = $this->db->get();
+                    if($querySub->num_rows() > 0){
+                      foreach ($querySub->result() as $ii => $xx) {
+                        $tempDesc = trim($xx->desc);
+                        if(!in_array($tempDesc, $tempSubx)){
+                          $tempSubx[] = $tempDesc;
+                        }
+                      }
+                    }
+                  }else{
+                    if(isset($_tempSub[$kk]) && $_tempSub[$kk]){
+                      $tempDescx = trim($_tempSub[$kk]);
+                      if(!in_array($tempDescx, $tempSubx)){
+                        $tempSubx[] = $tempDescx; 
+                      }
+                    }
+                  }
+                  echo " - ".$vv." / ".$_tempSection[$kk];
+                  echo "<br>";
+                  if($tempSubx && count($tempSubx) > 0){
+                    foreach ($tempSubx as $k1 => $v1) {
+                      echo "[ ".$v1." ]&nbsp;";
+                    }
+                    echo "<br>";
+                  }
+                }
+                echo "<br>";
+              }
+            endif;
+          ?>
+        </div>
         </div>
       </div>
       <div class="col-md-6 pull-right">
-         <div class="col-sm-6 invoice-col">
- <table  style="width:100%;font-size: 12px !important">
-
-          <!--  SUB TOTAL : PESO  --><?php
-          /* $sub_total = floatval($total)/floatval(1.12);
-          echo number_format($sub_total, 2, '.', ',');*/
-$sub_total = floatval($total)/floatval(1.12);
-            echo '<tr class="test2">'.
-   ' <td>SUB TOTAL:</td>'.
-   ' <td align="left">PESO '.number_format($sub_total, 2, '.', ',').'</td>'.
-'  </tr>';
-
-
+        <div class="row">
+         <div class="col-sm-12 col-md-12 invoice-col">
+        <table style="width:100%; font-size: 12px !important">
+          <!--  SUB TOTAL : PESO  -->
+          <?php $sub_total = floatval($total)/floatval(1.12); ?>
+          <?php echo '<tr class="test2">'.
+            '<td>SUB TOTAL:</td>'.
+            '<td align="left">PESO '.number_format($sub_total, 2, '.', ',').'</td>'.'</tr>'; ?>
+          <?php echo '<tr class="test2">'.
+            '<td>VAT 12.00% (INCLU):  </td>'.
+            '<td align="left"><u>PESO '.number_format(floatval($sub_total)*floatval(0.12), 2, '.', ',').'</u></td>'.'</tr>';
          ?>
-
-
-        <!--  <br>  -->
-         <!--   VAT 12.00% (INCLU): PESO <u> --><?php
-         /* echo number_format(floatval($sub_total)*floatval(0.12), 2, '.', ',');*/
-                  echo '<tr class="test2">'.
-   ' <td>VAT 12.00% (INCLU):  </td>'.
-   ' <td align="left"><u>PESO '.number_format(floatval($sub_total)*floatval(0.12), 2, '.', ',').'</u></td>'.
-'  </tr>';
-
-
-         ?><!-- </u> -->
-    <!--      <br>
-
-           NET AMOUNT: PESO  --><?php
-         /* echo '<p style="float:left">'.number_format($total, 2, '.', ',').'</p>';*/
-
-                            echo '<tr class="test2">'.
-   ' <td>NET AMOUNT: </td>'.
-   ' <td align="left"><span class="doubleUnderline">PESO '.number_format($total, 2, '.', ',').'</span></td>'.
-'  </tr>';
-         ?> <!-- </u> -->
+         <?php echo '<tr class="test2">'.
+          '<td>NET AMOUNT: </td>'.
+          '<td align="left"><span class="doubleUnderline">PESO '.number_format($total, 2, '.', ',').'</span></td>'.
+          '</tr>';
+         ?>
        </table>
+        </div>
         </div>
       </div>
    </div>

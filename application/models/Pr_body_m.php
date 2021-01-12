@@ -502,9 +502,9 @@ class Pr_body_m extends CI_Model {
 				$row = $prBody->row();
 				if($row){
 					$itemData = array();
-					$itemData["itemStatus"] = "PENDING";
+					$itemData["itemStatus"] = "FOR CANVASSING";
 					
-					$itemSupplierUpdate = $this->db->update("gccmrs.itemsupplier", array("status"=>"PENDING"), array("id"=>$row->itemsupplier_id));
+					$itemSupplierUpdate = $this->db->update("gccmrs.itemsupplier", array("status"=>"FOR CANVASSING"), array("id"=>$row->itemsupplier_id));
 					if($itemSupplierUpdate){
 						$updateCount++;
 					}
@@ -679,8 +679,8 @@ class Pr_body_m extends CI_Model {
 					if($row){
 						$updatePrBody = $this->db->update("gccmrs.pr_body2", array("itemstatus"=>$itemStatus, "remarks"=>$remarks), array("id"=>$row["id"]));
 						if($updatePrBody){
-							$itemSupplierUpdate = $this->db->update("gccmrs.itemsupplier", array("status"=>"PENDING"), array("id"=>$row["itemsupplier_id"]));
-							$mrsBodyUpdate = $this->db->update("gccmrs.mrsdetails", array("itemStatus"=>"PENDING"), array("id"=>$row["mrsbody_id"]));
+							$itemSupplierUpdate = $this->db->update("gccmrs.itemsupplier", array("status"=>"FOR CANVASSING"), array("id"=>$row["itemsupplier_id"]));
+							$mrsBodyUpdate = $this->db->update("gccmrs.mrsdetails", array("itemStatus"=>"FOR CANVASSING"), array("id"=>$row["mrsbody_id"]));
 						}
 						
 						if($remarks){

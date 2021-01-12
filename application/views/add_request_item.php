@@ -123,10 +123,11 @@
                             <table id="table-request_item" class="table table-bordered table-striped" style="width: 100%;">
                                 <thead>
                                     <tr>
+                                        <th></th>
                                         <th>Description</th>
+                                        <th>Category</th>
                                         <th>Quantity</th>
                                         <th>Unit</th>
-                                        <th>Category</th>
                                         <th>Action</th>
                                     </tr>
                                 </thead>
@@ -192,17 +193,23 @@
             ajax: {
                 url: "<?php echo site_url("mrsdetails/temp_request_item_listing"); ?>",
                 type: "post",
+                global: false,
             },
             columns: [
+                { className : "details-control", width: "5%", orderable: false },
                 { data: "item_name", width: "*" },
-                { data: "qty", width: "10%", orderable: false },
-                { data: "unit", width: "10%" },
                 { data: "category", width: "15%" },
+                { data: "qty", width: "10%", className: "text-center", orderable: false },
+                { data: "unit", width: "10%", className: "text-center" },
                 { data: null, width: "8%", className: "text-center" },
             ],
             columnDefs: [{
-                data: "item_name",
                 targets: 0,
+                orderable: false,
+                defaultContent: "",
+            },{
+                data: "item_name",
+                targets: 1,
                 orderable: false,
                 defaultContent: "",
                 render: function(data, type, row){
@@ -232,6 +239,39 @@
                 toolbar.empty().append("<div class='toolbar-actions'><button type='button' class='btn btn-primary' onClick='modalAdditem()'><i class='fa fa-plus'></i> Add Item</button></div>");
             }
         });
+
+        var detailRows = [];
+        $('#table-request_item tbody').on( 'click', 'tr td.details-control', function () {
+            var tr = $(this).closest('tr');
+            var row = tempTable.row( tr );
+            var idx = $.inArray( tr.attr('id'), detailRows );
+            if ( row.child.isShown() ) {
+                tr.removeClass( 'details' );
+                row.child.hide();
+                detailRows.splice( idx, 1 );
+            }else{
+                tr.addClass( 'details' );
+                row.child( format( row.data() ) ).show();
+                if ( idx === -1 ) {
+                    detailRows.push( tr.attr('id') );
+                }
+            }
+        });
+        
+        tempTable.on( 'draw', function () {
+            $.each( detailRows, function ( i, id ) {
+                $('#'+id+' td.details-control').trigger('click');
+            } );
+        });
+    }
+
+    function format ( d ) {
+        var _html = "";
+        _html += "<div class='row'>";
+        _html += "<div class='col-2 col-md-2'><div class='form-group'><label><strong>Category</strong></label><p><small>"+d.category+"</small></p></div></div>";
+        _html += "<div class='col-8 col-md-8'><div class='form-group'><label><strong>Specification</strong></label><p><small>"+d.specification+"</small></p></div></div>";
+        _html += "</div>";
+        return _html;
     }
 
     jQuery(document).ready(function(){
@@ -784,13 +824,134 @@ var editCurrentItem = function(id){
                                 setSelect2Data: function(){
                                     var _this = this;
                                     var currentElement = _this.$el;
+                                    var modalContent = $(currentElement);
+                                    var tempModalWindow = modalContent.closest("div#modalTempContent");
                                     var tempRow = _this.items;
                                     var tempName = tempRow.itemcode + " | " + tempRow.item_name;
-                                    var tempItem = new Option(tempName, tempRow.item_id, true, true);
-                                    $(currentElement).find("#description").empty().html(tempItem);
+                                    var tempItem = new Option(tempName, tempRow.item_name, true, true);
+                                    modalContent.find("#item_name").empty().html(tempItem);
 
-                                    var tempItemCat = new Option(tempRow.category, tempRow.category_id, true, true);
-                                    $(currentElement).find("#category").empty().html(tempItemCat);
+                                    var tempItemCat = new Option(tempRow.category, tempRow.category, true, true);
+                                    modalContent.find("#category").empty().html(tempItemCat);
+
+                                    var category = modalContent.find("#category");
+                                    var itemName = modalContent.find("#item_name");
+
+                                    if(typeof category !== "undefined"){
+                                        category.select2({
+                                            width: "100%", 
+                                            dropdownParent: tempModalWindow, 
+                                            placeholder: "Select an option",
+                                            ajax: {
+                                                global: false,
+                                                url: "<?php echo site_url('mrsdetails/get_select2_category'); ?>",
+                                                dataType: "json",
+                                                delay: 250,
+                                                processResults: function (data) {
+                                                    return data;
+                                                }
+                                            }
+                                        }).on("select2:select", function(e){
+                                            var data = e.params.data;
+                                            if(typeof data.category_id !== "undefined"){
+                                                var tempCategoryId = modalContent.find("#category_id");
+                                                tempCategoryId.val(data.category_id);
+                                            }
+                                        });
+                                    }
+                                    if(typeof itemName !== "undefined"){
+                                        itemName.select2({
+                                            width: "100%", 
+                                            dropdownParent: tempModalWindow, 
+                                            placeholder: "Select an option",
+                                            ajax: {
+                                                global: false,
+                                                url: "<?php echo site_url('inventoryitems/get_select2_items'); ?>",
+                                                dataType: "json",
+                                                delay: 250,
+                                                processResults: function (data) {
+                                                    return data;
+                                                }
+                                            }
+                                        }).on("select2:select", function(e){
+                                            var data = e.params.data;
+                                            if(typeof data.itemcode !== "undefined" && data.itemcode){
+                                                modalContent.find("#itemcode").val(data.itemcode);
+                                            }
+                                            if(typeof data.item_id !== "undefined" && data.item_id){
+                                                modalContent.find("#item_id").val(data.item_id);
+                                            }
+                                            if(typeof data.unit !== "undefined" && data.unit){
+                                                modalContent.find("#unit").val(data.unit);
+                                            }
+                                            modalContent.find("#category").empty();
+                                            if((typeof data.category_id !== "undefined" && data.category_id !== 0) 
+                                            && (typeof data.category_desc !== "undefined" && data.category_desc)){
+                                                var tempCat = new Option(data.category_desc, data.category_desc, true, true);
+                                                modalContent.find("#category").html(tempCat);
+                                                modalContent.find("#category_id").val(data.category_id);
+                                            }
+                                        });
+                                    }
+
+                                    _this.validateFields();
+                                }, validateFields: function(){
+                                    var _this = this;
+                                    var currentElement = _this.$el;
+                                    var modalContent = $(currentElement);
+                                    var tempModalWindow = modalContent.closest("div#modalTempContent");
+
+                                    $.validate({
+                                        form: currentElement,
+                                        lang: "en",
+                                        scrollToTopOnError : false,
+                                        onSuccess: function (form) {
+                                        var currentForm = form[0];
+                                        var formUrl = currentForm.action;
+                                        var formData = $(currentForm).serialize();
+
+                                        var requestItemCount = tempTable.data().count();
+                                        if(requestItemCount > 0){
+                                            $.ajax({
+                                                url: formUrl,
+                                                type: "post",
+                                                dataType: "json",
+                                                data: formData,
+                                                beforeSend: function () {
+                                                    $(currentForm)
+                                                        .find(".btn-submit")
+                                                        .addClass("m-btn--custom m-loader m-loader--light m-loader--right");
+                                                },
+                                                success: function (json) {
+                                                if (json.response) {
+                                                    tempTable.ajax.reload();
+                                                    tempModalWindow.modal("hide");
+                                                    toastr.success(
+                                                        json.toastr_msg, 
+                                                        "New Request Item Form", 
+                                                        { timeOut: 5000 }
+                                                    );
+                                                } else {
+                                                    toastr.error(
+                                                        json.toastr_msg,
+                                                        "New Request Item Form",
+                                                        { timeOut: 5000 }
+                                                    );
+                                                }
+
+                                                $(currentForm)
+                                                    .find(".btn-submit")
+                                                    .removeClass(
+                                                    "m-btn--custom m-loader m-loader--light m-loader--right"
+                                                    );
+                                                }
+                                            });
+                                        }else{
+                                            toastr.warning("Please add some item(s) on the request item section!", "New Request Item Form", 5000);
+                                        }
+                                        return false;
+                                        }
+                                    });
                                 }
                             }
                         });

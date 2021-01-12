@@ -2,6 +2,7 @@
 class Mrs extends CI_Controller{
     protected $sessionData;
     private $requestLogTable = 'gccmrs.request_item_log';
+    private $prBodyTable = 'gccmrs.pr_body2';
 
     public function __construct()
     {
@@ -14,6 +15,7 @@ class Mrs extends CI_Controller{
         $this->load->model('Mrs_detail_m', 'mrsdetails');
         $this->load->model('Section_m', 'tblSection');
         $this->load->model('Users_m','tblUsers');
+        $this->load->model('Pr_body_m','prbody_m');
 
         $this->load->model('Canvassed_m','canvassed');
         $this->load->library('session');
@@ -3661,6 +3663,56 @@ class Mrs extends CI_Controller{
             "status" => TRUE,
             "id"=>$id
         ));
+    }
+
+    public function ajax_cancel_pr_request()
+    {
+        $session_data = $this->session->userdata('logged_in');
+        $post = $this->input->post();
+        $tempId = 0;
+        $employeeId = $this->core_layout->getCurrentEmployeeId();
+
+        if(isset($post["id"]) && $post["id"]){
+            $tempId = $post["id"];
+            unset($post["id"]);
+        }
+        $output = array();
+        
+        if($tempId){
+            $cancelData = array('itemStatus' => 'Cancelled PR', 'cancel_reason'=>$post["reason"]);
+            $qTemp = $this->mrsdetails->get_by_id($tempId);
+            if($qTemp){
+                $updatedItem = $this->mrsdetails->update(array('id' => $qTemp->id), $cancelData);
+                if($updatedItem){
+                    $tempPRBody = $this->db->get_where($this->prBodyTable, array("mrsbody_id"=>$qTemp->id, "itemstatus !="=>"Cancelled PR"));
+                    if($tempPRBody->num_rows() == 1){
+                        $tempRowPR = $tempPRBody->row();
+                        $tempWherePR = array("id"=>$tempRowPR->id);
+                        $updatedPRItem = $this->db->update($this->prBodyTable, array("itemstatus"=>"Cancelled PR", "remarks"=>$post["reason"]), $tempWherePR);
+                        if($updatedPRItem && $this->db->affected_rows() > 0){
+                            $this->prbody_m->updatePrStatus($tempRowPR->pr_id);
+                        }
+                    }
+
+                    $ndata = array();
+                    $ndata["mrshead_id"] = $qTemp->mrshead_id;
+                    $ndata["mrsdetail_id"] = $qTemp->id;
+                    $ndata["notification"] = "Request form item named `{$qTemp->description}` has been cancelled.";
+                    $ndata["remarks"] = $post['reason'];
+                    $ndata["type"] = "cancelled";
+                    $ndata["employee_id"] = $employeeId;
+                    $this->db->insert($this->requestLogTable, $ndata);
+                    $output["status"] = true;
+                }
+            }else{
+                $output["status"] = false;
+            }
+        }else{
+            $output["status"] = false;
+        }
+        
+        $output["id"] = $tempId;
+        echo json_encode($output);
     }
 
 	public function ajax_canvass_list(){
