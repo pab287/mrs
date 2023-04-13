@@ -529,52 +529,58 @@ class Pr_body_m extends CI_Model {
 			$getMrsDet = $this->prheadtbl->get_by_id($id); 
 			$getMrsDetails = $this->prbodytbl->get_approved_pr($id);
 			if($getMrsDetails){
-				$prno = $getMrsDet->prno;
+				// original source code
+				// $prno = $getMrsDet->prno;
 				
-				$ndata = array();
-                $ndata['id'] = $id;
-                $ndata['pass_id'] = $id;
-                $ndata['item_detail'] = $getMrsDetails;
-                $ndata['mrs_detail'] = $getMrsDet;
-				$ndata["mrs_data"] = $this->mrs_model;
-				$ndata["update_code"] = $updateCode;
+				// $ndata = array();
+                // $ndata['id'] = $id;
+                // $ndata['pass_id'] = $id;
+                // $ndata['item_detail'] = $getMrsDetails;
+                // $ndata['mrs_detail'] = $getMrsDet;
+				// $ndata["mrs_data"] = $this->mrs_model;
+				// $ndata["update_code"] = $updateCode;
 				
-				$module = "mrs_pr_process";
+				// $module = "mrs_pr_process";
 				
-				$email_title = "Procurement System | {$prno}";
-				$tempSubject = "Changes has been made | {$prno}";
-                $subject = $tempSubject;
+				// $email_title = "Procurement System | {$prno}";
+				// $tempSubject = "Changes has been made | {$prno}";
+                // $subject = $tempSubject;
 				
-				$content = "";
-                $content .= $this->load->view("templates/email-edited_pr_template", $ndata, true);
+				// $content = "";
+                // $content .= $this->load->view("templates/email-edited_pr_template", $ndata, true);
 				
-				$overrideMailer = array();
-                $overrideMailer["email_user"] = "procureaide@gmail.com";
-				$overrideMailer["email_pass"] = "user!234";
+				// $overrideMailer = array();
+                // $overrideMailer["email_user"] = "procureaide@gmail.com";
+				// $overrideMailer["email_pass"] = "user!234";
 				
-				$sections = array();
-				$projectData = $this->adm_supplier->getPurchaseRequestProjectSection($id);
-				if($projectData){
-					foreach ($projectData as $key => $value) {
-						if(isset($value->section) && $value->section){
-							$sections[] = strtoupper($value->section);
-						}
-					}
-				}
+				// $sections = array();
+				// $projectData = $this->adm_supplier->getPurchaseRequestProjectSection($id);
+				// if($projectData){
+				// 	foreach ($projectData as $key => $value) {
+				// 		if(isset($value->section) && $value->section){
+				// 			$sections[] = strtoupper($value->section);
+				// 		}
+				// 	}
+				// }
 
-				$hasSection = false;
-				if(in_array("DPWH", $sections) || in_array("ASPHALT PLANT", $sections) || in_array("CONCRETE BATCHING PLANT", $sections)){ $hasSection = true; }
+				// $hasSection = false;
+				// if(in_array("DPWH", $sections) || in_array("ASPHALT PLANT", $sections) || in_array("CONCRETE BATCHING PLANT", $sections)){ $hasSection = true; }
 
-				if(isset($getMrsDet->company) && strtoupper($getMrsDet->company) == "HWC" && $hasSection == true){
-					$module = "mrs_pr_asphalt_dpwh_process";
-				}
-				/*** $overrideMailer["send_bcc"] = array("jp01@gccph.com", "qmsassistant@gccph.com", "june1987paul@gmail.com"); ***/
-				/*** $overrideMailer["send_bcc"] = array("jonalieemaquilan@gmail.com"); ***/
+				// if(isset($getMrsDet->company) && strtoupper($getMrsDet->company) == "HWC" && $hasSection == true){
+				// 	$module = "mrs_pr_asphalt_dpwh_process";
+				// }
+				// /*** $overrideMailer["send_bcc"] = array("jp01@gccph.com", "qmsassistant@gccph.com", "june1987paul@gmail.com"); ***/
+				// /*** $overrideMailer["send_bcc"] = array("jonalieemaquilan@gmail.com"); ***/
 
-                $sent_mail = $this->core_layout->send_email($module, $email_title, $subject, $content, $overrideMailer);
+                // $sent_mail = $this->core_layout->send_email($module, $email_title, $subject, $content, $overrideMailer);
 
-                if($sent_mail){ return true; }
-				else{ return false; }
+                // if($sent_mail){ return true; }
+				// else{ return false; }
+				// original source code
+
+				// temp
+				return true;
+				// temp
 			}else{ return false; }
 		}else{ return false; }
 	}
@@ -754,52 +760,58 @@ class Pr_body_m extends CI_Model {
 			if(in_array("DPWH", $sections) || in_array("ASPHALT PLANT", $sections) || in_array("CONCRETE BATCHING PLANT", $sections)){ $hasSection = true; }
 			
 			if($getMrsDetails){
-                $ndata = array();
-                $ndata['id'] = $id;
-                $ndata['pass_id'] = $id;
-                $ndata['item_detail'] = $getMrsDetails;
-                $ndata['mrs_detail'] = $getMrsDet;
-                $ndata['remarks'] = $remarks;
-                $ndata['item_status'] = $itemStatus;
+				// original source code
+                // $ndata = array();
+                // $ndata['id'] = $id;
+                // $ndata['pass_id'] = $id;
+                // $ndata['item_detail'] = $getMrsDetails;
+                // $ndata['mrs_detail'] = $getMrsDet;
+                // $ndata['remarks'] = $remarks;
+                // $ndata['item_status'] = $itemStatus;
 
-                $ndata["mrs_data"] = $this->test;
+                // $ndata["mrs_data"] = $this->test;
 
-                $module = "mrs_pr_process";
-                $email_title = "Procurement System | {$prno}";
+                // $module = "mrs_pr_process";
+                // $email_title = "Procurement System | {$prno}";
 				
-				$tempSubject = "{$prno}";
-				switch($itemStatus){
-					case "Approved PR": $tempSubject .= " has been Approved"; break;					
-					case "Disapproved PR": $tempSubject .= " has been Disapproved"; break;					
-					case "Recanvass PR": $tempSubject .= ", Items has been Recanvassed"; break;					
-					case "Cancelled PR": $tempSubject .= ", Items has been Cancelled"; break;
-				}
+				// $tempSubject = "{$prno}";
+				// switch($itemStatus){
+				// 	case "Approved PR": $tempSubject .= " has been Approved"; break;					
+				// 	case "Disapproved PR": $tempSubject .= " has been Disapproved"; break;					
+				// 	case "Recanvass PR": $tempSubject .= ", Items has been Recanvassed"; break;					
+				// 	case "Cancelled PR": $tempSubject .= ", Items has been Cancelled"; break;
+				// }
 				
-                $subject = $tempSubject;
+                // $subject = $tempSubject;
 
-                $content = "";
-                $content .= $this->load->view("templates/email-pr_template", $ndata, true);
+                // $content = "";
+                // $content .= $this->load->view("templates/email-pr_template", $ndata, true);
 
-                $overrideMailer = array();
-                $overrideMailer["email_user"] = "procureaide@gmail.com";
-                $overrideMailer["email_pass"] = "user!234";
+                // $overrideMailer = array();
+                // $overrideMailer["email_user"] = "procureaide@gmail.com";
+                // $overrideMailer["email_pass"] = "user!234";
 
-				if(isset($getMrsDet->company) && strtoupper($getMrsDet->company) == "HWC" && $hasSection == true){
-					$module = "mrs_pr_asphalt_dpwh_process";
-					/*** $overrideMailer["send_to"] = array("mbedang@gccph.com");
-					$overrideMailer["send_cc"] = array("esa@gccph.com", "busysanalyst@gccph.com", "canvasser03@gccph.com");
-					$overrideMailer["send_bcc"] = array("jp01@gccph.com", "qmsassistant@gccph.com", "june1987paul@gmail.com"); ***/
-					/*** $overrideMailer["send_to"] = array("jp01@gccph.com");
-					$overrideMailer["send_cc"] = array("jp03@gccph.com"); ***/ 
-				}
+				// if(isset($getMrsDet->company) && strtoupper($getMrsDet->company) == "HWC" && $hasSection == true){
+				// 	$module = "mrs_pr_asphalt_dpwh_process";
+				// 	/*** $overrideMailer["send_to"] = array("mbedang@gccph.com");
+				// 	$overrideMailer["send_cc"] = array("esa@gccph.com", "busysanalyst@gccph.com", "canvasser03@gccph.com");
+				// 	$overrideMailer["send_bcc"] = array("jp01@gccph.com", "qmsassistant@gccph.com", "june1987paul@gmail.com"); ***/
+				// 	/*** $overrideMailer["send_to"] = array("jp01@gccph.com");
+				// 	$overrideMailer["send_cc"] = array("jp03@gccph.com"); ***/ 
+				// }
 
-                $sent_mail = $this->core_layout->send_email($module, $email_title, $subject, $content, $overrideMailer);
+                // $sent_mail = $this->core_layout->send_email($module, $email_title, $subject, $content, $overrideMailer);
 
-                if($sent_mail){
-                    return true;
-                }else{
-                    return false;
-                }   
+                // if($sent_mail){
+                //     return true;
+                // }else{
+                //     return false;
+                // }
+				// original source code
+
+				// temp
+				return true;
+				// temp
             }else{
                 return false;
             }	

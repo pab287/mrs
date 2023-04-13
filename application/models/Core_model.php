@@ -393,39 +393,45 @@ class Core_model extends CI_Model{
 	public function send_email($module, $email_title, $content_title, $content, $overrideMailer = array()){
 		$email_module = $this->getEmailModule($module);
 		if($email_module){
-			$sendTo = unserialize($email_module->send_to);
-			$sendCc = unserialize($email_module->cc_to);
-			$sendBcc = unserialize($email_module->bcc_to);
+			// original source code
+			// $sendTo = unserialize($email_module->send_to);
+			// $sendCc = unserialize($email_module->cc_to);
+			// $sendBcc = unserialize($email_module->bcc_to);
 
-			$sendTo = (isset($overrideMailer["send_to"]) && $overrideMailer["send_to"])? $overrideMailer["send_to"]: $sendTo;
-			$sendCc = (isset($overrideMailer["send_cc"]) && $overrideMailer["send_cc"])? $overrideMailer["send_cc"]: $sendCc;
-			$sendBcc = (isset($overrideMailer["send_bcc"]) && $overrideMailer["send_bcc"])? $overrideMailer["send_bcc"]: $sendBcc;
+			// $sendTo = (isset($overrideMailer["send_to"]) && $overrideMailer["send_to"])? $overrideMailer["send_to"]: $sendTo;
+			// $sendCc = (isset($overrideMailer["send_cc"]) && $overrideMailer["send_cc"])? $overrideMailer["send_cc"]: $sendCc;
+			// $sendBcc = (isset($overrideMailer["send_bcc"]) && $overrideMailer["send_bcc"])? $overrideMailer["send_bcc"]: $sendBcc;
 
-			$sendToData = ($sendTo && is_array($sendTo))? implode(",", $sendTo): "";
-			$ccToData = ($sendCc && is_array($sendCc))?implode(",", $sendCc): "";
-			$bccToData = ($sendBcc && is_array($sendBcc))?implode(",", $sendBcc): "";
+			// $sendToData = ($sendTo && is_array($sendTo))? implode(",", $sendTo): "";
+			// $ccToData = ($sendCc && is_array($sendCc))?implode(",", $sendCc): "";
+			// $bccToData = ($sendBcc && is_array($sendBcc))?implode(",", $sendBcc): "";
 
-			$emailSender = $this->doMailer($email_title, $overrideMailer);
+			// $emailSender = $this->doMailer($email_title, $overrideMailer);
 
-			$sendToData = ($sendToData)? $sendToData: "jp03@gccph.com";
-			$emailSender->to($sendToData);
-			if($ccToData){
-				$emailSender->cc($ccToData);
-			}
-			if($bccToData){
-				$emailSender->bcc($bccToData);
-			}
-			$content_title = ($content_title)? $content_title: "";
-			$content = ($content)? $content: "";
+			// $sendToData = ($sendToData)? $sendToData: "jp03@gccph.com";
+			// $emailSender->to($sendToData);
+			// if($ccToData){
+			// 	$emailSender->cc($ccToData);
+			// }
+			// if($bccToData){
+			// 	$emailSender->bcc($bccToData);
+			// }
+			// $content_title = ($content_title)? $content_title: "";
+			// $content = ($content)? $content: "";
 
-			if($content_title && $content){
-				$emailSender->subject($content_title);
-				$emailSender->message($content);
-				$sent = @$emailSender->send();
+			// if($content_title && $content){
+			// 	$emailSender->subject($content_title);
+			// 	$emailSender->message($content);
+			// 	$sent = @$emailSender->send();
 
-				if($sent){ return true;	}
-				else{ return false; }
-			}else{ return false; }
+			// 	if($sent){ return true;	}
+			// 	else{ return false; }
+			// }else{ return false; }
+			// original source code
+
+			// temp
+			return true;
+			// temp
 
 		}else{ return false; }
     }
