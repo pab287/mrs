@@ -202,7 +202,13 @@ if($loggedIn){
 								<span class="selected"></span>
 							</a>
 						</li>
-
+						<li class="nav-item mf_section">
+							<a href="<?php echo site_url("section"); ?>" class="nav-link ">
+								<i class="fa fa-file-text"></i>
+								<span class="title">BOQ / BOM</span>
+								<span class="selected"></span>
+							</a>
+						</li>
 					</ul>
 				</li>
 				<!-- li class="nav-item">
