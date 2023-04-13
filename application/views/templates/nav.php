@@ -155,7 +155,7 @@ if($loggedIn){
 				<li class="nav-item pr_list">
 					<a href="<?php echo site_url("pr_head/pr_list"); ?>" class="nav-link nav-toggle">
 						<i class="fa fa-credit-card"></i>
-						<span class="title">Purchase Request</span>
+						<span class="title">Purchase Order</span>
 						<span class="selected"></span>
 					</a>                                
 				</li>

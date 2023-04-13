@@ -81,7 +81,7 @@
 
 		?>
 		<div class="row">
-			<div class="col-lg-3   col-md-4 col-sm-6 col-xs-12">
+			<!-- <div class="col-lg-3   col-md-4 col-sm-6 col-xs-12">
 				<a class="dashboard-stat dashboard-stat-v2 red" href="<?php echo base_url("pr_head/pr_list/?status=pending"); ?>">
 				<div class="visual">
 				<i class="fa fa-bar-chart-o"></i>
@@ -119,7 +119,7 @@
 				<div class="desc"> DONE PO</div>
 				</div>
 				</a>
-			</div>
+			</div> -->
 			<div class="col-lg-3 col-md-4 col-sm-6 col-xs-12">
 				<a class="dashboard-stat dashboard-stat-v2 yellow" href="<?php echo base_url("mrs?status=OVERDUE"); ?>">
 				<div class="visual">
