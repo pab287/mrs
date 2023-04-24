@@ -970,6 +970,7 @@
             $result = array();
             $post = $this->input->post();
             $userId = $this->core_layout->getUserId();
+            $employeeId = $this->core_layout->getCurrentEmployeeId();
             $date = date('Y-m-d H:i:s');
 
             if(isset($post['other_project'])){
@@ -1004,8 +1005,16 @@
             
             $this->db->where('id', $id);
             $query = $this->db->update('boqm', $data);
+            $affectedRows = $this->db->affected_rows();
 
-            if($query){
+            if($query && $affectedRows == 1){
+                $ndata = array();
+                $ndata["boqm_id"] = $id;
+                $ndata["notification"] = "BOQ / BOM `{$post["project_site"]}` has been updated.";
+                $ndata["employee_id"] = $employeeId;
+                $ndata["type"] = 'update';
+                $this->db->insert('boqm_log', $ndata);
+
                 $result['state'] = true;
                 $result['msg'] = 'BOQ / BOM Successfully Updated!';
             }else{
@@ -1040,6 +1049,7 @@
         function updateRequestItem(){
             $result = array();
             $post = $this->input->post();
+            $employeeId = $this->core_layout->getCurrentEmployeeId();
             
             $data = array(
                 'itemcode' => $post['itemcode'],
@@ -1049,10 +1059,28 @@
                 'qty' => $post['qty'],
             );
 
+            $q = $this->db->get_where('boqm_item', array('id' => $post['id']));
+			if($q->num_rows() == 1){
+				$row = $q->row();
+			}
+
             $this->db->where("id", $post['id']);
             $query = $this->db->update('boqm_item', $data);
+            $affectedRows = $this->db->affected_rows();
 
-            if($query){
+            if($query && $affectedRows == 1){
+                if(isset($row) && count($row) > 0){
+                    $ndata = array();
+                    $ndata['boqm_id'] = $row->boqm_id;
+                    $ndata['notification'] = "Requested Item `{$row->item}` has been updated.";
+                    $ndata['current_qty'] = $row->qty;
+                    $ndata['updated_qty'] = $post['qty'];
+                    $ndata['unit'] = $row->unit;
+                    $ndata['employee_id'] = $employeeId;
+                    $ndata['type'] = 'update';
+                    $this->db->insert('boqm_log', $ndata);
+                }
+
                 $result['state'] = true;
                 $result['msg'] = 'Requested Item Succesfully Updated!';
             }else{
@@ -1132,5 +1160,30 @@
             $query = $this->db->get();
 
             return $query->result();
+        }
+
+        function getBoqmLogs($id){
+            $resultSet = array();
+            if($id){
+                $tempDate = date('Y-m-d', strtotime('-7 days last sunday'));
+			    $this->db->order_by("created_at", "DESC");
+                $query = $this->db->get_where("boqm_log", array("boqm_id"=>$id, "created_at >="=>$tempDate));
+                if($query->num_rows() > 0){
+                    $tempRs = array();
+                    foreach($query->result() as $kk => $vv){
+                        $vv->logged_time = $this->core_layout->getTimeAgo($vv->created_at);
+                        $tempRs[$kk] = $vv;
+                    }
+                    $resultSet["response"] = true;
+                    $resultSet["count"] = $query->num_rows();
+                    $resultSet["rows"] = $tempRs;
+                }else{
+                    $resultSet["response"] = false;
+                }
+            }else{
+                $resultSet["response"] = false;
+            }
+
+            return $resultSet;
         }
     }

@@ -351,4 +351,11 @@ class Boqm extends CI_Controller
         ->set_content_type('json')
         ->set_output(json_encode($data));
     }
+
+    function get_activity_log($id){
+        $data = $this->boqm->getBoqmLogs($id);
+		$this->output
+        ->set_content_type('json')
+        ->set_output(json_encode($data));
+    }
 }

@@ -146,6 +146,41 @@
                             </div>
                         </div>
                     </div>
+
+                    <template v-if="log_count > 0">
+                        <div class="portlet light portlet-fit bordered">
+                            <div class="portlet-title">
+                                <div class="caption">
+                                    <span class="caption-subject bold font-dark uppercase">Activity Log</span>
+                                </div>
+                            </div>
+                            <div class="portlet-body">
+                                <div id="tempLogs" class="temp-feed">
+                                    <div class="scroller" style="min-height: 100px; max-height: 336px;" data-always-visible="1" data-rail-visible="0" data-start="bottom">
+                                        <ul class="feeds">
+                                            <li v-for="(item, index) in logs">
+                                                <div class="col1">
+                                                    <div class="cont">
+                                                        <div class="cont-col1">
+                                                            <div class="label label-sm label-success">
+                                                                <i class="fa fa-bell-o"></i>
+                                                            </div>
+                                                        </div>
+                                                        <div class="cont-col2">
+                                                            <div class="desc">{{ item.notification }}</div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="col2">
+                                                    <div class="date">{{ item.logged_time }}</div>
+                                                </div>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </template>
                 </div>
             </div>
         </section>
@@ -205,7 +240,7 @@
 
     var vmRightPane = new Vue({
         el: "#col-right_pane",
-        data: { right_pane: _tempData, status : _status },
+        data: { right_pane: _tempData, status : _status, logs: {}, log_count: 0 },
     });
 
     var dtTable = function(){
@@ -813,6 +848,7 @@
                                                             "New Request Item Form", 
                                                             { timeOut: 5000 }
                                                         );
+                                                        getActivityLog();
                                                     } else {
                                                         toastr.error(
                                                             json.msg,
@@ -1070,6 +1106,30 @@
         dtTable();
         userDtTable();
         validateAddRequestForm();
+        getActivityLog();
     });
+
+    var getActivityLog = function(){
+        var currentId = _tempBoqm.boqm_id;
+        if(typeof currentId !== "undefined" && currentId){
+            $.ajax({
+                url: "<?php echo site_url("boqm/get_activity_log"); ?>"+"/"+currentId,
+                dataType: "json",
+                success: function(json){
+                    if(json.response){
+                        vmRightPane.log_count = json.count;
+                        vmRightPane.logs = Object.assign({}, json.rows);
+                        setTimeout(function(){
+                            App.initSlimScroll();
+                            App.initComponents();
+                        }, 1500);
+                    }else{
+                        vmRightPane.log_count = 0;
+                        vmRightPane.logs = {};
+                    }
+                }
+            });
+        }
+    }
 </script>
 
