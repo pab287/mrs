@@ -607,15 +607,30 @@
             $result = array();
             $post = $this->input->post();
             $userId = $this->core_layout->getUserId();
+            $employeeId = $this->core_layout->getCurrentEmployeeId();
 
             $data = array(
                 'is_archived' => 1,
                 'archived_by' => $userId
             );
 
+            $q = $this->db->get_where('boqm', array('id' => $post['id']));
+			if($q->num_rows() == 1){
+				$row = $q->row();
+			}
+
             $this->db->where('id', $post['id']);
             $query = $this->db->update("boqm", $data);
             if($query){
+                if(isset($row) && count($row) > 0){
+                    $ndata = array();
+                    $ndata["boqm_id"] = $post['id'];
+                    $ndata["notification"] = "BOQ / BOM `{$row->project_site}` has been archived.";
+                    $ndata["employee_id"] = $employeeId;
+                    $ndata["type"] = 'update';
+                    $this->db->insert('boqm_log', $ndata);
+                }
+
                 $result['state'] = true;
                 $result['msg'] = 'BOQ / BOQM Successfully Archived!';
             }else{
@@ -834,6 +849,7 @@
             $result = array();
             $post = $this->input->post();
             $userId = $this->core_layout->getUserId();
+            $employeeId = $this->core_layout->getCurrentEmployeeId();
 
             $data = array(
                 'reason' => $post['reason'],
@@ -841,10 +857,27 @@
                 'archived_by' => $userId
             );
 
+            $q = $this->db->get_where('boqm_item', array('id' => $id));
+			if($q->num_rows() == 1){
+				$row = $q->row();
+			}
+
             $this->db->where('id', $id);
             $query = $this->db->update('boqm_item', $data);
 
             if($query){
+                if(isset($row) && count($row) > 0){
+                    $ndata = array();
+                    $ndata['boqm_id'] = $row->boqm_id;
+                    $ndata['notification'] = "Requested Item `{$row->item}` has been archived.";
+                    $ndata['current_qty'] = $row->qty;
+                    $ndata['unit'] = $row->unit;
+                    $ndata['remarks'] = $post['reason'];
+                    $ndata['employee_id'] = $employeeId;
+                    $ndata['type'] = 'archive';
+                    $this->db->insert('boqm_log', $ndata);
+                }
+
                 $result['state'] = true;
                 $result['msg'] = 'Requested item Successfully archived!';
             }else{
@@ -859,6 +892,7 @@
             $result = array();
             $post = $this->input->post();
             $userId = $this->core_layout->getUserId();
+            $employeeId = $this->core_layout->getCurrentEmployeeId();
 
             $data = array(
                 'reason' => $post['reason'],
@@ -866,10 +900,27 @@
                 'archived_by' => $userId
             );
 
+            $q = $this->db->get_where('boqm_users', array('id' => $id));
+			if($q->num_rows() == 1){
+				$row = $q->row();
+			}
+
             $this->db->where('id', $id);
             $query = $this->db->update('boqm_users', $data);
 
             if($query){
+                if(isset($row) && count($row) > 0){
+                    $ndata = array();
+                    $empName = (object) $this->getUserEmpName($row->user_id);
+                    $ndata['boqm_id'] = $row->boqm_id;
+                    $ndata['notification'] = "Requested User `{$empName->name}` has been archived.";
+                    $ndata['user_id'] = $id;
+                    $ndata['remarks'] = $post['reason'];
+                    $ndata['employee_id'] = $employeeId;
+                    $ndata['type'] = 'archive';
+                    $this->db->insert('boqm_log', $ndata);
+                }
+
                 $result['state'] = true;
                 $result['msg'] = 'Requested user Successfully archived!';
             }else{
@@ -1010,7 +1061,7 @@
             if($query && $affectedRows == 1){
                 $ndata = array();
                 $ndata["boqm_id"] = $id;
-                $ndata["notification"] = "BOQ / BOM `{$post["project_site"]}` has been updated.";
+                $ndata["notification"] = "BOQ / BOM has been updated.";
                 $ndata["employee_id"] = $employeeId;
                 $ndata["type"] = 'update';
                 $this->db->insert('boqm_log', $ndata);
@@ -1185,5 +1236,36 @@
             }
 
             return $resultSet;
+        }
+
+        function getUserEmpName($id){
+            $data = array();
+            $arrNames = array();
+            $tableEmployees = "gccmaster.tblemployees a";
+			$tableUsers = "gccmaster.tblusers b";
+
+			$this->db->select("a.lastname, a.firstname, a.middlename, a.suffix");
+			$this->db->from($tableEmployees);
+			$this->db->join($tableUsers, "b.emp_id = a.id", "left");
+			$this->db->where("b.id", $id);
+            $query = $this->db->get();
+            if ($query->num_rows() == 1) {
+                
+                foreach($query->result() as $key => $value){
+                    $tempRs = (array) $value;
+                    $fullname = $this->core_layout->getDisplayName($tempRs);
+                    $tempFullname = (object) $fullname;
+                    $employeeName = ($tempFullname->display_name_1)? $tempFullname->display_name_1: "No Assigned Name";
+    
+                    $row = array();
+                    $row["name"] = $employeeName;
+                    if(!in_array($employeeName, $arrNames)){
+                        $data[] = $row;
+                    }
+                }
+                return $data[0];
+			} else {
+				return false;
+			}
         }
     }

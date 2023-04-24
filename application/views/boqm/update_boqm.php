@@ -363,6 +363,7 @@
                 success: function(response){
                     if(response.state){
                         swal("Archived Requested Item", response.msg, "success");
+                        getActivityLog();
                         tempTable.ajax.reload();
                     }else{
                         swal("Archived Requested Item", response.msg, "danger");
@@ -404,6 +405,7 @@
                 },
                 dataType: 'json',
                 success: function(response){
+                    getActivityLog();
                     if(response.state){
                         swal("Archived Requested User", response.msg, "success");
                         userTable.ajax.reload();
