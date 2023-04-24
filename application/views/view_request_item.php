@@ -151,12 +151,28 @@
                                     <div class="row">
                                         <div class="col-4 col-md-4">
                                             <div class="form-group">
-                                                <label>Company *</label>
+                                                <label>BOQ / BOM <small class="text-danger">( <strong>Optional</strong> )</small></label>
                                                 <template v-if="item.is_editable == true">
-                                                <select id="project" name="project" class="form-control select2" data-validation="required"></select>
+                                                    <select id="boqm" name="boqm_id" class="form-control select2" :disabled="item.boqm_id != 0">
+                                                        <option value="">Select an Option</option>
+                                                    </select>
                                                 </template>
                                                 <template v-else>
-                                                <p class="form-control" disabled>{{item.project_description}}</p>
+                                                    <p class="form-control" disabled>{{item.project_site}}</p>
+                                                </template>
+                                                <small><strong><span class="text-danger">Note: </span> For BOQ / BOM</strong></small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-4 col-md-4">
+                                            <div class="form-group">
+                                                <label>Company *</label>
+                                                <template v-if="item.is_editable == true">
+                                                    <select id="project" name="project" class="form-control select2" data-validation="required" :disabled="item.boqm_id != 0"></select>
+                                                </template>
+                                                <template v-else>
+                                                    <p class="form-control" disabled>{{item.project_description}}</p>
                                                 </template>
                                             </div>
                                         </div>
@@ -164,20 +180,20 @@
                                             <div class="form-group">
                                                 <label>Project *</label>
                                                 <template v-if="item.is_editable == true">
-                                                <select id="section" name="section" class="form-control select2" data-validation="required"></select>
+                                                    <select id="section" name="section" class="form-control select2" data-validation="required" :disabled="item.boqm_id != 0"></select>
                                                 </template>
                                                 <template v-else>
-                                                <p class="form-control" v-if="item.section > 0" disabled>{{item.section_description}}</p>
-                                                <p class="form-control" v-else-if="item.section == 'other'" disabled style="margin-bottom: 1.5px;">{{item.section}}</p>
-                                                <p class="form-control" v-else disabled>{{item.section}}</p>
-                                                <template v-if="item.section == 'other' && item.other_section !== ''">
-                                                    <p class="form-control" disabled>{{item.other_section}}</p>
-                                                </template>
-                                                <template v-if="item.other_section_count > 0">
-                                                    <p class="form-control" disabled>
-                                                        <span v-for="(item, index) in item.other_section_description" class="label label-success">{{item}}</span>
-                                                    </p>
-                                                </template>
+                                                    <p class="form-control" v-if="item.section > 0" disabled>{{item.section_description}}</p>
+                                                    <p class="form-control" v-else-if="item.section == 'other'" disabled style="margin-bottom: 1.5px;">{{item.section}}</p>
+                                                    <p class="form-control" v-else disabled>{{item.section}}</p>
+                                                    <template v-if="item.section == 'other' && item.other_section !== ''">
+                                                        <p class="form-control" disabled>{{item.other_section}}</p>
+                                                    </template>
+                                                    <template v-if="item.other_section_count > 0">
+                                                        <p class="form-control" disabled>
+                                                            <span v-for="(item, index) in item.other_section_description" class="label label-success">{{item}}</span>
+                                                        </p>
+                                                    </template>
                                                 </template>
                                             </div>
                                         </div>
@@ -185,10 +201,10 @@
                                             <div class="form-group">
                                                 <label>Delivery Location *</label>
                                                 <template v-if="item.is_editable == true">
-                                                <select id="delivery_location" name="delivery_location" class="form-control select2" data-validation="required"></select>
+                                                    <select id="delivery_location" name="delivery_location" class="form-control select2" data-validation="required" :disabled="item.boqm_id != 0"></select>
                                                 </template>
                                                 <template v-else>
-                                                <p class="form-control" disabled>{{item.delivery_location}}</p>
+                                                    <p class="form-control" disabled>{{item.delivery_location}}</p>
                                                 </template>
                                             </div>
                                         </div>
@@ -604,7 +620,7 @@ var _tempRegular = "";
 
 var _tempData = {};
 var tempTable, tempLogTable, tempProject, imagesTable;
-var hasOtherSection = false, isTextarea = false;
+var hasOtherSection = false, isTextarea = false, hasBoqm = 0;
 
 <?php if(isset($data) && $data): ?>
 _tempData = <?php echo json_encode($data); ?>;
@@ -663,18 +679,22 @@ var vmData = new Vue({
         var sectionOption = new Option(sectionDescription, sectionId, true, true);
         var deliveryOption = new Option(item.delivery_location, item.delivery_location, true, true);
 
+        var boqmOption = item.boqm_id != 0 ? new Option(item.project_site, item.boqm_id, true, true) : new Option('Select an Option', '', true, true);
+
         var _tempRequest = leftColumnPane.find("select#requested_by").empty().html(requestedByOption);
         var _tempPurpose = leftColumnPane.find("select#purpose_item").empty().html(purposeOption);
         var _tempProject = leftColumnPane.find("select#project").empty().html(projectOption);
         var _tempSection = leftColumnPane.find("select#section").empty().html(sectionOption);
         var _tempLocation = leftColumnPane.find("select#delivery_location").empty().html(deliveryOption);
+        var _tempBoqm = leftColumnPane.find("select#boqm").empty().html(boqmOption);
 
         var parentDivSection = $(_tempSection).parent("div");
         var tempTextAreaSection = parentDivSection.find("textarea#other_section");
         var tempSelectSubSection = parentDivSection.find("select#sub_section");
         if(hasOtherSection){
             if(isTextarea){
-                parentDivSection.append("<textarea id='other_section' name='other_section' class='form-control temp-other_control' style='resize: vertical; min-height: 120px;' rows='5' data-validation='required'>"+otherSection+"</textarea>");
+                var isDisable = item.boqm_id != 0 ? 'disabled' : '';
+                parentDivSection.append("<textarea id='other_section' name='other_section' class='form-control temp-other_control' style='resize: vertical; min-height: 120px;' rows='5' data-validation='required' "+isDisable+">"+otherSection+"</textarea>");
             }else{
                 tempTextAreaSection.remove();
                 $.ajax({
@@ -683,7 +703,8 @@ var vmData = new Vue({
                     success: function(json){
                         if(json.response){
                             if(typeof tempSelectSubSection !== "undefined" && tempSelectSubSection.length == 0){
-                                parentDivSection.append("<select id='sub_section' name='other_section[]' class='form-control' multiple data-validation='required' />");
+                                var isDisable = item.boqm_id != 0 ? 'disabled' : '';
+                                parentDivSection.append("<select id='sub_section' name='other_section[]' class='form-control' multiple data-validation='required' "+isDisable+" />");
                             }
                             parentDivSection.find("select#sub_section").select2({
                                 containerCssClass: "font-control temp-other_control",
@@ -727,7 +748,8 @@ var vmData = new Vue({
         var parentDivProject = $(_tempProject).parent("div");
         var tempTextAreaProject = parentDivProject.find("textarea#other_project");
         if(tempProject == "other" && tempTextAreaProject.length == 0){
-            parentDivProject.append("<textarea id='other_project' name='other_project' class='form-control temp-other_control' style='resize: vertical; min-height: 120px;' rows='5' data-validation='required'>"+otherProject+"</textarea>");
+            var isDisable = item.boqm_id != 0 ? 'disabled' : '';
+            parentDivProject.append("<textarea id='other_project' name='other_project' class='form-control temp-other_control' style='resize: vertical; min-height: 120px;' rows='5' data-validation='required' "+isDisable+">"+otherProject+"</textarea>");
         }else{
             tempTextAreaProject.remove();
         }
@@ -735,7 +757,8 @@ var vmData = new Vue({
         var parentDivLocation = $(_tempLocation).parent("div");
         var tempTextAreaLocation = parentDivLocation.find("textarea#other_location");
         if(tempDeliveryLocation == "other" && tempTextAreaLocation.length == 0){
-            parentDivLocation.append("<textarea id='other_location' name='other_location' class='form-control temp-other_control' style='resize: vertical; min-height: 120px;' rows='5' data-validation='required'>"+otherLocation+"</textarea>");
+            var isDisable = item.boqm_id != 0 ? 'disabled' : '';
+            parentDivLocation.append("<textarea id='other_location' name='other_location' class='form-control temp-other_control' style='resize: vertical; min-height: 120px;' rows='5' data-validation='required' "+isDisable+">"+otherLocation+"</textarea>");
         }else{
             tempTextAreaLocation.remove();
         }
@@ -1921,233 +1944,368 @@ var addItemModalDate = function(currentDate=null, modalWindow=null){
 
 var triggerSelect2Dropdown = function(){
     setTimeout(function(){
-            var select2RequestedBy = $("select#requested_by").select2({
-                width: "100%",
-                placeholder: "Select an option",
-                ajax: {
-                    url: "<?php echo site_url('mrsdetails/get_select2_employee'); ?>",
-                    dataType: "json",
-                    delay: 250,
-                    processResults: function (data) {
-                        return data;
+        var select2RequestedBy = $("select#requested_by").select2({
+            width: "100%",
+            placeholder: "Select an option",
+            ajax: {
+                url: "<?php echo site_url('mrsdetails/get_select2_employee'); ?>",
+                dataType: "json",
+                delay: 250,
+                processResults: function (data) {
+                    return data;
+                }
+            }
+        });
+
+        var select2Purpose = $("select#purpose_item").select2({
+            width: "100%",
+            placeholder: "Select an option",
+            ajax: {
+                url: "<?php echo site_url('mrsdetails/get_select2_purpose'); ?>",
+                dataType: "json",
+                delay: 250,
+                processResults: function (data) {
+                    return data;
+                }
+            }
+        });
+
+        var select2Project = $("select#project").select2({
+            width: "100%",
+            placeholder: "Select an option",
+            ajax: {
+                url: "<?php echo site_url('mrsdetails/get_select2_project'); ?>",
+                dataType: "json",
+                delay: 250,
+                processResults: function (data) {
+                    return data;
+                }
+            }
+        }).on('select2:select', function (e) {
+            var data = e.params.data;
+            if(typeof data.id !== "undefined"){
+                var tempSection = leftColumnPane.find("select#section");
+                if(typeof tempSection !== "undefined"){
+                    tempSection
+                    .val("")
+                    .trigger("change");
+
+                    var parentDivSection = $(tempSection).parent("div");
+                    console.log(parentDivSection.find("select#sub_section").length);
+
+                    var tempTextAreaSection = parentDivSection.find("textarea#other_section");
+                    var tempSelectSubSection = parentDivSection.find("select#sub_section");
+                    if(typeof tempTextAreaSection !== "undefined"){ tempTextAreaSection.remove(); }
+                    if(typeof tempSelectSubSection !== "undefined"){
+                        tempSelectSubSection.empty()
+                        .select2()
+                        .select2("destroy")
+                        .remove();
                     }
                 }
-            });
 
-            var select2Purpose = $("select#purpose_item").select2({
-                width: "100%",
-                placeholder: "Select an option",
-                ajax: {
-                    url: "<?php echo site_url('mrsdetails/get_select2_purpose'); ?>",
-                    dataType: "json",
-                    delay: 250,
-                    processResults: function (data) {
-                        return data;
-                    }
-                }
-            });
-
-            var select2Project = $("select#project").select2({
-                width: "100%",
-                placeholder: "Select an option",
-                ajax: {
-                    url: "<?php echo site_url('mrsdetails/get_select2_project'); ?>",
-                    dataType: "json",
-                    delay: 250,
-                    processResults: function (data) {
-                        return data;
-                    }
-                }
-            }).on('select2:select', function (e) {
-                var data = e.params.data;
-                if(typeof data.id !== "undefined"){
-                    var tempSection = leftColumnPane.find("select#section");
-                    if(typeof tempSection !== "undefined"){
-                        tempSection
-                        .val("")
-                        .trigger("change");
-
-                        var parentDivSection = $(tempSection).parent("div");
-                        console.log(parentDivSection.find("select#sub_section").length);
-
-                        var tempTextAreaSection = parentDivSection.find("textarea#other_section");
-                        var tempSelectSubSection = parentDivSection.find("select#sub_section");
-                        if(typeof tempTextAreaSection !== "undefined"){ tempTextAreaSection.remove(); }
-                        if(typeof tempSelectSubSection !== "undefined"){
-                            tempSelectSubSection.empty()
-                            .select2()
-                            .select2("destroy")
-                            .remove();
-                        }
-                    }
-
-                    tempProject = data.id;
-                    var parentDiv = $(e.target).parent("div");
-                    var tempTextArea = parentDiv.find("textarea#other_project");
-                    if(tempProject == "other" && tempTextArea.length == 0){
-                        parentDiv.append("<textarea id='other_project' name='other_project' class='form-control temp-other_control' style='resize: vertical; min-height: 120px;' rows='5' data-validation='required'></textarea>");
-                    }else{
-                        tempTextArea.remove();
-                    }
-                }
-            });
-
-            var select2Section = $("select#section").select2({
-                width: "100%",
-                placeholder: "Select an option",
-                ajax: {
-                    url: "<?php echo site_url('mrsdetails/get_select2_section'); ?>",
-                    dataType: "json",
-                    delay: 250,
-                    data: function (params) {
-                        var query = Object.assign({}, params);
-                        if(typeof tempProject !== "undefined"){
-                            query = Object.assign({}, params, { project: tempProject });
-                        }
-                        return query;
-                    }, processResults: function (data) {
-                        return data;
-                    }
-                }
-            }).on('select2:select', function (e) {
-                var data = e.params.data;
-                var tempSectionId = e.target.value;
+                tempProject = data.id;
                 var parentDiv = $(e.target).parent("div");
-                var tempTextArea = parentDiv.find("textarea#other_section");
-                var tempSubSection = parentDiv.find("select#sub_section");
-                if($.isNumeric(tempSectionId) && tempSectionId !== "other"){
-                    if(typeof tempTextArea !== "undefined" && tempTextArea.length > 0){ tempTextArea.remove(); }
-                    $.ajax({
-                        url: "<?php echo site_url("section/get_parent_section_by_id"); ?>"+"/"+tempSectionId,
-                        dataType: "json",
-                        success: function(json){
-                            if(json.response){
-                                if(typeof tempSubSection !== "undefined" && tempSubSection.length == 0){
-                                    parentDiv.append("<select id='sub_section' name='other_section[]' class='form-control' multiple data-validation='required' />");
-                                }
-                                $("#sub_section").select2({
-                                    containerCssClass: "font-control temp-other_control",
-                                    width: "100%",
-                                    placeholder: "Select an option",
-                                    ajax: {
-                                        url: "<?php echo site_url("section/get_parent_section_data"); ?>",
-                                        global: false,
-                                        dataType: "json",
-                                        delay: "250",
-                                        data: function (params) {
-                                            params.parent_id = tempSectionId;
-                                            return params;
-                                        }
-                                    }
-                                });
-                                $("#sub_section").val("").trigger("change");
-                            }else{
-                                parentDiv.find("select#sub_section")
-                                .empty()
-                                .select2()
-                                .select2("destroy")
-                                .remove();
-                            }
-                        }
-                    });
+                var tempTextArea = parentDiv.find("textarea#other_project");
+                if(tempProject == "other" && tempTextArea.length == 0){
+                    parentDiv.append("<textarea id='other_project' name='other_project' class='form-control temp-other_control' style='resize: vertical; min-height: 120px;' rows='5' data-validation='required'></textarea>");
                 }else{
-                    if(typeof tempSubSection !== "undefined" && tempSubSection.length == 1){
-                        parentDiv.find("select#sub_section")
+                    tempTextArea.remove();
+                }
+            }
+        });
+
+        var select2Section = $("select#section").select2({
+            width: "100%",
+            placeholder: "Select an option",
+            ajax: {
+                url: "<?php echo site_url('mrsdetails/get_select2_section'); ?>",
+                dataType: "json",
+                delay: 250,
+                data: function (params) {
+                    var query = Object.assign({}, params);
+                    if(typeof tempProject !== "undefined"){
+                        query = Object.assign({}, params, { project: tempProject });
+                    }
+                    return query;
+                }, processResults: function (data) {
+                    return data;
+                }
+            }
+        }).on('select2:select', function (e) {
+            var data = e.params.data;
+            var tempSectionId = e.target.value;
+            var parentDiv = $(e.target).parent("div");
+            var tempTextArea = parentDiv.find("textarea#other_section");
+            var tempSubSection = parentDiv.find("select#sub_section");
+            if($.isNumeric(tempSectionId) && tempSectionId !== "other"){
+                if(typeof tempTextArea !== "undefined" && tempTextArea.length > 0){ tempTextArea.remove(); }
+                $.ajax({
+                    url: "<?php echo site_url("section/get_parent_section_by_id"); ?>"+"/"+tempSectionId,
+                    dataType: "json",
+                    success: function(json){
+                        if(json.response){
+                            if(typeof tempSubSection !== "undefined" && tempSubSection.length == 0){
+                                parentDiv.append("<select id='sub_section' name='other_section[]' class='form-control' multiple data-validation='required' />");
+                            }
+                            $("#sub_section").select2({
+                                containerCssClass: "font-control temp-other_control",
+                                width: "100%",
+                                placeholder: "Select an option",
+                                ajax: {
+                                    url: "<?php echo site_url("section/get_parent_section_data"); ?>",
+                                    global: false,
+                                    dataType: "json",
+                                    delay: "250",
+                                    data: function (params) {
+                                        params.parent_id = tempSectionId;
+                                        return params;
+                                    }
+                                }
+                            });
+                            $("#sub_section").val("").trigger("change");
+                        }else{
+                            parentDiv.find("select#sub_section")
                             .empty()
                             .select2()
                             .select2("destroy")
                             .remove();
+                        }
                     }
-                    if(tempTextArea.length == 0){
-                        parentDiv.append("<textarea id='other_section' name='other_section' class='form-control temp-other_control' style='resize: vertical;' rows='5' data-validation='required'></textarea>");
-                    }
+                });
+            }else{
+                if(typeof tempSubSection !== "undefined" && tempSubSection.length == 1){
+                    parentDiv.find("select#sub_section")
+                        .empty()
+                        .select2()
+                        .select2("destroy")
+                        .remove();
                 }
-            });
+                if(tempTextArea.length == 0){
+                    parentDiv.append("<textarea id='other_section' name='other_section' class='form-control temp-other_control' style='resize: vertical;' rows='5' data-validation='required'></textarea>");
+                }
+            }
+        });
 
-            var select2Delivery = $("select#delivery_location").select2({
-                width: "100%",
-                placeholder: "Select an option",
-                ajax: {
-                    url: "<?php echo site_url('mrsdetails/get_select2_delivery'); ?>",
-                    dataType: "json",
-                    delay: 250,
-                    processResults: function (data) {
-                        return data;
+        var select2Delivery = $("select#delivery_location").select2({
+            width: "100%",
+            placeholder: "Select an option",
+            ajax: {
+                url: "<?php echo site_url('mrsdetails/get_select2_delivery'); ?>",
+                dataType: "json",
+                delay: 250,
+                processResults: function (data) {
+                    return data;
+                }
+            }
+        }).on('select2:select', function (e) {
+            var data = e.params.data;
+            if(typeof data.id !== "undefined"){
+                var tempSection = data.id;
+                var parentDiv = $(e.target).parent("div");
+                var tempTextArea = parentDiv.find("textarea#other_section");
+                if(tempSection == "other" && tempTextArea.length == 0){
+                    parentDiv.append("<textarea id='other_location' name='other_location' class='form-control temp-other_control' style='resize: vertical; min-height: 120px;' rows='5' data-validation='required'></textarea>");
+                }else{
+                    tempTextArea.remove();
+                }
+            }
+        });
+
+        var select2Urgent = $("select#isUrgent").select2({
+            width: "100%",
+            placeholder: "Select an option",
+        }).on('select2:select', function (e) {
+            var data = e.params.data;
+            if(typeof data.id !== "undefined"){
+                tempUrgency = data.id;
+                var urgencyContent = $("#urgency_type-content");
+                var rsNeeded = $(".dt_rsneeded");
+                if(typeof urgencyContent !== "undefined"){
+                    var tempHtml = `<div class="col-4 col-md-4">
+                                        <div class="form-group">
+                                            <label>Urgency Type *</label>
+                                            <select id="urgent_type" class="form-control select2" name="urgent_type" data-validation="required">
+                                                <option>&nbsp;</option>
+                                            </select>
+                                        </div>
+                                    </div>`;
+                    tempUrgencyType = urgencyContent.find("select#urgent_type");
+                    if(tempUrgency == "1" && tempUrgencyType.length == 0){
+                        urgencyContent.empty().html(tempHtml);
+                        urgencyContent.find("select#urgent_type").select2({
+                            width: "100%",
+                            placeholder: "Select an option",
+                            data: _tempItems,
+                        });
+                        rsNeeded.find("#urgency_date").val("").prop("disabled", true);
+                    }else{
+                        urgencyContent.empty();
+                        var d = new Date();
+                        var y = d.getFullYear();
+                        var m = d.getMonth()+1;
+                        var t = d.getDate();
+
+                        var datesArray = [];
+                        for(var i=0; i<=6; i++){
+                            var tempDate = new Date(y, m - 1, t+i);
+                            datesArray.push(tempDate);
+                        }
+                        var tempMinDate = moment(new Date(y, m - 1, t+7));
+
+                        rsNeeded.find("#urgency_date").prop("disabled", false);
+                        rsNeeded.datetimepicker({
+                            format: "MMM DD, YYYY",
+                            locale: "en",
+                            allowInputToggle: true,
+                            minDate: tempMinDate,
+                            disabledDates: datesArray,
+                        });
                     }
                 }
-            }).on('select2:select', function (e) {
-                var data = e.params.data;
-                if(typeof data.id !== "undefined"){
-                    var tempSection = data.id;
-                    var parentDiv = $(e.target).parent("div");
+            }
+        });
+
+        var select2UrgentType = $("select#urgent_type").select2({
+            width: "100%",
+            placeholder: "Select an option",
+        });
+
+        var select2Boqm = $("select#boqm").select2({
+            width: "100%",
+            placeholder: "Select an option",
+            allowClear: true,
+            ajax: {
+                global: false,
+                url: "<?php echo site_url('boqm/get_select2_boqm'); ?>",
+                dataType: "json",
+                delay: 250,
+                processResults: function (data) {
+                    return data;
+                }
+            }
+        }).on('select2:select', function(e){
+            var data = e.params.data;
+
+            tempProject = data.code;
+
+            if(typeof data != 'undefined'){
+                isBoqm = data.id;
+
+                // company
+                var isProjectOther_desc = (data.company_desc == null && data.company == 'other') ? 'other' : data.company_desc;
+                var isProjectOther_code = (data.code == null && data.company == 'other') ? 'other' : data.code;
+                const company = new Option(isProjectOther_desc, isProjectOther_code, true, true);
+                $("#project").html(company);
+
+                if(data.company == 'other' && data.code == null && data.company_desc == null){
+                    var parentDiv = $("#project").parent("div");
+                    project_tempTextArea = parentDiv.find("textarea#other_project");
+                    if(data.company == "other" && project_tempTextArea.length == 0){
+                        parentDiv.append("<textarea id='other_project' name='other_project' class='form-control temp-other_control' style='resize: vertical;' rows='5' data-validation='required'>"+data.other_project+"</textarea>");
+                    }else{
+                        project_tempTextArea.remove();
+                    }
+                }else{
+                    var parentDiv = $("#project").parent("div");
+                    project_tempTextArea = parentDiv.find("textarea#other_project");
+                    project_tempTextArea.remove();
+                }
+                // company
+
+                // section
+                var SectionIsOthers = (data.section == 'other') ? data.section : data.section_desc;
+                const project = new Option(SectionIsOthers, data.section, true, true);
+                $("#section").html(project);
+
+
+                if(SectionIsOthers == 'other'){
+                    var parentDiv = $('#section').parent("div");
                     var tempTextArea = parentDiv.find("textarea#other_section");
-                    if(tempSection == "other" && tempTextArea.length == 0){
-                        parentDiv.append("<textarea id='other_location' name='other_location' class='form-control temp-other_control' style='resize: vertical; min-height: 120px;' rows='5' data-validation='required'></textarea>");
+                    var tempSubArea = parentDiv.find("#sub_section");
+                    
+                    if(tempTextArea.length == 0){
+                        parentDiv.append("<textarea id='other_section' name='other_section' class='form-control temp-other_control' style='resize: vertical;' rows='5' data-validation='required'>"+data.other_section+"</textarea>");
                     }else{
                         tempTextArea.remove();
                     }
-                }
-            });
 
-            var select2Urgent = $("select#isUrgent").select2({
-                width: "100%",
-                placeholder: "Select an option",
-            }).on('select2:select', function (e) {
-                var data = e.params.data;
-                if(typeof data.id !== "undefined"){
-                    tempUrgency = data.id;
-                    var urgencyContent = $("#urgency_type-content");
-                    var rsNeeded = $(".dt_rsneeded");
-                    if(typeof urgencyContent !== "undefined"){
-                        var tempHtml = `<div class="col-4 col-md-4">
-                                            <div class="form-group">
-                                                <label>Urgency Type *</label>
-                                                <select id="urgent_type" class="form-control select2" name="urgent_type" data-validation="required">
-                                                    <option>&nbsp;</option>
-                                                </select>
-                                            </div>
-                                        </div>`;
-                        tempUrgencyType = urgencyContent.find("select#urgent_type");
-                        if(tempUrgency == "1" && tempUrgencyType.length == 0){
-                            urgencyContent.empty().html(tempHtml);
-                            urgencyContent.find("select#urgent_type").select2({
-                                width: "100%",
-                                placeholder: "Select an option",
-                                data: _tempItems,
-                            });
-                            rsNeeded.find("#urgency_date").val("").prop("disabled", true);
-                        }else{
-                            urgencyContent.empty();
-                            var d = new Date();
-                            var y = d.getFullYear();
-                            var m = d.getMonth()+1;
-                            var t = d.getDate();
+                    tempSubArea.empty().select2().select2("destroy").remove();
 
-                            var datesArray = [];
-                            for(var i=0; i<=6; i++){
-                                var tempDate = new Date(y, m - 1, t+i);
-                                datesArray.push(tempDate);
-                            }
-                            var tempMinDate = moment(new Date(y, m - 1, t+7));
+                }else if(SectionIsOthers != 'other' && $.isArray(data.other_section)){
+                    var parentDiv = $('#section').parent("div");
+                    var tempTextArea = parentDiv.find("textarea#other_section");
+                    var tempSubArea = parentDiv.find("#sub_section");
 
-                            rsNeeded.find("#urgency_date").prop("disabled", false);
-                            rsNeeded.datetimepicker({
-                                format: "MMM DD, YYYY",
-                                locale: "en",
-                                allowInputToggle: true,
-                                minDate: tempMinDate,
-                                disabledDates: datesArray,
-                            });
-                        }
+                    if(tempSubArea.length == 0){
+                        parentDiv.append('<select id="sub_section" name="other_section[]" class="form-control" multiple="" tabindex="-1" aria-hidden="true" required></select>');
+                    }else{
+                        tempSubArea.empty().select2().select2("destroy").remove();
                     }
-                }
-            });
+                    
+                    $("#sub_section").select2({
+                        width: "100%",
+                        placeholder: "Select an option",
+                        ajax: {
+                            url: "<?php echo site_url("section/get_parent_section_data"); ?>",
+                            global: false,
+                            dataType: "json",
+                            delay: "250",
+                            data: function (params) {
+                                params.parent_id = data.section;
+                                return params;
+                            }
+                        }
+                    });
 
-            var select2UrgentType = $("select#urgent_type").select2({
-                width: "100%",
-                placeholder: "Select an option",
-            });
-        }, 200);
+                    $.each(data.other_section, function(index, value){
+                        var _others = new Option(value.desc, value.id, true, true);
+                        $("#sub_section").append(_others);
+                    });
+
+                    tempTextArea.remove();
+                }else{
+                    var parentDiv = $('#section').parent("div");
+                    var tempTextArea = parentDiv.find("textarea#other_section");
+                    var tempSubArea = parentDiv.find("#sub_section");
+
+                    tempTextArea.remove();
+                    tempSubArea.empty().select2().select2("destroy").remove();
+                }
+                // section
+
+                // delivery location
+                const delivery_location = new Option(data.delivery_location, data.delivery_location, true, true);
+                $("#delivery_location").html(delivery_location);
+
+                if(data.delivery_location == 'other'){
+                    var parentDiv = $('#delivery_location').parent("div");
+                    location_tempTextArea = parentDiv.find("textarea#other_location");
+                    if(data.delivery_location == "other" && location_tempTextArea.length == 0){
+                        parentDiv.append("<textarea id='other_location' name='other_location' class='form-control temp-other_control' style='resize: vertical;' rows='5' data-validation='required'>"+data.other_location+"</textarea>");
+                    }else{
+                        location_tempTextArea.remove();
+                    }
+                }else{
+                    $("textarea#other_location").remove();
+                }
+                // delivery location
+            }
+        }).on('select2:unselect', function(e){
+            tempProject = '';
+            isBoqm = 0;
+            $("select#boqm").val('').trigger('change');
+            $("#project").val('').trigger('change');
+            $("#section").val('').trigger('change');
+            $("#delivery_location").val('').trigger('change');
+
+            
+            $("#other_project").remove();
+            $("#other_section").remove();
+            $("#sub_section").empty().select2().select2("destroy").remove();
+            $("#other_location").remove();
+        });
+    }, 200);
 }
 
 var requestItemSubmit = function(){

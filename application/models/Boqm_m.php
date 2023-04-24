@@ -1,0 +1,1136 @@
+<?php
+    defined('BASEPATH') OR exit('No direct script access allowed');
+
+    class Boqm_m extends CI_Model {
+
+        public function __construct(){
+            parent::__construct();
+            $this->load->database();
+        }
+
+        public function setNewBoqm(){
+            $result = array();
+            $post = $this->input->post();
+            $userId = $this->core_layout->getUserId();
+            $code = $this->getLastCode();
+
+            if(isset($post['other_project'])){
+                $other_project = $post['other_project'];
+            }else{
+                $other_project = null;
+            }
+
+            if(isset($post['other_section'])){
+                $other_section = (is_array($post['other_section'])) ? serialize($post['other_section']) : $post['other_section'];
+            }else{
+                $other_section = null;
+            }
+
+            if(isset($post['other_location'])){
+                $other_location = $post['other_location'];
+            }else{
+                $other_location = null;
+            }
+            
+            $data = array(
+                'boqmcode' => $code,
+                'project_site' => $post['project_site'],
+                'company' => $post['company'],
+                'section' => $post['section'],
+                'delivery_location' => $post['delivery_location'],
+                'prepared_by' => $post['prepared_by'],
+                'delivery_location' => $post['delivery_location'],
+                'added_by' => $userId,
+                'other_project' => $other_project,
+                'other_section' => $other_section,
+                'other_location' => $other_project,
+            );
+            
+            $query = $this->db->insert('boqm', $data);
+            if($query){
+                $id = $this->db->insert_id();
+
+                $_items = array();
+                $items = $this->db->where('created_by', $userId)->get('boqm_item_temp')->result();
+                
+                foreach($items as $item){
+                    $_temp = array(
+                        'boqm_id' => $id,
+                        'item_id' => $item->item_id,
+                        'itemcode' => $item->itemcode,
+                        'item' => $item->item,
+                        'unit' => $item->unit,
+                        'qty' => $item->qty,
+                        'created_by' => $userId,
+                    );
+
+                    $_items[] = $_temp;
+                }
+
+                $this->db->insert_batch('boqm_item', $_items);
+
+                $_users = array();
+                $users = $this->db->where('created_by', $userId)->get('boqm_users_temp')->result();
+                
+                foreach($users as $user){
+                    $_temp = array(
+                        'boqm_id' => $id,
+                        'user_id' => $user->user_id,
+                        'created_by' => $userId,
+                    );
+
+                    $_users[] = $_temp;
+                }
+
+                $this->db->insert_batch('boqm_users', $_users);
+
+                $result['state'] = true;
+                $result['msg'] = 'Successfully Added BOQ / BOM';
+            }else{
+                $result['state'] = false;
+                $result['msg'] = 'failed to add BOQ / BOM';
+            }
+
+            return $result;
+        }
+
+        function getModalRequest($id=null){
+            $resultset = array();
+            $url = ($id && $id !== 0)? site_url("boqm/add_requested_item"): site_url("boqm/temp_add_request_item");
+            $html = $this->load->view("boqm/modals/add_request_item", array("form_url"=>$url, "id"=>$id), true);
+    
+            $resultset["response"] = true;
+            $resultset["html"] = $html;
+            return $resultset;
+        }
+
+        function getModalRequestUser($id=null){
+            $resultset = array();
+            $url = ($id && $id !== 0)? site_url("boqm/add_requested_user"): site_url("boqm/temp_add_request_user");
+            $html = $this->load->view("boqm/modals/add_request_user", array("form_url"=>$url, "id"=>$id), true);
+    
+            $resultset["response"] = true;
+            $resultset["html"] = $html;
+            return $resultset;
+        }
+
+        function tempRequestItemListing(){
+            $resultset = array();
+            $post = $this->input->post();
+
+            $order_val = array(array("column"=>"1", "dir"=>"desc"));
+            $search = (isset($post["search"]['value']) && $post["search"]['value'])? $post["search"]['value']: false;
+            $limit = (isset($post["length"]) && $post["length"])? $post["length"]: 10;
+            $offset = (isset($post["start"]) && $post["start"])? $post["start"]: 0;
+            $sortBy =  (isset($post["columns"]) && $post["columns"])? $post["columns"]: 1;
+            $sortOrder = (isset($post["order"]) && $post["order"])? $post["order"]: $order_val;
+
+            $rowData = $this->get_all_temp_items($limit, $offset, $sortBy, $sortOrder, $search);
+            $rowCount = $this->get_all_temp_items_count($search);
+
+            $resultset["recordsTotal"] = $rowCount;
+            $resultset["recordsFiltered"] = $rowCount;
+            $resultset["data"] = $rowData;
+
+            return $resultset;
+        }
+
+        function get_all_temp_items($limit, $offset, $sortBy, $sortOrder, $search = null){
+            $result = array();
+            $filterFields = array('item', 'unit', 'qty');
+
+            $this->db->from('boqm_item_temp');
+
+            if($search){
+                foreach($filterFields as $key => $field){
+                    if($key == 0){
+                        $this->db->like($field, $search, "both");
+                    }else{
+                        $this->db->or_like($field, $search, "both");
+                    }
+                }
+            }
+
+            if($limit != -1){
+                $this->db->limit($limit, $offset);
+            }
+            $i = $sortOrder[0]['column'];
+            $this->db->order_by($sortBy[$i]['data'], $sortOrder[0]['dir']);
+
+            $query = $this->db->get();
+
+            return $query->result();
+        }
+
+        function get_all_temp_items_count($search = null){
+            $result = array();
+            $filterFields = array('item', 'unit', 'qty');
+
+            $this->db->from('boqm_item_temp');
+
+            if($search){
+                foreach($filterFields as $key => $field){
+                    if($key == 0){
+                        $this->db->like($field, $search, "both");
+                    }else{
+                        $this->db->or_like($field, $search, "both");
+                    }
+                }
+            }
+            $query = $this->db->get();
+            
+            return $query->num_rows();
+        }
+
+        function temp_add_item(){
+            $result = array();
+            $post = $this->input->post();
+            $userId = $this->core_layout->getUserId();
+
+            $data = array(
+                'item_id' => $post['item_id'],
+                'item' => $post['item_name'],
+                'itemcode' => $post['itemcode'],
+                'unit' => $post['unit'],
+                'qty' => $post['qty'],
+                'created_by' => $userId
+            );
+
+            $query = $this->db->insert('boqm_item_temp', $data);
+            if($query){
+                $result['state'] = true;
+                $result['msg'] = 'Request Item added!';
+            }else{
+                $result['state'] = false;
+                $result['msg'] = 'Failed to add requested item';
+            }
+
+            return $result;
+        }
+
+        function updateTempItem(){
+            $result = array();
+            $post = $this->input->post();
+            
+            $data = array(
+                'itemcode' => $post['itemcode'],
+                'item_id' => $post['item_id'],
+                'item' => $post['item_name'],
+                'unit' => $post['unit'],
+                'qty' => $post['qty'],
+            );
+
+            $this->db->where("id", $post['id']);
+            $query = $this->db->update('boqm_item_temp', $data);
+
+            if($query){
+                $result['state'] = true;
+                $result['msg'] = 'Requested Item Succesfully Updated!';
+            }else{
+                $result['state'] = false;
+                $result['msg'] = 'Failed to update requested item/';
+            }
+
+            return $result;
+        }
+
+        function tempItemRemoval($id, $isTemp){
+            $resultset = array();
+
+            if($id){
+                $tempUrl = (isset($isTemp) && $isTemp == true)? site_url("boqm/remove_temp_request_item/{$id}"): site_url("boqm/remove_request_item/{$id}");
+                $html = $this->load->view("boqm/modals/confirmation_content_item", array("data_id"=>$id, "form_url"=>$tempUrl), true);
+                $resultset["response"] = true;
+                $resultset["html"] = $html;
+            }else{
+                $resultset["response"] = false;
+            }
+
+            return $resultset;
+        }
+
+        function tempItemRemove($id){
+            if($id){
+                $result = array();
+                $this->db->where('id', $id);
+                $query = $this->db->delete('boqm_item_temp');
+
+                if($query){
+                    $result['state'] = true;
+                    $result['msg'] = 'Successfully Removed Requested Item!';
+                }else{
+                    $result['state'] = false;
+                    $result['msg'] = 'Failed to remove requested item.';
+                }
+
+                return $result;
+            }
+        }
+
+        function temp_add_user(){
+            $result = array();
+            $post = $this->input->post();
+            $userId = $this->core_layout->getUserId();
+
+            $data = array(
+                'user_id' => $post['user'],
+                'name' => $post['user_name'],
+                'created_by' => $userId
+            );
+
+            $query = $this->db->insert('boqm_users_temp', $data);
+            if($query){
+                $result['state'] = true;
+                $result['msg'] = 'User Successfully added!';
+            }else{
+                $result['state'] = false;
+                $result['msg'] = 'Failed to user';
+            }
+
+            return $result;
+        }
+
+        function tempUserRemoval($id, $isTemp){
+            $resultset = array();
+
+            if($id){
+                $tempUrl = (isset($isTemp) && $isTemp == true)? site_url("boqm/remove_temp_request_user/{$id}"): site_url("boqm/remove_request_user/{$id}");
+                $html = $this->load->view("boqm/modals/confirmation_content_user", array("data_id"=>$id, "form_url"=>$tempUrl), true);
+                $resultset["response"] = true;
+                $resultset["html"] = $html;
+            }else{
+                $resultset["response"] = false;
+            }
+
+            return $resultset;
+        }
+
+        function tempUserRemove($id){
+            if($id){
+                $result = array();
+                $this->db->where('id', $id);
+                $query = $this->db->delete('boqm_users_temp');
+
+                if($query){
+                    $result['state'] = true;
+                    $result['msg'] = 'Successfully Removed User!';
+                }else{
+                    $result['state'] = false;
+                    $result['msg'] = 'Failed to remove user.';
+                }
+
+                return $result;
+            }
+        }
+
+        function tempRequestItemListing_v2(){
+            $post = $this->input->post();
+            $employeeId = $this->core_layout->getUserId();
+            if($post){
+                $orderx = (isset($post["order"]) && $post["order"])? $post["order"]: false;
+                $columns = array("name", "id", "created_by");
+                $dir = "DESC";
+                $order = "id";
+                if($orderx){
+                    $dir = $orderx[0]["dir"];
+                    $order = $columns[$orderx[0]["column"]];
+                }
+    
+                $draw = (isset($post['draw']) && $post['draw'])? $post['draw']: 0;
+                $start = (isset($post["start"]) && $post["start"])? $post["start"]: 0;
+                $limit = (isset($post["length"]) && $post["length"])? $post["length"]: 0;
+                $searchValue = (isset($post["search"]["value"]) && $post["search"]["value"])? $post["search"]["value"]: "";
+                $dtTemp = $this->dt_model->dataTable();
+                $dtTemp->setTable("boqm_users_temp");
+                $dtTemp->setParameterFields($columns);
+    
+                $parameters = array();
+    
+                $totalData = $dtTemp->dtAllPostsCount();
+                $totalFiltered = $totalData;
+    
+                if(empty($searchValue)){
+                    $posts = $dtTemp->dtAllPosts($limit, $start, $order, $dir);
+                }else {
+                    $posts = $dtTemp->dtSearch($limit, $start, $searchValue, $order, $dir);
+                    $totalFiltered = $dtTemp->dtPostSearchCount($searchValue);
+                }
+    
+                $data = array();
+                if(!empty($posts)){
+                    foreach ($posts as $pst){
+                        $nestedData['id'] = $pst->id;
+                        $nestedData['name'] = $pst->name;
+                        $nestedData['created_by'] = $pst->created_by;
+                        $data[] = $nestedData;
+                    }
+                }
+                $json_data = array(
+                        "draw" => intval($draw),
+                        "recordsTotal" => intval($totalData),
+                        "recordsFiltered" => intval($totalFiltered),
+                        "data"            => $data,
+                        "user_id"=>$employeeId,
+                        );
+    
+                return $json_data;
+            }else{
+                return array(
+                    "draw"=>1,
+                    "recordsTotal"=>0,
+                    "recordsFiltered"=>0,
+                    "data"=>array(),
+                    "user_id"=>$employeeId,
+                    );
+            }
+        }
+        
+        function resetTempRequestItem(){
+            $employeeId = $this->core_layout->getUserId();
+            if($employeeId){
+                $removed = $this->db->delete('boqm_item_temp', array("created_by"=>$employeeId));
+                if($removed){
+                    return true;
+                }else{
+                    return false;
+                }
+            }else{
+                return false;
+            }
+        }
+
+        function resetTempRequestUser(){
+            $employeeId = $this->core_layout->getUserId();
+            if($employeeId){
+                $removed = $this->db->delete('boqm_users_temp', array("created_by"=>$employeeId));
+                if($removed){
+                    return true;
+                }else{
+                    return false;
+                }
+            }else{
+                return false;
+            }
+        }
+
+        function tempRequestUserListing(){
+            $resultset = array();
+            $post = $this->input->post();
+
+            $order_val = array(array("column"=>"1", "dir"=>"desc"));
+            $search = (isset($post["search"]['value']) && $post["search"]['value'])? $post["search"]['value']: false;
+            $limit = (isset($post["length"]) && $post["length"])? $post["length"]: 10;
+            $offset = (isset($post["start"]) && $post["start"])? $post["start"]: 0;
+            $sortBy =  (isset($post["columns"]) && $post["columns"])? $post["columns"]: 1;
+            $sortOrder = (isset($post["order"]) && $post["order"])? $post["order"]: $order_val;
+
+            $rowData = $this->get_all_temp_users($limit, $offset, $sortBy, $sortOrder, $search);
+            $rowCount = $this->get_all_temp_users_count($search);
+
+            $dtTemp = $this->dt_model->dataTable();
+
+            $resultset["recordsTotal"] = $rowCount;
+            $resultset["recordsFiltered"] = $rowCount;
+            $resultset["data"] = $rowData;
+
+            return $resultset;
+        }
+
+        function get_all_temp_users($limit, $offset, $sortBy, $sortOrder, $search = null){
+            $result = array();
+            $filterFields = array('name');
+
+            $this->db->from('boqm_users_temp');
+
+            if($search){
+                foreach($filterFields as $key => $field){
+                    if($key == 0){
+                        $this->db->like($field, $search, "both");
+                    }else{
+                        $this->db->or_like($field, $search, "both");
+                    }
+                }
+            }
+
+            if($limit != -1){
+                $this->db->limit($limit, $offset);
+            }
+            $i = $sortOrder[0]['column'];
+            $this->db->order_by($sortBy[$i]['data'], $sortOrder[0]['dir']);
+
+            $query = $this->db->get();
+
+            return $query->result();
+        }
+
+        function get_all_temp_users_count($search = null){
+            $result = array();
+            $filterFields = array('name');
+
+            $this->db->from('boqm_users_temp');
+
+            if($search){
+                foreach($filterFields as $key => $field){
+                    if($key == 0){
+                        $this->db->like($field, $search, "both");
+                    }else{
+                        $this->db->or_like($field, $search, "both");
+                    }
+                }
+            }
+            $query = $this->db->get();
+            
+            return $query->num_rows();
+        }
+
+        function get_users(){
+            $arrData = array();
+            $data = array();
+            $get = $this->input->get();
+    
+            $this->db->select("id, lastname, firstname, middlename, suffix, department_id");
+            $this->db->from("gccmaster.tblemployees");
+            $this->db->where("employee_status", "Active");
+            if(isset($get["term"]) && $get["term"]){
+                $this->db->group_start();
+                $this->db->like("lastname", $get["term"], "both");
+                $this->db->or_like("firstname", $get["term"], "both");
+                $this->db->or_like("middlename", $get["term"], "both");
+                $this->db->or_like("suffix", $get["term"], "both");
+                $this->db->group_end();
+            }
+            $this->db->order_by("firstname", "ASC");
+            $this->db->order_by("middlename", "ASC");
+            $this->db->order_by("lastname", "ASC");
+            $this->db->order_by("suffix", "ASC");
+            
+            $query = $this->db->get();
+            if($query->num_rows() > 0){
+                $arrNames = array();
+                foreach ($query->result() as $key => $value) {
+                    $tempRs = (array) $value;
+                    $fullname = $this->core_layout->getDisplayName($tempRs);
+                    $tempFullname = (object) $fullname;
+                    $employeeName = ($tempFullname->display_name_1)? $tempFullname->display_name_1: "No Assigned Name";
+
+                    if(is_numeric($value->department_id)){
+                        $_tempDp = $this->getDepartment($value->department_id);
+                    }else{
+                        $_tempDp = $value->department_id;
+                    }
+                    $row = array();
+                    
+                    if($this->getUserId($value->id)){
+                        $userId = $this->getUserId($value->id);
+                        $row["id"] = $userId->id;
+                        $row["text"] = $employeeName.' | '.$_tempDp;
+                        if(!in_array($employeeName, $arrNames)){
+                            $data[] = $row;
+                        }
+                    }
+                }
+            }
+    
+            $arrData["results"] = $data;
+            return $arrData;
+        }
+
+        function getDepartment($id){
+            $this->db->select('description');
+            $this->db->where('id', $id);
+            $query = $this->db->get('gcchris.tbldepartments')->row();
+
+            return $query->description;
+        }
+
+        function getUserId($id = null){
+            if($id && $id != 0){
+                $this->db->select('id');
+                $this->db->from('gccmaster.tblusers');
+                $this->db->where('emp_id', $id);
+                $this->db->where('is_suspended', '0');
+                $query = $this->db->get()->row();
+
+                return $query;
+            }
+        }
+
+        function getModalRequestTempUpdate($tempId = null){
+            $resultset = array();
+            if($tempId){
+                $query = $this->db->get_where("boqm_item_temp", array("id"=>$tempId));
+                if($query->num_rows() == 1){
+                    $row = $query->row();
+                    $tempHtml = $this->load->view("boqm/modals/update_temp_request_item", null, true);
+                    $resultset["response"] = true;
+                    $resultset["html"] = $tempHtml;
+                    $resultset["data"] = $row;
+                }else{
+                    $resultset["response"] = false;
+                }
+
+            }else{
+                $resultset["response"] = false;
+            }
+
+            return $resultset;
+        }
+
+        function getLastCode(){
+            $code = 0000;
+            $this->db->select('boqmcode');
+            $this->db->from('boqm');
+            $this->db->order_by('id', 'desc');
+            $get = $this->db->get()->row();
+
+            $data = '';
+            if(isset($get) && $get->boqmcode != ''){
+                $_code = explode('BOQM', $get->boqmcode);
+                $data = 'BOQM'.str_pad($_code[1] + 1, 4, 0, STR_PAD_LEFT);
+            }else{
+                $data = 'BOQM0001';
+            }
+            return $data;
+        }
+
+        function get_all_items(){
+            $this->db->select("a.*, b.desc");
+            $this->db->from('gccmrs.boqm a');
+            $this->db->join('gccmrs.section b', 'b.id = a.section', 'LEFT');
+            $this->db->where('a.is_archived', 0);
+            $this->db->order_by('a.id','asc');
+            $query = $this->db->get();
+            return $query->result();
+        }
+
+        function archive_boqm(){
+            $result = array();
+            $post = $this->input->post();
+            $userId = $this->core_layout->getUserId();
+
+            $data = array(
+                'is_archived' => 1,
+                'archived_by' => $userId
+            );
+
+            $this->db->where('id', $post['id']);
+            $query = $this->db->update("boqm", $data);
+            if($query){
+                $result['state'] = true;
+                $result['msg'] = 'BOQ / BOQM Successfully Archived!';
+            }else{
+                $result['state'] = false;
+                $result['msg'] = 'BOQ / BOQM failed to archive!';
+            }
+
+            return $result;
+
+        }
+
+        function requestItemListing($id){
+            $resultset = array();
+            $post = $this->input->post();
+
+            $order_val = array(array("column"=>"1", "dir"=>"desc"));
+            $search = (isset($post["search"]['value']) && $post["search"]['value'])? $post["search"]['value']: false;
+            $limit = (isset($post["length"]) && $post["length"])? $post["length"]: 10;
+            $offset = (isset($post["start"]) && $post["start"])? $post["start"]: 0;
+            $sortBy =  (isset($post["columns"]) && $post["columns"])? $post["columns"]: 1;
+            $sortOrder = (isset($post["order"]) && $post["order"])? $post["order"]: $order_val;
+
+            $rowData = $this->get_all_dt_items($limit, $offset, $sortBy, $sortOrder, $search, $id);
+            $rowCount = $this->get_all_dt_items_count($search, $id);
+
+            $resultset["recordsTotal"] = $rowCount;
+            $resultset["recordsFiltered"] = $rowCount;
+            $resultset["data"] = $rowData;
+
+            return $resultset;
+        }
+
+        function get_all_dt_items($limit, $offset, $sortBy, $sortOrder, $search = null, $id){
+            $result = array();
+            $filterFields = array('item', 'unit', 'qty');
+
+            $this->db->from('boqm_item');
+            $this->db->where('is_archived', 0);
+
+            if($search){
+                foreach($filterFields as $key => $field){
+                    if($key == 0){
+                        $this->db->like($field, $search, "both");
+                    }else{
+                        $this->db->or_like($field, $search, "both");
+                    }
+                }
+            }
+
+            if($limit != -1){
+                $this->db->limit($limit, $offset);
+            }
+            $i = $sortOrder[0]['column'];
+            $this->db->order_by($sortBy[$i]['data'], $sortOrder[0]['dir']);
+
+            $this->db->where("boqm_id", $id);
+            $query = $this->db->get();
+
+            return $query->result();
+        }
+
+        function get_all_dt_items_count($search = null, $id){
+            $result = array();
+            $filterFields = array('item', 'unit', 'qty');
+
+            $this->db->from('boqm_item');
+            $this->db->where('is_archived', 0);
+
+            if($search){
+                foreach($filterFields as $key => $field){
+                    if($key == 0){
+                        $this->db->like($field, $search, "both");
+                    }else{
+                        $this->db->or_like($field, $search, "both");
+                    }
+                }
+            }
+            $this->db->where("boqm_id", $id);
+            $query = $this->db->get();
+            
+            return $query->num_rows();
+        }
+
+        function requestUserListing($id){
+            $resultset = array();
+            $post = $this->input->post();
+
+            $order_val = array(array("column"=>"1", "dir"=>"desc"));
+            $search = (isset($post["search"]['value']) && $post["search"]['value'])? $post["search"]['value']: false;
+            $limit = (isset($post["length"]) && $post["length"])? $post["length"]: 10;
+            $offset = (isset($post["start"]) && $post["start"])? $post["start"]: 0;
+            $sortBy =  (isset($post["columns"]) && $post["columns"])? $post["columns"]: 1;
+            $sortOrder = (isset($post["order"]) && $post["order"])? $post["order"]: $order_val;
+
+            $rowData = $this->get_all_dt_users($limit, $offset, $sortBy, $sortOrder, $search, $id);
+            $rowCount = $this->get_all_dt_users_count($search, $id);
+
+            $resultset["recordsTotal"] = $rowCount;
+            $resultset["recordsFiltered"] = $rowCount;
+            $resultset["data"] = $rowData;
+
+            return $resultset;
+        }
+
+        function get_all_dt_users($limit, $offset, $sortBy, $sortOrder, $search = null, $id){
+            $data = array();
+            $arrData = array();
+
+            $filterFields = array('firstname', 'middlename', 'suffix', 'lastname');
+            
+            $select = 'a.id as requested, b.id, c.firstname, c.middlename, c.lastname, c.suffix, CONCAT(c.firstname, " ", c.lastname) as name';
+
+            $this->db->select($select);
+            $this->db->from('gccmrs.boqm_users a');
+            $this->db->join('gccmaster.tblusers b', 'b.id = a.user_id');
+            $this->db->join('gccmaster.tblemployees c', 'c.id = b.emp_id');
+            $this->db->where('a.boqm_id', $id);
+            $this->db->where('a.is_archived', 0);
+            
+            if($limit != -1){
+                $this->db->limit($limit, $offset);
+            }
+
+            if($search){
+                foreach($filterFields as $key => $field){
+                    if($key == 0){
+                        $this->db->like($field, $search, "both");
+                    }else{
+                        $this->db->or_like($field, $search, "both");
+                    }
+                }
+            }
+            
+            $i = $sortOrder[0]['column'];
+            $this->db->order_by($sortBy[$i]['data'], $sortOrder[0]['dir']);
+            $this->db->group_by('b.id');
+            $query = $this->db->get();
+
+            $arrNames = array();
+            foreach($query->result() as $key => $value){
+                $tempRs = (array) $value;
+                $fullname = $this->core_layout->getDisplayName($tempRs);
+                $tempFullname = (object) $fullname;
+                $employeeName = ($tempFullname->display_name_1)? $tempFullname->display_name_1: "No Assigned Name";
+
+                $row = array();
+                $row['id'] = $value->requested;
+                $row["name"] = $employeeName;
+                if(!in_array($employeeName, $arrNames)){
+                    $data[] = $row;
+                }
+            }
+
+            return $data;
+        }
+
+        function get_all_dt_users_count($search = null, $id){
+            $data = array();
+            $arrData = array();
+
+            $filterFields = array('firstname', 'middlename', 'suffix', 'lastname');
+            
+            $select = 'b.id, c.firstname, c.middlename, c.lastname, c.suffix, CONCAT(c.firstname, " ", c.lastname) as name';
+
+            $this->db->select($select);
+            $this->db->from('gccmrs.boqm_users a');
+            $this->db->join('gccmaster.tblusers b', 'b.id = a.user_id');
+            $this->db->join('gccmaster.tblemployees c', 'c.id = b.emp_id');
+            $this->db->where('a.boqm_id', $id);
+            $this->db->where('a.is_archived', 0);
+            
+            if($search){
+                foreach($filterFields as $key => $field){
+                    if($key == 0){
+                        $this->db->like($field, $search, "both");
+                    }else{
+                        $this->db->or_like($field, $search, "both");
+                    }
+                }
+            }
+            $this->db->group_by('b.id');
+            $query = $this->db->get();
+            return $query->num_rows();
+        }
+
+        function getBoqm($id){
+            $select = "a.*, a.id as boqm_id, b.code, c.id, c.desc, d.location, e.firstname, e.middlename, e.lastname, e.suffix";
+            $this->db->select($select);
+            $this->db->from('boqm as a');
+            $this->db->join('gccmrs.project as b', 'b.code = a.company', 'LEFT');
+            $this->db->join('gccmrs.section as c', 'c.id = a.section', 'LEFT');
+            $this->db->join('gccmrs.delivery_location as d', 'd.location = a.delivery_location', 'LEFT');
+            $this->db->join('gccmaster.tblemployees as e', 'e.id = a.prepared_by', 'LEFT');
+            $this->db->where('a.id', $id);
+            $query = $this->db->get();
+
+            foreach($query->result() as $rs){
+                $emp = array(
+                    'firstname' => $rs->firstname,
+                    'middlename' => $rs->middlename,
+                    'lastname' => $rs->lastname,
+                    'suffix' => $rs->suffix,
+                );
+                $fullname = $this->core_layout->getDisplayName($emp);
+                $tempFullname = (object) $fullname;
+                $employeeName = ($tempFullname->display_name_1)? $tempFullname->display_name_1: "No Assigned Name";
+                $rs->boqm_id = $rs->boqm_id;
+                $rs->employeeName = $employeeName;
+                $rs->other_section = @unserialize($rs->other_section) ? $this->getSection(@unserialize($rs->other_section)) : $rs->other_section;
+            }
+
+            return $query->result();
+        }
+
+        function archiveRequestedItem($id){
+            $result = array();
+            $post = $this->input->post();
+            $userId = $this->core_layout->getUserId();
+
+            $data = array(
+                'reason' => $post['reason'],
+                'is_archived' => 1,
+                'archived_by' => $userId
+            );
+
+            $this->db->where('id', $id);
+            $query = $this->db->update('boqm_item', $data);
+
+            if($query){
+                $result['state'] = true;
+                $result['msg'] = 'Requested item Successfully archived!';
+            }else{
+                $result['state'] = false;
+                $result['msg'] = 'failed to archive requested item';
+            }
+
+            return $result;
+        }
+
+        function archiveRequestedUser($id){
+            $result = array();
+            $post = $this->input->post();
+            $userId = $this->core_layout->getUserId();
+
+            $data = array(
+                'reason' => $post['reason'],
+                'is_archived' => 1,
+                'archived_by' => $userId
+            );
+
+            $this->db->where('id', $id);
+            $query = $this->db->update('boqm_users', $data);
+
+            if($query){
+                $result['state'] = true;
+                $result['msg'] = 'Requested user Successfully archived!';
+            }else{
+                $result['state'] = false;
+                $result['msg'] = 'failed to archive requested user';
+            }
+
+            return $result;
+        }
+
+        function checkRequestedUser(){
+            $result = array();
+            $get = $this->input->get();
+
+            $this->db->where("boqm_id", $get['id']);
+            $this->db->where("user_id", $get['user_id']);
+            $query = $this->db->from('boqm_users')->get();
+
+            if($query->num_rows() > 0){
+                $result['state'] = true;
+            }else{
+                $result['state'] = false;
+            }
+
+            return $result;
+        }
+
+        function checkRequestedItem(){
+            $result = array();
+            $get = $this->input->get();
+
+            $this->db->where("boqm_id", $get['id']);
+            $this->db->where("itemcode", $get['itemCode']);
+            $query = $this->db->from('boqm_item')->get();
+
+            if($query->num_rows() > 0){
+                $result['state'] = true;
+            }else{
+                $result['state'] = false;
+            }
+
+            return $result;
+        }
+
+        function addRequestedUser(){
+            $result = array();
+            $post = $this->input->post();
+
+            $userId = $this->core_layout->getUserId();
+
+            $data = array(
+                'boqm_id' => $post['boqm_id'],
+                'user_id' => $post['user'],
+                'created_by' => $userId
+            );
+
+            $query = $this->db->insert('boqm_users', $data);
+
+            if($query){
+                $result['state'] = true;
+                $result['msg'] = 'Requested User Successfully Added!';
+            }else{
+                $result['state'] = false;
+                $result['msg'] = 'Failed to add requested user';
+            }
+
+            return $result;
+        }
+
+        function addRequestedItem(){
+            $result = array();
+            $post = $this->input->post();
+            $userId = $this->core_layout->getUserId();
+
+            $data = array(
+                'boqm_id' => $post['boqm_id'],
+                'itemcode' => $post['itemcode'],
+                'item' => $post['item_name'],
+                'unit' => $post['unit'],
+                'qty' => $post['qty'],
+                'created_by' => $userId,
+            );
+
+            $query = $this->db->insert('boqm_item', $data);
+            
+            if($query){
+                $result['state'] = true;
+                $result['msg'] = 'Requested item Successfully Added!';
+            }else{
+                $result['state'] = false;
+                $result['msg'] = 'Failed to add requested item';
+            }
+
+            return $result;
+        }
+
+        function updateBoqm($id){
+            $result = array();
+            $post = $this->input->post();
+            $userId = $this->core_layout->getUserId();
+            $date = date('Y-m-d H:i:s');
+
+            if(isset($post['other_project'])){
+                $other_project = $post['other_project'];
+            }else{
+                $other_project = null;
+            }
+
+            if(isset($post['other_section'])){
+                $other_section = (is_array($post['other_section'])) ? serialize($post['other_section']) : $post['other_section'];
+            }else{
+                $other_section = null;
+            }
+
+            if(isset($post['other_location'])){
+                $other_location = $post['other_location'];
+            }else{
+                $other_location = null;
+            }
+            
+            $data = array(
+                'project_site' => $post['project_site'],
+                'company' => $post['company'],
+                'section' => $post['section'],
+                'delivery_location' => $post['delivery_location'],
+                'updated_by' => $userId,
+                'updated_at' => $date,
+                'other_project' => $other_project,
+                'other_section' => $other_section,
+                'other_location' => $other_location,
+            );
+            
+            $this->db->where('id', $id);
+            $query = $this->db->update('boqm', $data);
+
+            if($query){
+                $result['state'] = true;
+                $result['msg'] = 'BOQ / BOM Successfully Updated!';
+            }else{
+                $result['state'] = false;
+                $result['msg'] = 'Failed to update BOQ / BOM';
+            }
+
+            return $result;
+        }
+
+        function getModalRequestItemUpdate($tempId = null){
+            $resultset = array();
+            if($tempId){
+                $query = $this->db->get_where("boqm_item", array("id"=>$tempId));
+                if($query->num_rows() == 1){
+                    $row = $query->row();
+                    $tempHtml = $this->load->view("boqm/modals/update_request_item", null, true);
+                    $resultset["response"] = true;
+                    $resultset["html"] = $tempHtml;
+                    $resultset["data"] = $row;
+                }else{
+                    $resultset["response"] = false;
+                }
+
+            }else{
+                $resultset["response"] = false;
+            }
+
+            return $resultset;
+        }
+
+        function updateRequestItem(){
+            $result = array();
+            $post = $this->input->post();
+            
+            $data = array(
+                'itemcode' => $post['itemcode'],
+                'item_id' => $post['item_id'],
+                'item' => $post['item_name'],
+                'unit' => $post['unit'],
+                'qty' => $post['qty'],
+            );
+
+            $this->db->where("id", $post['id']);
+            $query = $this->db->update('boqm_item', $data);
+
+            if($query){
+                $result['state'] = true;
+                $result['msg'] = 'Requested Item Succesfully Updated!';
+            }else{
+                $result['state'] = false;
+                $result['msg'] = 'Failed to update requested item/';
+            }
+
+            return $result;
+        }
+
+        function getSelect2Boqm(){
+            $result = array();
+            $arrData = array();
+            $data = array();
+            $get = $this->input->get();
+
+            $select = "a.id, CONCAT(a.boqmcode, ' | ', a.project_site) as text, a.company, a.section, a.delivery_location, b.desc as company_desc, b.code, c.desc as section_desc, other_project, other_section, other_location";
+
+            $this->db->select($select);
+            $this->db->join('project b', 'b.code = a.company', 'LEFT');
+            $this->db->join('section c', 'c.id = a.section', 'LEFT');
+            $this->db->join('delivery_location d', 'd.location = a.delivery_location', 'LEFT');
+            $this->db->where("is_archived", 0);
+            $this->db->order_by('boqmcode', 'asc');
+            $query = $this->db->get('boqm a');
+
+            $row = array();
+            if($query->num_rows() > 0){
+                foreach($query->result() as $key => $rs){
+                    $rs->id = $rs->id;
+                    $rs->text = $rs->text;
+                    $rs->other_section = @unserialize($rs->other_section) ? $this->getSection(@unserialize($rs->other_section)) : $rs->other_section;
+    
+                    $arrData[$key] = $rs;
+                }
+                foreach ($arrData as $k => $v) {
+                    $row[] = $v;
+                }
+            }
+
+            $result['results'] = $row;
+            return $result;
+        }
+
+        function getSelect2BoqmItem($id){
+            $result = array();
+            
+            $get = $this->input->get();
+
+            $searchFilter = 'itemcode, item';
+            $select = 'MAX(b.item_id) as max_id, a.item as id, a.unit, 
+                        CONCAT(a.itemcode, " | ", a.item) as text, a.itemcode, a.item_id, a.qty, 
+                        IFNULL(a.qty - SUM(b.requested_qty), a.qty) as balance_qty, b.itemStatus';
+
+            $this->db->select($select);
+            $this->db->where('a.boqm_id', $id);
+            $this->db->group_by('a.item_id');
+            // $this->db->where("b.itemStatus", 'DONE PO');
+
+            if(isset($get['term']) && $get['term'] != ''){
+                $this->db->like($searchFilter, $get['term'], 'both');
+            }
+            
+            $this->db->from('boqm_item a');
+            $this->db->join('mrsdetails b', "b.item_id = a.item_id AND b.itemStatus = 'DONE PO'", 'LEFT');
+            $query = $this->db->get();
+            
+            $result['results'] = $query->result();
+            return $result;
+        }
+
+        function getSection($arr){
+            $select = 'id, desc';
+            $this->db->select($select);
+            $this->db->where_in('id', $arr);
+            $this->db->from('section');
+            $query = $this->db->get();
+
+            return $query->result();
+        }
+    }

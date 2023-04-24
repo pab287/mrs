@@ -12,6 +12,7 @@ class Itemcategory extends CI_Controller {
  
 	public function index(){
 		if($this->session->userdata('logged_in')){
+			$this->core_layout->setPageIdentifier("mf_category");
 	      	$session_data = $this->session->userdata('logged_in');
 	     	$data['username'] = $session_data['firstname'].' '.$session_data['lastname'];
 	      	$data['privileges'] = $session_data['privileges'];

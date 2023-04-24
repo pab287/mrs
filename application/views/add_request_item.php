@@ -92,6 +92,17 @@
                                     <div class="row">
                                         <div class="col-4 col-md-4">
                                             <div class="form-group">
+                                                <label>BOQ / BOM <small class="text-danger">( <strong>Optional</strong> )</small></label>
+                                                <select id="boqm" name="boqm_id" class="form-control select2">
+                                                    <option value="">Select an Option</option>
+                                                </select>
+                                                <small><strong><span class="text-danger">Note: </span> For BOQ / BOM</strong></small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-4 col-md-4">
+                                            <div class="form-group">
                                                 <label>Company *</label>
                                                 <select id="project" name="project" class="form-control select2" data-validation="required"></select>
                                             </div>
@@ -179,7 +190,7 @@
     </div>
 <script>
     var tempModalWindow = $("#modalTempContent");
-    var tempProject, tempTable;
+    var tempProject, tempTable, isBoqm = 0, location_tempTextArea, project_tempTextArea;
     var _tempData = {};
     <?php if(isset($_data) && $_data): ?>
         _tempData = <?php echo json_encode($_data); ?>;
@@ -226,7 +237,6 @@
                 targets: -1,
                 orderable: false,
                 render: function(data, type, row){
-                    console.log(row);
                     var html = "";
                     html += "<button class='btn btn-primary btn-sm' onclick='editCurrentItem("+row.id+")'><i class='fa fa-pencil'></i></button>";
                     html += "<button class='btn btn-success btn-sm' onclick='confirmRemoveItem("+row.id+")'><i class='fa fa-trash'></i></button>";
@@ -235,7 +245,6 @@
             }],
             drawCallback: function(){
                 var toolbar = jQuery("#toolbar-request_item");
-                console.log(toolbar);
                 toolbar.empty().append("<div class='toolbar-actions'><button type='button' class='btn btn-primary' onClick='modalAdditem()'><i class='fa fa-plus'></i> Add Item</button></div>");
             }
         });
@@ -485,6 +494,141 @@
                 }
             });
 
+            var select2Boqm = $("select#boqm").select2({
+                width: "100%",
+                placeholder: "Select an option",
+                allowClear: true,
+                ajax: {
+                    global: false,
+                    url: "<?php echo site_url('boqm/get_select2_boqm'); ?>",
+                    dataType: "json",
+                    delay: 250,
+                    processResults: function (data) {
+                        return data;
+                    }
+                }
+            }).on('select2:select', function(e){
+                var data = e.params.data;
+
+                tempProject = data.code;
+
+                if(typeof data != 'undefined'){
+                    isBoqm = data.id;
+
+                    // company
+                    var isProjectOther_desc = (data.company_desc == null && data.company == 'other') ? 'other' : data.company_desc;
+                    var isProjectOther_code = (data.code == null && data.company == 'other') ? 'other' : data.code;
+                    const company = new Option(isProjectOther_desc, isProjectOther_code, true, true);
+                    $("#project").html(company);
+
+                    if(data.company == 'other' && data.code == null && data.company_desc == null){
+                        var parentDiv = $("#project").parent("div");
+                        project_tempTextArea = parentDiv.find("textarea#other_project");
+                        if(data.company == "other" && project_tempTextArea.length == 0){
+                            parentDiv.append("<textarea id='other_project' name='other_project' class='form-control temp-other_control' style='resize: vertical;' rows='5' data-validation='required'>"+data.other_project+"</textarea>");
+                        }else{
+                            project_tempTextArea.remove();
+                        }
+                    }else{
+                        var parentDiv = $("#project").parent("div");
+                        project_tempTextArea = parentDiv.find("textarea#other_project");
+                        project_tempTextArea.remove();
+                    }
+                    // company
+
+                    // section
+                    var SectionIsOthers = (data.section == 'other') ? data.section : data.section_desc;
+                    const project = new Option(SectionIsOthers, data.section, true, true);
+                    $("#section").html(project);
+
+
+                    if(SectionIsOthers == 'other'){
+                        var parentDiv = $('#section').parent("div");
+                        var tempTextArea = parentDiv.find("textarea#other_section");
+                        var tempSubArea = parentDiv.find("#sub_section");
+                        
+                        if(tempTextArea.length == 0){
+                            parentDiv.append("<textarea id='other_section' name='other_section' class='form-control temp-other_control' style='resize: vertical;' rows='5' data-validation='required'>"+data.other_section+"</textarea>");
+                        }else{
+                            tempTextArea.remove();
+                        }
+
+                        tempSubArea.empty().select2().select2("destroy").remove();
+
+                    }else if(SectionIsOthers != 'other' && $.isArray(data.other_section)){
+                        var parentDiv = $('#section').parent("div");
+                        var tempTextArea = parentDiv.find("textarea#other_section");
+                        var tempSubArea = parentDiv.find("#sub_section");
+
+                        if(tempSubArea.length == 0){
+                            parentDiv.append('<select id="sub_section" name="other_section[]" class="form-control" multiple="" tabindex="-1" aria-hidden="true" required></select>');
+                        }else{
+                            tempSubArea.empty().select2().select2("destroy").remove();
+                        }
+                        
+                        $("#sub_section").select2({
+                            width: "100%",
+                            placeholder: "Select an option",
+                            ajax: {
+                                url: "<?php echo site_url("section/get_parent_section_data"); ?>",
+                                global: false,
+                                dataType: "json",
+                                delay: "250",
+                                data: function (params) {
+                                    params.parent_id = data.section;
+                                    return params;
+                                }
+                            }
+                        });
+
+                        $.each(data.other_section, function(index, value){
+                            var _others = new Option(value.desc, value.id, true, true);
+                            $("#sub_section").append(_others);
+                        });
+
+                        tempTextArea.remove();
+                    }else{
+                        var parentDiv = $('#section').parent("div");
+                        var tempTextArea = parentDiv.find("textarea#other_section");
+                        var tempSubArea = parentDiv.find("#sub_section");
+
+                        tempTextArea.remove();
+                        tempSubArea.empty().select2().select2("destroy").remove();
+                    }
+                    // section
+
+                    // delivery location
+                    const delivery_location = new Option(data.delivery_location, data.delivery_location, true, true);
+                    $("#delivery_location").html(delivery_location);
+
+                    if(data.delivery_location == 'other'){
+                        var parentDiv = $('#delivery_location').parent("div");
+                        location_tempTextArea = parentDiv.find("textarea#other_location");
+                        if(data.delivery_location == "other" && location_tempTextArea.length == 0){
+                            parentDiv.append("<textarea id='other_location' name='other_location' class='form-control temp-other_control' style='resize: vertical;' rows='5' data-validation='required'>"+data.other_location+"</textarea>");
+                        }else{
+                            location_tempTextArea.remove();
+                        }
+                    }else{
+                        $("textarea#other_location").remove();
+                    }
+                    // delivery location
+                }
+            }).on('select2:unselect', function(e){
+                tempProject = '';
+                isBoqm = 0;
+                $("select#boqm").val('').trigger('change');
+                $("#project").val('').trigger('change');
+                $("#section").val('').trigger('change');
+                $("#delivery_location").val('').trigger('change');
+
+                
+                $("#other_project").remove();
+                $("#other_section").remove();
+                $("#sub_section").empty().select2().select2("destroy").remove();
+                $("#other_location").remove();
+            });
+
         }, 200);
 
         $(".dt_ndd_rsd").datetimepicker({
@@ -513,7 +657,6 @@
                     validateAddRequestItem();
                     /*** search_item(); ***/
                     /*** addItemModalDate(); ***/
-
                     var tempSelect2 = modalContent.find(".form-control.select2");
                     if(typeof tempSelect2 !== "undefined"){
                         var temp_select = tempSelect2.select2({ width: "100%", dropdownParent: tempModalWindow, placeholder: "Select an option" });
@@ -579,13 +722,17 @@
                         });
                     }
                     if(typeof itemName !== "undefined"){
+                        var url = isBoqm != 0 ? "<?=site_url('boqm/boqm_get_select2_items/') ?>" + isBoqm : "<?=site_url('inventoryitems/get_select2_items'); ?>";
+                        var hasBoqm = isBoqm != 0 ? true : false;
+                        let availableQty = 0;
+
                         itemName.select2({
                             width: "100%", 
                             dropdownParent: tempModalWindow, 
                             placeholder: "Select an option",
                             ajax: {
                                 global: false,
-                                url: "<?php echo site_url('inventoryitems/get_select2_items'); ?>",
+                                url: url,
                                 dataType: "json",
                                 delay: 250,
                                 processResults: function (data) {
@@ -609,6 +756,30 @@
                                 var tempCat = new Option(data.category_desc, data.category_desc, true, true);
                                 tempModalWindow.find("#category").html(tempCat);
                                 tempModalWindow.find("#category_id").val(data.category_id);
+                            }
+                            
+                            if(hasBoqm){
+                                availableQty = data.balance_qty;
+
+                                modalContent.find('#for-balance').removeClass('hidden');
+                                modalContent.find('#balanceQty').text(data.balance_qty + ' ' + data.unit);
+                                
+                                var _qty = modalContent.find('#qty');
+                                _qty.keyup( function(){
+                                    var _curr_qty = $(this).val();
+
+                                    if(parseInt(_curr_qty) > parseInt(availableQty)){
+                                        $("#qty-warning").removeClass('hidden');
+                                        modalContent.find('.btnSaveRequestItem').prop('disabled', true);
+                                    }else{
+                                        modalContent.find('.btnSaveRequestItem').prop('disabled', false);
+                                        $("#qty-warning").addClass('hidden');
+                                    }
+                                });
+                            }else{
+                                modalContent.find('#for-balance').addClass('hidden');
+                                modalContent.find('#balanceQty').text('');
+                                modalContent.find('.btnSaveRequestItem').prop('disabled', false);
                             }
                         });
                     }
