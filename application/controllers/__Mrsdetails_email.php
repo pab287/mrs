@@ -106,80 +106,81 @@ class Mrsdetails_Email extends CI_Controller
 
     public function ajax_send_email($id)
     {       
-        $getMrsDet = $this->prheadtbl->get_by_id($id); 
-        $getMrsDetails = $this->prbodytbl->get_approved_pr($id);
-        //$getMrsDetails = $this->mrsdetails->get_datatables_list_mrshead($id);
-        $datas['item_Detail'] = $getMrsDetails;
-        $datas['item_Detail1'] = $this->load->model('Mrs_detail_m');
-        $datas['item_Detail1'] = $this->load->model('Mrs_detail_m');
-        $datas['id'] = $id;
+        // original source code
+        // $getMrsDet = $this->prheadtbl->get_by_id($id); 
+        // $getMrsDetails = $this->prbodytbl->get_approved_pr($id);
+        // //$getMrsDetails = $this->mrsdetails->get_datatables_list_mrshead($id);
+        // $datas['item_Detail'] = $getMrsDetails;
+        // $datas['item_Detail1'] = $this->load->model('Mrs_detail_m');
+        // $datas['item_Detail1'] = $this->load->model('Mrs_detail_m');
+        // $datas['id'] = $id;
         
-        $prno = "PR".date("y-").str_pad($id, 5, "0", STR_PAD_LEFT);
-        $data = array(
-            'prno' => $prno,
-        );        
-        $this->prheadtbl->update(array('id' => $id), $data);
+        // $prno = "PR".date("y-").str_pad($id, 5, "0", STR_PAD_LEFT);
+        // $data = array(
+        //     'prno' => $prno,
+        // );        
+        // $this->prheadtbl->update(array('id' => $id), $data);
 
-        $this->test->update(array('id' => $id), $data);
+        // $this->test->update(array('id' => $id), $data);
 
-        $get_mrs_ids = $this->prbodytbl->get_by_pr_id($id);
+        // $get_mrs_ids = $this->prbodytbl->get_by_pr_id($id);
         
-        foreach ($get_mrs_ids as $key) {
-            $data2 = array(
-            'itempr' =>  $prno
-            ); 
-            //$this->mrsdetails->update(array('id' => $key->mrsbody_id), $data2);
-            $this->test->update(array('mrsnumber' => $key->mrsno), $data);
-        }
+        // foreach ($get_mrs_ids as $key) {
+        //     $data2 = array(
+        //     'itempr' =>  $prno
+        //     ); 
+        //     //$this->mrsdetails->update(array('id' => $key->mrsbody_id), $data2);
+        //     $this->test->update(array('mrsnumber' => $key->mrsno), $data);
+        // }
 
-        $config = Array(
-           'protocol' => 'smtp',
-           'smtp_host' => 'ssl://smtp.googlemail.com',  
-           'smtp_port' => 465, 
-           'smtp_user' => 'procureaide@gmail.com',
-           'smtp_pass' => 'user!234',
-           'mailtype'  => 'html', 
-           'charset'   => 'utf-8',//'iso-8859-1'
-        );   
+        // $config = Array(
+        //    'protocol' => 'smtp',
+        //    'smtp_host' => 'ssl://smtp.googlemail.com',  
+        //    'smtp_port' => 465, 
+        //    'smtp_user' => 'procureaide@gmail.com',
+        //    'smtp_pass' => 'user!234',
+        //    'mailtype'  => 'html', 
+        //    'charset'   => 'utf-8',//'iso-8859-1'
+        // );   
 
-        $this->load->library('email', $config);
-        $this->email->set_newline("\r\n");
-        $this->email->from("procureaide@gccph.com", "Procurement System");
-        $this->email->to("jc0cjp@gmail.com");
-        /*$this->email->cc('jclucasan@gccph.com');
-        $this->email->cc('procureaide@gmail.com');*/
+        // $this->load->library('email', $config);
+        // $this->email->set_newline("\r\n");
+        // $this->email->from("procureaide@gccph.com", "Procurement System");
+        // $this->email->to("jc0cjp@gmail.com");
+        // /*$this->email->cc('jclucasan@gccph.com');
+        // $this->email->cc('procureaide@gmail.com');*/
 
-        if($getMrsDet->company=="GCC"||$getMrsDet->company=="MT AGG"||$getMrsDet->company=="Money Mill"||$getMrsDet->company=="7 11"||$getMrsDet->company=="Bago Crusher")
-        {
-            $this->email->cc('amsartorio@gccph.com,jclucasan@gccph.com,procureaide@gmail.com');
-        }
-        if($getMrsDet->company=="Crossscap"||$getMrsDet->company=="HWC"||$getMrsDet->company=="Wegaplas")
-        {
-            $this->email->cc('ccdelapaz@gccph.com,jclucasan@gccph.com,procureaide@gmail.com');
-        }
-        if($getMrsDet->company=="Proxima"||$getMrsDet->company=="VOP"||$getMrsDet->company=="TCD"||$getMrsDet->company=="One Comm"||$getMrsDet->company=="Lizares"||$getMrsDet->company=="Lacatan"||$getMrsDet->company=="Claparols")
-        {
-            $this->email->cc('proxfin@gccph.com,jclucasan@gccph.com,procureaide@gmail.com');
-        }
+        // if($getMrsDet->company=="GCC"||$getMrsDet->company=="MT AGG"||$getMrsDet->company=="Money Mill"||$getMrsDet->company=="7 11"||$getMrsDet->company=="Bago Crusher")
+        // {
+        //     $this->email->cc('amsartorio@gccph.com,jclucasan@gccph.com,procureaide@gmail.com');
+        // }
+        // if($getMrsDet->company=="Crossscap"||$getMrsDet->company=="HWC"||$getMrsDet->company=="Wegaplas")
+        // {
+        //     $this->email->cc('ccdelapaz@gccph.com,jclucasan@gccph.com,procureaide@gmail.com');
+        // }
+        // if($getMrsDet->company=="Proxima"||$getMrsDet->company=="VOP"||$getMrsDet->company=="TCD"||$getMrsDet->company=="One Comm"||$getMrsDet->company=="Lizares"||$getMrsDet->company=="Lacatan"||$getMrsDet->company=="Claparols")
+        // {
+        //     $this->email->cc('proxfin@gccph.com,jclucasan@gccph.com,procureaide@gmail.com');
+        // }
 
-        $message = '';
+        // $message = '';
 
-        $sup  = $this->Suppliers->get_by_id($getMrsDet->supplier);
-        $message.="<b>Supplier: </b>".$sup->supplier_name."<br>";
-        $message.="<b>Address: </b>".$getMrsDet->address."<br>";
-        $message.="<b>Contact No: </b>".$getMrsDet->contact_person."<br>";
-        //$message.="Delivery: ".$getMrsDet->delivery."<br>";
-        $message.="<b>Term: </b>".$getMrsDet->term."<br>";
-        $message.="<b>Request Date: </b>".$getMrsDet->req_date."<br>";
-        $message.="<b>PR Status: </b>".$getMrsDet->pr_status."<br>";
+        // $sup  = $this->Suppliers->get_by_id($getMrsDet->supplier);
+        // $message.="<b>Supplier: </b>".$sup->supplier_name."<br>";
+        // $message.="<b>Address: </b>".$getMrsDet->address."<br>";
+        // $message.="<b>Contact No: </b>".$getMrsDet->contact_person."<br>";
+        // //$message.="Delivery: ".$getMrsDet->delivery."<br>";
+        // $message.="<b>Term: </b>".$getMrsDet->term."<br>";
+        // $message.="<b>Request Date: </b>".$getMrsDet->req_date."<br>";
+        // $message.="<b>PR Status: </b>".$getMrsDet->pr_status."<br>";
 
        
-                $this->email->subject("PR No:".$prno);
-                $message.=$this->input->post('content');
-                $message.= $this->load->view('templates/pr2',$datas,TRUE);
-                $this->email->message($message);
-                $aa= $this->email->send();
-
+        //         $this->email->subject("PR No:".$prno);
+        //         $message.=$this->input->post('content');
+        //         $message.= $this->load->view('templates/pr2',$datas,TRUE);
+        //         $this->email->message($message);
+        //         $aa= $this->email->send();
+        // original source code
 
     }
 
