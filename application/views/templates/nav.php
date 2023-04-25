@@ -174,7 +174,7 @@ if($loggedIn){
 								<span class="selected"></span>
 							</a>
 						</li>
-						<li class="nav-item mf_section">
+						<li class="nav-item mf_category">
 							<a href="<?php echo site_url("itemcategory"); ?>" class="nav-link ">
 								<i class="fa fa-file-text"></i>
 								<span class="title">Category</span>
@@ -202,7 +202,13 @@ if($loggedIn){
 								<span class="selected"></span>
 							</a>
 						</li>
-
+						<li class="nav-item mf_boq">
+							<a href="<?php echo site_url("boqm"); ?>" class="nav-link ">
+								<i class="fa fa-file-text"></i>
+								<span class="title">BOQ / BOM</span>
+								<span class="selected"></span>
+							</a>
+						</li>
 					</ul>
 				</li>
 				<!-- li class="nav-item">
