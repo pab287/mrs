@@ -5,6 +5,7 @@ class Mrs_m extends CI_Model {
 
 	var $table = 'mrshead';
 	var $sectionTable = 'gccmrs.section';
+	private $sessionId = 0;
 
 	var $column = array('mrsnumber',
 						  'mrscontrolno',
@@ -29,6 +30,15 @@ class Mrs_m extends CI_Model {
 						  'Remarks');
 	var $order = array('id' => 'mrscontrolno');
 
+
+	function __construct(){
+		parent::__construct();
+
+		$session_data = $this->session->userdata('logged_in');
+		if($session_data){
+			$this->sessionId = $session_data["id"];
+		}
+	}
 
 	public function join_head_detail_mrs()
 	{
@@ -262,6 +272,20 @@ class Mrs_m extends CI_Model {
 	}
 
 	function get_datatables()
+	{
+		$userId = $this->core_layout->getUserId();
+		$this->db->select('a.*');
+		$this->db->from($this->table.' a');
+		$this->db->join('gccmrs.boqm b', 'b.id = a.boqm_id', 'left');
+		$this->db->join('gccmrs.boqm_users c', 'c.boqm_id = b.id', 'left');
+
+		$this->db->where('a.created_by', $this->sessionId);
+		$this->db->or_where('c.user_id', $userId);
+		$query = $this->db->get();
+		return $query->result();
+	}
+
+	function get_datatables_backup20230425()
 	{
 		$this->db->from($this->table);
 		$query = $this->db->get();

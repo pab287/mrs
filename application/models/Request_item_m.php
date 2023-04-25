@@ -62,6 +62,8 @@ class Request_item_m extends CI_Model {
 	}
 
 	function get_all_post($limit=10, $offset=0, $sort="id", $order="DESC"){
+		$employeeId = $this->core_layout->getCurrentEmployeeId();
+		$userId = $this->core_layout->getUserId();
 		$sortOrder = array(
 			"id"=>"b.id",
 			"mrscontrolno"=>"h.mrscontrolno",
@@ -84,16 +86,24 @@ class Request_item_m extends CI_Model {
 
 		$this->db->select($sqlSelect);
 		$this->db->from('mrsdetails b');
-		$this->db->join('mrshead h', 'b.mrshead_id = h.id');
-		$this->db->join('itemsupplier i', 'b.id = i.mrsdetailid');
-		$this->db->join('project x', 'x.code = h.project');
-		$this->db->join('gccmaster.tblemployees prep0', 'prep0.id = h.prepared_by');
-		$this->db->join('gccmaster.tblusers user1', 'user1.id = h.created_by');
-		$this->db->join('gccmaster.tblemployees prep1', 'prep1.id = user1.emp_id');
+		$this->db->join('mrshead h', 'b.mrshead_id = h.id', "LEFT");
+		$this->db->join('itemsupplier i', 'b.id = i.mrsdetailid', "LEFT");
+		$this->db->join('project x', 'x.code = h.project', "LEFT");
+		$this->db->join('gccmaster.tblemployees prep0', 'prep0.id = h.prepared_by', "LEFT");
+		$this->db->join('gccmaster.tblusers user1', 'user1.id = h.created_by', "LEFT");
+		$this->db->join('gccmaster.tblemployees prep1', 'prep1.id = user1.emp_id', "LEFT");
 		$this->db->join('section s', 's.id = h.section', "LEFT");
+		$this->db->join('boqm boqm', 'boqm.id = h.boqm_id', "LEFT");
+		$this->db->join('boqm_users bs', 'bs.boqm_id = boqm.id', "LEFT");
+
 		if(in_array("view_own_request", $this->privilegeNames)){
 			$this->db->where("h.created_by", $this->sessionId);
+			$this->db->or_where('bs.user_id', $userId);
+		}else{
+			$this->db->where("h.created_by", $this->sessionId);
+			$this->db->or_where('bs.user_id', $userId);
 		}
+
 		$this->db->limit($limit, $offset);
 		/*** $this->db->order_by('h.mrscontrolno','desc'); ***/
 		$this->db->order_by($tempSorting, $order);
@@ -104,6 +114,8 @@ class Request_item_m extends CI_Model {
 	}
 
 	function get_all_searched_count($filter = array()){
+		$employeeId = $this->core_layout->getCurrentEmployeeId();
+		$userId = $this->core_layout->getUserId();
 		$resultTotal = 0;
 
 		if($filter){
@@ -118,9 +130,15 @@ class Request_item_m extends CI_Model {
 				$this->db->join('section s1', 's1.id = h.section AND s1.parent_id = 0', 'left');
 				$this->db->join('gccmaster.tblemployees r1', 'r1.id = h.prepared_by', 'left');
 				$this->db->join('gccmaster.tblemployees e1', 'e1.id = h.encoded_by', 'left');
+				$this->db->join('boqm boqm', 'boqm.id = h.boqm_id', "LEFT");
+				$this->db->join('boqm_users bs', 'bs.boqm_id = boqm.id', "LEFT");
 
 				if(in_array("view_own_request", $this->privilegeNames)){
 					$this->db->where("h.created_by", $this->sessionId);
+					$this->db->or_where('bs.user_id', $userId);
+				}else{
+					$this->db->where("h.created_by", $this->sessionId);
+					$this->db->or_where('bs.user_id', $userId);
 				}
 				
 				$this->db->group_start();
@@ -151,9 +169,15 @@ class Request_item_m extends CI_Model {
 					$this->db->from('mrsdetails b');
 					$this->db->join('mrshead h', 'b.mrshead_id = h.id', 'left');
 					$this->db->join('itemsupplier i', 'b.id = i.mrsdetailid', 'left');
-					$this->db->join('project x', 'x.code = h.project');
+					$this->db->join('project x', 'x.code = h.project', 'left');
+					$this->db->join('boqm boqm', 'boqm.id = h.boqm_id', "LEFT");
+					$this->db->join('boqm_users bs', 'bs.boqm_id = boqm.id', "LEFT");
 					if(in_array("view_own_request", $this->privilegeNames)){
 						$this->db->where("h.created_by", $this->sessionId);
+						$this->db->or_where('bs.user_id', $userId);
+					}else{
+						$this->db->where("h.created_by", $this->sessionId);
+						$this->db->or_where('bs.user_id', $userId);
 					}
 					$this->db->where($arrFields);
 					if($arrLikeDescription){ $this->db->like("b.description", $arrLikeDescription); }
@@ -169,6 +193,9 @@ class Request_item_m extends CI_Model {
 	}
 
 	function get_all_searched_post($limit=10, $offset=0, $filter = array(), $sort="id", $order="DESC"){
+		$employeeId = $this->core_layout->getCurrentEmployeeId();
+		$userId = $this->core_layout->getUserId();
+
 		$searchFilterIds = $this->search_filter($filter);
 		$sortOrder = array(
 			"id"=>"b.id",
@@ -199,11 +226,17 @@ class Request_item_m extends CI_Model {
 			$this->db->join('gccmaster.tblusers user1', 'user1.id = h.created_by', 'left');
 			$this->db->join('gccmaster.tblemployees prep1', 'prep1.id = user1.emp_id', 'left');
 			$this->db->join('section s', 's.id = h.section', "LEFT");
+			$this->db->join('boqm boqm', 'boqm.id = h.boqm_id', "LEFT");
+			$this->db->join('boqm_users bs', 'bs.boqm_id = boqm.id', "LEFT");
 			$this->db->where_in("b.id", $searchFilterIds);
 
 			if(in_array("view_own_request", $this->privilegeNames)){
 				$this->db->where("h.created_by", $this->sessionId);
+			}else{
+				$this->db->where("h.created_by", $this->sessionId);
+				$this->db->or_where('bs.user_id', $userId);
 			}
+			$this->db->or_where('bs.user_id', $userId);
 
 			$this->db->limit($limit, $offset);
 			$this->db->order_by($tempSorting, $order);
@@ -296,6 +329,188 @@ class Request_item_m extends CI_Model {
 	}
 
 	function get_all_post_count(){
+		$employeeId = $this->core_layout->getCurrentEmployeeId();
+		$userId = $this->core_layout->getUserId();
+
+		$this->db->from('mrsdetails b');
+		$this->db->join('mrshead h', 'b.mrshead_id = h.id', "LEFT");
+		$this->db->join('itemsupplier i', 'b.id = i.mrsdetailid', "LEFT");
+		$this->db->join('project x', 'x.code = h.project', "LEFT");
+		$this->db->join('boqm boqm', 'boqm.id = h.boqm_id', "LEFT");
+		$this->db->join('boqm_users bs', 'bs.boqm_id = boqm.id', "LEFT");
+
+		if(in_array("view_own_request", $this->privilegeNames)){
+			$this->db->where("h.created_by", $this->sessionId);
+			$this->db->or_where('bs.user_id', $userId);
+		}else{
+			$this->db->where("h.created_by", $this->sessionId);
+			$this->db->or_where('bs.user_id', $userId);
+		}
+
+		$query = $this->db->get();
+
+		return $query->num_rows();
+	}
+
+	function get_all_post_backup_20230423($limit=10, $offset=0, $sort="id", $order="DESC"){
+		$sortOrder = array(
+			"id"=>"b.id",
+			"mrscontrolno"=>"h.mrscontrolno",
+			"mrsnumber"=>"h.mrsnumber",
+			"description"=>"b.description",
+			"uom"=>"b.uom",
+			"project_desc"=>"x.desc",
+			"category"=>"b.category",
+		);
+
+		$tempSorting = (isset($sortOrder[$sort]) && $sortOrder[$sort])? $sortOrder[$sort]: "h.id";
+		$sqlSelect = "b.served_qty, b.rr, h.cancelled_reason, b.date_needed, b.description, b.update_po_dt, IF(b.edited_qty = 0, b.requested_qty, b.edited_qty) as requested_qty, b.uom, b.itemStatus as status, ";
+		$sqlSelect .= "b.itempr, b.itempo, b.category, b.id as body_id, CONCAT(prep1.lastname, ', ',prep1.firstname, ' ', prep1.middlename) AS created_by, ";
+		$sqlSelect .= "x.desc as project_desc, h.domain_code, h.pono, i.prno, h.mrsnumber, ";
+		$sqlSelect .= "CONCAT(prep0.lastname, ', ',prep0.firstname, ' ', prep0.middlename) AS prepared_by, h.id, h.date_requested, ";
+		$sqlSelect .= "h.mrscontrolno, h.date_needed as requested_date, i.s1amount, i.s2amount, i.s3amount, i.s4amount, i.s5amount, ";
+		$sqlSelect .= "i.s1name, i.s2name, i.s3name, i.s4name, i.s5name, ";
+		$sqlSelect .= "i.s1isawarded, i.s2isawarded, i.s3isawarded, i.s4isawarded, i.s5isawarded, ";
+		$sqlSelect .= "IFNULL(IF(h.section = 'other section', IFNULL(h.section, h.other_section), IF(h.section > 0, s.desc, h.section)), h.section) as section";
+
+		$this->db->select($sqlSelect);
+		$this->db->from('mrsdetails b');
+		$this->db->join('mrshead h', 'b.mrshead_id = h.id');
+		$this->db->join('itemsupplier i', 'b.id = i.mrsdetailid');
+		$this->db->join('project x', 'x.code = h.project');
+		$this->db->join('gccmaster.tblemployees prep0', 'prep0.id = h.prepared_by');
+		$this->db->join('gccmaster.tblusers user1', 'user1.id = h.created_by');
+		$this->db->join('gccmaster.tblemployees prep1', 'prep1.id = user1.emp_id');
+		$this->db->join('section s', 's.id = h.section', "LEFT");
+		if(in_array("view_own_request", $this->privilegeNames)){
+			$this->db->where("h.created_by", $this->sessionId);
+		}
+		$this->db->limit($limit, $offset);
+		/*** $this->db->order_by('h.mrscontrolno','desc'); ***/
+		$this->db->order_by($tempSorting, $order);
+
+		$query = $this->db->get();
+		if($query->num_rows() > 0){ return $query->result(); }
+		else{ return array(); }
+	}
+
+	function get_all_searched_count_backup_20230423($filter = array()){
+		$resultTotal = 0;
+
+		if($filter){
+			if(isset($filter["all"]) && $filter["all"]){
+				$tempSearch = $filter["all"];
+				$arrLikeFields = array("h.mrsnumber", "h.mrscontrolno", "h.pono", "i.prno", "b.description", "b.itemStatus", "b.rr", "x.code", "s1.desc", "r1.lastname", "r1.firstname", "e1.lastname", "e1.firstname");
+				$this->db->select("b.id");
+				$this->db->from('mrsdetails b');
+				$this->db->join('mrshead h', 'b.mrshead_id = h.id', 'left');
+				$this->db->join('itemsupplier i', 'b.id = i.mrsdetailid', 'left');
+				$this->db->join('project x', 'x.code = h.project', 'left');
+				$this->db->join('section s1', 's1.id = h.section AND s1.parent_id = 0', 'left');
+				$this->db->join('gccmaster.tblemployees r1', 'r1.id = h.prepared_by', 'left');
+				$this->db->join('gccmaster.tblemployees e1', 'e1.id = h.encoded_by', 'left');
+
+				if(in_array("view_own_request", $this->privilegeNames)){
+					$this->db->where("h.created_by", $this->sessionId);
+				}
+				
+				$this->db->group_start();
+				foreach ($arrLikeFields as $key => $value) {
+					if($key == 0){ $this->db->like($value, $tempSearch, "both"); }
+					else{ $this->db->or_like($value, $tempSearch, "both"); }
+				}
+				$this->db->group_end();
+				$query = $this->db->get();
+
+				$resultTotal = $query->num_rows();
+			}else{
+				$arrFields = array();
+				foreach($filter as $key => $value){
+					if(($key == "mrsnumber" || $key == "mrscontrolno" || $key == "pono" || $key == "prno") && $value){ $arrFields["h.{$key}"] = $value; }
+					if(($key == "description" || $key == "itemStatus" ||$key == "rr") && $value){ $arrFields["b.{$key}"] = $value; }
+					if($key == "project" && $value){ $arrFields["x.code"] = $value; }
+				}
+
+				if($arrFields){
+					$arrLikeDescription = "";
+					if(isset($arrFields["b.description"]) && $arrFields["b.description"]){
+						$arrLikeDescription = $arrFields["b.description"];
+						unset($arrFields["b.description"]);
+					}
+
+					$this->db->select("b.id");
+					$this->db->from('mrsdetails b');
+					$this->db->join('mrshead h', 'b.mrshead_id = h.id', 'left');
+					$this->db->join('itemsupplier i', 'b.id = i.mrsdetailid', 'left');
+					$this->db->join('project x', 'x.code = h.project');
+					if(in_array("view_own_request", $this->privilegeNames)){
+						$this->db->where("h.created_by", $this->sessionId);
+					}
+					$this->db->where($arrFields);
+					if($arrLikeDescription){ $this->db->like("b.description", $arrLikeDescription); }
+					$query = $this->db->get();
+
+					$resultTotal = $query->num_rows();
+				}
+			}
+
+		}
+
+		return $resultTotal;
+	}
+
+	function get_all_searched_post_backup_20230423($limit=10, $offset=0, $filter = array(), $sort="id", $order="DESC"){
+		$searchFilterIds = $this->search_filter($filter);
+		$sortOrder = array(
+			"id"=>"b.id",
+			"mrscontrolno"=>"h.mrscontrolno",
+			"mrsnumber"=>"h.mrsnumber",
+			"description"=>"b.description",
+			"uom"=>"b.uom",
+			"project_desc"=>"x.desc",
+			"category"=>"b.category",
+		);
+		$tempSorting = (isset($sortOrder[$sort]) && $sortOrder[$sort])? $sortOrder[$sort]: "h.id";
+		if($searchFilterIds){
+			$sqlSelect = "b.served_qty, b.rr, h.cancelled_reason, b.date_needed, b.description, b.update_po_dt, IF(b.edited_qty = 0, b.requested_qty, b.edited_qty) as requested_qty, b.uom, b.itemStatus as status, ";
+			$sqlSelect .= "b.itempr, b.itempo, b.category, b.id as body_id, CONCAT(prep1.lastname, ', ',prep1.firstname, ' ', prep1.middlename) AS created_by, ";
+			$sqlSelect .= "x.desc as project_desc, h.domain_code, h.pono, i.prno, h.mrsnumber, ";
+			$sqlSelect .= "CONCAT(prep0.lastname, ', ',prep0.firstname, ' ', prep0.middlename) AS prepared_by, h.id, h.date_requested, ";
+			$sqlSelect .= "h.mrscontrolno, h.date_needed as requested_date, i.s1amount, i.s2amount, i.s3amount, i.s4amount, i.s5amount, ";
+			$sqlSelect .= "i.s1name, i.s2name, i.s3name, i.s4name, i.s5name, ";
+			$sqlSelect .= "i.s1isawarded, i.s2isawarded, i.s3isawarded, i.s4isawarded, i.s5isawarded, ";
+			$sqlSelect .= "IFNULL(IF(h.section = 'other section', IFNULL(h.section, h.other_section), IF(h.section > 0, s.desc, h.section)), h.section) as section";
+
+			$this->db->select($sqlSelect);
+			$this->db->from('mrsdetails b');
+			$this->db->join('mrshead h', 'b.mrshead_id = h.id', 'left');
+			$this->db->join('itemsupplier i', 'b.id = i.mrsdetailid', 'left');
+			$this->db->join('project x', 'x.code = h.project', 'left');
+			$this->db->join('gccmaster.tblemployees prep0', 'prep0.id = h.prepared_by', 'left');
+			$this->db->join('gccmaster.tblusers user1', 'user1.id = h.created_by', 'left');
+			$this->db->join('gccmaster.tblemployees prep1', 'prep1.id = user1.emp_id', 'left');
+			$this->db->join('section s', 's.id = h.section', "LEFT");
+			$this->db->where_in("b.id", $searchFilterIds);
+
+			if(in_array("view_own_request", $this->privilegeNames)){
+				$this->db->where("h.created_by", $this->sessionId);
+			}
+
+			$this->db->limit($limit, $offset);
+			$this->db->order_by($tempSorting, $order);
+
+			$query = $this->db->get();
+			if($query->num_rows() > 0){
+				return $query->result();
+			}else{
+				return array();
+			}
+		}else{
+			return array();
+		}
+	}
+
+	function get_all_post_count_backup_20230423(){
 		$this->db->from('mrsdetails b');
 		$this->db->join('mrshead h', 'b.mrshead_id = h.id');
 		$this->db->join('itemsupplier i', 'b.id = i.mrsdetailid');
