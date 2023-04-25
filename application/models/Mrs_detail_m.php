@@ -8,6 +8,7 @@ class Mrs_detail_m extends CI_Model {
 	private $mrsProjectTable = 'gccmrs.project';
 	private $attachmentTable = 'gccmrs.tblattachments';
 	private $conversationTable = 'gccmrs.conversation';
+	private $boqmTable = 'gccmrs.boqm';
 
 	private $column = array('mrshead_id', 'itemcode', 'uom', 'requested_qty',
 		'served_qty', 'budgeted', 'rfqnumber', 'mrs_number',
@@ -32,6 +33,8 @@ class Mrs_detail_m extends CI_Model {
 			unset($post["id"], $post["temp_urgent"]);
 			$employeeId = $this->core_layout->getCurrentEmployeeId();
 			$otherSection = (isset($post["other_section"]) && $post["other_section"])? $post["other_section"]: array();
+			$post['boqm_id'] = (isset($post['boqm_id']) && $post['boqm_id'] != '') ? $post['boqm_id'] : '0';
+			$post['isUrgent'] = $post['isUrgent'] == 0 ? 0 : 1;
 			if(is_array($otherSection) && count($otherSection) > 0){
 				$post["other_section"] = serialize($post["other_section"]);
 			}
@@ -240,11 +243,12 @@ class Mrs_detail_m extends CI_Model {
 		$arrData = array();
 		if($id){
 			$currentId = $this->core_layout->getCurrentEmployeeId();
-			$this->db->select("a.*, b.desc as section_description, c.desc as project_description, d.desc as other_section_description");
+			$this->db->select("a.*, b.desc as section_description, c.desc as project_description, d.desc as other_section_description, e.project_site");
 			$this->db->from("{$this->mrsHeadTable} a");
 			$this->db->join("{$this->mrsSectionTable} b", "b.id = a.section", "LEFT");
 			$this->db->join("{$this->mrsProjectTable} c", "c.code = a.project", "LEFT");
 			$this->db->join("{$this->mrsSectionTable} d", "d.id = a.other_section", "LEFT");
+			$this->db->join("{$this->boqmTable} e", "e.id = a.boqm_id", "LEFT");
 			$this->db->where("a.id", $id);
 			$query = $this->db->get();
 			if($query->num_rows() == 1){
@@ -1176,7 +1180,8 @@ class Mrs_detail_m extends CI_Model {
 				$arrData["urgent"] = (isset($tempRow->isUrgent) && $tempRow->isUrgent == "1")? "Urgent": "Regular";
 				$arrData["urgent_type"] = (isset($tempRow->urgent_type) && $tempRow->urgent_type)? $tempRow->urgent_type: "Not Urgent";
 				$arrData["date_needed"] = (isset($tempRow->urgency_date) && $tempRow->urgency_date !== "0000-00-00")? $tempRow->urgency_date: Date("Y-m-d");
-				$arrData["itemStatus"] = "FOR VERIFICATION";
+				// $arrData["itemStatus"] = "FOR VERIFICATION"; -> original source code
+				$arrData["itemStatus"] = "FOR CANVASSING";
 				$arrData["specs"] = $post["specification"];
 
 				$inserted = $this->db->insert($this->table, $arrData);
@@ -1217,6 +1222,8 @@ class Mrs_detail_m extends CI_Model {
 		$post = $this->input->post();
 		if(isset($post) && $post){
 			$rsNumber = (isset($post["mrscontrolno"]) && $post["mrscontrolno"])? $post["mrscontrolno"]: 0;
+			$post['boqm_id'] = (isset($post['boqm_id']) && $post['boqm_id'] != '') ? $post['boqm_id'] : 0;
+			$post['isUrgent'] = $post['isUrgent'] == 0 ? 0 : 1;
 
 			$mrsNoExist = $this->checkMrsControlNoExist($rsNumber);
 			if($mrsNoExist == false){
@@ -1243,7 +1250,8 @@ class Mrs_detail_m extends CI_Model {
 				}
 				$post["urgency_date"] = date("Y-m-d", strtotime($tempDate));
 
-				$post["status"] = "FOR VERIFICATION";
+				// $post["status"] = "FOR VERIFICATION"; -> original source code
+				$post["status"] = "FOR CANVASSING";
 
 				$otherSection = (isset($post["other_section"]) && $post["other_section"])? $post["other_section"]: array();
 				if(is_array($otherSection) && count($otherSection) > 0){
@@ -1316,7 +1324,8 @@ class Mrs_detail_m extends CI_Model {
 							$rowData["date_needed"] = Date("Y-m-d", strtotime($tempRow->urgency_date));
 						}
 						$rowData["specs"] = $value->specification;
-						$rowData["itemStatus"] = "FOR VERIFICATION";
+						// $rowData["itemStatus"] = "FOR VERIFICATION"; -> original source code
+						$rowData["itemStatus"] = "FOR CANVASSING";
 	
 						$data = $this->db->insert($this->table, $rowData);
 					}

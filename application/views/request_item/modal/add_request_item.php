@@ -23,11 +23,18 @@
             </div>
         </div>
     </div>
-    <div class="row">
+    <div class="row align-items-center justify-content-between" style="margin-bottom: 15px">
         <div class="col-3 col-md-6">
-            <div class="form-group">
+            <div class="form-group" style="margin-bottom: 0">
                 <label for="qty">Quantity *</label>
                 <input id="qty" type="text" class="form-control m-input__decimal text-right" name="qty" data-validation="required" autocomplete="off" />
+            </div>
+            <small id="qty-warning" class="text-danger hidden"><i class="glyphicon glyphicon-exclamation-sign"></i> Qty value must not exceed to BOQ / BOM item qty requested.</small>
+        </div>
+        <div id="for-balance" class="col-6 col-md-6 hidden">
+            <label>Remaining Quantity Balance:</label>
+            <div class="form-group" style="margin-bottom: 0">
+                <span id="balanceQty"></span>
             </div>
         </div>
     </div>
