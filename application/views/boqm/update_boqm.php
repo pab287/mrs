@@ -93,8 +93,10 @@
                                     <table id="table-request_item" class="table table-bordered table-striped mt-2" style="width: 100%;">
                                         <thead>
                                             <tr>
+                                                <th></th>
                                                 <th>Item</th>
-                                                <th>Quantity</th>
+                                                <th>Max Quantity</th>
+                                                <th>PO'ED Quantity</th>
                                                 <th>Unit</th>
                                                 <th>Action</th>
                                             </tr>
@@ -254,14 +256,20 @@
                 global: false,
             },
             columns: [
+                { className : "details-control", width: "5%" },
                 { data: "item", width: "*" },
-                { data: "qty", width: "10%", className: "text-center" },
+                { data: "qty", width: "15%", className: "text-center" },
+                { data: 'purchased_qty', width: "15%", className: "text-center" },
                 { data: "unit", width: "10%", className: "text-center" },
                 { data: null, width: "8%", className: "text-center" },
             ],
             columnDefs: [{
-                data: "item",
                 targets: 0,
+                orderable: false,
+                defaultContent: "",
+            },{
+                data: "item",
+                targets: 1,
                 defaultContent: "",
                 render: function(data, type, row){
                     var tempItemCode = (typeof row.itemcode !== "undefined" && row.itemcode)? row.itemcode: "No stock code";
@@ -287,6 +295,30 @@
                 var toolbar = jQuery("#toolbar-request_item");
                 toolbar.empty().append("<div class='toolbar-actions'><button type='button' class='btn btn-primary' onClick='modalAdditem()'><i class='fa fa-plus'></i> Add Item</button></div>");
             }
+        });
+
+        var detailRows = [];
+        $('#table-request_item tbody').on( 'click', 'tr td.details-control', function () {
+            var tr = $(this).closest('tr');
+            var row = tempTable.row( tr );
+            var idx = $.inArray( tr.attr('id'), detailRows );
+            if ( row.child.isShown() ) {
+                tr.removeClass( 'details' );
+                row.child.hide();
+                detailRows.splice( idx, 1 );
+            }else{
+                tr.addClass( 'details' );
+                row.child( format( row.data() ) ).show();
+                if ( idx === -1 ) {
+                    detailRows.push( tr.attr('id') );
+                }
+            }
+        });
+        
+        tempTable.on( 'draw', function () {
+            $.each( detailRows, function ( i, id ) {
+                $('#'+id+' td.details-control').trigger('click');
+            } );
         });
     }
 
@@ -585,7 +617,6 @@
                         }).on("select2:select", function(e){
                             var data = e.params.data;
 
-                            console.log(data.itemcode);
                             $.ajax({
                                 url: "<?=site_url('boqm/check_requested_item') ?>",
                                 data: {
@@ -769,7 +800,7 @@
                                         var modalContent = $(currentElement);
                                         var tempModalWindow = modalContent.closest("div#modalTempContent");
                                         var tempRow = _this.items;
-                                        console.log(tempRow);
+
                                         var tempName = tempRow.itemcode + " | " + tempRow.item;
                                         var tempItem = new Option(tempName, tempRow.item, true, true);
                                         modalContent.find("#item_name").empty().html(tempItem);
@@ -793,7 +824,7 @@
                                                 }
                                             }).on("select2:select", function(e){
                                                 var data = e.params.data;
-                                                console.log(data);
+
                                                 if(typeof data.itemcode !== "undefined" && data.itemcode){
                                                     modalContent.find("#itemcode").val(data.itemcode);
                                                 }
@@ -946,7 +977,7 @@
                     dataType: "json",
                     success: function(json){
                         if(json.response){
-                            console.log(json);
+
                             if(typeof tempSubSection !== "undefined" && tempSubSection.length == 0){
                                 parentDiv.append("<select id='sub_section' name='other_section[]' class='form-control' multiple />");
                             }
@@ -1059,7 +1090,7 @@
                 parentDiv.append("<textarea id='other_section' name='other_section' class='form-control temp-other_control' style='resize: vertical;' rows='5' data-validation='required'>"+_tempBoqm.other_section+"</textarea>");
             }else if(SectionIsOthers != 'other' && $.isArray(_tempBoqm.other_section)){
                 var parentDiv = $('#section').parent("div");
-                console.log(parentDiv);
+
                 var tempTextArea = parentDiv.find("textarea#other_section");
                 var tempSubArea = parentDiv.find("#sub_section");
 
@@ -1081,7 +1112,6 @@
                 });
 
                 $.each(_tempBoqm.other_section, function(index, value){
-                    console.log(value);
                     var _others = new Option(value.desc, value.id, true, true);
                     $("#sub_section").append(_others);
                 });
@@ -1132,6 +1162,90 @@
                 }
             });
         }
+    }
+
+    function format ( d ) {
+        const requestItem = d.rsq_item;
+        const requisitionSlip = d.rsq_slip;
+        var rsClass = '';
+        var rqsClass = '';
+
+        var _html = "";
+        _html += '<div class="row" style="margin-left: 0 !important; margin-right: 0 !important;">';
+            _html += '<div class="portlet light portlet-fit bordered" style="margin-bottom: 15px !important">';
+                _html += '<div class="portlet-title">';
+                    _html += '<b>RS #<b/>';
+                _html += '</div>';
+                _html += '<div class="portlet-body">';
+                    if(requestItem.length > 0){
+                        $.each(requestItem, function(index, value){
+                            if(value.status == 'DONE PO' || value.status == 'Complete' || value.status == 'COMPLETED'){
+                                rsClass = 'label-primary';
+                            }else if(value.status == 'PENDING' || value.status == 'FOR VERIFICATION' || value.status == 'IN PROGRESS'){
+                                rsClass = 'bg-orange bg-font-orange';
+                            }else if(value.status == 'CANCELLED' || value.status == 'Disapproved PR'){
+                                rsClass = 'label-danger';
+                            }else if(value.status == 'FOR CANVASSING' || value.status == 'Recanvass'){
+                                rsClass = 'label-warning';
+                            }else if(value.status == 'ONHAND' || value.status == 'CANVASSED' || value.status == 'AWARDED'){
+                                rsClass = 'label-success';
+                            }else if(value.status == 'NO STOCK'){
+                                rsClass = 'label-danger';
+                            }else if(value.status == 'PR For Approval'){
+                                rsClass = 'bg-green-jungle';
+                            }else if(value.status == 'Approved PR'){
+                                rsClass = 'label-info';
+                            }else{
+                                rsClass = 'bg-dark';
+                            }
+                            var _style = requestItem.length > 1 ? '10px' : '0' ;
+                            _html += '<div style="margin-bottom: ' + _style + '"><a href="<?=site_url('/mrsdetails/request_item/'); ?>'+value.id+'">'+value.mrsnumber+  '</a>' + ' <span class="label label-sm label-custom_status '+rsClass+'">' + value.status + '</span></div>';
+                        });
+                    }else{
+                        _html += 'No RS # Found.';
+                    }
+                _html += '</div>';
+            _html += '</div>';
+
+            _html += '<div class="portlet light portlet-fit bordered">';
+                _html += '<div class="portlet-title">';
+                    _html += '<b>REQUISITION SLIP #<b/>';
+                _html += '</div>';
+                _html += '<div class="portlet-body">';
+                    if(requisitionSlip.length > 0){
+                        $.each(requisitionSlip, function(index, value){
+                            if(value.status == 'DONE PO' || value.status == 'Complete' || value.status == 'COMPLETED'){
+                                rqsClass = 'label-primary';
+                            }else if(value.status == 'PENDING' || value.status == 'FOR VERIFICATION' || value.status == 'IN PROGRESS'){
+                                rqsClass = 'bg-orange bg-font-orange';
+                            }else if(value.status == 'CANCELLED' || value.status == 'Disapproved PR'){
+                                rqsClass = 'label-danger';
+                            }else if(value.status == 'FOR CANVASSING' || value.status == 'Recanvass'){
+                                rqsClass = 'label-warning';
+                            }else if(value.status == 'ONHAND' || value.status == 'CANVASSED' || value.status == 'AWARDED'){
+                                rqsClass = 'label-success';
+                            }else if(value.status == 'NO STOCK'){
+                                rqsClass = 'label-danger';
+                            }else if(value.status == 'PR For Approval'){
+                                rqsClass = 'bg-green-jungle';
+                            }else if(value.status == 'Approved PR'){
+                                rqsClass = 'label-info';
+                            }else{
+                                rqsClass = 'bg-dark';
+                            }
+                            
+                            var _style = requisitionSlip.length > 1 ? '10px' : '0' ;
+                            _html += '<div style="margin-bottom: ' + _style + '"><a href="<?=site_url('/mrsdetails/request_item/'); ?>'+value.id+'">'+value.mrscontrolno+'</a>' + ' <span class="label label-sm label-custom_status '+rqsClass+'">' + value.status + '</span></div>';
+                        });
+                    }else{
+                        _html += 'No REQUISITION SLIP # Found.';
+                    }
+                _html += '</div>';
+            _html += '</div>';
+        _html += '</div>';
+
+
+        return _html;
     }
 </script>
 

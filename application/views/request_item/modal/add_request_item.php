@@ -32,9 +32,9 @@
             <small id="qty-warning" class="text-danger hidden"><i class="glyphicon glyphicon-exclamation-sign"></i> Qty value must not exceed to BOQ / BOM item qty requested.</small>
         </div>
         <div id="for-balance" class="col-6 col-md-6 hidden">
-            <label>Remaining Quantity Balance:</label>
+            <label>Quantity </label>
             <div class="form-group" style="margin-bottom: 0">
-                <span id="balanceQty"></span>
+                <span id="purchasedQty"></span> <b>/</b> <span id="currentQty">0</span> <b>/</b> <span id="maxQty"></span>
             </div>
         </div>
     </div>

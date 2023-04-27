@@ -96,7 +96,7 @@
                                                 <select id="boqm" name="boqm_id" class="form-control select2">
                                                     <option value="">Select an Option</option>
                                                 </select>
-                                                <small><strong><span class="text-danger">Note: </span> For BOQ / BOM</strong></small>
+                                                <small><strong><span class="text-danger">Note: </span> Select only for Applicable Projects</strong></small>
                                             </div>
                                         </div>
                                     </div>
@@ -762,11 +762,18 @@
                                 availableQty = data.balance_qty;
 
                                 modalContent.find('#for-balance').removeClass('hidden');
-                                modalContent.find('#balanceQty').text(data.balance_qty + ' ' + data.unit);
+                                modalContent.find('#purchasedQty').text(data.purchased_qty);
+                                modalContent.find('#maxQty').text(data.max_qty);
                                 
                                 var _qty = modalContent.find('#qty');
                                 _qty.keyup( function(){
                                     var _curr_qty = $(this).val();
+
+                                    if(_curr_qty != '' && _curr_qty != 0){
+                                        modalContent.find('#currentQty').text(_curr_qty);
+                                    }else{
+                                        modalContent.find('#currentQty').text(0);
+                                    }
 
                                     if(parseInt(_curr_qty) > parseInt(availableQty)){
                                         $("#qty-warning").removeClass('hidden');

@@ -19,7 +19,7 @@
     <div class="row">
         <div class="col-3 col-md-6">
             <div class="form-group">
-                <label for="requested_qty">Quantity *</label>
+                <label for="requested_qty">Max Quantity *</label>
                 <input id="requested_qty" type="text" class="form-control m-input__decimal text-right" name="qty" data-validation="required" autocomplete="off" v-model="items.qty" />
             </div>
         </div>
