@@ -23,7 +23,7 @@
                                 for ($i=0; $i<sizeof($privileges); $i++) { 
                                     if ($privileges[$i]->privilege_name == "boqm_add") {                
                                     echo '<div id="items_toolbar">
-                                        <button class="btn btn-info btn-sm" onclick="add_boqm()"><i class="glyphicon glyphicon-plus"></i> ADD ITEM</button></a>
+                                        <button class="btn btn-info btn-sm" onclick="add_boqm()"><i class="glyphicon glyphicon-plus"></i> ADD BOQ / BOM</button></a>
                                     </div>';     
                                     }
                                 }
@@ -82,9 +82,9 @@
 </div>
 
 <style>
-    .page-list{
+    /* .page-list{
         display: inline-block !important;
-    }
+    } */
 </style>
 
 <script>

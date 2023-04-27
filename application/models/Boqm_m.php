@@ -3,9 +3,21 @@
 
     class Boqm_m extends CI_Model {
 
+        private $privilegeNames = array();
+        private $sessionId = 0;
+
         public function __construct(){
             parent::__construct();
             $this->load->database();
+
+            $session_data = $this->session->userdata('logged_in');
+            if($session_data){
+                $this->sessionId = $session_data["id"];
+                $privileges = $session_data['privileges'];
+                if($privileges){
+                    foreach($privileges as $priv){ $this->privilegeNames[] = $priv->privilege_name; }
+                }
+            }
         }
 
         public function setNewBoqm(){
@@ -594,10 +606,22 @@
         }
 
         function get_all_items(){
+            $userId = $this->core_layout->getUserId();
+
             $this->db->select("a.*, b.desc");
             $this->db->from('gccmrs.boqm a');
             $this->db->join('gccmrs.section b', 'b.id = a.section', 'LEFT');
+            $this->db->join('gccmrs.boqm_users c', 'c.boqm_id = a.id', 'LEFT');
             $this->db->where('a.is_archived', 0);
+
+            if(in_array("view_boqm_own_request", $this->privilegeNames) || in_array("view boqm own request", $this->privilegeNames)){
+                $this->db->where("a.added_by", $this->sessionId);
+                // $this->db->or_where('c.user_id', $userId);
+            }else{
+                // $this->db->where("a.added_by", $this->sessionId);
+                $this->db->where('c.user_id', $userId);
+            }
+
             $this->db->order_by('a.id','asc');
             $query = $this->db->get();
             return $query->result();
@@ -665,10 +689,14 @@
 
         function get_all_dt_items($limit, $offset, $sortBy, $sortOrder, $search = null, $id){
             $result = array();
+            $arrData = array();
             $filterFields = array('item', 'unit', 'qty');
 
-            $this->db->from('boqm_item');
-            $this->db->where('is_archived', 0);
+            $this->db->select('a.*, FORMAT(a.qty, 0) as qty, IFNULL(FORMAT(SUM(c.requested_qty), 0), 0) as purchased_qty');
+            $this->db->from('boqm_item a');
+            $this->db->join('mrshead b', 'b.boqm_id = a.boqm_id', 'left');
+            $this->db->join('mrsdetails c', "c.mrshead_id = b.id AND c.itemStatus = 'DONE PO' AND c.item_id = a.item_id", 'left');
+            $this->db->where('a.is_archived', 0);
 
             if($search){
                 foreach($filterFields as $key => $field){
@@ -686,18 +714,34 @@
             $i = $sortOrder[0]['column'];
             $this->db->order_by($sortBy[$i]['data'], $sortOrder[0]['dir']);
 
-            $this->db->where("boqm_id", $id);
+            $this->db->where("a.boqm_id", $id);
+            $this->db->group_by('a.item_id');
             $query = $this->db->get();
 
-            return $query->result();
+            if($query->num_rows() > 0){
+                foreach($query->result() as $key => $rs){
+                    $rs->rsq_item = $this->getRequestItem($rs->boqm_id, $rs->item_id);
+                    $rs->rsq_slip = $this->getRequestSlip($rs->boqm_id, $rs->item_id);
+                    $arrData[$key] = $rs;
+                }
+
+                foreach ($arrData as $k => $v) {
+                    $result[] = $v;
+                }
+            }
+
+            return $result;
         }
 
         function get_all_dt_items_count($search = null, $id){
             $result = array();
             $filterFields = array('item', 'unit', 'qty');
 
-            $this->db->from('boqm_item');
-            $this->db->where('is_archived', 0);
+            $this->db->select('a.*, FORMAT(a.qty, 0) as qty, IFNULL(FORMAT(SUM(c.requested_qty), 0), 0) as purchased_qty');
+            $this->db->from('boqm_item a');
+            $this->db->join('mrshead b', 'b.boqm_id = a.boqm_id', 'left');
+            $this->db->join('mrsdetails c', "c.mrshead_id = b.id AND c.itemStatus = 'DONE PO' AND c.item_id = a.item_id", 'left');
+            $this->db->where('a.is_archived', 0);
 
             if($search){
                 foreach($filterFields as $key => $field){
@@ -708,7 +752,8 @@
                     }
                 }
             }
-            $this->db->where("boqm_id", $id);
+            $this->db->where("a.boqm_id", $id);
+            $this->db->group_by('a.item_id');
             $query = $this->db->get();
             
             return $query->num_rows();
@@ -998,6 +1043,7 @@
             $data = array(
                 'boqm_id' => $post['boqm_id'],
                 'itemcode' => $post['itemcode'],
+                'item_id' => $post['item_id'],
                 'item' => $post['item_name'],
                 'unit' => $post['unit'],
                 'qty' => $post['qty'],
@@ -1183,8 +1229,8 @@
 
             $searchFilter = 'itemcode, item';
             $select = 'MAX(b.item_id) as max_id, a.item as id, a.unit, 
-                        CONCAT(a.itemcode, " | ", a.item) as text, a.itemcode, a.item_id, a.qty, 
-                        IFNULL(a.qty - SUM(b.requested_qty), a.qty) as balance_qty, b.itemStatus';
+                        CONCAT(a.itemcode, " | ", a.item) as text, a.itemcode, a.item_id, a.qty, FORMAT(a.qty, 0) as max_qty,
+                        IFNULL(a.qty - SUM(b.requested_qty), a.qty) as balance_qty, IFNULL(FORMAT(SUM(b.requested_qty),0), 0) as purchased_qty, b.itemStatus';
 
             $this->db->select($select);
             $this->db->where('a.boqm_id', $id);
@@ -1196,7 +1242,8 @@
             }
             
             $this->db->from('boqm_item a');
-            $this->db->join('mrsdetails b', "b.item_id = a.item_id AND b.itemStatus = 'DONE PO'", 'LEFT');
+            $this->db->join('mrshead c', 'c.boqm_id = a.boqm_id', 'LEFT');
+            $this->db->join('mrsdetails b', "b.mrshead_id = c.id AND b.itemStatus = 'DONE PO' AND b.item_id = a.item_id", 'LEFT');
             $query = $this->db->get();
             
             $result['results'] = $query->result();
@@ -1267,5 +1314,71 @@
 			} else {
 				return false;
 			}
+        }
+
+        function getRequestItem($id, $item){
+            $sqlSelect = "b.served_qty, b.rr, h.cancelled_reason, b.date_needed, b.description, b.update_po_dt, IF(b.edited_qty = 0, b.requested_qty, b.edited_qty) as requested_qty, b.uom, b.itemStatus as status, ";
+            $sqlSelect .= "b.itempr, b.itempo, b.category, b.id as body_id, CONCAT(prep1.lastname, ', ',prep1.firstname, ' ', prep1.middlename) AS created_by, ";
+            $sqlSelect .= "x.desc as project_desc, h.domain_code, h.pono, i.prno, h.mrsnumber, ";
+            $sqlSelect .= "CONCAT(prep0.lastname, ', ',prep0.firstname, ' ', prep0.middlename) AS prepared_by, h.id, h.date_requested, ";
+            $sqlSelect .= "h.mrscontrolno, h.date_needed as requested_date, i.s1amount, i.s2amount, i.s3amount, i.s4amount, i.s5amount, ";
+            $sqlSelect .= "i.s1name, i.s2name, i.s3name, i.s4name, i.s5name, ";
+            $sqlSelect .= "i.s1isawarded, i.s2isawarded, i.s3isawarded, i.s4isawarded, i.s5isawarded, ";
+            $sqlSelect .= "IFNULL(IF(h.section = 'other section', IFNULL(h.section, h.other_section), IF(h.section > 0, s.desc, h.section)), h.section) as section";$this->db->select($sqlSelect);
+
+            $this->db->from('mrsdetails b');
+            $this->db->join('mrshead h', 'b.mrshead_id = h.id', "LEFT");
+            $this->db->join('itemsupplier i', 'b.id = i.mrsdetailid', "LEFT");
+            $this->db->join('project x', 'x.code = h.project', "LEFT");
+            $this->db->join('gccmaster.tblemployees prep0', 'prep0.id = h.prepared_by', "LEFT");
+            $this->db->join('gccmaster.tblusers user1', 'user1.id = h.created_by', "LEFT");
+            $this->db->join('gccmaster.tblemployees prep1', 'prep1.id = user1.emp_id', "LEFT");
+            $this->db->join('section s', 's.id = h.section', "LEFT");
+            $this->db->join('boqm boqm', 'boqm.id = h.boqm_id', "LEFT");
+            $this->db->join('boqm_users bs', 'bs.boqm_id = boqm.id', "LEFT");
+
+            $this->db->where('h.boqm_id', $id);
+            $this->db->where('b.item_id', $item);
+            $this->db->order_by('h.created_dt', 'desc');
+            $query = $this->db->get();
+
+            if($query->num_rows() > 0){ return $query->result(); }
+		    else{ return array(); }
+        }
+
+        function getRequestSlip($id, $item){
+            $arrdata = array();
+            $result = array();
+            $this->db->select('a.id, a.mrsnumber, a.mrscontrolno, DATE_FORMAT(a.date_requested, "%m/%d/%Y") as date_requested, a.project, a.purpose, a.status, a.section');
+            $this->db->from('mrshead a');
+            $this->db->join('gccmrs.mrsdetails b', "b.mrshead_id = a.id");
+
+            $this->db->where('a.boqm_id', $id);
+            $this->db->where('b.item_id', $item);
+            $this->db->order_by('a.created_dt', 'desc');
+            $query = $this->db->get();
+
+            if($query->num_rows() > 0){
+                foreach($query->result() as $key => $rs){
+
+                    if(is_numeric($rs->section) && intval($rs->section) > 0){
+                        $qSection = $this->db->get_where("section", array("id"=>$rs->section));
+                        if($qSection->num_rows() == 1){
+                            $tempSection = $qSection->row()->desc;
+                        }else{
+                            $tempSection = "";
+                        }
+                    }
+
+                    $rs->section = $tempSection;
+                    $arrData[$key] = $rs;
+                }
+
+                foreach ($arrData as $k => $v) {
+                    $result[] = $v;
+                }
+            }
+
+            return $result;
         }
     }
