@@ -358,4 +358,18 @@ class Boqm extends CI_Controller
         ->set_content_type('json')
         ->set_output(json_encode($data));
     }
+
+    function check_requested_temp_user(){
+        $data = $this->boqm->checkRequestedTempUser();
+		$this->output
+        ->set_content_type('json')
+        ->set_output(json_encode($data));
+    }
+
+    function check_requested_temp_item(){
+        $data = $this->boqm->checkRequestedTempItem();
+		$this->output
+        ->set_content_type('json')
+        ->set_output(json_encode($data));
+    }
 }
