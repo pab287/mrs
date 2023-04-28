@@ -616,13 +616,11 @@
 
             if(in_array("view_boqm_own_request", $this->privilegeNames) || in_array("view boqm own request", $this->privilegeNames)){
                 $this->db->where("a.added_by", $this->sessionId);
-                // $this->db->or_where('c.user_id', $userId);
-            }else{
-                // $this->db->where("a.added_by", $this->sessionId);
-                $this->db->where('c.user_id', $userId);
+                $this->db->or_where('c.user_id', $userId);
             }
 
             $this->db->order_by('a.id','asc');
+            $this->db->group_by('a.id');
             $query = $this->db->get();
             return $query->result();
         }

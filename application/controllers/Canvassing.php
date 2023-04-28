@@ -46,10 +46,20 @@ class Canvassing extends CI_Controller {
 
 		$hwcDpwh = $this->adm_request->requestItemPerProject($state, "hwc", "dpwh");
 		$ndata["hwc_asphalt"] = ($hwcAsphalt && $hwcAsphalt->num_rows() == 1)? intval($hwcAsphalt->row()->records): 0; 
+		$ndata['has_hwc_asphalt'] = $this->adm_request->hasProject($state, 'hwc', 'asphalt');
 		$ndata["hwc_dpwh"] = ($hwcDpwh && $hwcDpwh->num_rows() == 1)? intval($hwcDpwh->row()->records): 0;
+		$ndata['has_hwc_dpwh'] = $this->adm_request->hasProject($state, "hwc", "dpwh");
 		$ndata["all_company"] = (isset($allCompanyCount) && $allCompanyCount)? intval($allCompanyCount): 0;
 		$ndata["company_data"] = ($companyData && $companyData->num_rows() > 0)? $companyData->result(): array();
 		$ndata["state"] = $state;
+
+		for ($i=0; $i<sizeof($session_data['privileges']); $i++) {
+			if($session_data['privileges'][$i]->privilege_name == "admin_canvassing"){
+				$ndata['isAdmin'] = true;
+			}else{
+				$ndata['isAdmin'] = false;
+			}
+		}
 
 		$this->load->view('templates/header');
 		$this->load->view('templates/nav',$data);
@@ -58,6 +68,7 @@ class Canvassing extends CI_Controller {
 	}
 
 	function item_list(){
+		$result = array();
 		$this->core_layout->setPageIdentifier("pending_items");
 		$this->core_layout->addCss("plugins/lightbox2/dist/css/lightbox.min.css");
 		$this->core_layout->addJs("plugins/lightbox2/dist/js/lightbox.min.js");
@@ -113,6 +124,7 @@ class Canvassing extends CI_Controller {
 	
 	function get_canvassing_data(){
 		$post = $this->input->post();
+		$session_data = $this->sessionData;
 		$state = (isset($post["status"]) && $post["status"])? $post["status"]: "pending";
 		$state = ($state == "pending")? "FOR CANVASSING": $state;
 		
@@ -130,6 +142,14 @@ class Canvassing extends CI_Controller {
 		$supplier = (isset($tempFilter["supplier"]) && $tempFilter["supplier"])? $tempFilter["supplier"]: "";
 		$purpose_reason = (isset($tempFilter["purpose_reason"]) && $tempFilter["purpose_reason"])? $tempFilter["purpose_reason"]: "";
 		
+		for ($i=0; $i<sizeof($session_data['privileges']); $i++) {
+			if($session_data['privileges'][$i]->privilege_name == "admin_canvassing"){
+				$isAdmin = 1;
+			}else{
+				$isAdmin = 0;
+			}
+		}
+
 		$resultset = array();
 		$sqlSelect = "a.description, FORMAT(IF(a.edited_qty = 0, a.requested_qty, a.edited_qty), 2) as requested_qty, a.uom, ";
 		$sqlSelect .= "a.id as body_id, b.mrscontrolno, b.id, b.project, b.purpose, b.purpose_reason, b.date_encoded, c.id as itemid, a.category, ";
@@ -137,7 +157,8 @@ class Canvassing extends CI_Controller {
 		$sqlSelect .= "c.s1comment, c.s2comment, c.s3comment, c.s4comment, c.s5comment, ";
 		$sqlSelect .= "c.s1remarks, c.s2remarks, c.s3remarks, c.s4remarks, c.s5remarks, ";
 		$sqlSelect .= "c.s1isawarded, c.s2isawarded, c.s3isawarded, c.s4isawarded, c.s5isawarded, ";
-		$sqlSelect .= "d.inventorycode, e.desc as section_description, b.section, f.desc as project_description, COUNT(g.id) as image_count";
+		$sqlSelect .= "d.inventorycode, e.desc as section_description, b.section, f.desc as project_description, COUNT(g.id) as image_count, ";
+		$sqlSelect .= "{$isAdmin} as isAdmin";
 		
 		$this->db->select($sqlSelect);
 		$this->db->from("mrsdetails a");
@@ -256,5 +277,12 @@ class Canvassing extends CI_Controller {
 			var_dump($data);
 			echo "</pre>";
 		}
+	}
+
+	function test_getProject(){
+		$data = $this->adm_request->hasProject('pending', "hwc", "asphalt");
+		$this->output
+			->set_content_type('json')
+			->set_output(json_encode($data));
 	}
 }

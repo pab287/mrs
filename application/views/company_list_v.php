@@ -46,8 +46,13 @@ $stateLabel = $stateLabel." - <small>{$tempStatus}</small>";
 		  <div class="content-notification"></div>
 		</section>
 		<section class="content">
+            <div class="row" style="margin-bottom: 20px">
+                <div class="col-4 col-md-3 col-md-offset-9">
+                    <input type="text" name="generalSearch" id="generalSearch" class="form-control input-md" placeholder="Search Project">
+                </div>
+            </div>
 			<div class="row">
-                <div class="col-lg-3 col-md-4 col-sm-6 col-xs-12">
+                <div class="col-lg-3 col-md-4 col-sm-6 col-xs-12 <?=$isAdmin || $has_hwc_asphalt ? '' :'hidden' ?>">
                     <a class="canvassing-company_list" href="<?php echo site_url("{$tempUrl}?project=hwc&section=asphalt"); ?>">
                     <div class="widget-thumb widget-bg-color-white text-uppercase margin-bottom-20 bordered">
                         <h4 class="widget-thumb-heading">Homeworld Construction Corporation<br><br><span>Asphalt</span></h4>
@@ -61,7 +66,7 @@ $stateLabel = $stateLabel." - <small>{$tempStatus}</small>";
                     </div>
                     </a>
                 </div>
-                <div class="col-lg-3 col-md-4 col-sm-6 col-xs-12">
+                <div class="col-lg-3 col-md-4 col-sm-6 col-xs-12 <?=$isAdmin || $has_hwc_dpwh ? '' :'hidden' ?>">
                     <a class="canvassing-company_list" href="<?php echo site_url("{$tempUrl}?project=hwc&section=dpwh"); ?>">
                     <div class="widget-thumb widget-bg-color-white text-uppercase margin-bottom-20 bordered">
                         <h4 class="widget-thumb-heading">Homeworld Construction Corporation <br><br><span>DPWH</span></h4>
@@ -76,9 +81,10 @@ $stateLabel = $stateLabel." - <small>{$tempStatus}</small>";
                     </a>
                 </div>
             </div>
-			<div class="row">
+
+			<div class="row searchable">
                 <?php if(isset($projects) && $projects): ?>
-                <div class="col-lg-3 col-md-4 col-sm-6 col-xs-12">
+                <div id="searchable-column" class="col-lg-3 col-md-4 col-sm-6 col-xs-12 ALL">
                     <a class="canvassing-company_list" href="<?php echo site_url($tempUrl); ?>">
                     <div class="widget-thumb widget-bg-color-white text-uppercase margin-bottom-20 bordered">
                         <h4 class="widget-thumb-heading">All Companies</h4>
@@ -94,7 +100,7 @@ $stateLabel = $stateLabel." - <small>{$tempStatus}</small>";
                 </div>
                 <?php foreach($projects as $key => $value): ?>
                 <?php $rowCount = (isset($companyData[$value->code]) && $companyData[$value->code])? intval($companyData[$value->code]): 0; ?>
-                    <div class="col-lg-3 col-md-4 col-sm-6 col-xs-12">
+                    <div id="searchable-column" class="col-lg-3 col-md-4 col-sm-6 col-xs-12 <?php echo strtoupper($value->desc); ?> <?=$value->code ?>">
                         <a class="canvassing-company_list" href="<?php echo site_url("{$tempUrl}?project={$value->code}"); ?>">
                         <div class="widget-thumb widget-bg-color-white text-uppercase margin-bottom-20 bordered">
                             <h4 class="widget-thumb-heading"><?php echo $value->desc; ?></h4>
@@ -109,7 +115,7 @@ $stateLabel = $stateLabel." - <small>{$tempStatus}</small>";
                         </a>
                     </div>
                 <?php endforeach; ?>
-                <div class="col-lg-3 col-md-4 col-sm-6 col-xs-12">
+                <div id="searchable-column" class="col-lg-3 col-md-4 col-sm-6 col-xs-12 OTHERS">
                     <?php $rowCountOthers = (isset($companyData["other"]) && $companyData["other"])? intval($companyData["other"]): 0; ?>
                     <a class="canvassing-company_list" href="<?php echo site_url("{$tempUrl}?project=other"); ?>">
                     <div class="widget-thumb widget-bg-color-white text-uppercase margin-bottom-20 bordered">
@@ -129,3 +135,14 @@ $stateLabel = $stateLabel." - <small>{$tempStatus}</small>";
         </section>
     </div>
 </div>
+
+<script>
+    $('#generalSearch').donetyping(function(e){
+        if(this.value){
+            $(".searchable #searchable-column:not([class~='"+this.value.toUpperCase()+"'])").hide();
+            $(".searchable #searchable-column."+this.value.toUpperCase()).show();
+        }else{
+            $(".searchable #searchable-column").show();
+        }
+    }, 400)
+</script>
