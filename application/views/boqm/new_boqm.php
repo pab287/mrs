@@ -79,10 +79,10 @@
                             </div>
                             <ul class="nav nav-tabs">
                                 <li class="active">
-                                    <a href="#tab_item-list" class="active" data-toggle="tab" aria-expanded="true">Item List <span id="items_" class="glyphicon glyphicon-exclamation-sign text-danger hidden" aria-hidden="true"></span></a>
+                                    <a href="#tab_item-list" class="active" data-toggle="tab" aria-expanded="true">Item List <span id="items_" class="glyphicon glyphicon-exclamation-sign text-danger hidden" aria-hidden="true" title="Please select atleast 1 item" tooltip="Please select atleast 1 item"></span></a>
                                 </li>
                                 <li class="">
-                                    <a href="#tab_item-user" onclick="userDtTable()" data-toggle="tab" aria-expanded="false">User List <span id="users_" class="glyphicon glyphicon-exclamation-sign text-danger hidden" aria-hidden="true"></span></a>
+                                    <a href="#tab_item-user" onclick="userDtTable()" data-toggle="tab" aria-expanded="false">User List <span id="users_" class="glyphicon glyphicon-exclamation-sign text-danger hidden" aria-hidden="true" title="Please select atleast 1 user" tooltip="Please select atleast 1 user"></span></a>
                                 </li>
                             </ul>
                         </div>
@@ -414,22 +414,48 @@
                             }
                         }).on("select2:select", function(e){
                             var data = e.params.data;
-                            if(typeof data.itemcode !== "undefined" && data.itemcode){
-                                tempModalWindow.find("#itemcode").val(data.itemcode);
-                            }
-                            if(typeof data.item_id !== "undefined" && data.item_id){
-                                tempModalWindow.find("#item_id").val(data.item_id);
-                            }
-                            if(typeof data.unit !== "undefined" && data.unit){
-                                tempModalWindow.find("#unit").val(data.unit);
-                            }
-                            tempModalWindow.find("#category").empty();
-                            if((typeof data.category_id !== "undefined" && data.category_id !== 0) 
-                            && (typeof data.category_desc !== "undefined" && data.category_desc)){
-                                var tempCat = new Option(data.category_desc, data.category_desc, true, true);
-                                tempModalWindow.find("#category").html(tempCat);
-                                tempModalWindow.find("#category_id").val(data.category_id);
-                            }
+
+                            $.ajax({
+                                url: "<?=site_url('boqm/check_requested_temp_item') ?>",
+                                data: {
+                                    itemCode: data.itemcode
+                                },
+                                dataType: 'json',
+                                success: function(response){
+                                    if(response.state === false){
+                                        if(typeof data.itemcode !== "undefined" && data.itemcode){
+                                            tempModalWindow.find("#itemcode").val(data.itemcode);
+                                        }
+                                        if(typeof data.item_id !== "undefined" && data.item_id){
+                                            tempModalWindow.find("#item_id").val(data.item_id);
+                                        }
+                                        if(typeof data.unit !== "undefined" && data.unit){
+                                            tempModalWindow.find("#unit").val(data.unit);
+                                        }
+                                        $("#form-add_request_item button[type=submit]").prop('disabled', false);
+                                        $("#if-item-exists").addClass('hidden');
+                                    }else{
+                                        $("#form-add_request_item button[type=submit]").prop('disabled', true);
+                                        $("#if-item-exists").removeClass('hidden');
+                                    }
+                                }
+                            });
+                            // if(typeof data.itemcode !== "undefined" && data.itemcode){
+                            //     tempModalWindow.find("#itemcode").val(data.itemcode);
+                            // }
+                            // if(typeof data.item_id !== "undefined" && data.item_id){
+                            //     tempModalWindow.find("#item_id").val(data.item_id);
+                            // }
+                            // if(typeof data.unit !== "undefined" && data.unit){
+                            //     tempModalWindow.find("#unit").val(data.unit);
+                            // }
+                            // tempModalWindow.find("#category").empty();
+                            // if((typeof data.category_id !== "undefined" && data.category_id !== 0) 
+                            // && (typeof data.category_desc !== "undefined" && data.category_desc)){
+                            //     var tempCat = new Option(data.category_desc, data.category_desc, true, true);
+                            //     tempModalWindow.find("#category").html(tempCat);
+                            //     tempModalWindow.find("#category_id").val(data.category_id);
+                            // }
                         });
                     }
                 }
@@ -625,10 +651,32 @@
                             }
                         }).on("select2:select", function(e){
                             var data = e.params.data;
-                            if(typeof data.id !== "undefined" && data.id){
-                                tempModalWindow.find("#user_name").val(data.text);
-                            }
-                            new Option(data.id, data.id, true, true);
+                            // if(typeof data.id !== "undefined" && data.id){
+                            //     tempModalWindow.find("#user_name").val(data.text);
+                            // }
+                            // new Option(data.id, data.id, true, true);
+
+                            $.ajax({
+                                url: '<?=site_url('boqm/check_requested_temp_user') ?>',
+                                data: {
+                                    user_id: data.id
+                                },
+                                dataType: 'json',
+                                success: function(response){
+                                    if(response.state === false){
+                                        if(typeof data.id !== "undefined" && data.id){
+                                            tempModalWindow.find("#user_name").val(data.text);
+                                        }
+                                        new Option(data.id, data.id, true, true);
+
+                                        $("#form-add_request_user button[type=submit]").prop('disabled', false);
+                                        $("#if-exists").addClass('hidden');
+                                    }else{
+                                        $("#form-add_request_user button[type=submit]").prop('disabled', true);
+                                        $("#if-exists").removeClass('hidden');
+                                    }
+                                }
+                            });
                         });
                     }
                 }
@@ -724,7 +772,7 @@
             }else{
                 isContinue = false;
             }
-            $("#users_").removeClass('hidden');
+            // $("#users_").removeClass('hidden');
         });
 
         $.validate({

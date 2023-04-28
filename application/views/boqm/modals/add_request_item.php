@@ -28,7 +28,7 @@
         </div>
         <div class="col-3 col-md-6">
             <div class="form-group">
-                <label for="unit">Unit *</label>
+                <label for="unit">UOM *</label>
                 <input id="unit" type="text" class="form-control" name="unit" data-validation="required" autocomplete="off" />
             </div>
         </div>

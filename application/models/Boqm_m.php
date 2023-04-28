@@ -1379,4 +1379,40 @@
 
             return $result;
         }
+
+        function checkRequestedTempUser(){
+            $employeeId = $this->core_layout->getUserId();
+            $result = array();
+            $get = $this->input->get();
+
+            $this->db->where("user_id", $get['user_id']);
+            $this->db->where("created_by", $employeeId);
+            $query = $this->db->from('boqm_users_temp')->get();
+
+            if($query->num_rows() > 0){
+                $result['state'] = true;
+            }else{
+                $result['state'] = false;
+            }
+
+            return $result;
+        }
+
+        function checkRequestedTempItem(){
+            $employeeId = $this->core_layout->getUserId();
+            $result = array();
+            $get = $this->input->get();
+
+            $this->db->where("itemcode", $get['itemCode']);
+            $this->db->where("created_by", $employeeId);
+            $query = $this->db->from('boqm_item_temp')->get();
+
+            if($query->num_rows() > 0){
+                $result['state'] = true;
+            }else{
+                $result['state'] = false;
+            }
+
+            return $result;
+        }
     }
