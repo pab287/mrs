@@ -8,7 +8,7 @@
         <meta content="Preview page of Metronic Admin Theme #1 for statistics, charts, recent events and reports" name="description" />
         <meta content="" name="author" />
         <!-- BEGIN GLOBAL MANDATORY STYLES -->
-        <link href="http://fonts.googleapis.com/css?family=Open+Sans:400,300,600,700&subset=all" rel="stylesheet" type="text/css" />
+        <!-- <link href="http://fonts.googleapis.com/css?family=Open+Sans:400,300,600,700&subset=all" rel="stylesheet" type="text/css" /> -->
         <link href="<?php echo base_url();?>assets/global/plugins/font-awesome/css/font-awesome.min.css" rel="stylesheet" type="text/css" />
         <link href="<?php echo base_url();?>assets/global/plugins/simple-line-icons/simple-line-icons.min.css" rel="stylesheet" type="text/css" />
         <link href="<?php echo base_url();?>assets/global/plugins/bootstrap/css/bootstrap.min.css" rel="stylesheet" type="text/css" />
@@ -70,6 +70,34 @@
         <script src="<?php echo base_url();?>assets/global/plugins/input-mask/jquery.inputmask.numeric.extensions.js"></script> -->
 		<!--   <link href="<?php echo base_url();?>assets/global/plugins/typeahead/typeahead.css" rel="stylesheet" type="text/css" />
 		<script src="<?php echo base_url();?>assets/global/plugins/typeahead/typeahead.bundle.min.js" type="text/javascript"></script> -->
+
+        <script>
+            ;(function($){
+                $.fn.extend({
+                    donetyping: function(callback,timeout){
+                    timeout = timeout || 1e3;
+                    var timeoutReference,
+                        doneTyping = function(el){
+                            if (!timeoutReference) return;
+                            timeoutReference = null;
+                            callback.call(el);
+                        };
+                    return this.each(function(i,el){
+                        var $el = $(el);
+                        $el.is(':input') && $el.on('keyup keypress paste',function(e){
+                        if (e.type=='keyup' && !([8,46].includes(e.keyCode))){return;}
+                        if (timeoutReference) clearTimeout(timeoutReference);
+                        timeoutReference = setTimeout(function(){
+                            doneTyping(el);
+                        }, timeout);
+                        }).on('blur',function(){
+                        doneTyping(el);
+                        });
+                    });
+                    }
+                });
+            })(jQuery);
+        </script>
     </head>
     <!-- END HEAD -->  
     <!-- <body class="page-header-fixed page-sidebar-closed-hide-logo page-content-white"> -->

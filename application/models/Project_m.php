@@ -8,10 +8,22 @@ class Project_m extends CI_Model {
 	var $column = array('id','department_desc','department_code');
 	var $order = array('id' => 'department_desc');
 
+	private $privilegeNames = array();
+	private $sessionId = 0;
+
 	public function __construct()
 	{
 		parent::__construct();
 		$this->load->database();
+
+		$session_data = $this->session->userdata('logged_in');
+		if($session_data){
+			$this->sessionId = $session_data["id"];
+			$privileges = $session_data['privileges'];
+			if($privileges){
+				foreach($privileges as $priv){ $this->privilegeNames[] = $priv->privilege_name; }
+			}
+		}
 	}
 
 	private function _get_datatables_query()
@@ -138,7 +150,19 @@ class Project_m extends CI_Model {
 	}
 
 	public function get_all_project(){
-		$this->db->from($this->table);
+		$userId = $this->core_layout->getUserId();
+		$this->db->from($this->table.' a');
+		
+		if(in_array('admin_canvassing', $this->privilegeNames) === false){
+			$this->db->join('mrshead b', 'b.project = a.code', 'LEFT');
+			$this->db->join('boqm_users c', 'c.boqm_id = b.boqm_id AND c.is_archived = 0', 'LEFT');
+
+			$this->db->where('b.created_by', $this->sessionId);
+			$this->db->or_where('c.user_id', $userId);
+
+			$this->db->group_by('a.id');
+		}
+		
 		$this->db->order_by("desc", "ASC");
 		$query = $this->db->get();
 		

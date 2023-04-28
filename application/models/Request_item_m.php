@@ -7,6 +7,8 @@ class Request_item_m extends CI_Model {
 	private $sectionTable = "gccmrs.section";
 	private $conversationTable = "gccmrs.conversation";
 	private $requestLogTable = 'gccmrs.request_item_log';
+	private $boqmTable = 'gccmrs.boqm';
+	private $boqmUsersTable = 'gccmrs.boqm_users';
 
 	function __construct(){
 		parent::__construct();
@@ -552,14 +554,29 @@ class Request_item_m extends CI_Model {
 	}
 
 	function requestItemCount($status="pending"){
+		$userId = $this->core_layout->getUserId();
+
 		$this->db->from("{$this->mrsdetailsTable} a");
+		$status = ($status == "pending")? "FOR CANVASSING": $status;
 		$this->db->where("a.itemStatus", $status);
+
+		if(in_array('admin_canvassing', $this->privilegeNames) === false){
+			$this->db->join("{$this->mrsheadTable} b", 'b.id = a.mrshead_id', 'LEFT');
+    		$this->db->join("{$this->boqmUsersTable} d", "d.boqm_id = b.boqm_id AND d.is_archived = 0", 'LEFT');
+
+			$this->db->where('b.created_by', $this->sessionId);
+			$this->db->or_where('d.user_id', $userId);
+			$this->db->where('d.user_id !=', null);
+		}
+
 		$query = $this->db->get();
 
 		return $query->num_rows();
 	}
 
 	function requestItemPerProject($status="pending", $project=null, $section=null){
+		$userId = $this->core_layout->getUserId();
+
 		$status = ($status == "pending")? "FOR CANVASSING": $status;
 		$this->db->select("b.project, COUNT(*) as records");
 		$this->db->from("{$this->mrsdetailsTable} a");
@@ -567,6 +584,10 @@ class Request_item_m extends CI_Model {
 		if($section){
 			$this->db->join("{$this->sectionTable} c", "c.id = b.section OR c.code LIKE CONCAT('%', b.section, '%')", "LEFT");
 		}
+		if(in_array('admin_canvassing', $this->privilegeNames) === false){
+    		$this->db->join("{$this->boqmUsersTable} d", "d.boqm_id = b.boqm_id AND d.is_archived = 0", 'LEFT');
+		}
+
 		$this->db->where("a.itemStatus", $status);
 		if($project){ $this->db->where("b.project", $project); }
 		if($section){
@@ -575,6 +596,12 @@ class Request_item_m extends CI_Model {
 			$this->db->or_like("c.code", $section, "both");
 			$this->db->group_end();
 		}
+
+		if(in_array('admin_canvassing', $this->privilegeNames) === false){
+			$this->db->where('b.created_by', $this->sessionId);
+			$this->db->or_where('d.user_id', $userId);
+		}
+
 		$this->db->group_by("b.project");
 
 		$query = $this->db->get();
@@ -1100,5 +1127,45 @@ class Request_item_m extends CI_Model {
 			$resultset["response"] = false;
 		}
 		return $resultset;
+	}
+
+	function hasProject($status="pending", $project=null, $section=null){
+		$userId = $this->core_layout->getUserId();
+
+		$this->db->from("{$this->mrsdetailsTable} a");
+		$this->db->join("{$this->mrsheadTable} b", "b.id = a.mrshead_id", 'LEFT');
+		if($section){
+			$this->db->join("{$this->sectionTable} c", "c.id = b.section", "LEFT");
+		}
+		$this->db->join("{$this->boqmUsersTable} d", "d.boqm_id = b.boqm_id", 'LEFT');
+
+		if($project){ 
+			$this->db->where("b.project", $project); 
+		}
+
+		if($section){
+			$this->db->group_start();
+			$this->db->where("c.id", $section);
+			$this->db->or_like("c.code", $section, "both");
+			$this->db->group_end();
+		}
+
+		$this->db->group_start();
+		$this->db->where('d.user_id !=', null);
+		$this->db->where('d.user_id !=', 0);
+		$this->db->or_where('d.user_id', $userId);
+		$this->db->or_where('b.created_by', $this->sessionId);
+		$this->db->group_end();
+
+		$this->db->where('d.is_archived', 0);
+
+		$this->db->group_by("b.project");
+		$query = $this->db->get();
+
+		if($query->num_rows() > 0){
+			return true;
+		}else{
+			return false;
+		}
 	}
 }

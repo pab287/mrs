@@ -218,10 +218,13 @@ var _executeCanvassTable = function(){
 				
 				
 				var _doCellItem = ""+_dataId+","+_bodyId+","+_itemId+","+_column+"";
-				_currentCell.attr("onclick", "doCellModal("+_doCellItem+");");
-				
-				var _isAwarded = rowData["s"+_column+"isawarded"];
-				if(typeof _isAwarded !== "undefined" && _isAwarded == 1){	_currentCell.addClass("custom-awarded"); }
+
+				if(rowData.isAdmin == 1){
+					_currentCell.attr("onclick", "doCellModal("+_doCellItem+");");
+					
+					var _isAwarded = rowData["s"+_column+"isawarded"];
+					if(typeof _isAwarded !== "undefined" && _isAwarded == 1){	_currentCell.addClass("custom-awarded"); }
+				}
 			}
 		},{
 			targets: -1,
