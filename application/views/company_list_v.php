@@ -45,14 +45,14 @@ $stateLabel = $stateLabel." - <small>{$tempStatus}</small>";
 		  </ol>
 		  <div class="content-notification"></div>
 		</section>
-		<section class="content">
+		<section class="content searchable">
             <div class="row" style="margin-bottom: 20px">
                 <div class="col-4 col-md-3 col-md-offset-9">
                     <input type="text" name="generalSearch" id="generalSearch" class="form-control input-md" placeholder="Search Project">
                 </div>
             </div>
 			<div class="row">
-                <div class="col-lg-3 col-md-4 col-sm-6 col-xs-12 <?=$isAdmin || $has_hwc_asphalt ? '' :'hidden' ?>">
+                <div id="searchable-column" class="col-lg-3 col-md-4 col-sm-6 col-xs-12 <?=$isAdmin || $has_hwc_asphalt ? '' :'hidden' ?> ASPHALT">
                     <a class="canvassing-company_list" href="<?php echo site_url("{$tempUrl}?project=hwc&section=asphalt"); ?>">
                     <div class="widget-thumb widget-bg-color-white text-uppercase margin-bottom-20 bordered">
                         <h4 class="widget-thumb-heading">Homeworld Construction Corporation<br><br><span>Asphalt</span></h4>
@@ -66,7 +66,7 @@ $stateLabel = $stateLabel." - <small>{$tempStatus}</small>";
                     </div>
                     </a>
                 </div>
-                <div class="col-lg-3 col-md-4 col-sm-6 col-xs-12 <?=$isAdmin || $has_hwc_dpwh ? '' :'hidden' ?>">
+                <div id="searchable-column" class="col-lg-3 col-md-4 col-sm-6 col-xs-12 <?=$isAdmin || $has_hwc_dpwh ? '' :'hidden' ?> DPWH">
                     <a class="canvassing-company_list" href="<?php echo site_url("{$tempUrl}?project=hwc&section=dpwh"); ?>">
                     <div class="widget-thumb widget-bg-color-white text-uppercase margin-bottom-20 bordered">
                         <h4 class="widget-thumb-heading">Homeworld Construction Corporation <br><br><span>DPWH</span></h4>
@@ -82,7 +82,7 @@ $stateLabel = $stateLabel." - <small>{$tempStatus}</small>";
                 </div>
             </div>
 
-			<div class="row searchable">
+			<div class="row">
                 <?php if(isset($projects) && $projects): ?>
                 <div id="searchable-column" class="col-lg-3 col-md-4 col-sm-6 col-xs-12 ALL">
                     <a class="canvassing-company_list" href="<?php echo site_url($tempUrl); ?>">
