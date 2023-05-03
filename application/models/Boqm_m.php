@@ -1415,4 +1415,12 @@
 
             return $result;
         }
+
+        function getBoqmSite($id){
+            $this->db->select('project_site');
+            $this->db->from('gccmrs.boqm');
+            $this->db->where('id', $id);
+            $query = $this->db->get();
+            return $query->row()->project_site;
+        }
     }

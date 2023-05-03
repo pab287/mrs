@@ -269,6 +269,14 @@ if($loggedIn){
 							</a>
 						</li -->
 					<?php endif; ?>
+					<?php if ($group_id == "1"): ?>
+						<li class="nav-item telegram">
+							<a href="<?php echo site_url("telegram_config"); ?>" class="nav-link ">
+								<i class="fa fa-phone"></i>
+								<span class="title">Telegram</span>
+							</a>
+						</li>
+					<?php endif; ?>
 					</ul>
 				</li>
 				<?php  }  ?>
