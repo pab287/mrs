@@ -21,6 +21,7 @@ class Mrs_detail_m extends CI_Model {
 		$this->load->model('referencenumber_m', 'refno');
 		$this->load->model('upload_model', 'file_upload');
 		$this->load->model('request_item_m', 'adm_request_item');
+		$this->load->model('boqm_m', 'boqm');
 		$this->load->database();
 	}
 
@@ -1269,6 +1270,8 @@ class Mrs_detail_m extends CI_Model {
 					$tempId = $this->db->insert_id();
 					$this->insertTempRequestItems($tempId, $loggedId);
 
+					$this->sendTelegram($tempId);
+
 					$resultset["response"] = true;
 					$resultset["created_id"] = $tempId;
 				}else{
@@ -1768,5 +1771,185 @@ class Mrs_detail_m extends CI_Model {
 			$resultset["response"] = false;
 		}
 		return $resultset;
+	}
+
+	public function getMrsHead($id){
+		$result = array();
+
+		$this->db->select("a.*, CONCAT(c.lastname, ', ',c.firstname, ' ', c.middlename) AS created_by, CONCAT(d.lastname, ', ', d.firstname, ' ', d.middlename) AS prepared_by");
+		$this->db->join('gccmaster.tblusers b', 'b.id = a.created_by', 'LEFT');
+		$this->db->join('gccmaster.tblemployees c', 'c.id = b.emp_id', 'LEFT');
+		$this->db->join('gccmaster.tblemployees d', 'd.id = a.prepared_by', 'LEFT');
+		$this->db->from($this->mrsHeadTable.' a');
+		$this->db->where('a.id', $id);
+		$query = $this->db->get();
+
+		if($query->num_rows() > 0){
+			$result = $query->row();
+		}
+
+		return $result;
+	}
+
+	public function getMrsDetails($id){
+		$result = array();
+
+		$this->db->where('mrshead_id', $id);
+		$this->db->from($this->table);
+		$query = $this->db->get();
+
+		if($query->num_rows() > 0){
+			$result = $query->result();
+		}
+
+		return $result;
+	}
+
+	public function sendTelegram($id){
+		$mrshead = $this->getMrsHead($id);
+		$mrsdetails = $this->getMrsDetails($id);
+		$count = 1;
+		if($mrshead && $mrsdetails){
+			$telegram_msg = '';
+			$telegram_msg .= '<b>MRS #</b>: '.strtoupper($mrshead->mrsnumber).chr(10);
+			$telegram_msg .= '<b>Purpose: </b>'.strtoupper($mrshead->purpose).chr(10);
+			$telegram_msg .= '<b>Reason: </b>'.strtoupper($mrshead->purpose_reason).chr(10);
+			if($mrshead->isUrgent == 1){
+				$telegram_msg .= '<b>Urgency: </b>'.'URGENT'.chr(10);
+				$telegram_msg .= '<b>Urgency Type: </b>'.strtoupper($mrshead->urgent_type).chr(10);
+			}else{
+				$telegram_msg .= '<b>Urgency: </b>'.'REGULAR'.chr(10);
+			}
+			$telegram_msg .= '<b>Date Needed: </b>'.strtoupper($mrshead->date_needed).chr(10);
+			
+			if($mrshead->boqm_id != 0){
+				$telegram_msg .= '<b>BOQ / BOM Project Site: </b>'.strtoupper($this->boqm->getBoqmSite($mrshead->boqm_id)).chr(10);
+			}
+
+			$telegram_msg .= '<b>Project: </b>'.strtoupper($mrshead->project).chr(10);
+			if($mrshead->other_project){
+				$telegram_msg .= '<b>Other Project: </b>'.strtoupper($mrshead->other_project).chr(10);
+			}
+
+			$telegram_msg .= '<b>Section: </b>'. (is_numeric($mrshead->section)) ? strtoupper($this->getSection($mrshead->section)).chr(10) : strtoupper($mrshead->section).chr(10);
+			if($mrshead->other_section){
+				$telegram_msg .= '<b>Other Section: </b>'.strtoupper(@unserialize($mrshead->other_project)).chr(10);
+			}
+
+			$telegram_msg .= '<b>Delivery Location: </b>'.strtoupper($mrshead->project).chr(10);
+			if($mrshead->other_location){
+				$telegram_msg .= '<b>Other Location: </b>'.strtoupper($mrshead->other_location).chr(10);
+			}
+
+			$telegram_msg .= '<b>Date Needed: </b>'.strtoupper($mrshead->date_needed).chr(10);
+
+			$telegram_msg .= '<b>Prepared By: </b>'.strtoupper($mrshead->prepared_by).chr(10);
+			$telegram_msg .= '<b>Created By: </b>'.strtoupper($mrshead->created_by).chr(10);
+
+			$telegram_msg .= ' '.chr(10);
+
+			$telegram_msg .= '<b>Requested Item(s)</b>'.chr(10);
+			foreach($mrsdetails as $row){
+				$telegram_msg .= '<b>Itemcode: </b>'.strtoupper($row->itemcode).chr(10);
+				$telegram_msg .= '<b>Item: </b>'.strtoupper($row->description).chr(10);
+				$telegram_msg .= '<b>UOM: </b>'.strtoupper($row->uom).chr(10);
+
+				if($mrshead->boqm_id == 0){
+					$telegram_msg .= '<b>Requested Quantity: </b>'.strtoupper($row->requested_qty).chr(10);
+				}else{
+					$qty = $this->getSelect2BoqmItem($mrshead->boqm_id);
+					$telegram_msg .= '<b>Requested Quantity: </b>'.$qty->purchased_qty.'/'.$qty->requested_qty.'/'.$qty->balance_qty.chr(10);
+				}
+				$count++;
+
+				if($count > 1){
+					$telegram_msg .= ' '.chr(10);
+				}
+			}
+			
+			if($this->telegram_config_if_exist('Request Item', 'count') > 0){
+				$this->telegram($telegram_msg);
+			}
+		}
+
+	}
+
+	public function telegram_config_if_exist($module, $data){
+		$this->db->where("module",$module);
+		$this->db->where('is_archived', 0);
+		$telegram_details = $this->db->get("gccmrs.telegram_config");
+		$details = $telegram_details->row();
+		$count = $telegram_details->num_rows();
+		if($data == 'count'){
+			return $count;
+		}else{
+			return $details;
+		}
+	}
+
+	public function telegram($msg){
+		try {
+			$data = $this->telegram_config_if_exist('Request Item', 'data');
+			if($data){
+				$telegrambot=$data->telegram_token_id;
+				$telegramchatid= $data->chat_id;
+				$url='https://api.telegram.org/bot'.$telegrambot.'/sendMessage';$data=array('chat_id'=>$telegramchatid,'text'=>$msg,'parse_mode'=>'html');
+				$options=array('http'=>array('method'=>'POST','header'=>"Content-Type:application/x-www-form-urlencoded\r\n",'content'=>http_build_query($data),'ignore_errors'=>true),);
+				$context=stream_context_create($options);
+				$result=file_get_contents($url,false,$context);
+				return $result;
+			}else{
+				return false;
+			}
+			
+		} catch (Exception $e) {
+			return false;
+		}
+	}
+
+	public function telegram_personnel($id, $msg){
+		$telegram_data = $this->telegram_config_if_exist('Request Item', 'data');
+
+		$telegramchatid= $id;
+		$url='https://api.telegram.org/bot'.$telegram_data->telegram_token_id.'/sendMessage';$data=array('chat_id'=>$telegramchatid,'text'=>$msg,'parse_mode'=>'html');
+		$options=array('http'=>array('method'=>'POST','header'=>"Content-Type:application/x-www-form-urlencoded\r\n",'content'=>http_build_query($data),'ignore_errors'=>true),);
+		$context=stream_context_create($options);
+		$result=file_get_contents($url,false,$context);
+		return $result;
+	}
+
+	public function getTelegramId($id){
+		return -880743313;
+	}
+
+	public function sendTelegramToPersonnel($id, $telegram_msg){
+		$emp_chat_id = $this->getTelegramId(1);
+		$this->telegram_personnel($emp_chat_id, $telegram_msg);
+	}
+
+	public function getSection($id){
+		$this->db->select('desc');
+		$this->db->from('gccmrs.section');
+		$this->db->where('id', $id);
+		$query = $this->db->get();
+
+		return $query->row()->desc;
+	}
+
+	public function getSelect2BoqmItem($id){
+		$result = array();
+		$select = 'MAX(b.item_id) as max_id, a.qty, FORMAT(a.qty, 0) as max_qty,
+			IF(b.itemStatus = "DONE PO", IFNULL(a.qty - SUM(b.requested_qty), a.qty), FORMAT(a.qty, 2)) as balance_qty, IF(b.itemStatus = "DONE PO", IFNULL(FORMAT(SUM(b.requested_qty),2), 0), 0) as purchased_qty, FORMAT(b.requested_qty, 2) as requested_qty';
+
+		$this->db->select($select);
+		$this->db->where('a.boqm_id', $id);
+		$this->db->group_by('a.item_id');
+
+		$this->db->from('boqm_item a');
+		$this->db->join('mrshead c', 'c.boqm_id = a.boqm_id', 'LEFT');
+		$this->db->join('mrsdetails b', "b.mrshead_id = c.id AND b.item_id = a.item_id", 'LEFT');
+		$query = $this->db->get();
+
+		return $query->row();
 	}
 }
