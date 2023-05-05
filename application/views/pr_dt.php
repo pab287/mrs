@@ -17,11 +17,11 @@ $currencyData["eur"] = "&#8364; EUR";
 	$prApproveDisapprove = (isset($pr_approve_disapprove) && $pr_approve_disapprove == true)? true: false;
 ?>
 <section class="content-header">
-  <h3>Purchase Request - View</h3>
+  <h3>Purchase Order - View</h3>
   <ol class="breadcrumb">
 	<li><a href="<?php echo site_url("dashboard"); ?>"><i class="fa fa-dashboard"></i> Dashboard</a></li>
-	<li><a href="<?php echo site_url("pr_head/pr_list"); ?>">Purchase Request</a></li>
-	<li class="active">Purchase Request - View</li>
+	<li><a href="<?php echo site_url("pr_head/pr_list"); ?>">Purchase Order</a></li>
+	<li class="active">Purchase Order - View</li>
   </ol>
   <div class="content-notification"></div>
 </section>
@@ -33,7 +33,7 @@ $currencyData["eur"] = "&#8364; EUR";
 				<div class="portlet box blue">
 					<div class="portlet-title">
 						<div class="caption">
-							<i class="fa fa-gift"></i>Purchase Request</div>
+							<i class="fa fa-gift"></i>Purchase Order</div>
 						<!-- div class="tools">
 							<a href="javascript:void(0);" class="collapse"></a>
 						</div -->
@@ -43,7 +43,7 @@ $currencyData["eur"] = "&#8364; EUR";
 						<div class="row">
 							<div class="col-md-12">
 								<div class="form-group">
-									<label class="control-label col-xs-12 col-sm-12 col-md-2">PR NO:</label>
+									<label class="control-label col-xs-12 col-sm-12 col-md-2">PO NO:</label>
 									<div class="col-xs-12 col-sm-12 col-md-10 temp-container" id="prno"></div>
 								</div>
 							</div>
@@ -51,7 +51,7 @@ $currencyData["eur"] = "&#8364; EUR";
 						<div class="row">
 							<div class="col-md-12">
 								<div class="form-group">
-									<label class="control-label col-xs-12 col-sm-12 col-md-2">QNE PR NO:</label>
+									<label class="control-label col-xs-12 col-sm-12 col-md-2">QNE PO NO:</label>
 									<div class="col-xs-12 col-sm-12 col-md-10 temp-container" id="qne_prno"></div>
 								</div>
 							</div>
@@ -145,8 +145,8 @@ $currencyData["eur"] = "&#8364; EUR";
 		<div id="toolbar">
 			<div class="form-group">
 				<?php if($this->core_layout->getUserPrivilege("pr_view_only") == false): ?>
-					<?php if(($_state["recanvass"] == false && $_state["cancelled"] == false) || $_state["pending"] == true): ?>
-						<?php if($_state["disapproved"] == false && $_state["approved"] == false): ?>
+					<?php if($_state['donePo'] == false && ($_state["recanvass"] == false && $_state["cancelled"] == false) || $_state["pending"] == true || $_state['approved'] == true): ?>
+						<?php if($_state["disapproved"] == false && $_state["approved"] == false || $_state['approved'] == true): ?>
 							<?php if($this->core_layout->getUserPrivilege("resend_email")): ?>
 								<button id="btnresend" type="button" class="btn btn-sm btn-info" onclick="resend_pr('approve')">Resend</button>
 							<?php endif; ?>
@@ -210,18 +210,18 @@ $currencyData["eur"] = "&#8364; EUR";
 		<div class="form-actions">
 			<div class="row">
 				<div class="col-md-12">
-				<?php if(($_state["recanvass"] == false && $_state["cancelled"] == false) || $_state["pending"] == true): ?>
-					<?php if($_state["disapproved"] == false && $_state["approved"] == false): ?>
+				<?php if(($_state["recanvass"] == false && $_state["cancelled"] == false) || $_state["pending"] == true && $_state['donePo'] == false): ?>
+					<?php if($_state["disapproved"] == false && $_state["approved"] == false && $_state['donePo'] == false): ?>
 						<?php if($this->core_layout->getUserPrivilege("approved_by_purchaser") || $this->core_layout->getUserPrivilege("manage_pr")): ?>
 							<button id="btnCancelled" type="button" class="btn btn-sm btn-warning ml-1 pull-right" onclick="save_status('cancel','cancelled')">Cancel</button> &nbsp;
 						<?php endif; ?>
 					<?php endif; ?>
 					<?php if($_state["approved"] == false): ?>
 						<?php if($this->core_layout->getUserPrivilege("approved_by_purchaser") || $this->core_layout->getUserPrivilege("manage_pr")): ?>
-							<button id="btnDisApproved" type="button" class="btn btn-sm btn-danger ml-1 pull-right" onclick="save_status('disapprove','disapproved')">Disapprove</button> &nbsp;
+							<!-- <button id="btnDisApproved" type="button" class="btn btn-sm btn-danger ml-1 pull-right" onclick="save_status('disapprove','disapproved')">Disapprove</button> &nbsp; -->
 						<?php endif; ?>
 					<?php endif; ?>
-					<?php if($_state["disapproved"] == false && $_state["approved"] == false): ?>
+					<?php if($_state["disapproved"] == false && $_state["approved"] == false && $_state['donePo'] == false): ?>
 						<?php if($this->core_layout->getUserPrivilege("approved_by_purchaser") || $this->core_layout->getUserPrivilege("manage_pr")): ?>
 							<button id="btnApproved" type="button" class="btn btn-sm btn-success ml-1 pull-right" onclick="save_status('approve','approved')">Approve</button> &nbsp;
 						<?php endif; ?>
@@ -229,6 +229,13 @@ $currencyData["eur"] = "&#8364; EUR";
 				<?php endif; ?>
 				<?php /*** var_dump($_state); ***/ ?>
 				<?php /*** <button id="btnHold" type="button" class="btn btn-sm btn-warning pull-right" onclick="save_status('hold','hold')">Hold</button> ***/ ?>
+				<?php if($_state['approved'] == true): ?>
+					<button id="btnDonePo" type="button" class="btn btn-sm btn-success ml-1 pull-right" onclick="donePO(<?=$_GET['id'] ?>)">Done PO</button> &nbsp;
+				<?php endif; ?>
+
+				<?php if($_state['donePo'] == true): ?>
+					<button id="btnUndoDonePO" type="button" class="btn btn-sm btn-success ml-1 pull-right" onclick="undoPO(<?=$_GET['id'] ?>)">Undo PO</button> &nbsp;
+				<?php endif; ?>
 				</div>
 			</div>
 		</div>
@@ -246,7 +253,7 @@ $currencyData["eur"] = "&#8364; EUR";
 		<div class="modal-content">
 			<div class="modal-header">
 			<button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
-			<h3 class="modal-title">Change Supplier - Purchase Request</h3>
+			<h3 class="modal-title">Change Supplier - Purchase Order</h3>
 			</div>
 			<div class="modal-body form" id="form-supplier_content">
 			<form id="frmUpdatePrSupplier" class="horizontal-form" action="<?php echo site_url("pr_head/update_pr_supplier"); ?>">
@@ -297,7 +304,7 @@ $currencyData["eur"] = "&#8364; EUR";
 		<div class="modal-content">
 			<div class="modal-header">
 			<button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
-			<h3 class="modal-title">Supplier Logs - Purchase Request</h3>
+			<h3 class="modal-title">Supplier Logs - Purchase Order</h3>
 			</div>
 			<div class="modal-body" id="form-supplier_log_content">
 				<div class="portlet-body">
@@ -408,12 +415,16 @@ $(document).ready(function() {
 			_modalRemarks();
 			returnNumeric();
 			doneTypingQty("pr_qty");
-			
+
 			$("#table_pr tfoot span#total_records").empty().text(_data.length);
 			
 			setTimeout(function(){
 				_disableCancelledItems(_data);
 			}, 200);
+
+			if(result.data.length == 0){
+				$("#btnApproved").prop('disabled', true);
+			}
 		},
 	});
 
@@ -608,10 +619,10 @@ jQuery(document).on("change", "#item_status", function(){
 	var _title = "";
 	
 	if(_value == "Recanvass Item"){
-		_title = "Purchase Request - Recanvass Item";
+		_title = "Purchase Order - Recanvass Item";
 	}
 	if(_value == "Cancelled Item"){
-		_title = "Purchase Request - Cancelled Item";	
+		_title = "Purchase Order - Cancelled Item";	
 	}
 	
 	if(typeof _value !== "undefined" && _value !== "Pending Item"){
@@ -658,7 +669,7 @@ jQuery(document).on("click", ".btnEditList", function(){
 					},
 				});
 			}else{
-				toastr.error("Purchase Request - View", "Edit Action has no data to fetch!");
+				toastr.error("Purchase Order - View", "Edit Action has no data to fetch!");
 			}
 		}
 	});
@@ -773,61 +784,62 @@ jQuery(document).on("click", ".btnCancelItems", function(){
 	_prId = (_prId)? _prId: 0;
 	
 	var _selected = $("#table_pr").bootstrapTable("getSelections");
-	if(typeof _selected !== "undefined" && _selected.length > 0){
-		_arrIds = [];
-		_selected.forEach(function(row){
-			_arrIds.push(parseInt(row.id));
-		});
+	alert();
+	// if(typeof _selected !== "undefined" && _selected.length > 0){
+	// 	_arrIds = [];
+	// 	_selected.forEach(function(row){
+	// 		_arrIds.push(parseInt(row.id));
+	// 	});
 		
-		var _htmlx = "<p>Are you sure you want cancel this items from purchase request?</p>";
-		_htmlx += "<textarea id='txtRemarks' class='' rows='5' placeholder='Enter Remarks'></textarea>";
-		swal({
-			title: "Purchase Request - Cancel Items(s)",
-			text: _htmlx,
-			html: true,
-			showCancelButton: true,
-			confirmButtonClass: "btn-danger",
-			confirmButtonText: "Yes",
-			cancelButtonText: "Cancel",
-			closeOnConfirm: true,
-		}, function(){
-			var _remarks = document.getElementById("txtRemarks").value;
+	// 	var _htmlx = "<p>Are you sure you want cancel this items from purchase request?</p>";
+	// 	_htmlx += "<textarea id='txtRemarks' class='' rows='5' placeholder='Enter Remarks'></textarea>";
+	// 	swal({
+	// 		title: "Purchase Request - Cancel Items(s)",
+	// 		text: _htmlx,
+	// 		html: true,
+	// 		showCancelButton: true,
+	// 		confirmButtonClass: "btn-danger",
+	// 		confirmButtonText: "Yes",
+	// 		cancelButtonText: "Cancel",
+	// 		closeOnConfirm: true,
+	// 	}, function(){
+	// 		var _remarks = document.getElementById("txtRemarks").value;
 			
-			$.ajax({
-				url: "<?php echo site_url("pr_head/cancel_pritems"); ?>",
-				type: "post",
-				dataType: "json",
-				data: { id: _arrIds, pr_id: _prId, remarks: _remarks },
-				beforeSend: function(){
-					$("#modal_form_loading").modal('show');
-				},
-				success: function(json){
-					var _modalClose = false;
-					if(json.response){
-						$("#table_pr").bootstrapTable("refresh");
-						$("#table_pr").bootstrapTable({
-							onLoadSuccess: function (data) {
-								var _data = result.data;
-								_disableCancelledItems(_data);
+	// 		$.ajax({
+	// 			url: "<?php echo site_url("pr_head/cancel_pritems"); ?>",
+	// 			type: "post",
+	// 			dataType: "json",
+	// 			data: { id: _arrIds, pr_id: _prId, remarks: _remarks },
+	// 			beforeSend: function(){
+	// 				$("#modal_form_loading").modal('show');
+	// 			},
+	// 			success: function(json){
+	// 				var _modalClose = false;
+	// 				if(json.response){
+	// 					$("#table_pr").bootstrapTable("refresh");
+	// 					$("#table_pr").bootstrapTable({
+	// 						onLoadSuccess: function (data) {
+	// 							var _data = result.data;
+	// 							_disableCancelledItems(_data);
 							
-								_modalRemarks();
-								returnNumeric();
-								doneTypingQty("pr_qty");
-							},
-						});
-						toastr.success("PR Items", "PR Items has been cancelled.");
-						_modalClose = true;
-					}else{
-						toastr.error("PR Items", "Error on executing the PR Cancel Item");
-						_modalClose = true;
-					}
-					if(_modalClose){ $("#modal_form_loading").modal('hide'); }
-					if(json.email_sent){ toastr.success("PR Cancelled Items", "Email has been sent.");
-					}else{ toastr.error("PR Cancelled Items", "Error sending email!"); }
-				}
-			});
-		});
-	}
+	// 							_modalRemarks();
+	// 							returnNumeric();
+	// 							doneTypingQty("pr_qty");
+	// 						},
+	// 					});
+	// 					toastr.success("PR Items", "PR Items has been cancelled.");
+	// 					_modalClose = true;
+	// 				}else{
+	// 					toastr.error("PR Items", "Error on executing the PR Cancel Item");
+	// 					_modalClose = true;
+	// 				}
+	// 				if(_modalClose){ $("#modal_form_loading").modal('hide'); }
+	// 				if(json.email_sent){ toastr.success("PR Cancelled Items", "Email has been sent.");
+	// 				}else{ toastr.error("PR Cancelled Items", "Error sending email!"); }
+	// 			}
+	// 		});
+	// 	});
+	// }
 });
 
 
@@ -1270,25 +1282,21 @@ alert('Error: "ajax_view_destinations"');
 });
 }
 
-function done_po()
-{
-var getUrlParameter = function getUrlParameter(sParam){var sPageURL = decodeURIComponent(window.location.search.substring(1)),sURLVariables = sPageURL.split('&'),sParameterName,i;for (i = 0; i < sURLVariables.length; i++){sParameterName = sURLVariables[i].split('=');if (sParameterName[0] === sParam){return sParameterName[1] === undefined ? true : sParameterName[1];}}};
-$.ajax({
-url : "<?php echo site_url('Pr_head/ajax_done_po')?>/" + getUrlParameter('id'),
-data:{
-pono: $("#pono").val(),
-},
-type: "POST",
-dataType: "JSON",
-success: function(data)
-{  
-alert("UPDATED!");                 
-},
-error: function (jqXHR, textStatus, errorThrown)
-{
-alert('Error: "ajax_view_destinations"');
-}
-});
+function done_po(){
+	var getUrlParameter = function getUrlParameter(sParam){var sPageURL = decodeURIComponent(window.location.search.substring(1)),sURLVariables = sPageURL.split('&'),sParameterName,i;for (i = 0; i < sURLVariables.length; i++){sParameterName = sURLVariables[i].split('=');if (sParameterName[0] === sParam){return sParameterName[1] === undefined ? true : sParameterName[1];}}};
+		$.ajax({
+			url : "<?php echo site_url('Pr_head/ajax_done_po')?>/" + getUrlParameter('id'),
+			data:{
+				pono: $("#pono").val(),
+			},
+		type: "POST",
+		dataType: "JSON",
+		success: function(data){  
+			alert("UPDATED!");                 
+		}, error: function (jqXHR, textStatus, errorThrown){
+			alert('Error: "ajax_view_destinations"');
+		}
+	});
 }
 
 function finance_approved() {
@@ -1341,10 +1349,10 @@ function save_status(type, type2){
 	var data = $('#form_items').serializeArray();
 	data.push({ name: 'fields', value:t }); ***/
 	
-	var _htmlx = "<p>Are you sure you want "+type+" this items from purchase request?</p>";
+	var _htmlx = "<p>Are you sure you want "+type+" this items from purchase order?</p>";
 		_htmlx += "<textarea id='txtRemarks' class='' rows='5' placeholder='Enter Remarks'></textarea>";
 		swal({
-			title: "Purchase Request - "+type+" item(s)",
+			title: "Purchase Order - "+type+" item(s)",
 			text: _htmlx,
 			html: true,
 			showCancelButton: true,
@@ -1369,18 +1377,18 @@ function save_status(type, type2){
 				},
 				success: function(json) {
 					if(json.response){
-						toastr.success("PR "+type+" item(s)", "PR No. "+prno+" has been "+type2);						
+						toastr.success("PO "+type+" item(s)", "PO No. "+prno+" has been "+type2);						
 						setTimeout(function(){
 							window.location.href = json.redirect;
 						}, 3000);
 					}else{
-						toastr.error("PR "+type+" item(s)", "Failed to "+type+" PR No. "+prno);
+						toastr.error("PO "+type+" item(s)", "Failed to "+type+" PR No. "+prno);
 					}
 					$("#modal_form_loading").modal('hide');
-					if(json.email_sent){ toastr.success("PR "+type2+" item(s)", "Email has been sent."); }
+					if(json.email_sent){ toastr.success("PO "+type2+" item(s)", "Email has been sent."); }
 				},
 				error: function(jqXHR, textStatus, errorThrown){
-					toastr.error("PR "+type2+" item(s)", "Failed to "+type+" PR No. "+prno);
+					toastr.error("PO "+type2+" item(s)", "Failed to "+type+" PO No. "+prno);
 				}
 			});         
 		});
@@ -1607,77 +1615,194 @@ $.validate({
 		return false;
 	}
 });
+
+function donePO(id){
+	$("#modal_form_qne").modal();
+	$("#qne_id").val(id);
+
+	$.ajax({
+        url: "<?php echo site_url('Pr_head/ajax_edit')?>/" + id,
+        type: "POST",
+        data: $('#form_qne').serialize(),
+        dataType: "JSON",
+        success: function(data) {                
+          	$("#qne_remarks").val(data.data.qne_remarks);
+			if(data.data.qne_status == "Pending"){
+				$("#qne_stat").val("");
+			}else{
+				$("#qne_stat").val(data.data.qne_status);						
+			}  
+          },
+        error: function(jqXHR, textStatus, errorThrown) {
+            alert('Error get data from ajax');
+        }
+    });
+}
+
+function update_qne(){
+	$.ajax({
+		url: "<?php echo site_url('Pr_head/update_qne')?>/" + $("#qne_id").val(),
+		type: "POST",
+		data: $('#form_qne').serialize(),
+		dataType: "JSON",
+		success: function(data) {                
+			$("#modal_form_qne").modal("hide");
+			location.reload();
+		},
+		error: function(jqXHR, textStatus, errorThrown) {
+			alert('Error get data from ajax');
+		}
+	});
+}
+
+function undoPO(id){
+	var _htmlx = "<p>Are you sure you want to undo PO this purchase order?</p>";
+	_htmlx += "<textarea id='txtRemarks' class='' rows='5' placeholder='Enter Remarks'></textarea>";
+	swal({
+		title: "Purchase Order - Undo PO",
+		text: _htmlx,
+		html: true,
+		showCancelButton: true,
+		confirmButtonClass: "btn-danger",
+		confirmButtonText: "Yes",
+		cancelButtonText: "Cancel",
+		closeOnConfirm: true,
+	}, function(){
+		var _remarks = document.getElementById("txtRemarks").value;
+		/*** fields: t, ***/
+		$.ajax({
+			url: "<?php echo site_url("pr_head_link_update/undo_po"); ?>" ,
+			type: "POST",
+			dataType: "JSON",
+			data:{
+				id: id,
+				remarks: _remarks
+			},
+			beforeSend: function(){
+				$("#modal_form_loading").modal('show');
+			},
+			success: function(json) {
+				if(json.state){
+					toastr.success("Undo PO", "Sucessfully Undo PO.");
+					setTimeout(function(){
+						location.reload();
+					}, 3000);
+				}else{
+					toastr.error("Undo PO", "Failed to undo PO");
+				}
+			},
+			error: function(jqXHR, textStatus, errorThrown){
+				toastr.error("Undo PO", "Failed to undo PO");
+			}
+		});         
+	});
+}
 </script>
 <div class="modal fade" id="modal-resend_pr" role="dialog">
-<div class="modal-dialog"> 
-<div class="modal-content">
-<div class="modal-header">
-<button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
-<h3 class="modal-title">Re-send Purchase Request</h3>
-</div>
-<div class="modal-body">
-<p class="text-center">Are you sure you want to resend this purchase request?</p>
-</div>
-<div class="modal-footer">
-	<button type="button" class="btn btn-primary btnResendPr">Yes</button>
-	<button type="button" class="btn btn-default" data-dismiss="modal">No</button>
-</div>
-</div><!-- /.modal-content -->
-</div><!-- /.modal-dialog -->
+	<div class="modal-dialog"> 
+		<div class="modal-content">
+			<div class="modal-header">
+				<button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+				<h3 class="modal-title">Re-send Purchase Request</h3>
+			</div>
+			<div class="modal-body">
+				<p class="text-center">Are you sure you want to resend this purchase request?</p>
+			</div>
+			<div class="modal-footer">
+				<button type="button" class="btn btn-primary btnResendPr">Yes</button>
+				<button type="button" class="btn btn-default" data-dismiss="modal">No</button>
+			</div>
+		</div><!-- /.modal-content -->
+	</div><!-- /.modal-dialog -->
 </div><!-- /.modal -->
 
 <div class="modal fade" id="modal_form_loading" role="dialog">
-<div class="modal-dialog" style="margin-top:15%;"> 
-<div class="modal-content">
-<div class="modal-header">
-<!-- <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button> -->
-<h3 class="modal-title">Please wait. Do not refresh or close this page.<br>Loading data is in progress...</h3>
-</div>
-<div class="modal-body form">
-<div class="progress active">
-<div class="progress-bar progress-bar-primary progress-bar-striped" role="progressbar" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100" style="width: 100%">
-<!-- <span class="sr-only">20% Complete</span> -->
-</div>
-</div>
-</div>
-</div><!-- /.modal-content -->
-</div><!-- /.modal-dialog -->
+	<div class="modal-dialog" style="margin-top:15%;"> 
+		<div class="modal-content">
+			<div class="modal-header">
+				<!-- <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button> -->
+				<h3 class="modal-title">Please wait. Do not refresh or close this page.<br>Loading data is in progress...</h3>
+			</div>
+			<div class="modal-body form">
+				<div class="progress active">
+					<div class="progress-bar progress-bar-primary progress-bar-striped" role="progressbar" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100" style="width: 100%">
+						<!-- <span class="sr-only">20% Complete</span> -->
+					</div>
+				</div>
+			</div>
+		</div><!-- /.modal-content -->
+	</div><!-- /.modal-dialog -->
 </div><!-- /.modal -->
 
 <div class="modal fade in" id="modal-remarks">
-<div class="modal-dialog modal-md">
-<div class="modal-content">
-	<div class="modal-header">
-		<button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">×</span></button>
-		<h4 class="modal-title">Remarks</h4>
-	</div>
-	<div class="modal-body">
-		<div class="row">
-		<div class="col-md-12">
-			<div class="form-group">
-				<label>Stock Code</label>
-				<p class="form-control custom-modal-p" id="modal-code"></p>
-            </div>
-			<div class="form-group">
-				<label>Item Name</label>
-				<p class="form-control custom-modal-p" id="modal-item"></p>
-            </div>
-			<div class="form-group">
-				<input type="hidden" id="modal-id" value="0" />
-				<textarea id="modal-remarks" class="form-control" rows="8" placeholder="Enter Remarks"></textarea>
+	<div class="modal-dialog modal-md">
+		<div class="modal-content">
+			<div class="modal-header">
+				<button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">×</span></button>
+				<h4 class="modal-title">Remarks</h4>
+			</div>
+			<div class="modal-body">
+				<div class="row">
+					<div class="col-md-12">
+						<div class="form-group">
+							<label>Stock Code</label>
+							<p class="form-control custom-modal-p" id="modal-code"></p>
+						</div>
+						<div class="form-group">
+							<label>Item Name</label>
+							<p class="form-control custom-modal-p" id="modal-item"></p>
+						</div>
+						<div class="form-group">
+							<input type="hidden" id="modal-id" value="0" />
+							<textarea id="modal-remarks" class="form-control" rows="8" placeholder="Enter Remarks"></textarea>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div class="modal-footer">
+				<button type="button" class="btn btn-primary btnSaveRemarks">Save</button>
+				<button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
 			</div>
 		</div>
-		</div>
+		<!-- /.modal-content -->
 	</div>
-	<div class="modal-footer">
-	<button type="button" class="btn btn-primary btnSaveRemarks">Save</button>
-	<button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
-	</div>
+	<!-- /.modal-dialog -->
 </div>
-<!-- /.modal-content -->
-</div>
-<!-- /.modal-dialog -->
-</div>
+
+<div class="modal fade" id="modal_form_qne" role="dialog">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+          <h3 class="modal-title">Update QNE</h3>
+        </div>
+        <div class="modal-body form">
+          <form action="#" id="form_qne" class="form-horizontal">
+          <input type="hidden" name="qne_id" id="qne_id">
+            <div class="form-body">
+              <div class="form-group">
+                <label class="control-label col-md-3">PO No:</label>
+                <div class="col-md-9">
+                  <input type="text" class="form-control" name="qne_stat" id="qne_stat" autocomplete="off" placeholder="Enter P.O. #" />
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="control-label col-md-3">PO Remarks:</label>
+                <div class="col-md-9">
+                  <textarea name="qne_remarks" id="qne_remarks" placeholder="Enter P.O. Remarks"></textarea>
+                </div>
+              </div>
+            </div>
+          </form>
+        </div>
+        <div class="modal-footer">
+          <button id="btnApproveTO" type="button" onclick="update_qne()" class="btn btn-primary">Update</button>
+          <button type="button" class="btn btn-danger" data-dismiss="modal">Close</button>
+        </div>
+      </div><!-- /.modal-content -->
+    </div><!-- /.modal-dialog -->
+</div><!-- /.modal -->
+
 <style>
 .custom-content { padding: 5px; }
 .custom-content p:first-child { font-weight: bold; }

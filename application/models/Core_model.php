@@ -545,4 +545,23 @@ class Core_model extends CI_Model{
             }
         }
     }
+
+	function po_logs($id, $msg, $type, $action){
+		$userId = $this->getUserId();
+		
+		$data = array(
+			'po_id' => $id,
+			'type' => $type,
+			'msg' => $msg,
+			'user_id' => $userId,
+			'action' => $action,
+		);
+
+		$query = $this->db->insert('gccmrs.po_logs', $data);
+		if($query){
+			return true;
+		}else{
+			return false;
+		}
+	}
 }

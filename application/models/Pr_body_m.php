@@ -128,7 +128,7 @@ class Pr_body_m extends CI_Model {
 	public function get_by_pr_head_id($id)
 	{
 		/*** $this->db->from($this->table); ***/
-		$this->db->select("a.*, b.description as item_description, b.uom as item_unit, IF(b.edited_qty > 0, b.edited_qty, requested_qty) as item_qty, c.mrscontrolno");
+		$this->db->select("a.*, b.description as item_description, b.uom as item_unit, IF(b.edited_qty > 0, b.edited_qty, requested_qty) as item_qty, c.mrscontrolno, c.id as mrshead_id");
 		$this->db->from("pr_body2 a");
 		$this->db->join("mrsdetails b", "b.id = a.mrsbody_id");
 		$this->db->join("mrshead c", "c.id = b.mrshead_id");
@@ -312,7 +312,7 @@ class Pr_body_m extends CI_Model {
 			
 			foreach($ids as $index => $cId){
 				$cQty = (isset($qty[$index]) && $qty[$index])? str_replace(",","",$qty[$index]): 0;
-				$_ItemStatus = (isset($item_status[$index]) && $item_status[$index])? $item_status[$index]: "PR For Approval";
+				$_ItemStatus = (isset($item_status[$index]) && $item_status[$index])? $item_status[$index]: "PO For Approval";
 				$_ItemRemarks = (isset($item_remarks[$index]) && $item_remarks[$index])? $item_remarks[$index]: "";
 				
 				$data = array();
@@ -354,16 +354,17 @@ class Pr_body_m extends CI_Model {
 					
 					$insertedQty = $this->updatePrQty($mrsBody, $arrData);
 					if($insertedQty){
-						if($_ItemStatus == "Recanvass PR"){
+						if($_ItemStatus == "Recanvass PO"){
 							$updateRecanvass = $this->updateRecanvassPrItems($cId, $cQty);
 							if($updateRecanvass){ $editedPr = true; }
-						}else if($_ItemStatus == "Cancelled PR"){
+						}else if($_ItemStatus == "Cancelled PO"){
 							$updateCancelled = $this->updateCancelledPrItems($cId);	
 							if($updateCancelled){ $editedPr = true; $cancelCount++; }
 						}						
 					}
 					
 					$this->updatePrRemarks($cId, $_ItemRemarks, $_ItemStatus, $updateCode);
+					$this->core_layout->po_logs($id, "Successfully {$_ItemStatus} PO For Approval", 'update', $_ItemStatus);
 					$countUpdates++;
 				}
 			}
@@ -636,6 +637,7 @@ class Pr_body_m extends CI_Model {
 								
 								if($dataUpdate){
 									$itemSupplierRemarks = $this->db->update("gccmrs.itemsupplier", $dataUpdate, array("id"=>$supplierId));
+									$this->core_layout->po_logs($prId, 'Successfully cancelled requested item', 'update', 'Cancel Item');
 								}
 							}
 						}
@@ -703,6 +705,7 @@ class Pr_body_m extends CI_Model {
 								
 								if($dataUpdate){
 									$itemSupplierRemarks = $this->db->update("gccmrs.itemsupplier", $dataUpdate, array("id"=>$supplierId));
+									$this->core_layout->po_logs($prId, 'Successfully updated status of the requested item', 'update', 'Recanvass Item');
 								}
 							}
 						}

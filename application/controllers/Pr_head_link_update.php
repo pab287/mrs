@@ -30,25 +30,25 @@ class Pr_head_link_update extends CI_Controller
 			$itemStatus = "";
 			$get_pr_head = $this->prbodytbl->get_by_pr_head_id($id);
 			if($type == "approve"){      
-				$itemStatus = "Approved PR";
-				$data = array('itemStatus'=>'Approved PR');    
-				$wherePrBody = array('itemStatus'=>'PR For Approval', 'pr_id' => $id);
+				$itemStatus = "Approved PO";
+				$data = array('itemStatus'=>'Approved PO');    
+				$wherePrBody = array('itemStatus'=>'PO For Approval', 'pr_id' => $id);
 				$this->prbodytbl->update($wherePrBody, $data);
 				
-				$pr_head = array('pr_status' => 'Approved PR', 'approved_dt' => date('Y-m-d'));    
+				$pr_head = array('pr_status' => 'Approved PO', 'approved_dt' => date('Y-m-d'));    
 				$this->prheadtbl->update(array('id' => $id), $pr_head);
 				
 				foreach ($get_pr_head as $key){
 					/*** mrs table ***/
-					$update_mrsdetail = array('itemStatus' => 'Approved PR'); 
-					$this->mrsdetails->update(array('id'=>$key->mrsbody_id, 'itemStatus'=>'PR For Approval'), $update_mrsdetail);
+					$update_mrsdetail = array('itemStatus' => 'Approved PO'); 
+					$this->mrsdetails->update(array('id'=>$key->mrsbody_id, 'itemStatus'=>'PO For Approval'), $update_mrsdetail);
 					
 					$updateCancelled = array("itemStatus"=>"FOR CANVASSING", "itempr"=>NULL);
-					$this->mrsdetails->update(array('id'=>$key->mrsbody_id, 'itemStatus'=>'Recanvass PR'), $updateCancelled);
+					$this->mrsdetails->update(array('id'=>$key->mrsbody_id, 'itemStatus'=>'Recanvass PO'), $updateCancelled);
 
 					/*** supplier table ***/
-					$update_itemsupplier = array('status' => 'Approved PR'); 
-					$this->tblItemSupplier->update(array('id' => $key->itemsupplier_id, 'status'=>'PR For Approval'), $update_itemsupplier);
+					$update_itemsupplier = array('status' => 'Approved PO'); 
+					$this->tblItemSupplier->update(array('id' => $key->itemsupplier_id, 'status'=>'PO For Approval'), $update_itemsupplier);
 					
 					if($remarks){
 						$supplierId = $key->itemsupplier_id;
@@ -63,7 +63,7 @@ class Pr_head_link_update extends CI_Controller
 							endfor;
 							
 							if($dataUpdate){
-								$itemSupplierRemarks = $this->db->update("gccmrs.itemsupplier", $dataUpdate, array("id"=>$supplierId, "status"=>"Approved PR"));
+								$itemSupplierRemarks = $this->db->update("gccmrs.itemsupplier", $dataUpdate, array("id"=>$supplierId, "status"=>"Approved PO"));
 							}
 						}
 					}
@@ -75,6 +75,7 @@ class Pr_head_link_update extends CI_Controller
 					
 					$this->tblItemSupplier->update(array('id' => $key->itemsupplier_id, 'status'=>'PENDING'), $updateCancelledSupplier);
 					
+					$this->core_layout->po_logs($id, 'Successfully Approved PO', 'update', 'Approved PO');
 				}
 			}
 
@@ -164,6 +165,7 @@ class Pr_head_link_update extends CI_Controller
 						"s4isawarded"=>0, "s5isawarded"=>0);
 					
 					$this->tblItemSupplier->update(array('id' => $key->itemsupplier_id, 'status'=>'PENDING'), $updateCancelledSupplier);
+					$this->core_layout->po_logs($id, 'Successfully Disapproved PO For Approval', 'update', 'Disapprove PO');
 				}
 			}
 
@@ -210,6 +212,8 @@ class Pr_head_link_update extends CI_Controller
 						"s4isawarded"=>0, "s5isawarded"=>0);
 					
 					$this->tblItemSupplier->update(array('id' => $key->itemsupplier_id, 'status'=>'FOR CANVASSING'), $updateCancelledSupplier);
+
+					$this->core_layout->po_logs($id, 'Successfully Cancelled PO For Approval', 'update', 'Cancel PO');
 				}
 			}
 			
@@ -238,4 +242,11 @@ class Pr_head_link_update extends CI_Controller
 		$resultset["email_sent"] = $emailSent;
 		echo json_encode($resultset);
     }
+
+	public function undo_po(){
+		$data = $this->prheadtbl->undoDone();
+		$this->output
+        ->set_content_type('json')
+        ->set_output(json_encode($data));
+	}
 }
