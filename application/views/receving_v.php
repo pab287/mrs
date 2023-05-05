@@ -26,7 +26,7 @@
                                                     <!-- BEGIN FORM-->
                                                     <form class="form-horizontal" role="form">
                                                         <div class="form-body">
-                                                            <h3 class="form-section">Purchase Request Information</h3>
+                                                            <h3 class="form-section">Purchase Order Information</h3>
                                                             <div class="row">
                                                                 <div class="col-md-6">
                                                                     <div class="form-group">
@@ -71,7 +71,7 @@
                                                             <!--/row-->
                                                             <div class="row">
                                                                 <div class="col-md-6">
-                                                                    <div class="form-group">
+                                                                    <div class="form-group" style="display: flex; align-items: end">
                                                                         <label class="control-label col-md-3">Contact Person:</label>
                                                                         <div class="col-md-9">
                                                                            <div class="col-md-9" id="cp"></div>
@@ -80,7 +80,7 @@
                                                                 </div>
                                                                 <!--/span-->
                                                                 <div class="col-md-6">
-                                                                    <div class="form-group">
+                                                                    <div class="form-group" style="display: flex; align-items: end">
                                                                         <label class="control-label col-md-3">Address:</label>
                                                                         <div class="col-md-9">
                                                                            <div class="col-md-9" id="address"></div>
@@ -243,8 +243,8 @@
                     $('#prno').append('<p style="padding: 7px 0px 0px 0px;"><b>'+data.data.prno+'</b></p>');
                     $('#supplier').append('<p style="padding: 7px 0px 0px 0px;"><b>'+data.data.supplier_name+'</b></p>');
                     $('#term').append('<p style="padding: 7px 0px 0px 0px;"><b>'+data.data.term+'</b></p>');
-                    $('#address').append('<p style="padding: 7px 0px 0px 0px;"><b>'+data.data.address+'</b></p>');
-                    $('#cp').append('<p style="padding: 7px 0px 0px 0px;"><b>'+data.data.contact_person+'</b></p>');
+                    $('#address').append('<p style="padding: 7px 0px 0px 0px;"><b>'+(data.data.address == null && data.data.address == '') ? '---' : data.data.address +'</b></p>');
+                    $('#cp').append('<p style="padding: 7px 0px 0px 0px;"><b>'+(data.data.contact_person == null && data.data.contact_person == '') ? '---' : data.data.contact_person +'</b></p>');
                     $('#pono').append('<p style="padding: 7px 0px 0px 0px;"><b>'+(data.data.qne_status)+'</b></p>');
                     $('#approved_by').append('<p style="padding: 7px 0px 0px 0px;"><b>'+data.data.approved_by+'</b></p>');
                     $('#approved_dt').append('<p style="padding: 7px 0px 0px 0px;"><b>'+data.data.approved_dt+'</b></p>');
