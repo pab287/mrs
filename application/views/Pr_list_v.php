@@ -10,10 +10,10 @@ $tempPrApprovalUrl = $tempUrl."/pending";
 <!--START CONTENT HERE -JC -->
   <div class="clearfix"></div>
 <section class="content-header">
-  <h3>Purchase Request - Listing</h3>
+  <h3>Purchase Order - Listing</h3>
   <ol class="breadcrumb">
 	<li><a href="<?php echo site_url("dashboard"); ?>"><i class="fa fa-dashboard"></i> Dashboard</a></li>
-	<li class="active">Purchase Request - Listing</li>
+	<li class="active">Purchase Order - Listing</li>
   </ol>
   <div class="content-notification"></div>
 </section>
@@ -23,7 +23,7 @@ $tempPrApprovalUrl = $tempUrl."/pending";
       <div class="row">
         <div class="col-md-3 col-lg-3">
           <div class="mt-checkbox-list">
-            <label class="mt-checkbox mt-checkbox-outline" style="margin-bottom: 0;">Mass Action - PR for Approval
+            <label class="mt-checkbox mt-checkbox-outline" style="margin-bottom: 0;">Mass Action - PO for Approval
             <input type="checkbox" id="toggle-mass_action" />
             <span></span>
             </label>
@@ -34,7 +34,7 @@ $tempPrApprovalUrl = $tempUrl."/pending";
         <div id="toolbar-pr">
           <div class="btn-group">
           <?php if($this->core_layout->getUserPrivilege("Mrs_add")): ?>
-            <a href="<?php echo site_url("pr_head"); ?>" id="MrsBtn" class="btn btn-sm btn-info"><i class="fa fa-plus"></i> NEW PURCHASE REQUEST</a>
+            <a href="<?php echo site_url("pr_head"); ?>" id="MrsBtn" class="btn btn-sm btn-info"><i class="fa fa-plus"></i> NEW PURCHASE Order</a>
           <?php endif; ?>
           </div>
         </div>
@@ -60,7 +60,7 @@ $tempPrApprovalUrl = $tempUrl."/pending";
           <th data-field="ad" data-width="10%" data-filter-control="select">Approved Date</th>
           <th data-field="status" data-width="10%" data-filter-control="select">Status</th>
           <th data-field="term" data-width="11%">Terms</th>
-          <th data-field="action" data-width="10%">Action</th>
+          <th data-field="action" data-width="10%" class="text-center">Action</th>
           </tr>
           </thead>
           <tbody>
@@ -124,7 +124,7 @@ $tempPrApprovalUrl = $tempUrl."/pending";
 <div class="modal-content" id="tempMassModal">
   <div class="modal-header">
     <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
-    <h3 class="modal-title">PR For Approval</h3>
+    <h3 class="modal-title">PO For Approval</h3>
   </div>
   <form id="frmSubmitApproval" method="post" action="<?php echo site_url("pr_head/pr_mass_approval"); ?>">
   <div class="modal-body">
@@ -310,7 +310,7 @@ function canvas_report(id) {
     type: "GET",
     dataType: "JSON",
     success: function(data) {
-      console.log(data);
+      // console.log(data);
       // var aa= 5;
       window.location.replace("<?php echo site_url('Mrsdetails?id=')?>" + data.id);
     }
@@ -330,7 +330,7 @@ function edit_Mrs(id) {
     type: "GET",
     dataType: "JSON",
     success: function(data) {
-      console.log(data);
+      // console.log(data);
       window.location.replace("<?php echo site_url('Mrsdetails?id=')?>" + data.id);             
     }
     ,
@@ -452,7 +452,7 @@ function pr_list()
         dataType: "JSON",
         success: function(data) {
           var a = new Array();
-          console.log(data);
+          // console.log(data);
           for (x = 0; x < data.data.length; x++) {
             var $tempRs = data.data[x][13];
             var $tempSupplier = "<p style='margin-bottom: 5px;'>"+data.data[x][2]+"</p>";
@@ -509,7 +509,7 @@ function viewContent (id) {
                 "id": data.data[x][8],
             };
         }
-        console.log(a);
+        // console.log(a);
         $('#viewContenttbl').bootstrapTable({
             data: a,
           detailView: true,
@@ -670,7 +670,7 @@ if(data.data.qne_status == "Pending"){
   function supplierContent(value, row, index){
     var tempRs = row.rsno;
     var _tempHtml = "";
-    console.log(tempRs);
+    // console.log(tempRs);
     _tempHtml += "<div class='custom-details'><p>"+value+"</p>";
     if(typeof tempRs == "object" && tempRs.length > 0){
       _tempHtml += "<small><strong>RS </strong></small>";

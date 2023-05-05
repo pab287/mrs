@@ -687,4 +687,34 @@ class Pr_head_m extends CI_Model {
 		}
 		return $resultset;
 	}
+
+	function undoDone(){
+		$result = array();
+		$get = $this->input->post();
+
+		$data = array(
+			'pr_status' => 'Approved PO',
+			'undo_done_po' => $get['remarks']
+		);
+
+		$this->db->where("id", $get['id']);
+		$query = $this->db->update('gccmrs.pr_head', $data);
+
+		if($query){
+			$_data = array(
+				'itemstatus' => 'Approved PO'
+			);
+
+			$this->db->where("pr_id", $get['id']);
+			$this->db->update('gccmrs.pr_body2', $_data);
+
+			$result['state'] = true;
+			$this->core_layout->po_logs($get['id'], 'Successfully undo PO', 'undo', 'undo PO');
+		}else{
+			$result['state'] = false;
+			$this->core_layout->po_logs($get['id'], 'Failed to undo PO', 'undo', 'undo PO');
+		}
+
+		return $result;
+	}
 }

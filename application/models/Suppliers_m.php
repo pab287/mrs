@@ -157,7 +157,8 @@ class Suppliers_m extends CI_Model {
 				$ndata["term"] = (isset($rowSupplier["terms"]) && $rowSupplier["terms"])? $rowSupplier["terms"]: "";
 				$ndata["created_dt"] = date("Y-m-d H:i:s");
 				$ndata["created_by"] = $this->session_data['id'];
-				$ndata['pr_status'] = "PR For Approval";
+				$ndata['pr_status'] = "PO For Approval";
+				// $ndata['pr_status'] = "PR For Approval";
 				$ndata['remarks'] = $prRemarks;
 				$ndata['qne_prno'] = $qnePR;
 	
@@ -207,13 +208,13 @@ class Suppliers_m extends CI_Model {
 							}
 							if($flag == false){ break; }
 						}
-					}
+					}	
 					if($flag){
 						if(isset($arrData["pr_head"], $arrData["mrs_data"], $arrData["supplier_item"]) && ($arrData["pr_head"] && $arrData["mrs_data"] && $arrData["supplier_item"])){
 							$insert = $this->pr_head->save($arrData["pr_head"]);
 							if($insert){
-								$prno = "PR".date("y-").str_pad($insert, 5, "0", STR_PAD_LEFT);
-								$arrMessage["success"][] = "New Item PR # {$prno} has been added";
+								$prno = "PO".date("y-").str_pad($insert, 5, "0", STR_PAD_LEFT);
+								$arrMessage["success"][] = "New Item PO # {$prno} has been added";
 								
 								$mrsHeadIds = array();
 								foreach($arrData["supplier_item"] as $key => $data){
@@ -230,7 +231,8 @@ class Suppliers_m extends CI_Model {
 									$prBody["uom"] = (isset($data["uom"]) && $data["uom"])? $data["uom"]: "";
 									$prBody["qty"] = ($tempQty)? floatval($tempQty): 0;
 									$prBody["mrsbody_id"] = (isset($cMrsData["id"]) && $cMrsData["id"])? intval($cMrsData["id"]): 0;
-									$prBody["itemstatus"] = "PR For Approval";
+									$ndata['pr_status'] = "PO For Approval";
+									// $prBody["itemstatus"] = "PR For Approval";
 									$prBody["pr_status"] = "";
 									$prBody["itempr"] = $prno;
 									$prBody["itemsupplier_id"] = (isset($data["id"]) && $data["id"])? intval($data["id"]): 0;
@@ -241,7 +243,7 @@ class Suppliers_m extends CI_Model {
 										$wherePrBody = $data["pr_data"];
 										
 										$cancelledData = array();
-										$cancelledData["itemstatus"] = "Cancelled PR";
+										$cancelledData["itemstatus"] = "Cancelled PO";
 										$cancelledData["remarks"] = "Item has been cancelled because the current item was awarded to a different supplier.";
 										
 										$updatePrBody = $this->db->update("gccmrs.pr_body2", $cancelledData, $wherePrBody);
@@ -258,21 +260,23 @@ class Suppliers_m extends CI_Model {
 									
 									$mrsData = array();
 									$mrsData["itempr"] = $prno;
-									$mrsData["itemStatus"] = "PR For Approval";
+									// $mrsData["itemStatus"] = "PR For Approval";
+									$mrsData["itemStatus"] = "PO For Approval";
 									
 									$ssItemData = array();
 									$ssItemData["prno"] = $prno;
-									$ssItemData["status"] = "PR For Approval";
+									// $ssItemData["status"] = "PR For Approval";
+									$ssItemData["status"] = "PO For Approval";
 									
 									$updateMrs = $this->mrs_details->update($mrsWhere, $mrsData);
 									if($updateMrs){
 										if(!in_array($cMrsData["mrshead_id"], $mrsHeadIds)){ $mrsHeadIds[] = $cMrsData["mrshead_id"]; }
-										$arrMessage["success"][] = "Item PR # {$prno} has been updated and was set to `PR For Approval` status";
-									}else{ $arrMessage["error"][] = "Failed to Update Item PR # {$prno}"; }
+										$arrMessage["success"][] = "Item PO # {$prno} has been updated and was set to `PO For Approval` status";
+									}else{ $arrMessage["error"][] = "Failed to Update Item PO # {$prno}"; }
 									
 									$updateSsItem = $this->item_supplier->update($ssItemWhere, $ssItemData);
-									if($updateSsItem){ $arrMessage["success"][] = "Supplier Item PR # {$prno} has been updated and was set to `PR For Approval` status"; }
-									else{ $arrMessage["error"][] = "Failed to Update Supplier Item PR # {$prno}"; }
+									if($updateSsItem){ $arrMessage["success"][] = "Supplier Item PO # {$prno} has been updated and was set to `PO For Approval` status"; }
+									else{ $arrMessage["error"][] = "Failed to Update Supplier Item PO # {$prno}"; }
 									
 								}
 								$prWhere = array();
@@ -289,10 +293,12 @@ class Suppliers_m extends CI_Model {
 										$updateMrsHead = $this->mrs->update($mrsheadWhere , $prData);
 									}
 								}
+								$this->core_layout->po_logs($insert, 'Successfully added new PO', 'insert', 'create PO');
 								$resultset["pr_id"] = $insert;
 								$resultset["pr_no"] = $prno;
 							}else{
 								$arrMessage["error"][] = "Failed to Add New PR";
+								$this->core_layout->po_logs($insert, 'Failed to add new PO', 'insert', 'create PO');
 							}
 							
 							$resultset["data"] = $arrData;

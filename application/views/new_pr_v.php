@@ -3,10 +3,10 @@
 	<div class="page-bar"></div><!--START CONTENT HERE -JC -->
 	<div class="clearfix"></div>
 	<section class="content-header">
-	  <h3>Purchase Request - New</h3>
+	  <h3>Purchase Order - New</h3>
 	  <ol class="breadcrumb">
 		<li><a href="<?php echo site_url("dashboard"); ?>"><i class="fa fa-dashboard"></i> Dashboard</a></li>
-		<li class="active">Purchase Request - New</li>
+		<li class="active">Purchase Order - New</li>
 	  </ol>
 	  <div class="content-notification"></div>
 	</section>
@@ -19,7 +19,7 @@
 				<div class="col-md-3">
 					<div class="portlet box blue">
 						<div class="portlet-title">
-							<div class="caption">Purchase Request Form</div>
+							<div class="caption">Purchase Order Form</div>
 							<div class="tools"></div>
 						</div>
 						<div class="portlet-body">
@@ -855,12 +855,12 @@ var triggerModalConfirmation = function(){
   <div class="modal-dialog"> 
 	<div class="modal-content">
 	  <div class="modal-header">
-		<h3 class="modal-title">New Purchase Request - <small>Confirmation</small></h3>
+		<h3 class="modal-title">New Purchase Order - <small>Confirmation</small></h3>
 	  </div>
 	  <div class="modal-body">
       <div class="row">
         <div class="col-12 col-md-12">
-            <div class="form-group">
+            <div class="form-group hidden">
                 <label>QNE PR #</label>
                 <input type="text" id="qne_prno" class="form-control" maxlength="20" size="20" name="qne_prno" />
             </div>

@@ -91,7 +91,7 @@ table .test2{
     border-top: solid 1px #aaa;"> 
 
 
- <center><h3>Purchase Request</h3></center>
+ <center><h3>Purchase Order</h3></center>
                              <div class="row">
 
      <div class="col-xs-6">

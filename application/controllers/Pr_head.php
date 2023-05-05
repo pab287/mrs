@@ -184,19 +184,19 @@ class Pr_head extends CI_Controller
 			if($prQuery->num_rows() == 1){
 				$row = $prQuery->row();
 				
-				if($row->pr_status !== "PR For Approval" && $row->pr_status == "DONE PO"){
+				if($row->pr_status !== "PR For Approval" && $row->pr_status == "DONE PO" && $row->pr_status !== "PO For Approval"){
 					redirect(site_url("pr_head/pr_dt?id={$prId}&status=prDonePO"), "refresh");
 				}
-				if($row->pr_status !== "PR For Approval" && $row->pr_status == "Approved PR"){
+				if($row->pr_status !== "PR For Approval" && $row->pr_status == "Approved PR" && $row->pr_status !== "PO For Approval" && $row->pr_status == "Approved PO"){
 					redirect(site_url("pr_head/pr_dt?id={$prId}&status=prApproved"), "refresh");
 				}
-				if($row->pr_status !== "PR For Approval" && $row->pr_status == "Disapproved PR"){
+				if($row->pr_status !== "PR For Approval" && $row->pr_status == "Disapproved PR" && $row->pr_status !== "PO For Approval" && $row->pr_status == "Disapproved PO"){
 					redirect(site_url("pr_head/pr_dt?id={$prId}&status=prDisapproved"), "refresh");
 				}
-				if($row->pr_status !== "PR For Approval" && $row->pr_status == "Cancelled PR"){
+				if($row->pr_status !== "PR For Approval" && $row->pr_status == "Cancelled PR" && $row->pr_status !== "PO For Approval" && $row->pr_status == "Cancelled PO"){
 					redirect(site_url("pr_head/pr_dt?id={$prId}&status=prCancelled"), "refresh");
 				}
-				if($row->pr_status !== "PR For Approval" && $row->pr_status == "Recanvassed PR"){
+				if($row->pr_status !== "PR For Approval" && $row->pr_status == "Recanvassed PR" && $row->pr_status !== "PO For Approval" && $row->pr_status == "Recanvassed PO"){
 					redirect(site_url("pr_head/pr_dt?id={$prId}&status=prRecanvassed"), "refresh");
 				}
 			}
@@ -217,11 +217,13 @@ class Pr_head extends CI_Controller
 		
 		$prApproved = $this->prHeadApproved($prId);
 		$prDonePo = $this->prHeadDonePo($prId);
-		$approvedPR = ($prApproved || $prDonePo)? true: false;
-		
+		// $approvedPR = ($prApproved || $prDonePo)? true: false;
+		$approvedPR = $this->prHeadApproved($prId);
+		$donePo = $this->prHeadDonePo($prId);
+
 		$prDisapproved = $this->prHeadDisapproved($prId);
 		
-		$data["_state"] = array("pending"=>$_prPending, "recanvass"=>$prPendingRecanvass, "cancelled"=>$prCancelled,"approved"=>$approvedPR, "disapproved"=>$prDisapproved);
+		$data["_state"] = array("pending"=>$_prPending, "recanvass"=>$prPendingRecanvass, "cancelled"=>$prCancelled,"approved"=>$approvedPR, "disapproved"=>$prDisapproved, "donePo" => $donePo);
 		
 		$astate = ($prDisapproved == false && $prApproved == false)? true: false;
 		
@@ -245,6 +247,8 @@ class Pr_head extends CI_Controller
 		->group_start()
 			->where("pr_status", "approved pr")
 			->or_where("pr_status", "disapproved pr")
+			->or_where("pr_status", "approved po")
+			->or_where("pr_status", "disapproved po")
 		->group_end();
 		
 		$query = $this->db->get();
@@ -260,7 +264,7 @@ class Pr_head extends CI_Controller
 		if($prId){
 			$where = array(
 				"pr_id"=> $prId,
-				"itemstatus"=> "PR For Approval"
+				"itemstatus"=> "PO For Approval"
 			);
 			
 			$prBody = $this->db->get_where("gccmrs.pr_body2", $where);
@@ -273,8 +277,8 @@ class Pr_head extends CI_Controller
 		if($prId){
 			$where = array(
 				"pr_id"=> $prId,
-				"itemstatus"=> "Recanvass PR",
-				"itemstatus !="=> "PR For Approval", 
+				"itemstatus"=> "Recanvass PO",
+				"itemstatus !="=> "PO For Approval", 
 			);
 			
 			$prBody = $this->db->get_where("gccmrs.pr_body2", $where);
@@ -287,7 +291,7 @@ class Pr_head extends CI_Controller
 		if($prId){
 			$where = array(
 				"pr_id"=> $prId,
-				"itemstatus"=> "Cancelled PR"
+				"itemstatus"=> "Cancelled PO"
 			);
 			
 			$prBody = $this->db->get_where("gccmrs.pr_body2", $where);
@@ -299,7 +303,7 @@ class Pr_head extends CI_Controller
 	private function prHeadPending($prId=null){
 		if($prId){
 			$this->db->where("id", $prId);
-			$this->db->where("pr_status", "PR For Approval");
+			$this->db->where("pr_status", "PO For Approval");
 			$this->db->from("gccmrs.pr_head");
 			$prHead = $this->db->get();
 			
@@ -311,8 +315,8 @@ class Pr_head extends CI_Controller
 	private function prHeadApproved($prId=null){
 		if($prId){
 			$this->db->where("id", $prId);
-			$this->db->where("pr_status !=", "PR For Approval");
-			$this->db->where("pr_status", "Approved PR");
+			$this->db->where("pr_status !=", "PO For Approval");
+			$this->db->where("pr_status", "Approved PO");
 			$this->db->from("gccmrs.pr_head");
 			$prHead = $this->db->get();
 			
@@ -324,7 +328,7 @@ class Pr_head extends CI_Controller
 	private function prHeadDonePo($prId=null){
 		if($prId){
 			$this->db->where("id", $prId);
-			$this->db->where("pr_status !=", "PR For Approval");
+			$this->db->where("pr_status !=", "PO For Approval");
 			$this->db->where("pr_status", "DONE PO");
 			$this->db->from("gccmrs.pr_head");
 			$prHead = $this->db->get();
@@ -338,7 +342,7 @@ class Pr_head extends CI_Controller
 		if($prId){
 			$where = array(
 				"id"=> $prId,
-				"pr_status"=> "Disapproved PR"
+				"pr_status"=> "Disapproved PO"
 			);
 			
 			$prHead = $this->db->get_where("gccmrs.pr_head", $where);
@@ -613,48 +617,77 @@ class Pr_head extends CI_Controller
             $row[] = $myList->contact_person; 
             $btn = '';
            
-            for ($i=0; $i<sizeof($privileges); $i++) {
-                if($privileges[$i]->privilege_name == "pr_view_only" || $privileges[$i]->privilege_name == "purchasers_action"){
-                    $btn .='<a class="btn btn-xs btn-warning" href="javascript:void()" title="View" onclick="view_pr(' . "'" . $myList->id . "'" . ')"><i class="fa fa-eye"></i></a>';
-                }
-                if ($privileges[$i]->privilege_name == "purchasers_action") {
-                    /*** $btn .= '<a class="btn btn-xs purple" href="javascript:void()" title="View" onclick="view_pr(' . "'" . $myList->id . "'" . ')"><i class="fa fa-eye"></i> View</a>
-					<a class="btn btn-xs btn-primary hidden" href="javascript:void()" title="Edit" onclick="edit_pr(' . "'" . $myList->id . "'" . ')"><i class="fa fa-edit"></i> Edit</a>
-					<a class="btn btn-xs yellow-soft" href="javascript:void()" title="Print" onclick="print_pr(' . "'" . $myList->id . "'" . ')"><i class="fa fa-print"></i> Print</a>
-					<a class="btn btn-xs green-dark" href="javascript:void()" title="QNE Status" onclick="qne_stat(' . "'" . $myList->id . "'" . ')"><i class="fa fa-file"></i> QNE</a>'; ***/
-					
-                    /*** $btn .='<a class="btn btn-xs purple" href="javascript:void()" title="View" onclick="view_pr(' . "'" . $myList->id . "'" . ')"><i class="fa fa-eye"></i></a>'; ***/
-					$btn .='<a class="btn btn-xs yellow-soft" href="javascript:void()" title="Print" onclick="print_pr(' . "'" . $myList->id . "'" . ')"><i class="fa fa-print"></i></a>';
-					$btn .='<a class="btn btn-xs green-dark" href="javascript:void()" title="QNE Status" onclick="qne_stat(' . "'" . $myList->id . "'" . ')"><i class="fa fa-file"></i></a>';
-                }
-            }
-            
-            $st = 'undefined';
+            $btn .= '<div class="dropdown">';
+                $btn .= '<button class="btn btn-default dropdown-toggle" type="button" id="about-us" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" style="border: none; background-color: transparent"><b style="font-size: 18px">...</b> </button>';
+                $btn .= '<ul class="dropdown-menu" aria-labelledby="about-us" style="min-width: 130px; box-shadow: unset;">';
+                    for ($i=0; $i<sizeof($privileges); $i++) {
+                        if($privileges[$i]->privilege_name == "pr_view_only" || $privileges[$i]->privilege_name == "purchasers_action"){
+                            $btn .='<li><a class="btn btn-xs" href="javascript:void()" title="View" onclick="view_pr(' . "'" . $myList->id . "'" . ')" style="margin-right: 0 !important">View PO</a></li>';
+                        }
+                        if ($privileges[$i]->privilege_name == "purchasers_action") {
+                            $btn .='<li><a class="btn btn-xs" href="javascript:void()" title="Print" onclick="print_pr(' . "'" . $myList->id . "'" . ')" style="margin-right: 0 !important">Print PO</a></li>';
+                            $btn .='<li><a class="btn btn-xs" href="javascript:void()" title="QNE Status" onclick="qne_stat(' . "'" . $myList->id . "'" . ')" style="margin-right: 0 !important">Update QNE</a></li>';
+                        }
+                    }
+
+                    $st = 'undefined';
 			
-			switch(strtolower($myList->pr_status)){
-				case "done po": $st = "prDonePO"; break;
-				case "approved pr": $st = "prApproved"; break;
-				case "disapproved pr": $st = "prDisapproved"; break;
-				case "pr for approval": $st = "ForApproved"; break;
-				case "cancelled pr": $st = "prCancelled"; break;
-				case "pr for approval": $st = "prRecanvassed"; break;
-			}
+                    switch(strtolower($myList->pr_status)){
+                        case "done po": $st = "prDonePO"; break;
+                        case "approved pr": $st = "prApproved"; break;
+                        case "disapproved pr": $st = "prDisapproved"; break;
+                        case "po for approval": $st = "ForApproved"; break;
+                        case "cancelled pr": $st = "prCancelled"; break;
+                        // case "pr for approval": $st = "prRecanvassed"; break;
+                        case "pr for approval": $st = "ForApproved"; break;
+                    }
+
+                    for ($i=0; $i<sizeof($privileges); $i++) {
+                        if ($privileges[$i]->privilege_name == "cmd_view_pr_dt") {
+                            /* $btn .= '<a class="btn btn-xs red" href="javascript:void(0);" title="View" onclick="check_pr(' . "'" . $myList->id . "','".$st."'".')"><i class="fa fa-eye"></i> View</a>'; */
+                            $btn .= '<li><a class="btn btn-xs" href="javascript:void(0);" title="View" onclick="check_pr(' . "'" . $myList->id . "','".$st."'".')" style="margin-right: 0 !important">View</a></li>';
+                        }
+                    }
+
+                    for ($i=0; $i<sizeof($privileges); $i++) {
+                        if ($privileges[$i]->privilege_name == "view_receiving") {
+                            /* $btn .= '<a class="btn btn-xs red" href="'.base_url().'pr_head/receiving?id='. $myList->id .'" title="Receive"><i class="fa fa-eye"></i> Receive</a>'; */
+                            $btn .= '<li><a class="btn btn-xs" href="'.base_url().'pr_head/receiving?id='. $myList->id .'" title="Receive" style="margin-right: 0 !important">Recieve PO</a></li>';
+                        }
+                    }
+                $btn .= '</ul>';
+            $btn .= '</div>';
+            // for ($i=0; $i<sizeof($privileges); $i++) {
+            //     if($privileges[$i]->privilege_name == "pr_view_only" || $privileges[$i]->privilege_name == "purchasers_action"){
+            //         $btn .='<a class="btn btn-xs btn-warning" href="javascript:void()" title="View" onclick="view_pr(' . "'" . $myList->id . "'" . ')"><i class="fa fa-eye"></i></a>';
+            //     }
+            //     if ($privileges[$i]->privilege_name == "purchasers_action") {
+            //         /*** $btn .= '<a class="btn btn-xs purple" href="javascript:void()" title="View" onclick="view_pr(' . "'" . $myList->id . "'" . ')"><i class="fa fa-eye"></i> View</a>
+			// 		<a class="btn btn-xs btn-primary hidden" href="javascript:void()" title="Edit" onclick="edit_pr(' . "'" . $myList->id . "'" . ')"><i class="fa fa-edit"></i> Edit</a>
+			// 		<a class="btn btn-xs yellow-soft" href="javascript:void()" title="Print" onclick="print_pr(' . "'" . $myList->id . "'" . ')"><i class="fa fa-print"></i> Print</a>
+			// 		<a class="btn btn-xs green-dark" href="javascript:void()" title="QNE Status" onclick="qne_stat(' . "'" . $myList->id . "'" . ')"><i class="fa fa-file"></i> QNE</a>'; ***/
+					
+            //         /*** $btn .='<a class="btn btn-xs purple" href="javascript:void()" title="View" onclick="view_pr(' . "'" . $myList->id . "'" . ')"><i class="fa fa-eye"></i></a>'; ***/
+			// 		$btn .='<a class="btn btn-xs yellow-soft" href="javascript:void()" title="Print" onclick="print_pr(' . "'" . $myList->id . "'" . ')"><i class="fa fa-print"></i></a>';
+			// 		$btn .='<a class="btn btn-xs green-dark" href="javascript:void()" title="QNE Status" onclick="qne_stat(' . "'" . $myList->id . "'" . ')"><i class="fa fa-file"></i></a>';
+            //     }
+            // }
 			
             /*** if($myList->pr_status=='PR CANCELLED'){ $st = 'cancelled'; } ***/
            
-            for ($i=0; $i<sizeof($privileges); $i++) {
-                if ($privileges[$i]->privilege_name == "cmd_view_pr_dt") {
-                    /* $btn .= '<a class="btn btn-xs red" href="javascript:void(0);" title="View" onclick="check_pr(' . "'" . $myList->id . "','".$st."'".')"><i class="fa fa-eye"></i> View</a>'; */
-                    $btn .= '<a class="btn btn-xs red" href="javascript:void(0);" title="View" onclick="check_pr(' . "'" . $myList->id . "','".$st."'".')"><i class="fa fa-eye"></i></a>';
-                }
-            }
+            // for ($i=0; $i<sizeof($privileges); $i++) {
+            //     if ($privileges[$i]->privilege_name == "cmd_view_pr_dt") {
+            //         /* $btn .= '<a class="btn btn-xs red" href="javascript:void(0);" title="View" onclick="check_pr(' . "'" . $myList->id . "','".$st."'".')"><i class="fa fa-eye"></i> View</a>'; */
+            //         $btn .= '<a class="btn btn-xs red" href="javascript:void(0);" title="View" onclick="check_pr(' . "'" . $myList->id . "','".$st."'".')"><i class="fa fa-eye"></i></a>';
+            //     }
+            // }
 
-            for ($i=0; $i<sizeof($privileges); $i++) {
-                if ($privileges[$i]->privilege_name == "view_receiving") {
-                    /* $btn .= '<a class="btn btn-xs red" href="'.base_url().'pr_head/receiving?id='. $myList->id .'" title="Receive"><i class="fa fa-eye"></i> Receive</a>'; */
-                    $btn .= '<a class="btn btn-xs red" href="'.base_url().'pr_head/receiving?id='. $myList->id .'" title="Receive"><i class="fa fa-inbox"></i></a>';
-                }
-            }
+            // for ($i=0; $i<sizeof($privileges); $i++) {
+            //     if ($privileges[$i]->privilege_name == "view_receiving") {
+            //         /* $btn .= '<a class="btn btn-xs red" href="'.base_url().'pr_head/receiving?id='. $myList->id .'" title="Receive"><i class="fa fa-eye"></i> Receive</a>'; */
+            //         $btn .= '<a class="btn btn-xs red" href="'.base_url().'pr_head/receiving?id='. $myList->id .'" title="Receive"><i class="fa fa-inbox"></i></a>';
+            //     }
+            // }
 
             $hasCheckbox = ($st == "ForApproved")? true: false;
 
@@ -773,8 +806,8 @@ class Pr_head extends CI_Controller
 		$data = array();
 		$list = $this->prbodytbl->get_by_pr_head_id($id);
 		if($list){
-			foreach($list as $index => $lst){
-				$get_mrs_head = $this->test->get_by_mrsno($lst->mrsno);
+            foreach($list as $index => $lst){
+                $get_mrs_head = $this->test->get_by_mrsno($lst->mrsno);
                 $tempLocation = ($get_mrs_head->delivery_location)? $get_mrs_head->delivery_location: "";
                 if($tempLocation == "other" && $get_mrs_head->other_location){
                     $tempLocation = $get_mrs_head->other_location;
@@ -804,7 +837,7 @@ class Pr_head extends CI_Controller
 				
 				$remarks = ($lst->remarks)? $lst->remarks: "";
 				$state = ($remarks)? "btn-info": "";
-				$itemStatus = ($lst->itemstatus == "PR For Approval" || $lst->itemstatus == "Approved Item")? true: false;
+				$itemStatus = ($lst->itemstatus == "PR For Approval" || $lst->itemstatus == "Approved Item" || $lst->itemstatus == 'PO For Approval' || $lst->itemstatus == 'Approved PO')? true: false;
 				$noData = true;
 				$qtyHtml = "";
 				
@@ -814,9 +847,9 @@ class Pr_head extends CI_Controller
 				
 				$statusHtml = "";
 				$statusHtml .= "<select id='item_status' name='item_status[]' class='form-control' data-id='{$lst->id}'>";
-				$statusHtml .= "<option value='PR For Approval'>PR FOR APPROVAL</option>";
-				$statusHtml .= "<option value='Recanvass PR'>RECANVASS ITEM</option>";
-				$statusHtml .= "<option value='Cancelled PR'>CANCEL ITEM</option>";
+				$statusHtml .= "<option value='PO For Approval'>PO FOR APPROVAL</option>";
+				$statusHtml .= "<option value='Recanvass PO'>RECANVASS ITEM</option>";
+				$statusHtml .= "<option value='Cancelled PO'>CANCEL ITEM</option>";
 				$statusHtml .= "</select>";
 				
 				if($editable && $itemStatus && ($this->editPrList || $this->managePr)){
@@ -835,7 +868,8 @@ class Pr_head extends CI_Controller
                 $tempDescription = "";
                 $tempDescription .= "<div class='custom-content'>";
                 $tempDescription .= "<p>{$htmlDescEntities}</p>";
-                $tempDescription .= "<p>RS: {$lst->mrscontrolno}</p>";
+                // $tempDescription .= "<p>RS: {$lst->mrscontrolno}</p>";
+                $tempDescription .= "<p>RS: <a href='".site_url('mrsdetails/request_item/').$lst->mrshead_id."' target='_blank'>{$lst->mrscontrolno}</a></p>";
                 $tempDescription .= "</div>";
 
 				$row = array();
@@ -1358,7 +1392,7 @@ class Pr_head extends CI_Controller
         $currDate  = date("Y-m-d H:i:s");
         $session_data = $this->session->userdata('logged_in'); 
         $pr_po = $this->input->post('qne_stat');
-        $pr_stat = "PR APPROVED";
+        $pr_stat = "PO APPROVED";
         if($pr_po!=null)
         {
             $pr_stat = "DONE PO";
@@ -1397,7 +1431,12 @@ class Pr_head extends CI_Controller
                 'update_po_by' => $session_data['firstname'].' '.$session_data['lastname'],      
                 'itempo' => $this->input->post('qne_stat'),
             );
-            $update = $this->prbodytbl->update(array('mrsbody_id' => $key->mrsbody_id), $data2);    
+            $update = $this->prbodytbl->update(array('mrsbody_id' => $key->mrsbody_id), $data2);
+            if($update){
+                $this->core_layout->po_logs($this->input->post('qne_id'), 'Successfully Done PO', 'update', 'Done PO');
+            }else{
+                $this->core_layout->po_logs($this->input->post('qne_id'), 'Failed to Done PO', 'update', 'Done PO');
+            }
         }
         echo json_encode(array(
             "status" => TRUE,

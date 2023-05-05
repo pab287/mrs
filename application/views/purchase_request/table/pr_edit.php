@@ -46,6 +46,6 @@
 	</div>
 </div>
 <div class="form-action text-right">
-	<button type="button" class="btn btn-danger btn-sm btnReloadPage" onclick="location.reload()">Back to PR</button>
+	<button type="button" class="btn btn-danger btn-sm btnReloadPage" onclick="location.reload()">Back to PO</button>
 	<button type="button" class="btn btn-success btn-sm btnSaveChanges" data-id="<?php echo $prId; ?>"><i class="fa fa-edit"></i> Save Changes</button>
 </div>
