@@ -247,9 +247,11 @@ class Pr_head extends CI_Controller
 		->group_start()
 			->where("pr_status", "approved pr")
 			->or_where("pr_status", "disapproved pr")
+		->group_end()
+        ->group_start()
 			->or_where("pr_status", "approved po")
 			->or_where("pr_status", "disapproved po")
-		->group_end();
+		->group_end();;
 		
 		$query = $this->db->get();
 		

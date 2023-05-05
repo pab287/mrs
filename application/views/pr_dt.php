@@ -148,7 +148,7 @@ $currencyData["eur"] = "&#8364; EUR";
 					<?php if($_state['donePo'] == false && ($_state["recanvass"] == false && $_state["cancelled"] == false) || $_state["pending"] == true || $_state['approved'] == true): ?>
 						<?php if($_state["disapproved"] == false && $_state["approved"] == false || $_state['approved'] == true): ?>
 							<?php if($this->core_layout->getUserPrivilege("resend_email")): ?>
-								<button id="btnresend" type="button" class="btn btn-sm btn-info" onclick="resend_pr('approve')">Resend</button>
+								<!-- <button id="btnresend" type="button" class="btn btn-sm btn-info" onclick="resend_pr('approve')">Resend</button> -->
 							<?php endif; ?>
 							<?php if(($this->core_layout->getUserPrivilege("edit_pr_list"))): ?>
 								<button type="button" class="btn btn-success btn-sm ml-1 btnEditList" data-id="<?php echo $prId; ?>"><i class="fa fa-edit"></i> Edit</button>
