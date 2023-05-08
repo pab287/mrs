@@ -1727,7 +1727,7 @@ var validateUpdateRequestForm = function(){
                     5000
                     );
                     $("#requestItemSubmit").prop('disabled', false);
-                }
+                }n
                 getActivityLog();
                 $(currentForm)
                     .find(".btn-submit")
