@@ -18,6 +18,10 @@ jQuery(document).ready(function () {
         });
     }
     App.setAssetsPath("./assets/");
+
+    toastr.options = {
+        "positionClass": "toast-bottom-right",
+    };
 });
 jQuery(document).on("keypress", ".m-input__decimal", function (evt) {
     return (/^[0-9]*\.?[0-9]*$/).test($(this).val() + evt.key);
