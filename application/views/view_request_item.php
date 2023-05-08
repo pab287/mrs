@@ -1719,6 +1719,7 @@ var validateUpdateRequestForm = function(){
                     );
                     vmData.item = Object.assign({}, json.data);
                     $("#requestItemSubmit").prop('disabled', false);
+                    location.reload(); //added for reloading of page
                 } else {
                     toastr.error(
                     json.toastr_msg,
