@@ -681,8 +681,10 @@ class Request_item_m extends CI_Model {
 				foreach($query->result() as $rs){
 					$rs->has_item = false;
 					$rs->item_name = "";
-					if($rs->mrsdetail_id){
-						$qTemp = $this->db->get_where($this->mrsdetailsTable, array("id"=>$rs->mrsdetail_id));
+					// if($rs->mrsdetail_id){
+					if($rs->mrshead_id){
+						// $qTemp = $this->db->get_where($this->mrsdetailsTable, array("id"=>$rs->mrsdetail_id));
+						$qTemp = $this->db->get_where($this->mrsdetailsTable, array("id"=>$rs->mrshead_id));
 						if($qTemp->num_rows() == 1){
 							$rs->has_item = true;
 							$rs->item_name = $qTemp->row()->description;
@@ -793,8 +795,10 @@ class Request_item_m extends CI_Model {
 				$query = $this->db->get_where($this->conversationTable, $post);
 				if($query->num_rows() == 1){
 					$row = $query->row();
-					$commentCount = $this->getCommentCount($row->mrshead_id, $row->mrsdetail_id);
-					$data = $this->getRequestItemComments($row->mrshead_id, $row->mrsdetail_id);
+					// $commentCount = $this->getCommentCount($row->mrshead_id, $row->mrsdetail_id);
+					// $data = $this->getRequestItemComments($row->mrshead_id, $row->mrsdetail_id);
+					$commentCount = $this->getCommentCount($row->mrshead_id);
+					$data = $this->getRequestItemComments($row->mrshead_id);
 
 					$tempData["rows"] = $data;
 					$tempData["count"] = count($data);

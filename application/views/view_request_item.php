@@ -420,7 +420,7 @@
                                 <button type="button" class="btn btn-lg btn-warning" data-toggle="modal" data-target="#modal_cancel_request" onclick="cancelAllRequest()"><i class="fa fa-ban"></i> Cancel</button>
                             </template>
                             <template v-if="right_pane.is_editable == true">
-                                <button type="button" class="btn btn-lg btn-success" onclick="requestItemSubmit()">Save</button>
+                                <button type="button" id="requestItemSubmit" class="btn btn-lg btn-success" onclick="requestItemSubmit()">Save</button>
                             </template>
                                 <button type="button" class="btn btn-lg btn-danger" onclick="backToRequestListing()">Back</button>
                             </div>
@@ -673,9 +673,11 @@ var vmData = new Vue({
             otherSection = item.other_section;
         }
 
+        var _project = (item.project == 'other' && item.description == null) ? item.project : item.project_description;
+
         var requestedByOption = new Option(item.prepared_by_name, item.prepared_by, true, true);
         var purposeOption = new Option(item.purpose, item.purpose, true, true);
-        var projectOption = new Option(item.project_description, item.project, true, true);
+        var projectOption = new Option(_project, item.project, true, true);
         var sectionOption = new Option(sectionDescription, sectionId, true, true);
         var deliveryOption = new Option(item.delivery_location, item.delivery_location, true, true);
 
@@ -1716,14 +1718,16 @@ var validateUpdateRequestForm = function(){
                     5000
                     );
                     vmData.item = Object.assign({}, json.data);
+                    $("#requestItemSubmit").prop('disabled', false);
                 } else {
                     toastr.error(
                     json.toastr_msg,
                     "Request Item Form - Update",
                     5000
                     );
+                    $("#requestItemSubmit").prop('disabled', false);
                 }
-
+                getActivityLog();
                 $(currentForm)
                     .find(".btn-submit")
                     .removeClass(
@@ -1735,6 +1739,8 @@ var validateUpdateRequestForm = function(){
             toastr.warning("Please add some item(s) on the request item section!", "New Request Item Form", 5000);
         }
         return false;
+        }, onError: function(e){
+            $("#requestItemSubmit").prop('disabled', false);
         }
     });
 }
@@ -1991,7 +1997,6 @@ var triggerSelect2Dropdown = function(){
                     .trigger("change");
 
                     var parentDivSection = $(tempSection).parent("div");
-                    console.log(parentDivSection.find("select#sub_section").length);
 
                     var tempTextAreaSection = parentDivSection.find("textarea#other_section");
                     var tempSelectSubSection = parentDivSection.find("select#sub_section");
@@ -2309,6 +2314,7 @@ var triggerSelect2Dropdown = function(){
 }
 
 var requestItemSubmit = function(){
+    $("#requestItemSubmit").prop('disabled', true);
     $("#form-request_item_form").submit();
 }
 
@@ -2717,8 +2723,8 @@ var setRequestItemComment = function($id=0){
 				vmCommentCounter.counter = tempData.comment_count;
                 _tempComment.val("");
 
-                socket.emit('update_dashboard', { reload: true });
-                socket.emit('update_global_conversation', { reload: true });
+                // socket.emit('update_dashboard', { reload: true });
+                // socket.emit('update_global_conversation', { reload: true });
 			}
 		}
 	});
@@ -2777,7 +2783,8 @@ jQuery(document).submit("#form_remove_comment", function(e){
 				vmItemComments.rows = Object.assign({}, tempData.rows);
 				vmItemComments.count = tempData.count;
 				var tempForm = $("#modal_remove_comment");
-				if(typeof tempForm !== "undefined"){ $("#modal_remove_comment").modal("hide"); }
+				// if(typeof tempForm !== "undefined"){ $("#modal_remove_comment").modal("hide"); }
+                $("#modal_remove_comment").modal("hide");
 			}
 		}
 	});

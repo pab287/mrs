@@ -56,7 +56,7 @@ table .test2{
                   $logo = 'gcc.png';
                 }else if($get_pr_head->company=="VOP")
                 {
-                  $logo = 'vop.jpg';
+                  $logo = 'vop.png';
                 }else if($get_pr_head->company=="HWC")
                 {
                   $logo = 'hw.png';
@@ -68,18 +68,20 @@ table .test2{
                   $logo = 'cc.png';
                 }else if($get_pr_head->company=="MT AGG")
                 {
-                  $logo = 'mtag.jpg';
+                  $logo = 'mtag.png';
                 }else if($get_pr_head->company=="Proxima")
                 {
                   $logo = 'proxima.png';
                 }else if($get_pr_head->company=="Money Mill")
                 {
                   $logo = 'mm.png';
+                }else if($get_pr_head->company == 'One Comm'){
+                  $logo = 'onecom.png';
                 }else{
                   $logo = 'default.jpg';
                 }
               ?>
-              <img src="<?php echo base_url("assets/images/company/{$logo}"); ?>" style="float: left;width: 100px;">
+              <img src="<?php echo base_url("assets/images/company/{$logo}"); ?>" style="float: left;width: 120px;">
             <!--   <font size="5px" ></font> -->
                <p style="font-size:12px;">Carlos Hilado.,Circumferential Road,Brgy.Bata,Bacolod City<br> Tel. Nos.:(034)441-2409 to 11 * Fax No.:(034)441-0693</p>
             </center>
@@ -195,7 +197,7 @@ table .test2{
                                     <table class="table table- table-condensed table1" style="width:100%;font-size: 12px !important" border="5" id="table">
                                         <thead>
                                             <tr>
-                  <th class="table1">CODE </th>
+                  <th class="table1">STOCK CODE </th>
                   <th class="table1">DESCRIPTION</th>
                   <th class="table1">LOCATION </th>
                   <th class="table1">QTY </th>

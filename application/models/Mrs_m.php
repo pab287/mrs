@@ -281,6 +281,7 @@ class Mrs_m extends CI_Model {
 
 		$this->db->where('a.created_by', $this->sessionId);
 		$this->db->or_where('c.user_id', $userId);
+		$this->db->order_by('date_requested', 'desc');
 		$query = $this->db->get();
 		return $query->result();
 	}
