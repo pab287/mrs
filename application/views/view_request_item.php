@@ -1719,7 +1719,7 @@ var validateUpdateRequestForm = function(){
                     );
                     vmData.item = Object.assign({}, json.data);
                     $("#requestItemSubmit").prop('disabled', false);
-                    location.reload(); //added for reloading of page
+                    // location.reload(); //added for reloading of page
                 } else {
                     toastr.error(
                     json.toastr_msg,
@@ -1727,7 +1727,7 @@ var validateUpdateRequestForm = function(){
                     5000
                     );
                     $("#requestItemSubmit").prop('disabled', false);
-                }n
+                }
                 getActivityLog();
                 $(currentForm)
                     .find(".btn-submit")

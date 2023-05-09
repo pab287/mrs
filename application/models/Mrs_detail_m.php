@@ -1831,7 +1831,11 @@ class Mrs_detail_m extends CI_Model {
 				$telegram_msg .= '<b>Other Project: </b>'.strtoupper($mrshead->other_project).chr(10);
 			}
 
-			$telegram_msg .= '<b>Section: </b>'. (is_numeric($mrshead->section)) ? strtoupper($this->getSection($mrshead->section)).chr(10) : strtoupper($mrshead->section).chr(10);
+			if(is_numeric($mrshead->section)){
+				$telegram_msg .= '<b>Section: </b>'. strtoupper($this->getSection($mrshead->section)->desc).chr(10);
+			}else{
+				$telegram_msg .= '<b>Section: </b>'. strtoupper($mrshead->section).chr(10);
+			}
 			if($mrshead->other_section){
 				$telegram_msg .= '<b>Other Section: </b>'.strtoupper(@unserialize($mrshead->other_project)).chr(10);
 			}
@@ -1843,7 +1847,7 @@ class Mrs_detail_m extends CI_Model {
 
 			$telegram_msg .= '<b>Date Needed: </b>'.strtoupper($mrshead->date_needed).chr(10);
 
-			$telegram_msg .= '<b>Prepared By: </b>'.strtoupper($mrshead->prepared_by).chr(10);
+			$telegram_msg .= '<b>Requested By: </b>'.strtoupper($mrshead->prepared_by).chr(10);
 			$telegram_msg .= '<b>Created By: </b>'.strtoupper($mrshead->created_by).chr(10);
 
 			$telegram_msg .= ' '.chr(10);
@@ -1857,7 +1861,7 @@ class Mrs_detail_m extends CI_Model {
 				if($mrshead->boqm_id == 0){
 					$telegram_msg .= '<b>Requested Quantity: </b>'.strtoupper($row->requested_qty).chr(10);
 				}else{
-					$qty = $this->getSelect2BoqmItem($mrshead->boqm_id);
+					$qty = $this->getSelect2BoqmItem($mrshead->boqm_id, $row->item_id);
 					$telegram_msg .= '<b>Requested Quantity: </b>'.$qty->purchased_qty.'/'.$qty->requested_qty.'/'.$qty->balance_qty.chr(10);
 				}
 				$count++;
@@ -1866,10 +1870,14 @@ class Mrs_detail_m extends CI_Model {
 					$telegram_msg .= ' '.chr(10);
 				}
 			}
-			
+
 			if($this->telegram_config_if_exist('Request Item', 'count') > 0){
 				$this->telegram($telegram_msg);
 			}
+
+			return true;
+		}else{
+			return false;
 		}
 
 	}
@@ -1933,16 +1941,18 @@ class Mrs_detail_m extends CI_Model {
 		$this->db->where('id', $id);
 		$query = $this->db->get();
 
-		return $query->row()->desc;
+		// return $query->row()->desc;
+		return $query->row();
 	}
 
-	public function getSelect2BoqmItem($id){
+	public function getSelect2BoqmItem($id, $item_id){
 		$result = array();
 		$select = 'MAX(b.item_id) as max_id, a.qty, FORMAT(a.qty, 0) as max_qty,
 			IF(b.itemStatus = "DONE PO", IFNULL(a.qty - SUM(b.requested_qty), a.qty), FORMAT(a.qty, 2)) as balance_qty, IF(b.itemStatus = "DONE PO", IFNULL(FORMAT(SUM(b.requested_qty),2), 0), 0) as purchased_qty, FORMAT(b.requested_qty, 2) as requested_qty';
 
 		$this->db->select($select);
 		$this->db->where('a.boqm_id', $id);
+		$this->db->where('a.item_id', $item_id);
 		$this->db->group_by('a.item_id');
 
 		$this->db->from('boqm_item a');

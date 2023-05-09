@@ -2795,4 +2795,11 @@ class Mrsdetails extends CI_Controller{
         $data = $this->mrs_m->getParentSubSectionData();
         echo json_encode($data);
     }
+
+    function test_telegram(){
+        $data = $this->mrsdetails->sendTelegram(4207);
+		$this->output
+        ->set_content_type('json')
+        ->set_output(json_encode($data));
+    }
 }

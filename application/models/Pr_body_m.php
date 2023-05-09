@@ -182,7 +182,10 @@ class Pr_body_m extends CI_Model {
 		$this->db->from('pr_body2 a');
 		$this->db->join("mrsdetails b", "b.id = a.mrsbody_id");
 		$this->db->where('a.pr_id',$id);
+		$this->db->group_start();
 		$this->db->where('a.itemstatus','PR For Approval');
+		$this->db->or_where('a.itemstatus','PO For Approval');
+		$this->db->group_end();
 		
 		$query = $this->db->get();
 		return $query->result();
@@ -400,24 +403,25 @@ class Pr_body_m extends CI_Model {
 			
 			foreach($query->result() as $rs){
 				if($rs->itemstatus == "PR For Approval"){ $pendingCount++; }
-				if($rs->itemstatus == "Recanvass PR"){ $recanvassCount++; }
-				if($rs->itemstatus == "Cancelled PR"){ $cancelledCount++; }
+				if($rs->itemstatus == "PO For Approval"){ $pendingCount++; }
+				if($rs->itemstatus == "Recanvass PO"){ $recanvassCount++; }
+				if($rs->itemstatus == "Cancelled PO"){ $cancelledCount++; }
 			}
 			
 			if($pendingCount > 0){
-				$this->db->update("gccmrs.pr_head", array("pr_status"=>"PR For Approval"), array("id"=>$id));				
+				$this->db->update("gccmrs.pr_head", array("pr_status"=>"PO For Approval"), array("id"=>$id));				
 			}else{
 				if($recanvassCount > 0){
 					$itemCount = $query->num_rows();
 					if($itemCount == $recanvassCount && $pendingCount == 0){
-						$this->db->update("gccmrs.pr_head", array("pr_status"=>"Recanvassed PR"), array("id"=>$id));
+						$this->db->update("gccmrs.pr_head", array("pr_status"=>"Recanvassed PO"), array("id"=>$id));
 					}
 				}
 				
 				if($cancelledCount > 0){
 					$itemCount = $query->num_rows();
 					if($itemCount == $cancelledCount && $pendingCount == 0){
-						$this->db->update("gccmrs.pr_head", array("pr_status"=>"Cancelled PR"), array("id"=>$id));
+						$this->db->update("gccmrs.pr_head", array("pr_status"=>"Cancelled PO"), array("id"=>$id));
 					}
 				}				
 			}
@@ -454,7 +458,7 @@ class Pr_body_m extends CI_Model {
 		}else{ return false; }
 	}
 	
-	function updatePrRemarks($bodyId=null, $remarks=null, $itemStatus="PR For Approval", $updateCode=null){
+	function updatePrRemarks($bodyId=null, $remarks=null, $itemStatus="PO For Approval", $updateCode=null){
 		if($bodyId && $remarks){
 			$user = $this->core_layout->getUserLoggedIn();
 			$data = array();

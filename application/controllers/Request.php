@@ -156,4 +156,12 @@ class Request extends CI_Controller{
         ->set_content_type('json')
         ->set_output(json_encode($data));
 	}
+
+	function optimize_request_item(){
+		$data = $this->request_item->getRequestedItem();
+
+		$this->output
+        ->set_content_type('json')
+        ->set_output(json_encode($data));
+	}
 }

@@ -543,6 +543,39 @@ class Pr_head extends CI_Controller
             foreach ($list as $key => $lst) {
                 $st = 'undefined';
                 $btn = "";
+
+                
+                // $btn .= '<div class="dropdown">';
+                // $btn .= '<button class="btn btn-default dropdown-toggle" type="button" id="about-us" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" style="border: none; background-color: transparent"><b style="font-size: 18px" data-dropdown-parent="#test-td">...</b> </button>';
+                // $btn .= '<ul class="dropdown-menu" aria-labelledby="about-us" style="min-width: 130px; box-shadow: unset;">';
+
+                // switch(strtolower($lst->pr_status)){
+                //     case "done po": $st = "prDonePO"; break;
+                //     case "approved pr": $st = "prApproved"; break;
+                //     case "disapproved pr": $st = "prDisapproved"; break;
+                //     case "pr for approval": $st = "ForApproved"; break;
+                //     case "cancelled pr": $st = "prCancelled"; break;
+                //     case "pr for approval": $st = "prRecanvassed"; break;
+                // }
+
+                // for ($i=0; $i<sizeof($privileges); $i++) {
+                //     if($privileges[$i]->privilege_name == "pr_view_only" || $privileges[$i]->privilege_name == "purchasers_action"){
+                //         $btn .='<li><a class="btn btn-xs" href="javascript:void()" title="View" onclick="view_pr(' . "'" . $lst->id . "'" . ')" style="margin-right: 0 !important">View PO</a></li>';
+                //     }
+                //     if ($privileges[$i]->privilege_name == "purchasers_action") {
+                //         $btn .='<li><a class="btn btn-xs" href="javascript:void()" title="Print" onclick="print_pr(' . "'" . $lst->id . "'" . ')" style="margin-right: 0 !important">Print PO</a></li>';
+                //         $btn .='<li><a class="btn btn-xs" href="javascript:void()" title="QNE Status" onclick="qne_stat(' . "'" . $lst->id . "'" . ')" style="margin-right: 0 !important">Update QNE</a></li>';
+                //     }
+                //     if ($privileges[$i]->privilege_name == "cmd_view_pr_dt") {
+                //         $btn .= '<li><a class="btn btn-xs" href="javascript:void(0);" title="View" onclick="check_pr(' . "'" . $lst->id . "','".$st."'".')" style="margin-right: 0 !important">View</li>';
+                //     }
+                //     if ($privileges[$i]->privilege_name == "view_receiving") {
+                //         $btn .= '<li><a class="btn btn-xs" href="'.base_url().'pr_head/receiving?id='. $lst->id .'" title="Receive"  style="margin-right: 0 !important">Recieve PO</a></li>';
+                //     }
+                // }
+                // $btn .= '</ul>';
+                // $btn .= '</div>';
+
                 switch(strtolower($lst->pr_status)){
                     case "done po": $st = "prDonePO"; break;
                     case "approved pr": $st = "prApproved"; break;
@@ -619,77 +652,78 @@ class Pr_head extends CI_Controller
             $row[] = $myList->contact_person; 
             $btn = '';
            
-            $btn .= '<div class="dropdown">';
-                $btn .= '<button class="btn btn-default dropdown-toggle" type="button" id="about-us" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" style="border: none; background-color: transparent"><b style="font-size: 18px">...</b> </button>';
-                $btn .= '<ul class="dropdown-menu" aria-labelledby="about-us" style="min-width: 130px; box-shadow: unset;">';
-                    for ($i=0; $i<sizeof($privileges); $i++) {
-                        if($privileges[$i]->privilege_name == "pr_view_only" || $privileges[$i]->privilege_name == "purchasers_action"){
-                            $btn .='<li><a class="btn btn-xs" href="javascript:void()" title="View" onclick="view_pr(' . "'" . $myList->id . "'" . ')" style="margin-right: 0 !important">View PO</a></li>';
-                        }
-                        if ($privileges[$i]->privilege_name == "purchasers_action") {
-                            $btn .='<li><a class="btn btn-xs" href="javascript:void()" title="Print" onclick="print_pr(' . "'" . $myList->id . "'" . ')" style="margin-right: 0 !important">Print PO</a></li>';
-                            $btn .='<li><a class="btn btn-xs" href="javascript:void()" title="QNE Status" onclick="qne_stat(' . "'" . $myList->id . "'" . ')" style="margin-right: 0 !important">Update QNE</a></li>';
-                        }
-                    }
+            // $btn .= '<div class="dropdown">';
+            //     $btn .= '<button class="btn btn-default dropdown-toggle" type="button" id="about-us" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" style="border: none; background-color: transparent"><b style="font-size: 18px">...</b> </button>';
+            //     $btn .= '<ul class="dropdown-menu" aria-labelledby="about-us" style="min-width: 130px; box-shadow: unset;">';
+            //         for ($i=0; $i<sizeof($privileges); $i++) {
+            //             if($privileges[$i]->privilege_name == "pr_view_only" || $privileges[$i]->privilege_name == "purchasers_action"){
+            //                 $btn .='<li><a class="btn btn-xs" href="javascript:void()" title="View" onclick="view_pr(' . "'" . $myList->id . "'" . ')" style="margin-right: 0 !important">View PO</a></li>';
+            //             }
+            //             if ($privileges[$i]->privilege_name == "purchasers_action") {
+            //                 $btn .='<li><a class="btn btn-xs" href="javascript:void()" title="Print" onclick="print_pr(' . "'" . $myList->id . "'" . ')" style="margin-right: 0 !important">Print PO</a></li>';
+            //                 $btn .='<li><a class="btn btn-xs" href="javascript:void()" title="QNE Status" onclick="qne_stat(' . "'" . $myList->id . "'" . ')" style="margin-right: 0 !important">Update QNE</a></li>';
+            //             }
+            //         }
 
-                    $st = 'undefined';
+            $st = 'undefined';
+    
+            switch(strtolower($myList->pr_status)){
+                case "done po": $st = "prDonePO"; break;
+                case "approved pr": $st = "prApproved"; break;
+                case "disapproved pr": $st = "prDisapproved"; break;
+                case "po for approval": $st = "ForApproved"; break;
+                case "cancelled pr": $st = "prCancelled"; break;
+                // case "pr for approval": $st = "prRecanvassed"; break;
+                case "pr for approval": $st = "ForApproved"; break;
+            }
+
+            //         for ($i=0; $i<sizeof($privileges); $i++) {
+            //             if ($privileges[$i]->privilege_name == "cmd_view_pr_dt") {
+            //                 /* $btn .= '<a class="btn btn-xs red" href="javascript:void(0);" title="View" onclick="check_pr(' . "'" . $myList->id . "','".$st."'".')"><i class="fa fa-eye"></i> View</a>'; */
+            //                 $btn .= '<li><a class="btn btn-xs" href="javascript:void(0);" title="View" onclick="check_pr(' . "'" . $myList->id . "','".$st."'".')" style="margin-right: 0 !important">View</a></li>';
+            //             }
+            //         }
+
+            //         for ($i=0; $i<sizeof($privileges); $i++) {
+            //             if ($privileges[$i]->privilege_name == "view_receiving") {
+            //                 /* $btn .= '<a class="btn btn-xs red" href="'.base_url().'pr_head/receiving?id='. $myList->id .'" title="Receive"><i class="fa fa-eye"></i> Receive</a>'; */
+            //                 $btn .= '<li><a class="btn btn-xs" href="'.base_url().'pr_head/receiving?id='. $myList->id .'" title="Receive" style="margin-right: 0 !important">Recieve PO</a></li>';
+            //             }
+            //         }
+            //     $btn .= '</ul>';
+            // $btn .= '</div>';
+
+            for ($i=0; $i<sizeof($privileges); $i++) {
+                 if($privileges[$i]->privilege_name == "pr_view_only" || $privileges[$i]->privilege_name == "purchasers_action"){
+                     $btn .='<a class="btn btn-xs btn-warning" href="javascript:void()" title="View" onclick="view_pr(' . "'" . $myList->id . "'" . ')"><i class="fa fa-eye"></i></a>';
+                 }
+                 if ($privileges[$i]->privilege_name == "purchasers_action") {
+                     /*** $btn .= '<a class="btn btn-xs purple" href="javascript:void()" title="View" onclick="view_pr(' . "'" . $myList->id . "'" . ')"><i class="fa fa-eye"></i> View</a>
+			 		<a class="btn btn-xs btn-primary hidden" href="javascript:void()" title="Edit" onclick="edit_pr(' . "'" . $myList->id . "'" . ')"><i class="fa fa-edit"></i> Edit</a>
+			 		<a class="btn btn-xs yellow-soft" href="javascript:void()" title="Print" onclick="print_pr(' . "'" . $myList->id . "'" . ')"><i class="fa fa-print"></i> Print</a>
+			 		<a class="btn btn-xs green-dark" href="javascript:void()" title="QNE Status" onclick="qne_stat(' . "'" . $myList->id . "'" . ')"><i class="fa fa-file"></i> QNE</a>'; ***/
 			
-                    switch(strtolower($myList->pr_status)){
-                        case "done po": $st = "prDonePO"; break;
-                        case "approved pr": $st = "prApproved"; break;
-                        case "disapproved pr": $st = "prDisapproved"; break;
-                        case "po for approval": $st = "ForApproved"; break;
-                        case "cancelled pr": $st = "prCancelled"; break;
-                        // case "pr for approval": $st = "prRecanvassed"; break;
-                        case "pr for approval": $st = "ForApproved"; break;
-                    }
-
-                    for ($i=0; $i<sizeof($privileges); $i++) {
-                        if ($privileges[$i]->privilege_name == "cmd_view_pr_dt") {
-                            /* $btn .= '<a class="btn btn-xs red" href="javascript:void(0);" title="View" onclick="check_pr(' . "'" . $myList->id . "','".$st."'".')"><i class="fa fa-eye"></i> View</a>'; */
-                            $btn .= '<li><a class="btn btn-xs" href="javascript:void(0);" title="View" onclick="check_pr(' . "'" . $myList->id . "','".$st."'".')" style="margin-right: 0 !important">View</a></li>';
-                        }
-                    }
-
-                    for ($i=0; $i<sizeof($privileges); $i++) {
-                        if ($privileges[$i]->privilege_name == "view_receiving") {
-                            /* $btn .= '<a class="btn btn-xs red" href="'.base_url().'pr_head/receiving?id='. $myList->id .'" title="Receive"><i class="fa fa-eye"></i> Receive</a>'; */
-                            $btn .= '<li><a class="btn btn-xs" href="'.base_url().'pr_head/receiving?id='. $myList->id .'" title="Receive" style="margin-right: 0 !important">Recieve PO</a></li>';
-                        }
-                    }
-                $btn .= '</ul>';
-            $btn .= '</div>';
-            // for ($i=0; $i<sizeof($privileges); $i++) {
-            //     if($privileges[$i]->privilege_name == "pr_view_only" || $privileges[$i]->privilege_name == "purchasers_action"){
-            //         $btn .='<a class="btn btn-xs btn-warning" href="javascript:void()" title="View" onclick="view_pr(' . "'" . $myList->id . "'" . ')"><i class="fa fa-eye"></i></a>';
-            //     }
-            //     if ($privileges[$i]->privilege_name == "purchasers_action") {
-            //         /*** $btn .= '<a class="btn btn-xs purple" href="javascript:void()" title="View" onclick="view_pr(' . "'" . $myList->id . "'" . ')"><i class="fa fa-eye"></i> View</a>
-			// 		<a class="btn btn-xs btn-primary hidden" href="javascript:void()" title="Edit" onclick="edit_pr(' . "'" . $myList->id . "'" . ')"><i class="fa fa-edit"></i> Edit</a>
-			// 		<a class="btn btn-xs yellow-soft" href="javascript:void()" title="Print" onclick="print_pr(' . "'" . $myList->id . "'" . ')"><i class="fa fa-print"></i> Print</a>
-			// 		<a class="btn btn-xs green-dark" href="javascript:void()" title="QNE Status" onclick="qne_stat(' . "'" . $myList->id . "'" . ')"><i class="fa fa-file"></i> QNE</a>'; ***/
-					
-            //         /*** $btn .='<a class="btn btn-xs purple" href="javascript:void()" title="View" onclick="view_pr(' . "'" . $myList->id . "'" . ')"><i class="fa fa-eye"></i></a>'; ***/
-			// 		$btn .='<a class="btn btn-xs yellow-soft" href="javascript:void()" title="Print" onclick="print_pr(' . "'" . $myList->id . "'" . ')"><i class="fa fa-print"></i></a>';
-			// 		$btn .='<a class="btn btn-xs green-dark" href="javascript:void()" title="QNE Status" onclick="qne_stat(' . "'" . $myList->id . "'" . ')"><i class="fa fa-file"></i></a>';
-            //     }
-            // }
+                     /*** $btn .='<a class="btn btn-xs purple" href="javascript:void()" title="View" onclick="view_pr(' . "'" . $myList->id . "'" . ')"><i class="fa fa-eye"></i></a>'; ***/
+			 		$btn .='<a class="btn btn-xs yellow-soft" href="javascript:void()" title="Print" onclick="print_pr(' . "'" . $myList->id . "'" . ')"><i class="fa fa-print"></i></a>';
+			 		$btn .='<a class="btn btn-xs green-dark" href="javascript:void()" title="QNE Status" onclick="qne_stat(' . "'" . $myList->id . "'" . ')"><i class="fa fa-file"></i></a>';
+                 }
+             }
 			
             /*** if($myList->pr_status=='PR CANCELLED'){ $st = 'cancelled'; } ***/
            
-            // for ($i=0; $i<sizeof($privileges); $i++) {
-            //     if ($privileges[$i]->privilege_name == "cmd_view_pr_dt") {
-            //         /* $btn .= '<a class="btn btn-xs red" href="javascript:void(0);" title="View" onclick="check_pr(' . "'" . $myList->id . "','".$st."'".')"><i class="fa fa-eye"></i> View</a>'; */
-            //         $btn .= '<a class="btn btn-xs red" href="javascript:void(0);" title="View" onclick="check_pr(' . "'" . $myList->id . "','".$st."'".')"><i class="fa fa-eye"></i></a>';
-            //     }
-            // }
+            for ($i=0; $i<sizeof($privileges); $i++) {
+                if ($privileges[$i]->privilege_name == "cmd_view_pr_dt") {
+                    /* $btn .= '<a class="btn btn-xs red" href="javascript:void(0);" title="View" onclick="check_pr(' . "'" . $myList->id . "','".$st."'".')"><i class="fa fa-eye"></i> View</a>'; */
+                    $btn .= '<a class="btn btn-xs red" href="javascript:void(0);" title="View" onclick="check_pr(' . "'" . $myList->id . "','".$st."'".')"><i class="fa fa-eye"></i></a>';
+                }
+            }
 
-            // for ($i=0; $i<sizeof($privileges); $i++) {
-            //     if ($privileges[$i]->privilege_name == "view_receiving") {
-            //         /* $btn .= '<a class="btn btn-xs red" href="'.base_url().'pr_head/receiving?id='. $myList->id .'" title="Receive"><i class="fa fa-eye"></i> Receive</a>'; */
-            //         $btn .= '<a class="btn btn-xs red" href="'.base_url().'pr_head/receiving?id='. $myList->id .'" title="Receive"><i class="fa fa-inbox"></i></a>';
-            //     }
-            // }
+            for ($i=0; $i<sizeof($privileges); $i++) {
+                if ($privileges[$i]->privilege_name == "view_receiving") {
+                    /* $btn .= '<a class="btn btn-xs red" href="'.base_url().'pr_head/receiving?id='. $myList->id .'" title="Receive"><i class="fa fa-eye"></i> Receive</a>'; */
+                    $btn .= '<a class="btn btn-xs red" href="'.base_url().'pr_head/receiving?id='. $myList->id .'" title="Receive"><i class="fa fa-inbox"></i></a>';
+                }
+            }
 
             $hasCheckbox = ($st == "ForApproved")? true: false;
 
