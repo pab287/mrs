@@ -284,6 +284,8 @@ var _executeCanvassTable = function(){
 				});
 				_clearBindings();
 			}
+
+			$(".details-control").attr({'title' : 'More Details'});
 		},
 		initComplete: function(){
 			var _html = "";

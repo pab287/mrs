@@ -64,7 +64,7 @@ class Request_item_m extends CI_Model {
 	}
 
 	function get_all_post($limit=10, $offset=0, $sort="id", $order="DESC"){
-		$employeeId = $this->core_layout->getCurrentEmployeeId();
+		// $employeeId = $this->core_layout->getCurrentEmployeeId();
 		$userId = $this->core_layout->getUserId();
 		$sortOrder = array(
 			"id"=>"b.id",
@@ -116,7 +116,7 @@ class Request_item_m extends CI_Model {
 	}
 
 	function get_all_searched_count($filter = array()){
-		$employeeId = $this->core_layout->getCurrentEmployeeId();
+		// $employeeId = $this->core_layout->getCurrentEmployeeId();
 		$userId = $this->core_layout->getUserId();
 		$resultTotal = 0;
 
@@ -195,7 +195,7 @@ class Request_item_m extends CI_Model {
 	}
 
 	function get_all_searched_post($limit=10, $offset=0, $filter = array(), $sort="id", $order="DESC"){
-		$employeeId = $this->core_layout->getCurrentEmployeeId();
+		// $employeeId = $this->core_layout->getCurrentEmployeeId();
 		$userId = $this->core_layout->getUserId();
 
 		$searchFilterIds = $this->search_filter($filter);
@@ -331,7 +331,7 @@ class Request_item_m extends CI_Model {
 	}
 
 	function get_all_post_count(){
-		$employeeId = $this->core_layout->getCurrentEmployeeId();
+		// $employeeId = $this->core_layout->getCurrentEmployeeId();
 		$userId = $this->core_layout->getUserId();
 
 		$this->db->from('mrsdetails b');

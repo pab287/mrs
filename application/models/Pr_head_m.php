@@ -99,7 +99,10 @@ class Pr_head_m extends CI_Model {
 		$this->db->select('b.*,b.id as body_id,h.*,h.id as head_id');
 		$this->db->from('pr_body b');
 		$this->db->join('pr_head h', 'b.pr_id = h.id');
+		$this->db->group_start();
 		$this->db->where('h.pr_status','PR For Approval');
+		$this->db->or_where('h.pr_status','PO For Approval');
+		$this->db->group_end();
 		$query = $this->db->get();
 		return $query->result();
 	}
@@ -202,7 +205,11 @@ class Pr_head_m extends CI_Model {
 	public function get_pending_pr()
 	{
 		$this->db->from('pr_head');
-		$this->db->or_where('pr_status','PR For Approval');	
+		// $this->db->or_where('pr_status','PR For Approval');	
+		$this->db->group_start();
+		$this->db->where('pr_status','PR For Approval');	
+		$this->db->or_where('pr_status','PO For Approval');	
+		$this->db->group_end();
 		$query = $this->db->get();
 		return $query->result();
 	}
@@ -218,7 +225,11 @@ class Pr_head_m extends CI_Model {
 	public function get_pr_pending2()
 	{
 		$this->db->from('pr_head');
-		$this->db->or_where('pr_status','PR For Approval');	
+		// $this->db->or_where('pr_status','PR For Approval');	
+		$this->db->group_start();
+		$this->db->where('pr_status','PR For Approval');	
+		$this->db->or_where('pr_status','PO For Approval');	
+		$this->db->group_end();
 		$query = $this->db->get();
 		return $query->result();
 	}
@@ -244,7 +255,10 @@ class Pr_head_m extends CI_Model {
 		$this->db->from("gccmrs.pr_body2 a");
 		$this->db->join("gccmrs.pr_head b", "b.id = a.pr_id");
 		$this->db->where("b.pr_status", "DONE PO");
+		$this->db->group_start();
 		$this->db->where("a.itemstatus", "PR For Approval");
+		$this->db->or_where("a.itemstatus", "PO For Approval");
+		$this->db->group_end();
 		$query = $this->db->get();
 		
 		$arrData = array();
@@ -253,13 +267,13 @@ class Pr_head_m extends CI_Model {
 			foreach($query->result() as $rs){
 				$row = array();
 				
-				$uPrBody = $this->db->update("gccmrs.pr_body2", array("itemstatus"=>"Approved PR"), array("id"=>$rs->id, "itemstatus"=>"PR For Approval"));
+				$uPrBody = $this->db->update("gccmrs.pr_body2", array("itemstatus"=>"Approved PO"), array("id"=>$rs->id, "itemstatus"=>"PO For Approval"));
 				if($uPrBody){ $row["pr_body"] = $rs->id; }
 				
-				$uMrsdetails = $this->db->update("gccmrs.mrsdetails", array("itemStatus"=>"DONE PO"), array("id"=>$rs->mrsbody_id, "itemStatus"=>"PR For Approval"));
+				$uMrsdetails = $this->db->update("gccmrs.mrsdetails", array("itemStatus"=>"DONE PO"), array("id"=>$rs->mrsbody_id, "itemStatus"=>"PO For Approval"));
 				if($uMrsdetails){ $row["mrsdetails"] = $rs->mrsbody_id; }
 				
-				$uItemsupplier = $this->db->update("gccmrs.itemsupplier", array("status"=>"Approved PR"), array("id"=>$rs->itemsupplier_id, "status"=>"PR For Approval"));
+				$uItemsupplier = $this->db->update("gccmrs.itemsupplier", array("status"=>"Approved PO"), array("id"=>$rs->itemsupplier_id, "status"=>"PO For Approval"));
 				if($uItemsupplier){ $row["itemsupplier"] = $rs->itemsupplier_id; }
 				
 				if($row){ $arrData[] = $row; }
@@ -660,7 +674,7 @@ class Pr_head_m extends CI_Model {
 								$_tempData = array();
 								$_tempData["itemstatus"] = $tempStatus;
 								$_tempData["remarks"] = $tempRemarks;
-								$updatePrBody = $this->db->update($this->tableBody, $_tempData, array("pr_id"=>$tempRow->id, "itemstatus"=>"PR For Approval"));
+								$updatePrBody = $this->db->update($this->tableBody, $_tempData, array("pr_id"=>$tempRow->id, "itemstatus"=>"PO For Approval"));
 								if($updatePrBody && $this->db->affected_rows() > 0){
 									$queryTemp = $this->db->get_where($this->tableBody, array("pr_id"=>$tempRow->id, "itemstatus"=>$tempStatus));
 									if($queryTemp->num_rows() > 0){

@@ -330,4 +330,19 @@ jQuery(document).ready(function(){
 }
 tr.detail-view { background: #f3f4f6!important; }
 .bootstrap-table .bars.pull-left{ width: auto !important; }
+
+.detail-icon:hover:after{
+	/* display: none; */
+	content: "More Details";
+	position: absolute;
+	padding: 8px;
+	display: block;
+	z-index: 100;
+	background-color: #fff;
+	color: #000;
+	max-width: 200px;
+	text-decoration: none;
+	text-align:center;
+	font-size: 9px;
+}
 </style>

@@ -166,7 +166,7 @@
                         </div>
                         <div class="portlet-footer">
                             <div class="form-actions text-right">
-                                <button type="button" class="btn btn-lg btn-success" onclick="requestItemSubmit()">Save</button>
+                                <button type="button" id="requestItemSubmit" class="btn btn-lg btn-success" onclick="requestItemSubmit()">Save</button>
                                 <button type="button" class="btn btn-lg btn-danger">Close</button>
                             </div>
                         </div>
@@ -894,44 +894,47 @@ var validateAddRequestForm = function(){
         lang: "en",
         scrollToTopOnError : false,
         onSuccess: function (form) {
-        var currentForm = form[0];
-        var formUrl = currentForm.action;
-        var formData = $(currentForm).serialize();
+            var currentForm = form[0];
+            var formUrl = currentForm.action;
+            var formData = $(currentForm).serialize();
 
-        var requestItemCount = tempTable.data().count();
-        if(requestItemCount > 0){
-            $.ajax({
-                url: formUrl,
-                type: "post",
-                dataType: "json",
-                data: formData,
-                beforeSend: function () {
-                $(currentForm)
-                    .find(".btn-submit")
-                    .addClass("m-btn--custom m-loader m-loader--light m-loader--right");
-                },
-                success: function (json) {
-                if (json.response) {
-                    window.location.href = "<?php echo site_url("mrsdetails/request_item"); ?>"+"/"+json.created_id;
-                } else {
-                    toastr.error(
-                    json.toastr_msg,
-                    "New Request Item Form",
-                    5000
-                    );
-                }
-
-                $(currentForm)
-                    .find(".btn-submit")
-                    .removeClass(
-                    "m-btn--custom m-loader m-loader--light m-loader--right"
-                    );
-                }
-            });
-        }else{
-            toastr.warning("Please add some item(s) on the request item section!", "New Request Item Form", 5000);
-        }
-        return false;
+            var requestItemCount = tempTable.data().count();
+            if(requestItemCount > 0){
+                $.ajax({
+                    url: formUrl,
+                    type: "post",
+                    dataType: "json",
+                    data: formData,
+                    beforeSend: function () {
+                    $(currentForm)
+                        .find(".btn-submit")
+                        .addClass("m-btn--custom m-loader m-loader--light m-loader--right");
+                    },
+                    success: function (json) {
+                    if (json.response) {
+                        window.location.href = "<?php echo site_url("mrsdetails/request_item"); ?>"+"/"+json.created_id;
+                    } else {
+                        toastr.error(
+                        json.toastr_msg,
+                        "New Request Item Form",
+                        5000
+                        );
+                    }
+                    $("#requestItemSubmit").prop('disabled', false);
+                    $(currentForm)
+                        .find(".btn-submit")
+                        .removeClass(
+                        "m-btn--custom m-loader m-loader--light m-loader--right"
+                        );
+                    }
+                });
+            }else{
+                $("#requestItemSubmit").attr('disabled', false);
+                toastr.warning("Please add some item(s) on the request item section!", "New Request Item Form", 5000);
+            }
+            return false;
+        }, onError: function(e){
+            $("#requestItemSubmit").prop('disabled', false);
         }
     });
 }
@@ -958,6 +961,7 @@ var addItemModalDate = function(){
     });
 }
 var requestItemSubmit = function(){
+    $("#requestItemSubmit").prop('disabled', true);
     $("#form-request_item_form").submit();
 }
 
