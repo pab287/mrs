@@ -258,13 +258,33 @@ class Pr_body_m extends CI_Model {
 
 	public function update_qty_history($where, $data)
 	{
-		$this->db->update('prhistory', $data, $where);
+		$userId = $this->core_layout->getUserId();
+
+		$query = $this->db->update('prhistory', $data, $where);
+
+		if($query){
+			$po_head_id = $this->getPOHeadID($data['prbody']);
+			$this->core_layout->po_logs($po_head_id, 'Successfully Updated received PO', 'update', 'recieve PO');
+		}else{
+			$this->core_layout->po_logs($po_head_id, 'failed to update recieve PO', 'update', 'recieve PO');
+		}
+
 		return $this->db->affected_rows();
 	}
 
 	public function save_qty_history($data)
-	{
-		$this->db->insert('prhistory', $data);
+	{	
+		// $this->db->insert('prhistory', $data);
+		// return $this->db->insert_id();
+		$query = $this->db->insert('prhistory', $data);
+
+		if($query){
+			$po_head_id = $this->getPOHeadID($data['prbody']);
+			$this->core_layout->po_logs($po_head_id, 'Successfully Received PO', 'insert', 'recieve PO');
+		}else{
+			$this->core_layout->po_logs($po_head_id, 'failed to recieve PO', 'insert', 'recieve PO');
+		}
+
 		return $this->db->insert_id();
 	}
 	
@@ -889,4 +909,12 @@ class Pr_body_m extends CI_Model {
 		}
 	}
 	/***** new code 090318 *****/
+
+	public function getPOHeadID($id){
+		$this->db->where('id', $id);
+		$this->db->from('pr_body2');
+		$query = $this->db->get()->row();
+
+		return $query->pr_id;
+	}
 }

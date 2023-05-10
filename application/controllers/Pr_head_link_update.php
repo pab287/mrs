@@ -123,23 +123,23 @@ class Pr_head_link_update extends CI_Controller
 			} */
 			
 			if($type == "disapprove"){
-				$itemStatus = "Disapproved PR";
-				$data = array('itemStatus' => 'Disapproved PR');    
-				$wherePrBody = array('itemStatus'=>'PR For Approval', 'pr_id' => $id);
+				$itemStatus = "Disapproved PO";
+				$data = array('itemStatus' => 'Disapproved PO');    
+				$wherePrBody = array('itemStatus'=>'PO For Approval', 'pr_id' => $id);
 				$this->prbodytbl->update($wherePrBody, $data); 
 				
-				$pr_head = array('pr_status' => 'Disapproved PR');    
+				$pr_head = array('pr_status' => 'Disapproved PO');    
 				$this->prheadtbl->update(array('id'=>$id), $pr_head);  
 
 				foreach ($get_pr_head as $key){
-					$update_mrsdetail = array('itemStatus' => 'Disapproved PR'); 
-					$this->mrsdetails->update(array('id'=>$key->mrsbody_id, 'itemStatus'=>'PR For Approval'), $update_mrsdetail);
+					$update_mrsdetail = array('itemStatus' => 'Disapproved PO'); 
+					$this->mrsdetails->update(array('id'=>$key->mrsbody_id, 'itemStatus'=>'PO For Approval'), $update_mrsdetail);
 					
 					$updateCancelled = array("itemStatus"=>"FOR CANVASSING", "itempr"=>NULL);
-					$this->mrsdetails->update(array('id'=>$key->mrsbody_id, 'itemStatus'=>'Recanvass PR'), $updateCancelled);
+					$this->mrsdetails->update(array('id'=>$key->mrsbody_id, 'itemStatus'=>'Recanvass PO'), $updateCancelled);
 					
-					$update_itemsupplier = array('status' => 'Disapproved PR'); 
-					$this->tblItemSupplier->update(array('id' => $key->itemsupplier_id, 'status'=>'PR For Approval'), $update_itemsupplier);
+					$update_itemsupplier = array('status' => 'Disapproved PO'); 
+					$this->tblItemSupplier->update(array('id' => $key->itemsupplier_id, 'status'=>'PO For Approval'), $update_itemsupplier);
 					
 					if($remarks){
 						$supplierId = $key->itemsupplier_id;
@@ -154,7 +154,7 @@ class Pr_head_link_update extends CI_Controller
 							endfor;
 							
 							if($dataUpdate){
-								$itemSupplierRemarks = $this->db->update("gccmrs.itemsupplier", $dataUpdate, array("id"=>$supplierId, "status"=>"Disapproved PR"));
+								$itemSupplierRemarks = $this->db->update("gccmrs.itemsupplier", $dataUpdate, array("id"=>$supplierId, "status"=>"Disapproved PO"));
 							}
 						}
 					}
@@ -170,23 +170,23 @@ class Pr_head_link_update extends CI_Controller
 			}
 
 			if($type == "cancel"){
-				$itemStatus = "Cancelled PR";
-				$data = array('itemStatus' => 'Cancelled PR');    
-				$wherePrBody = array('itemStatus'=>'PR For Approval', 'pr_id' => $id);
+				$itemStatus = "Cancelled PO";
+				$data = array('itemStatus' => 'Cancelled PO');    
+				$wherePrBody = array('itemStatus'=>'PO For Approval', 'pr_id' => $id);
 				$this->prbodytbl->update($wherePrBody, $data); 
 				
-				$pr_head = array('pr_status' => 'Cancelled PR');    
+				$pr_head = array('pr_status' => 'Cancelled PO');    
 				$this->prheadtbl->update(array('id'=>$id), $pr_head);  
 
 				foreach ($get_pr_head as $key){
-					$update_mrsdetail = array('itemStatus' => 'Cancelled PR'); 
-					$this->mrsdetails->update(array('id'=>$key->mrsbody_id, 'itemStatus'=>'PR For Approval'), $update_mrsdetail);
+					$update_mrsdetail = array('itemStatus' => 'Cancelled PO'); 
+					$this->mrsdetails->update(array('id'=>$key->mrsbody_id, 'itemStatus'=>'PO For Approval'), $update_mrsdetail);
 					
 					$updateCancelled = array("itemStatus"=>"FOR CANVASSING", "itempr"=>NULL);
-					$this->mrsdetails->update(array('id'=>$key->mrsbody_id, 'itemStatus'=>'Recanvass PR'), $updateCancelled);
+					$this->mrsdetails->update(array('id'=>$key->mrsbody_id, 'itemStatus'=>'Recanvass PO'), $updateCancelled);
 					
-					$update_itemsupplier = array('status' => 'Cancelled PR'); 
-					$this->tblItemSupplier->update(array('id' => $key->itemsupplier_id, 'status'=>'PR For Approval'), $update_itemsupplier);
+					$update_itemsupplier = array('status' => 'Cancelled PO'); 
+					$this->tblItemSupplier->update(array('id' => $key->itemsupplier_id, 'status'=>'PO For Approval'), $update_itemsupplier);
 					
 					if($remarks){
 						$supplierId = $key->itemsupplier_id;
@@ -201,7 +201,7 @@ class Pr_head_link_update extends CI_Controller
 							endfor;
 							
 							if($dataUpdate){
-								$itemSupplierRemarks = $this->db->update("gccmrs.itemsupplier", $dataUpdate, array("id"=>$supplierId, "status"=>"Cancelled PR"));
+								$itemSupplierRemarks = $this->db->update("gccmrs.itemsupplier", $dataUpdate, array("id"=>$supplierId, "status"=>"Cancelled PO"));
 							}
 						}
 					}

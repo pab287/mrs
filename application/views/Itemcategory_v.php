@@ -14,7 +14,8 @@
     </section>
     <section class="content">
     <div class="row">
-      <div class="col-md-8">
+      <!-- <div class="col-md-8"> -->
+      <div class="col-md-12">
       <!-- BEGIN EXAMPLE TABLE PORTLET-->
       <div class="portlet light bordered">
       <div class="portlet-body">

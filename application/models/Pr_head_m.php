@@ -731,4 +731,18 @@ class Pr_head_m extends CI_Model {
 
 		return $result;
 	}
+
+	function checkHasPOforApproval($id){
+		$this->db->from('gccmrs.pr_head as a');
+		$this->db->join('gccmrs.pr_body2 as b', "b.pr_id = a.id", 'left');
+		$this->db->where('a.id', $id);
+		$this->db->where('b.itemstatus', 'PO For Approval');
+		$query = $this->db->get();
+
+		if($query->num_rows() > 0){
+			return true;
+		}else{
+			return false;
+		}
+	}
 }

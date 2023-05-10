@@ -145,7 +145,7 @@ $currencyData["eur"] = "&#8364; EUR";
 		<div id="toolbar">
 			<div class="form-group">
 				<?php if($this->core_layout->getUserPrivilege("pr_view_only") == false): ?>
-					<?php if($_state['donePo'] == false && ($_state["recanvass"] == false && $_state["cancelled"] == false) || $_state["pending"] == true || $_state['approved'] == true): ?>
+					<?php if($_state['donePo'] == false && ($_state["recanvass"] == false && $_state["cancelled"] == false) || $_state["pending"] == true || $_state['approved'] == true || $_state['cancelled'] == true): ?>
 						<?php if($_state["disapproved"] == false && $_state["approved"] == false || $_state['approved'] == true): ?>
 							<?php if($this->core_layout->getUserPrivilege("resend_email")): ?>
 								<!-- <button id="btnresend" type="button" class="btn btn-sm btn-info" onclick="resend_pr('approve')">Resend</button> -->
@@ -210,10 +210,14 @@ $currencyData["eur"] = "&#8364; EUR";
 		<div class="form-actions">
 			<div class="row">
 				<div class="col-md-12">
-				<?php if(($_state["recanvass"] == false && $_state["cancelled"] == false) || $_state["pending"] == true && $_state['donePo'] == false): ?>
+				<?php if(($_state["recanvass"] == false && $_state["cancelled"] == false) || $_state["pending"] == true && $_state['donePo'] == false || $_state['cancelled'] == true): ?>
 					<?php if($_state["disapproved"] == false && $_state["approved"] == false && $_state['donePo'] == false): ?>
 						<?php if($this->core_layout->getUserPrivilege("approved_by_purchaser") || $this->core_layout->getUserPrivilege("manage_pr")): ?>
-							<button id="btnCancelled" type="button" class="btn btn-sm btn-warning ml-1 pull-right" onclick="save_status('cancel','cancelled')">Cancel</button> &nbsp;
+							<?php if($has_po_for_approval): ?>
+								<button id="btnCancelled" type="button" class="btn btn-sm btn-warning ml-1 pull-right" onclick="save_status('cancel','cancelled')">Cancel</button> &nbsp;
+							<?php else: ?>
+								<button id="btnCancelled" type="button" class="btn btn-sm btn-warning ml-1 pull-right" disabled>Cancel</button> &nbsp;
+							<?php endif; ?>
 						<?php endif; ?>
 					<?php endif; ?>
 					<?php if($_state["approved"] == false): ?>
@@ -223,7 +227,11 @@ $currencyData["eur"] = "&#8364; EUR";
 					<?php endif; ?>
 					<?php if($_state["disapproved"] == false && $_state["approved"] == false && $_state['donePo'] == false): ?>
 						<?php if($this->core_layout->getUserPrivilege("approved_by_purchaser") || $this->core_layout->getUserPrivilege("manage_pr")): ?>
-							<button id="btnApproved" type="button" class="btn btn-sm btn-success ml-1 pull-right" onclick="save_status('approve','approved')">Approve</button> &nbsp;
+							<?php if($has_po_for_approval): ?>
+								<button id="btnApproved" type="button" class="btn btn-sm btn-success ml-1 pull-right" onclick="save_status('approve','approved')">Approve</button> &nbsp;
+							<?php else: ?>
+								<button id="btnApproved" type="button" class="btn btn-sm btn-success ml-1 pull-right" disabled>Approve</button> &nbsp;
+							<?php endif; ?>
 						<?php endif; ?>
 					<?php endif; ?>
 				<?php endif; ?>

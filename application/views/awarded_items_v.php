@@ -209,7 +209,7 @@ var _executeCanvassTable = function(){
 			render: function( data, type, row, meta ){
 				var _html = "";
 				if(row.body_id && allowReturnAwardedCanvass == true){
-					_html = "<button type='button' title='Move To Canvassed' data-id='"+row.body_id+"' class='btn btn-danger btnBackToCanvassed'><i class='fa fa-undo'></i></button>";
+					_html = "<button type='button' title='Move To For Awarding' data-id='"+row.body_id+"' class='btn btn-danger btnBackToCanvassed'><i class='fa fa-undo'></i></button>";
 				}else{
 					_html = "<i class='fa fa-lock fa-lg font-red'></i>";
 				}
@@ -269,8 +269,8 @@ jQuery(document).on("click","#tbl_canvassed .btnBackToCanvassed", function(){
 	var _dataId = _self.data("id");
 	var _redirect = "<?php echo site_url("mrsdetails/update_to_canvassed"); ?>";
 	swal({
-		title: "Awarded to Awarding Status",
-		text: "Are you sure you want to put this item into the awarding page?",
+		title: "Awarded to For Awarding Statuss",
+		text: "Are you sure you want to put this item into the For Awarding page?",
 		type: "warning",
 		showCancelButton: true,
 		confirmButtonClass: "btn-danger",

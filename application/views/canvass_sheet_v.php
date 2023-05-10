@@ -353,8 +353,8 @@ jQuery(document).on("click","#tbl_canvassed .btnApproveCanvass", function(){
 	var _redirect = "<?php echo site_url("mrsdetails/update_to_canvassed"); ?>";
 	
 	swal({
-		title: "Move to Canvassed Page",
-		text: "Are you sure you want move this item to the canvassed page?",
+		title: "Move for Awarding Page",
+		text: "Are you sure you want move this item to the for awarding page?",
 		type: "warning",
 		showCancelButton: true,
 		confirmButtonClass: "btn-danger",

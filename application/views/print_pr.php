@@ -218,7 +218,7 @@ table .test2{
             $tempPurpose = array();
             foreach ($get_pr_body as $key ) {
               $tempStatus = strtolower($key->itemstatus);
-              if($tempStatus !== "recanvass pr" && $tempStatus !== "cancelled pr"):
+              if($tempStatus !== "recanvass pr" && $tempStatus !== "cancelled pr" || $tempStatus !== "recanvass po" && $tempStatus !== "cancelled po"):
                 $get_mrs = $ci->Mrs_m->get_by_mrsno($key->mrsno);
                 $total+=floatval($key->qty)*floatval($key->price);
                 echo '<tr class="noBorder"  style="font-size: 10px !important"> <td class="table1">'.$key->code.'</td>
@@ -365,7 +365,7 @@ table .test2{
   }
 
 echo '<u style="font-size: 12px !important">'.strtoupper(convert_number_to_words($total));
- ?> PHILIPPINES PESOS ONLY </u>
+ ?> PHILIPPINE PESOS ONLY </u>
  </p>
     <div class="row">
       <div class="col-md-6 pull-left">

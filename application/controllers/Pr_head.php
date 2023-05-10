@@ -226,6 +226,9 @@ class Pr_head extends CI_Controller
 		$data["_state"] = array("pending"=>$_prPending, "recanvass"=>$prPendingRecanvass, "cancelled"=>$prCancelled,"approved"=>$approvedPR, "disapproved"=>$prDisapproved, "donePo" => $donePo);
 		
 		$astate = ($prDisapproved == false && $prApproved == false)? true: false;
+
+        $check_po_for_approval = $this->prheadtbl->checkHasPOforApproval($prId);
+        $data['has_po_for_approval'] = $check_po_for_approval;
 		
 		$data["enable_top_action"] = $astate;
 		$data["enable_approve"] = $astate;
@@ -714,7 +717,7 @@ class Pr_head extends CI_Controller
             for ($i=0; $i<sizeof($privileges); $i++) {
                 if ($privileges[$i]->privilege_name == "cmd_view_pr_dt") {
                     /* $btn .= '<a class="btn btn-xs red" href="javascript:void(0);" title="View" onclick="check_pr(' . "'" . $myList->id . "','".$st."'".')"><i class="fa fa-eye"></i> View</a>'; */
-                    $btn .= '<a class="btn btn-xs red" href="javascript:void(0);" title="View" onclick="check_pr(' . "'" . $myList->id . "','".$st."'".')"><i class="fa fa-eye"></i></a>';
+                    // $btn .= '<a class="btn btn-xs red" href="javascript:void(0);" title="View" onclick="check_pr(' . "'" . $myList->id . "','".$st."'".')"><i class="fa fa-eye"></i></a>';
                 }
             }
 
@@ -873,19 +876,23 @@ class Pr_head extends CI_Controller
 				
 				$remarks = ($lst->remarks)? $lst->remarks: "";
 				$state = ($remarks)? "btn-info": "";
-				$itemStatus = ($lst->itemstatus == "PR For Approval" || $lst->itemstatus == "Approved Item" || $lst->itemstatus == 'PO For Approval' || $lst->itemstatus == 'Approved PO')? true: false;
+				$itemStatus = ($lst->itemstatus == "PR For Approval" || $lst->itemstatus == "Approved Item" || $lst->itemstatus == 'PO For Approval' || $lst->itemstatus == 'Approved PO' || $lst->itemstatus == 'Cancelled PR' || $lst->itemstatus == 'Cancelled PO')? true: false;
 				$noData = true;
 				$qtyHtml = "";
 				
 				$remarksHtml = "";
 				
 				$prStatus = "";
-				
+
+                $for_approval_selected = ($lst->itemstatus == "PR For Approval" || $lst->itemstatus == 'PO For Approval') ? 'selected' : "";
+                $recanvass_selected = ($lst->itemstatus == "Recanvass PR" || $lst->itemstatus == 'Recanvass PO') ? 'selected' : "";
+                $cancelled_selected = ($lst->itemstatus == 'Cancelled PR' || $lst->itemstatus == 'Cancelled PO') ? 'selected' : "";
+
 				$statusHtml = "";
 				$statusHtml .= "<select id='item_status' name='item_status[]' class='form-control' data-id='{$lst->id}'>";
-				$statusHtml .= "<option value='PO For Approval'>PO FOR APPROVAL</option>";
-				$statusHtml .= "<option value='Recanvass PO'>RECANVASS ITEM</option>";
-				$statusHtml .= "<option value='Cancelled PO'>CANCEL ITEM</option>";
+				$statusHtml .= "<option value='PO For Approval' {$for_approval_selected}>PO FOR APPROVAL</option>";
+				$statusHtml .= "<option value='Recanvass PO' {$recanvass_selected}>RECANVASS ITEM</option>";
+				$statusHtml .= "<option value='Cancelled PO' {$cancelled_selected}>CANCEL ITEM</option>";
 				$statusHtml .= "</select>";
 				
 				if($editable && $itemStatus && ($this->editPrList || $this->managePr)){

@@ -1845,7 +1845,7 @@ class Mrs_detail_m extends CI_Model {
 				$telegram_msg .= '<b>Other Location: </b>'.strtoupper($mrshead->other_location).chr(10);
 			}
 
-			$telegram_msg .= '<b>Date Needed: </b>'.strtoupper($mrshead->date_needed).chr(10);
+			$telegram_msg .= '<b>Date Created: </b>'.strtoupper(date('F M, Y', $mrshead->created_dt)).chr(10);
 
 			$telegram_msg .= '<b>Requested By: </b>'.strtoupper($mrshead->prepared_by).chr(10);
 			$telegram_msg .= '<b>Created By: </b>'.strtoupper($mrshead->created_by).chr(10);
