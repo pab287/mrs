@@ -1,4 +1,4 @@
-<?php $stateLabel = "Awarding Items"; ?>
+<?php $stateLabel = "For Awarding"; ?>
 <div class="page-content-wrapper">
 	<div class="page-content">
 		<div class="page-bar"></div>
@@ -255,8 +255,8 @@ jQuery(document).on("click","#tbl_canvassed .btnBackToPending", function(){
 	var _dataId = _self.data("id");
 	var _redirect = "<?php echo site_url("mrsdetails/remove_all_suppliers"); ?>"+"/"+_dataId;
 	swal({
-		title: "Back to Pending",
-		text: "Are you sure you want to put this item into a pending status?",
+		title: "Back to For Canvassing Status",
+		text: "Are you sure you want to put this item into a For Canvassing status?",
 		type: "warning",
 		showCancelButton: true,
 		confirmButtonClass: "btn-danger",
