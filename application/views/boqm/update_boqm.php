@@ -1126,7 +1126,8 @@
             if(_tempBoqm.delivery_location == 'other'){
                 var parentDiv = $('#delivery_location').parent("div");
                 var tempTextArea = parentDiv.find("textarea#other_location");
-                parentDiv.append("<textarea id='other_location' name='other_location' class='form-control temp-other_control' style='resize: vertical;' rows='5' data-validation='required'>"+_tempBoqm.other_location+"</textarea>");
+                var _temp_others = _tempBoqm.other_location ? _tempBoqm.other_location : '';
+                parentDiv.append("<textarea id='other_location' name='other_location' class='form-control temp-other_control' style='resize: vertical;' rows='5' data-validation='required'>"+_temp_others+"</textarea>");
             }
         }
 

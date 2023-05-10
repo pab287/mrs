@@ -772,7 +772,7 @@
             }else{
                 isContinue = false;
             }
-            // $("#users_").removeClass('hidden');
+            $("#users_").removeClass('hidden');
         });
 
         $.validate({

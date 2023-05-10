@@ -236,8 +236,7 @@ var _executeCanvassTable = function(){
 					
 					if(typeof _supplierColumn !== "undefined" && _supplierColumn !== null && _supplierColumn !== ""){ _showAction = true; }
 				}
-				
-				if(_showAction == true){
+				if(_showAction == true && row.isAdmin == 1){
 					return "<button type='button' class='btn btn-warning btnApproveCanvass' data-id='"+row.body_id+"'><i class='fa fa-check'></i></button>";
 				}
 			},

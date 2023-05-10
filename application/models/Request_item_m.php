@@ -562,7 +562,7 @@ class Request_item_m extends CI_Model {
 
 		if(in_array('admin_canvassing', $this->privilegeNames) === false){
 			$this->db->join("{$this->mrsheadTable} b", 'b.id = a.mrshead_id', 'LEFT');
-    		$this->db->join("{$this->boqmUsersTable} d", "d.boqm_id = b.boqm_id AND d.is_archived = 0", 'LEFT');
+    		$this->db->join("{$this->boqmUsersTable} d", "d.boqm_id = b.boqm_id", 'LEFT');
 
 			$this->db->where('b.created_by', $this->sessionId);
 			$this->db->or_where('d.user_id', $userId);
@@ -585,7 +585,7 @@ class Request_item_m extends CI_Model {
 			$this->db->join("{$this->sectionTable} c", "c.id = b.section OR c.code LIKE CONCAT('%', b.section, '%')", "LEFT");
 		}
 		if(in_array('admin_canvassing', $this->privilegeNames) === false){
-    		$this->db->join("{$this->boqmUsersTable} d", "d.boqm_id = b.boqm_id AND d.is_archived = 0", 'LEFT');
+    		$this->db->join("{$this->boqmUsersTable} d", "d.boqm_id = b.boqm_id", 'LEFT');
 		}
 
 		$this->db->where("a.itemStatus", $status);
