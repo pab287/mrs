@@ -123,6 +123,7 @@ class Canvassing extends CI_Controller {
 	}
 	
 	function get_canvassing_data(){
+		$userId = $this->core_layout->getUserId();
 		$post = $this->input->post();
 		$session_data = $this->sessionData;
 		$state = (isset($post["status"]) && $post["status"])? $post["status"]: "pending";
@@ -149,7 +150,7 @@ class Canvassing extends CI_Controller {
 				$isAdmin = 0;
 			}
 		}
-
+	
 		$resultset = array();
 		$sqlSelect = "a.description, FORMAT(IF(a.edited_qty = 0, a.requested_qty, a.edited_qty), 2) as requested_qty, a.uom, ";
 		$sqlSelect .= "a.id as body_id, b.mrscontrolno, b.id, b.project, b.purpose, b.purpose_reason, b.date_encoded, c.id as itemid, a.category, ";
@@ -169,27 +170,33 @@ class Canvassing extends CI_Controller {
 		$this->db->join("section e", "e.id = b.section OR e.code LIKE CONCAT('%', b.section, '%')", "left");
 		$this->db->join("project f", "f.code = b.project", "left");
 		$this->db->join("tblattachments g", "g.mrsdetail_id = a.id", "left");
+	
+		if($isAdmin == 0){
+			$this->db->join("boqm h", "h.id = b.boqm_id", "left");
+			$this->db->join("boqm_users i", "i.boqm_id = h.id", "left");
+		}
+	
 		$this->db->where("a.itemStatus", $state);
-
+	
 		if($rsno && $project){
 			$this->db->where("b.mrscontrolno", $rsno);
 			$this->db->like("b.project", $project, "both");
 		}
 		else if($rsno){ $this->db->where("b.mrscontrolno", $rsno); }
 		else if($project){ $this->db->like("b.project", $project, "both"); }
-
+	
 		if($stock_code){ $this->db->like("d.inventorycode", $stock_code, "both"); }
 		if($description){ $this->db->like("a.description", $description, "both"); }
 		if($category){ $this->db->where("a.category", $category); }
 		if($purpose_reason){ $this->db->like("b.purpose_reason", $purpose_reason, "both"); }
-
+	
 		if($section){
 			$this->db->group_start();
 			$this->db->where("e.id", $section);
 			$this->db->or_like("e.code", $section, "both");
 			$this->db->group_end();
 		}
-
+	
 		if($supplier){
 			$this->db->group_start();
 			$this->db->like("c.s1name", $supplier, "both");
@@ -199,6 +206,14 @@ class Canvassing extends CI_Controller {
 			$this->db->or_like("c.s5name", $supplier, "both");
 			$this->db->group_end();
 		}
+	
+		if($isAdmin == 0){
+			$this->db->group_start();
+			$this->db->where('b.created_by', $session_data["id"]);
+			$this->db->or_where('i.user_id', $userId);
+			$this->db->group_end();
+		}
+	
 		/*** $this->db->group_by("a.id, b.id, c.id"); ***/
 		$this->db->group_by("a.id, b.id");
 		$this->db->order_by("a.id, b.date_encoded", $sort);
@@ -214,8 +229,8 @@ class Canvassing extends CI_Controller {
 		}
 		
 		$this->output
-        ->set_content_type('json')
-        ->set_output(json_encode($resultset));
+		->set_content_type('json')
+		->set_output(json_encode($resultset));
 	}
 	
 	function get_all_canvassed_item($jsonData=false){
