@@ -648,7 +648,7 @@
                     $ndata = array();
                     $ndata["boqm_id"] = $post['id'];
                     $ndata["notification"] = "BOQ / BOM `{$row->project_site}` has been archived.";
-                    $ndata["employee_id"] = $employeeId;
+                    $ndata["employee_id"] = $userId;
                     $ndata["type"] = 'update';
                     $this->db->insert('boqm_log', $ndata);
                 }
@@ -916,7 +916,7 @@
                     $ndata['current_qty'] = $row->qty;
                     $ndata['unit'] = $row->unit;
                     $ndata['remarks'] = $post['reason'];
-                    $ndata['employee_id'] = $employeeId;
+                    $ndata['employee_id'] = $userId;
                     $ndata['type'] = 'archive';
                     $this->db->insert('boqm_log', $ndata);
                 }
@@ -959,7 +959,7 @@
                     $ndata['notification'] = "Requested User `{$empName->name}` has been archived.";
                     $ndata['user_id'] = $id;
                     $ndata['remarks'] = $post['reason'];
-                    $ndata['employee_id'] = $employeeId;
+                    $ndata['employee_id'] = $userId;
                     $ndata['type'] = 'archive';
                     $this->db->insert('boqm_log', $ndata);
                 }
@@ -1106,7 +1106,7 @@
                 $ndata = array();
                 $ndata["boqm_id"] = $id;
                 $ndata["notification"] = "BOQ / BOM has been updated.";
-                $ndata["employee_id"] = $employeeId;
+                $ndata["employee_id"] = $userId;
                 $ndata["type"] = 'update';
                 $this->db->insert('boqm_log', $ndata);
 
@@ -1145,6 +1145,7 @@
             $result = array();
             $post = $this->input->post();
             $employeeId = $this->core_layout->getCurrentEmployeeId();
+            $userId = $this->core_layout->getUserId();
             
             $data = array(
                 'itemcode' => $post['itemcode'],
@@ -1171,7 +1172,7 @@
                     $ndata['current_qty'] = $row->qty;
                     $ndata['updated_qty'] = $post['qty'];
                     $ndata['unit'] = $row->unit;
-                    $ndata['employee_id'] = $employeeId;
+                    $ndata['employee_id'] = $userId;
                     $ndata['type'] = 'update';
                     $this->db->insert('boqm_log', $ndata);
                 }
