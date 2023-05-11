@@ -590,17 +590,17 @@ class Pr_head extends CI_Controller
 
                 for ($i=0; $i<sizeof($privileges); $i++) {
                     if($privileges[$i]->privilege_name == "pr_view_only" || $privileges[$i]->privilege_name == "purchasers_action"){
-                        $btn .='<a class="btn btn-xs btn-warning" href="javascript:void()" title="View" onclick="view_pr(' . "'" . $lst->id . "'" . ')"><i class="fa fa-eye"></i></a>';
+                        $btn .='<a class="btn btn-sm btn-warning" href="javascript:void()" title="View" onclick="view_pr(' . "'" . $lst->id . "'" . ')"><i class="fa fa-eye"></i></a>';
                     }
                     if ($privileges[$i]->privilege_name == "purchasers_action") {
-                        $btn .='<a class="btn btn-xs yellow-soft" href="javascript:void()" title="Print" onclick="print_pr(' . "'" . $lst->id . "'" . ')"><i class="fa fa-print"></i></a>';
-                        $btn .='<a class="btn btn-xs green-dark" href="javascript:void()" title="QNE Status" onclick="qne_stat(' . "'" . $lst->id . "'" . ')"><i class="fa fa-file"></i></a>';
+                        $btn .='<a class="btn btn-sm yellow-soft" href="javascript:void()" title="Print" onclick="print_pr(' . "'" . $lst->id . "'" . ')"><i class="fa fa-print"></i></a>';
+                        $btn .='<a class="btn btn-sm green-dark" href="javascript:void()" title="QNE Status" onclick="qne_stat(' . "'" . $lst->id . "'" . ')"><i class="fa fa-file"></i></a>';
                     }
                     if ($privileges[$i]->privilege_name == "cmd_view_pr_dt") {
-                        $btn .= '<a class="btn btn-xs red" href="javascript:void(0);" title="View" onclick="check_pr(' . "'" . $lst->id . "','".$st."'".')"><i class="fa fa-eye"></i></a>';
+                        // $btn .= '<a class="btn btn-xs red" href="javascript:void(0);" title="View" onclick="check_pr(' . "'" . $lst->id . "','".$st."'".')"><i class="fa fa-eye"></i></a>';
                     }
                     if ($privileges[$i]->privilege_name == "view_receiving") {
-                        $btn .= '<a class="btn btn-xs red" href="'.base_url().'pr_head/receiving?id='. $lst->id .'" title="Receive"><i class="fa fa-inbox"></i></a>';
+                        $btn .= '<a class="btn btn-sm red" href="'.base_url().'pr_head/receiving?id='. $lst->id .'" title="Receive"><i class="fa fa-inbox"></i></a>';
                     }
                 }
                 $rsno = $this->generateRsNumberByPrId($lst->id);
@@ -698,7 +698,7 @@ class Pr_head extends CI_Controller
 
             for ($i=0; $i<sizeof($privileges); $i++) {
                  if($privileges[$i]->privilege_name == "pr_view_only" || $privileges[$i]->privilege_name == "purchasers_action"){
-                     $btn .='<a class="btn btn-xs btn-warning" href="javascript:void()" title="View" onclick="view_pr(' . "'" . $myList->id . "'" . ')"><i class="fa fa-eye"></i></a>';
+                     $btn .='<a class="btn btn-sm btn-warning" href="javascript:void()" title="View" onclick="view_pr(' . "'" . $myList->id . "'" . ')"><i class="fa fa-eye"></i></a>';
                  }
                  if ($privileges[$i]->privilege_name == "purchasers_action") {
                      /*** $btn .= '<a class="btn btn-xs purple" href="javascript:void()" title="View" onclick="view_pr(' . "'" . $myList->id . "'" . ')"><i class="fa fa-eye"></i> View</a>
@@ -707,8 +707,8 @@ class Pr_head extends CI_Controller
 			 		<a class="btn btn-xs green-dark" href="javascript:void()" title="QNE Status" onclick="qne_stat(' . "'" . $myList->id . "'" . ')"><i class="fa fa-file"></i> QNE</a>'; ***/
 			
                      /*** $btn .='<a class="btn btn-xs purple" href="javascript:void()" title="View" onclick="view_pr(' . "'" . $myList->id . "'" . ')"><i class="fa fa-eye"></i></a>'; ***/
-			 		$btn .='<a class="btn btn-xs yellow-soft" href="javascript:void()" title="Print" onclick="print_pr(' . "'" . $myList->id . "'" . ')"><i class="fa fa-print"></i></a>';
-			 		$btn .='<a class="btn btn-xs green-dark" href="javascript:void()" title="QNE Status" onclick="qne_stat(' . "'" . $myList->id . "'" . ')"><i class="fa fa-file"></i></a>';
+			 		$btn .='<a class="btn btn-sm yellow-soft" href="javascript:void()" title="Print" onclick="print_pr(' . "'" . $myList->id . "'" . ')"><i class="fa fa-print"></i></a>';
+			 		$btn .='<a class="btn btn-sm green-dark" href="javascript:void()" title="QNE Status" onclick="qne_stat(' . "'" . $myList->id . "'" . ')"><i class="fa fa-file"></i></a>';
                  }
              }
 			
@@ -724,7 +724,7 @@ class Pr_head extends CI_Controller
             for ($i=0; $i<sizeof($privileges); $i++) {
                 if ($privileges[$i]->privilege_name == "view_receiving") {
                     /* $btn .= '<a class="btn btn-xs red" href="'.base_url().'pr_head/receiving?id='. $myList->id .'" title="Receive"><i class="fa fa-eye"></i> Receive</a>'; */
-                    $btn .= '<a class="btn btn-xs red" href="'.base_url().'pr_head/receiving?id='. $myList->id .'" title="Receive"><i class="fa fa-inbox"></i></a>';
+                    $btn .= '<a class="btn btn-sm red" href="'.base_url().'pr_head/receiving?id='. $myList->id .'" title="Receive"><i class="fa fa-inbox"></i></a>';
                 }
             }
 
@@ -1268,9 +1268,9 @@ class Pr_head extends CI_Controller
                 $row[] = '<input type="checkbox" name="items[]" id="items" value="'.$Mrslist->id.'">';
 
                 $status = '<h4> <span class="label label-success">Approved</span></h4>';
-                if($Mrslist->pr_status=="Hold PR item"){
+                if($Mrslist->pr_status=="Hold PR item" || $Mrslist->pr_status=="Hold PO item"){
                     $status = '<h4> <span class="label label-warning">Hold</span></h4>';
-                }else if($Mrslist->pr_status=="Deny PR item"){
+                }else if($Mrslist->pr_status=="Deny PR item" || $Mrslist->pr_status=="Deny PO item"){
                     $status = '<h4> <span class="label label-danger">Denied</span></h4>';
                 }else{
                     $status;
