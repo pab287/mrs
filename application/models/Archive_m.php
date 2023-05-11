@@ -66,6 +66,10 @@
                 $boqm_id = $post['id'];
             }
 
+            $ndata["boqm_id"] = $boqm_id;
+            $ndata["employee_id"] = $userId;
+            $ndata["type"] = 'restore';
+
             $data = array(
                 'is_archived' => 0,
                 'archived_by' => 0
@@ -75,19 +79,13 @@
             $query = $this->db->update($post['table'], $data);
 
             if($query){
-                $ndata["boqm_id"] = $boqm_id;
                 $ndata["notification"] = "Archived Successfully Restored";
-                $ndata["employee_id"] = $userId;
-                $ndata["type"] = 'restore';
                 $this->db->insert('boqm_log', $ndata);
 
                 $result['state'] = true;
                 $result['msg'] = 'Item Successfully Restored!';
             }else{
-                $ndata["boqm_id"] = $boqm_id;
                 $ndata["notification"] = "Archived failed to Restore";
-                $ndata["employee_id"] = $userId;
-                $ndata["type"] = 'restore';
                 $this->db->insert('boqm_log', $ndata);
 
                 $result['state'] = false;
