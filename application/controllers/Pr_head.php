@@ -491,8 +491,8 @@ class Pr_head extends CI_Controller
 				$message = "Current status of purchase request is `{$row->pr_status}`.";
 				
 				switch($prStatus){
-					case "approved pr": $message = "You have approved this purchase request last `{$approvedDate}`."; break; 
-					case "disapproved pr": $message = "You have disapproved this purchase request last `{$approvedDate}`."; break; 
+					case "approved po": $message = "You have approved this purchase request last `{$approvedDate}`."; break; 
+					case "disapproved po": $message = "You have disapproved this purchase request last `{$approvedDate}`."; break; 
 				}
 				$resultset["response"] = true;
 				$resultset["toastr_msg"] = $message;
@@ -581,11 +581,11 @@ class Pr_head extends CI_Controller
 
                 switch(strtolower($lst->pr_status)){
                     case "done po": $st = "prDonePO"; break;
-                    case "approved pr": $st = "prApproved"; break;
-                    case "disapproved pr": $st = "prDisapproved"; break;
-                    case "pr for approval": $st = "ForApproved"; break;
-                    case "cancelled pr": $st = "prCancelled"; break;
-                    case "pr for approval": $st = "prRecanvassed"; break;
+                    case "approved po": $st = "prApproved"; break;
+                    case "disapproved po": $st = "prDisapproved"; break;
+                    case "po for approval": $st = "ForApproved"; break;
+                    case "cancelled po": $st = "prCancelled"; break;
+                    case "po for approval": $st = "prRecanvassed"; break;
                 }
 
                 for ($i=0; $i<sizeof($privileges); $i++) {
@@ -672,12 +672,12 @@ class Pr_head extends CI_Controller
     
             switch(strtolower($myList->pr_status)){
                 case "done po": $st = "prDonePO"; break;
-                case "approved pr": $st = "prApproved"; break;
-                case "disapproved pr": $st = "prDisapproved"; break;
+                case "approved po": $st = "prApproved"; break;
+                case "disapproved po": $st = "prDisapproved"; break;
                 case "po for approval": $st = "ForApproved"; break;
-                case "cancelled pr": $st = "prCancelled"; break;
+                case "cancelled po": $st = "prCancelled"; break;
                 // case "pr for approval": $st = "prRecanvassed"; break;
-                case "pr for approval": $st = "ForApproved"; break;
+                case "po for approval": $st = "ForApproved"; break;
             }
 
             //         for ($i=0; $i<sizeof($privileges); $i++) {
@@ -1220,7 +1220,7 @@ class Pr_head extends CI_Controller
         $list = $this->prbodytbl->get_approved_pr($id);              
         foreach ($list as $Mrslist)
         {                    
-            if($Mrslist->pr_status=="APPROVED PR"||$Mrslist->pr_status=="HOLD PR"||$Mrslist->pr_status=="DENY PR")
+            if($Mrslist->pr_status=="APPROVED PR"||$Mrslist->pr_status=="HOLD PR"||$Mrslist->pr_status=="DENY PR" || $Mrslist->pr_status=="APPROVED PO"||$Mrslist->pr_status=="HOLD PO"||$Mrslist->pr_status=="DENY PO")
             {
                 $row   = array();
                 $row[] = '<h4> <span class="label label-success">'.$Mrslist->mrsno.'</span></h4>';
@@ -1232,9 +1232,9 @@ class Pr_head extends CI_Controller
                 $row[] = '<input type="checkbox" name="items[]" id="items" value="'.$Mrslist->id.'">';
 
                 $status = '<h4> <span class="label label-success">Approved</span></h4>';
-                if($Mrslist->pr_status=="Hold PR item"){
+                if($Mrslist->pr_status=="Hold PR item" || $Mrslist->pr_status=="Hold PO item"){
                     $status = '<h4> <span class="label label-warning">Hold</span></h4>';
-                }else if($Mrslist->pr_status=="Deny PR item"){
+                }else if($Mrslist->pr_status=="Deny PR item" || $Mrslist->pr_status=="Deny PO item"){
                     $status = '<h4> <span class="label label-danger">Denied</span></h4>';
                 }else{
                     $status;
@@ -1256,7 +1256,7 @@ class Pr_head extends CI_Controller
         $list = $this->prbodytbl->get_approved_pr($id);              
         foreach ($list as $Mrslist)
         {                    
-            if($Mrslist->pr_status=="APPROVED PR"||$Mrslist->pr_status=="HOLD PR"||$Mrslist->pr_status=="DENY PR")
+            if($Mrslist->pr_status=="APPROVED PR"||$Mrslist->pr_status=="HOLD PR"||$Mrslist->pr_status=="DENY PR" || $Mrslist->pr_status=="APPROVED PO"||$Mrslist->pr_status=="HOLD PO"||$Mrslist->pr_status=="DENY PO")
             {
                 $row   = array();
                 $row[] = '<h4> <span class="label label-success">'.$Mrslist->mrsno.'</span></h4>';
@@ -1295,7 +1295,7 @@ class Pr_head extends CI_Controller
         $list = $this->prbodytbl->get_approved_pr($id);              
         foreach ($list as $Mrslist)
         {                
-            if($Mrslist->pr_status=="APPROVED PR"||$Mrslist->pr_status=="HOLD PR"||$Mrslist->pr_status=="DENY PR")
+            if($Mrslist->pr_status=="APPROVED PR"||$Mrslist->pr_status=="HOLD PR"||$Mrslist->pr_status=="DENY PR" || $Mrslist->pr_status=="APPROVED PO"||$Mrslist->pr_status=="HOLD PO"||$Mrslist->pr_status=="DENY PO")
             {    
                 $row   = array();
                 $row[] = '<h4> <span class="label label-success">'.$Mrslist->mrsno.'</span></h4>';
@@ -1307,11 +1307,11 @@ class Pr_head extends CI_Controller
                             <button type="button" class="btn btn-xs btn-danger"  title="Delete" onclick="del_pr_body(' . "'" . $Mrslist->id . "'" . ')">Remove</button>';
                 $row[] = '<input type="checkbox" name="items[]" id="items" value="'.$Mrslist->id.'">';
                 $status = '<h4> <span class="label label-default">Pending</span></h4>';
-                if($Mrslist->pr_status=="HOLD PR"){
+                if($Mrslist->pr_status=="HOLD PR" || $Mrslist->pr_status=="HOLD PO"){
                     $status = '<h4> <span class="label label-warning">HOLD</span></h4>';
-                } if($Mrslist->pr_status=="DENY PR"){
+                } if($Mrslist->pr_status=="DENY PR" || $Mrslist->pr_status=="DENY PO"){
                     $status = '<h4> <span class="label label-danger">DENIED</span></h4>';
-                } if($Mrslist->pr_status=="APPROVED PR"){
+                } if($Mrslist->pr_status=="APPROVED PR" || $Mrslist->pr_status=="APPROVED PO"){
                     $status = '<h4> <span class="label label-success">APPROVED</span></h4>';
                 }
                 $row[] = $status;
@@ -1360,11 +1360,11 @@ class Pr_head extends CI_Controller
                             <button type="button" class="btn btn-xs btn-danger"  title="Delete" onclick="del_pr_body(' . "'" . $Mrslist->id . "'" . ')">Remove</button>';*/
                 $row[] = '<input type="checkbox" name="items[]" id="items" value="'.$Mrslist->id.'">';
                 $status = '<h4> <span class="label label-default">Pending</span></h4>';
-                if($Mrslist->pr_status=="HOLD PR"){
+                if($Mrslist->pr_status=="HOLD PR" || $Mrslist->pr_status=="HOLD PO"){
                     $status = '<h4> <span class="label label-warning">Hold</span></h4>';
-                } if($Mrslist->pr_status=="DENY PR"){
+                } if($Mrslist->pr_status=="DENY PR" || $Mrslist->pr_status=="DENY PO"){
                     $status = '<h4> <span class="label label-danger">Denied</span></h4>';
-                } if($Mrslist->pr_status=="APPROVED PR"){
+                } if($Mrslist->pr_status=="APPROVED PR" || $Mrslist->pr_status=="APPROVED PO"){
                     $status = '<h4> <span class="label label-success">Approved</span></h4>';
                 }
                 $row[] = $status;
@@ -1523,7 +1523,7 @@ class Pr_head extends CI_Controller
             'price' => $get_supplier->Price,
             'qty'=> $get_mrs_body->requested_qty,
             'uom' => $get_mrs_body->uom,
-            'pr_status' => 'PR For Approval',
+            'pr_status' => 'PO For Approval',
             //'pr_status' => 'Pending PR Approval',
             //'po_status' => 'Pending PO',
             //supplier id
@@ -1537,7 +1537,7 @@ class Pr_head extends CI_Controller
         $insert = $this->prbodytbl->save($data);
 
         $data2 = array(
-            'itemStatus' => 'PR For Approval',
+            'itemStatus' => 'PO For Approval',
             //'itempr' => 'Ready PO'
         ); 
 $this->mrsdetails->update(array('id' => $get_mrs_body->id), $data2);
@@ -1610,11 +1610,11 @@ $this->mrsdetails->update(array('id' => $get_mrs_body->id), $data2);
         //update items from pr_body
         $data = array(
             //'pr_status' => 'Approved PR item',
-            'pr_status' => 'APPROVED PR',
+            'pr_status' => 'APPROVED PO',
             //'po_status' => 'Ready PO'
         );        
         $data2 = array(
-            'itemStatus' => 'APPROVED PR',
+            'itemStatus' => 'APPROVED PO',
             //'itempr' => 'Ready PO'
         );     
         $get = $this->prbodytbl->get_by_id($id);
@@ -1629,11 +1629,11 @@ $this->mrsdetails->update(array('id' => $get_mrs_body->id), $data2);
     {
         //update items from pr_body
         $data = array(
-            'pr_status' => 'HOLD PR',
+            'pr_status' => 'HOLD PO',
             //'po_status' => 'Hold PO'
         );        
         $data2 = array(
-            'itemStatus' => 'HOLD PR',
+            'itemStatus' => 'HOLD PO',
             //'itempr' => 'Ready PO'
         );     
         $get = $this->prbodytbl->get_by_id($id);
@@ -1648,11 +1648,11 @@ $this->mrsdetails->update(array('id' => $get_mrs_body->id), $data2);
     {
         //update items from pr_body
         $data = array(
-            'pr_status' => 'DENY PR',
+            'pr_status' => 'DENY PO',
             //'po_status' => 'Deny PO'
         );        
         $data2 = array(
-            'itemStatus' => 'DENY PR',
+            'itemStatus' => 'DENY PO',
             //'itempr' => 'Ready PO'
         );     
         $get = $this->prbodytbl->get_by_id($id);
@@ -1834,11 +1834,11 @@ $this->mrsdetails->update(array('id' => $get_mrs_body->id), $data2);
             $row[] = '<button type="button" class="btn btn-xs btn-primary"  title="Edit" onclick="edit_pr_body(' . "'" . $Mrslist->id . "'" . ')">Edit</button> <button type="button" class="btn btn-xs btn-danger"  title="Delete" onclick="del_pr_body(' . "'" . $Mrslist->id . "'" . ')">Remove</button>';
             $row[] = '<input type="checkbox" name="items[]" id="items" value="'.$Mrslist->id.'">';
             $status = '<h4> <span class="label label-default">Pending</span></h4>';
-            if($Mrslist->pr_status=="HOLD PR item"){
+            if($Mrslist->pr_status=="HOLD PR item" || $Mrslist->pr_status=="HOLD PO item"){
                 $status = '<h4> <span class="label label-warning">Hold</span></h4>';
-            } if($Mrslist->pr_status=="DENY PR item"){
+            } if($Mrslist->pr_status=="DENY PR item" || $Mrslist->pr_status=="DENY PO item"){
                 $status = '<h4> <span class="label label-danger">Denied</span></h4>';
-            } if($Mrslist->pr_status=="APPROVED PR item"){
+            } if($Mrslist->pr_status=="APPROVED PR item" || $Mrslist->pr_status=="APPROVED PO item"){
                 $status = '<h4> <span class="label label-success">Approved</span></h4>';
             }
             $row[] = $status;
@@ -2041,7 +2041,7 @@ $this->mrsdetails->update(array('id' => $get_mrs_body->id), $data2);
                     $array = array('itemStatus !=' => 'remove item', 'pr_id' => $this->input->post('id'));
                     $this->prbodytbl->update($array, $data); 
                     $pr_head = array(
-                        'pr_status' => 'Approved PR',
+                        'pr_status' => 'Approved PO',
                     );    
                     $this->prheadtbl->update(array('id' => $this->input->post('id')), $pr_head);
 
@@ -2069,7 +2069,7 @@ $this->mrsdetails->update(array('id' => $get_mrs_body->id), $data2);
                     $array = array('itemStatus !=' => 'remove item', 'pr_id' => $this->input->post('id'));
                     $this->prbodytbl->update($array, $data); 
                     $pr_head = array(
-                        'pr_status' => 'Hold PR',
+                        'pr_status' => 'Hold PO',
                     );    
                     $this->prheadtbl->update(array('id' => $this->input->post('id')), $pr_head);
 
@@ -2095,7 +2095,7 @@ $this->mrsdetails->update(array('id' => $get_mrs_body->id), $data2);
                     $array = array('itemStatus !=' => 'remove item', 'pr_id' => $this->input->post('id'));
                     $this->prbodytbl->update($array, $data); 
                     $pr_head = array(
-                        'pr_status' => 'Disapproved PR',
+                        'pr_status' => 'Disapproved PO',
                     );    
                     $this->prheadtbl->update(array('id' => $this->input->post('id')), $pr_head);  
 
@@ -2190,7 +2190,7 @@ $this->mrsdetails->update(array('id' => $get_mrs_body->id), $data2);
     {
         $data = array(
                             //'itemStatus' => 'Approved Item',
-                            'itemStatus' => 'PR For Approval',
+                            'itemStatus' => 'PO For Approval',
                         ); 
                         $this->prbodytbl->update(array('id' => $id), $data);
                         echo json_encode(array(
@@ -2209,8 +2209,8 @@ $this->mrsdetails->update(array('id' => $get_mrs_body->id), $data2);
 		$resultset = array();
 		$post["id"] = 70;
 		$post["pr_no"] = "PR18-00070";
-		$post["status"] = "PR For Approval";
-		$post["remarks"] = "Resend PR For Approval";
+		$post["status"] = "PO For Approval";
+		$post["remarks"] = "Resend PO For Approval";
 		
 		if(isset($post['id'], $post['pr_no'], $post["status"]) && $post['id'] && $post['pr_no'] && $post["status"]){
 			$id = $post["id"];
