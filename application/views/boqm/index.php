@@ -10,6 +10,9 @@
                         <i class="fa fa-dashboard"></i> Dashboard
                     </a>
                 </li>
+                <li>
+                    <a href="javascript:void(0)"> Masterfile</a>
+                </li>
                 <li class="active">BOQ / BOM</li>
             </ol>
             <div class="content-notification"></div>

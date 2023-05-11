@@ -209,6 +209,13 @@ if($loggedIn){
 								<span class="selected"></span>
 							</a>
 						</li>
+						<li class="nav-item mf_logs">
+							<a href="<?php echo site_url("logs"); ?>" class="nav-link ">
+								<i class="fa fa-file-text"></i>
+								<span class="title">Logs</span>
+								<span class="selected"></span>
+							</a>
+						</li>
 					</ul>
 				</li>
 				<!-- li class="nav-item">

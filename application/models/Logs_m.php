@@ -1,0 +1,46 @@
+<?php
+    defined('BASEPATH') OR exit('No direct script access allowed');
+
+    class Logs_m extends CI_Model {
+
+        private $privilegeNames = array();
+        private $sessionId = 0;
+
+        public function __construct(){
+            parent::__construct();
+            $this->load->database();
+
+            $session_data = $this->session->userdata('logged_in');
+            if($session_data){
+                $this->sessionId = $session_data["id"];
+                $privileges = $session_data['privileges'];
+                if($privileges){
+                    foreach($privileges as $priv){ $this->privilegeNames[] = $priv->privilege_name; }
+                }
+            }
+        }
+
+        public function getDatatable(){
+            $query = $this->db->query(
+                "SELECT * FROM (
+                    SELECT 'BOQ / BOM' as tablename, b.boqmcode as dbtable, a.notification as message, a.type as action, DATE_FORMAT(a.created_at, '%b %d, %Y %r') as created_date, CONCAT(d.firstname, ' ', d.lastname) as created_by FROM gccmrs.boqm_log as a
+                    LEFT JOIN
+                        boqm as b ON b.id = a.boqm_id
+                    LEFT JOIN 
+                        gccmaster.tblusers as c ON c.id = a.employee_id
+                    LEFT JOIN
+                        gccmaster.tblemployees as d ON d.id = c.emp_id
+                UNION ALL
+                    SELECT 'Purchase Order' as tablename, d1.prno as dbtable, a1.msg as message, a1.action as action, DATE_FORMAT(a1.created_at, '%b %d, %Y %r') as created_date, CONCAT(c1.firstname, ' ', c1.lastname) as created_by FROM gccmrs.po_logs as a1
+                    LEFT JOIN 
+                        gccmaster.tblusers as b1 ON b1.id = a1.user_id
+                    LEFT JOIN
+                        gccmaster.tblemployees as c1 ON c1.id = b1.emp_id
+                    LEFT JOIN
+                        gccmrs.pr_head as d1 ON d1.id = a1.po_id
+                ) as table1"
+            );
+
+            return $query->result();
+        }
+    }
