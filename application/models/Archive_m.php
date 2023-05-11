@@ -55,8 +55,16 @@
         }
 
         public function restore(){
+            $userId = $this->core_layout->getUserId();
             $result = array();
             $post = $this->input->post();
+            $ndata = array();
+
+            if($post['table'] == 'boqm_users' || $post['table'] == 'boqm_item'){
+                $boqm_id = $this->getBoqId($post['id'], $post['table'])->boqm_id;
+            }else{
+                $boqm_id = $post['id'];
+            }
 
             $data = array(
                 'is_archived' => 0,
@@ -67,16 +75,21 @@
             $query = $this->db->update($post['table'], $data);
 
             if($query){
-                if($post['table'] == 'boqm_users' || $post['table'] == 'boqm_item'){
-                    $boqm_id = $this->getBoqId($post['id'], $post['table']);
-                }else{
-                    $boqm_id = $post['id'];
-                }
+                $ndata["boqm_id"] = $boqm_id;
+                $ndata["notification"] = "Archived Successfully Restored";
+                $ndata["employee_id"] = $userId;
+                $ndata["type"] = 'restore';
+                $this->db->insert('boqm_log', $ndata);
 
-                
                 $result['state'] = true;
                 $result['msg'] = 'Item Successfully Restored!';
             }else{
+                $ndata["boqm_id"] = $boqm_id;
+                $ndata["notification"] = "Archived failed to Restore";
+                $ndata["employee_id"] = $userId;
+                $ndata["type"] = 'restore';
+                $this->db->insert('boqm_log', $ndata);
+
                 $result['state'] = false;
                 $result['msg'] = 'Item failed to Restore';
             }
