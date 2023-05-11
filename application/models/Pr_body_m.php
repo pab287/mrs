@@ -637,8 +637,8 @@ class Pr_body_m extends CI_Model {
 					if($row){
 						$updatePrBody = $this->db->update("gccmrs.pr_body2", array("itemstatus"=>$itemStatus, "remarks"=>$remarks), array("id"=>$row["id"]));
 						if($updatePrBody){
-							$itemSupplierUpdate = $this->db->update("gccmrs.itemsupplier", array("status"=>"Cancelled PR"), array("id"=>$row["itemsupplier_id"]));
-							$mrsBodyUpdate = $this->db->update("gccmrs.mrsdetails", array("itemStatus"=>"Cancelled PR"), array("id"=>$row["mrsbody_id"]));
+							$itemSupplierUpdate = $this->db->update("gccmrs.itemsupplier", array("status"=>"Cancelled PO"), array("id"=>$row["itemsupplier_id"]));
+							$mrsBodyUpdate = $this->db->update("gccmrs.mrsdetails", array("itemStatus"=>"Cancelled PO"), array("id"=>$row["mrsbody_id"]));
 						}
 						
 						if($remarks){

@@ -64,7 +64,10 @@ class Pr_head_m extends CI_Model {
 		$this->db->select('b.*,b.id as body_id,h.*,h.id as head_id');
 		$this->db->from('pr_body b');
 		$this->db->join('pr_head h', 'b.pr_id = h.id');
+		$this->db->group_start();
 		$this->db->where('h.pr_status','PR APPROVED');
+		$this->db->or_where('h.pr_status','PO APPROVED');
+		$this->db->group_end();
 		$this->db->where('b.itemstatus','Approved');		
 		$query = $this->db->get();
 		return $query->result();
@@ -245,7 +248,10 @@ class Pr_head_m extends CI_Model {
 	public function get_pr_approved2()
 	{
 		$this->db->from('pr_head');
+		$this->db->group_start();
+		$this->db->where('pr_status','Approved PO');	
 		$this->db->or_where('pr_status','Approved PR');	
+		$this->db->group_end();
 		$query = $this->db->get();
 		return $query->result();
 	}
