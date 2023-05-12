@@ -34,7 +34,7 @@
         <div id="for-balance" class="col-6 col-md-6 hidden">
             <label>Quantity </label>
             <div class="form-group" style="margin-bottom: 0">
-                <span id="purchasedQty"></span> <b>/</b> <span id="currentQty">0</span> <b>/</b> <span id="maxQty"></span>
+            <span id="purchasedQty" style="font-weight: 800; color: #ad1111"></span> <b>/</b> <span id="currentQty" style="font-weight: 800; color: #ad1111">0</span> <b>/</b> <span id="maxQty" style="font-weight: 800; color: #ad1111"></span>
             </div>
         </div>
     </div>

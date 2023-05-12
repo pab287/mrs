@@ -269,7 +269,7 @@ jQuery(document).on("click","#tbl_canvassed .btnBackToCanvassed", function(){
 	var _dataId = _self.data("id");
 	var _redirect = "<?php echo site_url("mrsdetails/update_to_canvassed"); ?>";
 	swal({
-		title: "Awarded to For Awarding Statuss",
+		title: "Awarded to For Awarding Status",
 		text: "Are you sure you want to put this item into the For Awarding page?",
 		type: "warning",
 		showCancelButton: true,

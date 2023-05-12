@@ -264,9 +264,9 @@ class Pr_body_m extends CI_Model {
 
 		if($query){
 			$po_head_id = $this->getPOHeadID($data['prbody']);
-			$this->core_layout->po_logs($po_head_id, 'Successfully Updated received PO', 'update', 'recieve PO');
+			$this->core_layout->po_logs($po_head_id, 'Successfully Updated received PO', 'update', 'receive PO');
 		}else{
-			$this->core_layout->po_logs($po_head_id, 'failed to update recieve PO', 'update', 'recieve PO');
+			$this->core_layout->po_logs($po_head_id, 'failed to update receive PO', 'update', 'receive PO');
 		}
 
 		return $this->db->affected_rows();
@@ -280,9 +280,9 @@ class Pr_body_m extends CI_Model {
 
 		if($query){
 			$po_head_id = $this->getPOHeadID($data['prbody']);
-			$this->core_layout->po_logs($po_head_id, 'Successfully Received PO', 'insert', 'recieve PO');
+			$this->core_layout->po_logs($po_head_id, 'Successfully Received PO', 'insert', 'receive PO');
 		}else{
-			$this->core_layout->po_logs($po_head_id, 'failed to recieve PO', 'insert', 'recieve PO');
+			$this->core_layout->po_logs($po_head_id, 'failed to receive PO', 'insert', 'receive PO');
 		}
 
 		return $this->db->insert_id();
