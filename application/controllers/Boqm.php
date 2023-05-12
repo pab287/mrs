@@ -21,7 +21,7 @@ class Boqm extends CI_Controller
             $privileges = $session_data['privileges'];
             $viewpage = "";
             for ($i=0; $i<sizeof($privileges); $i++) {
-                if ($privileges[$i]->privilege_name == "Award_view") {
+                if ($privileges[$i]->privilege_name == "boqm_view") {
                     $viewpage = TRUE;
                 }
             }
@@ -60,7 +60,7 @@ class Boqm extends CI_Controller
             $privileges = $session_data['privileges'];
             $viewpage = "";
             for ($i=0; $i<sizeof($privileges); $i++) {
-                if ($privileges[$i]->privilege_name == "Award_view") {
+                if ($privileges[$i]->privilege_name == "boqm_view") {
                     $viewpage = TRUE;
                 }
             }
@@ -97,7 +97,7 @@ class Boqm extends CI_Controller
             $privileges = $session_data['privileges'];
             $viewpage = "";
             for ($i=0; $i<sizeof($privileges); $i++) {
-                if ($privileges[$i]->privilege_name == "Award_view") {
+                if ($privileges[$i]->privilege_name == "boqm_view") {
                     $viewpage = TRUE;
                 }
             }

@@ -287,7 +287,6 @@
                     success: function (json) {
                         if (json.state) {
                             toastr.success(json.msg,"New BOQ / BOM",5000);
-                            $("#requestItemSubmit").prop('disabled', false);
                             setTimeout(() => {
                                 window.location.href = "<?php echo site_url("boqm/index"); ?>";
                             }, 5000);
@@ -316,6 +315,7 @@
                     $("#items_").addClass('hidden');
                     $("#users_").removeClass('hidden');
                 }
+                $("#requestItemSubmit").prop('disabled', false);
             }
             return false;
             }, onError: function(){
