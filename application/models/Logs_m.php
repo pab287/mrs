@@ -38,7 +38,7 @@
                         gccmaster.tblemployees as c1 ON c1.id = b1.emp_id
                     LEFT JOIN
                         gccmrs.pr_head as d1 ON d1.id = a1.po_id
-                ) as table1"
+                ) as table1 ORDER BY created_date DESC"
             );
 
             return $query->result();
