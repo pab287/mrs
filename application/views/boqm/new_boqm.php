@@ -134,7 +134,7 @@
                         </div>
                         <div class="portlet-footer">
                             <div class="form-actions text-right">
-                                <button type="button" class="btn btn-lg btn-success" onclick="requestItemSubmit()">Save</button>
+                                <button type="button" id="requestItemSubmit" class="btn btn-lg btn-success" onclick="requestItemSubmit()">Save</button>
                                 <button type="button" class="btn btn-lg btn-danger" onclick="window.top.close()">Close</button>
                             </div>
                         </div>
@@ -285,22 +285,22 @@
                         .addClass("m-btn--custom m-loader m-loader--light m-loader--right");
                     },
                     success: function (json) {
-                    if (json.state) {
-                        toastr.success(json.msg,"New BOQ / BOM",5000);
+                        if (json.state) {
+                            toastr.success(json.msg,"New BOQ / BOM",5000);
+                            $("#requestItemSubmit").prop('disabled', false);
+                            setTimeout(() => {
+                                window.location.href = "<?php echo site_url("boqm/index"); ?>";
+                            }, 5000);
+                        } else {
+                            toastr.error(json.msg,"New BOQ / BOM",5000);
+                        }
 
-                        setTimeout(() => {
-                            window.location.href = "<?php echo site_url("boqm/index"); ?>";
-                        }, 5000);
-                    } else {
-                        toastr.error(json.msg,"New BOQ / BOM",5000);
-                    }
-
-                    $(currentForm)
-                        .find(".btn-submit")
-                        .removeClass(
-                        "m-btn--custom m-loader m-loader--light m-loader--right"
-                        );
-                    }
+                        $(currentForm)
+                            .find(".btn-submit")
+                            .removeClass(
+                            "m-btn--custom m-loader m-loader--light m-loader--right"
+                            );
+                        }
                 });
             }else{
                 if(requestItemCount == 0 && requestUserCount == 0){
@@ -318,6 +318,8 @@
                 }
             }
             return false;
+            }, onError: function(){
+                $("#requestItemSubmit").prop('disabled', false);
             }
         });
     }
@@ -375,6 +377,7 @@
     // }
 
     var requestItemSubmit = function(){
+        $("#requestItemSubmit").prop('disabled', true);
         $("#form-request_item_form").submit();
     }
 
@@ -772,7 +775,7 @@
             }else{
                 isContinue = false;
             }
-            $("#users_").removeClass('hidden');
+            $("#users_").addClass('hidden');
         });
 
         $.validate({

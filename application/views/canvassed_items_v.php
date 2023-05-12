@@ -205,7 +205,7 @@ var _executeCanvassTable = function(){
 			targets: -1,
 			render: function( data, type, row, meta ){
 				var _html = "";
-				if(row.body_id){ _html = "<button type='button' data-id='"+row.body_id+"' class='btn btn-error btnBackToPending'><i class='fa fa-undo'></i></button>"; }
+				if(row.body_id){ _html = "<button type='button' data-id='"+row.body_id+"' title='Back to For Canvassing' class='btn btn-error btnBackToPending'><i class='fa fa-undo'></i></button>"; }
 				return _html;
 			},
 		}],

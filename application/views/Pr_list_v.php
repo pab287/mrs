@@ -723,4 +723,7 @@ span.custom-badge.badge:nth-child(odd) {
   margin: 0;
   font-weight: 600;
 }
+td a.btn-warning:nth-child(4), td a.btn-warning:nth-child(5) {
+    display: none;
+}
 </style>
