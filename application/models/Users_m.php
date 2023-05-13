@@ -142,12 +142,39 @@ class Users_m extends CI_Model {
 
 	public function save_privileges($data)
 	{
+		if($data){
+			$userId = $this->core_layout->getUserId();
+			$ndata = array();
+
+			$ndata['privilege_id'] = $data['privilege_id'];
+			$ndata['user_id'] = $data['user_id'];
+			$ndata['type'] = 'save';
+			$ndata['msg'] = "Privilege added to user id `$data[user_id]` with privilege_id of `$data[privilege_id]`";
+			$ndata['created_by'] = $userId;
+
+			$this->db->insert('privilege_logs', $ndata);
+		}
+
 		$this->db->insert('tblprivilegeusers', $data);
 		return $this->db->insert_id();
 	}
 
 	public function delete_privileges($id)
 	{
+		if($id){
+			$userId = $this->core_layout->getUserId();
+			$_priv = $this->db->get_where('tblprivilegeusers', array('id' => $id))->row();
+			$ndata = array();
+
+			$ndata['privilege_id'] = $_priv->privilege_id;
+			$ndata['user_id'] = $_priv->user_id;
+			$ndata['type'] = 'delete';
+			$ndata['msg'] = "Privilege removed to user id `$_priv->user_id` with privilege_id of ` $_priv->privilege_id`";
+			$ndata['created_by'] = $userId;
+
+			$this->db->insert('privilege_logs', $ndata);
+		}
+
 		$this->db->where('id', $id);
 		$this->db->delete('tblprivilegeusers');
 	}

@@ -38,6 +38,12 @@
                         gccmaster.tblemployees as c1 ON c1.id = b1.emp_id
                     LEFT JOIN
                         gccmrs.pr_head as d1 ON d1.id = a1.po_id
+                UNION ALL
+                    SELECT 'Privilege' as tablename, 'test' as dbtable, a2.msg as message, a2.type as action, DATE_FORMAT(a2.created_dt, '%b %d, %Y %r') as created_date, CONCAT(c2.firstname, ' ', c2.lastname) as created_by FROM gccmrs.privilege_logs as a2
+                    LEFT JOIN 
+                        gccmaster.tblusers as b2 ON b2.id = a2.created_by
+                    LEFT JOIN
+                        gccmaster.tblemployees as c2 ON c2.id = b2.emp_id
                 ) as table1 ORDER BY created_date DESC"
             );
 
