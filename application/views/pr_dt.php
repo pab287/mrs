@@ -1024,8 +1024,14 @@ function pr_details(){
 			var _createdAt = moment(data.data.created_dt).format('MMMM DD, YYYY');
 			var _prAddress = (data.data.address)? data.data.address: "No Assigned Address";
 			$('#prno').append('<p style="padding: 0;"><b>'+data.data.prno+'</b></p>');
-			if(typeof data.data.qne_prno !== "undefined" && data.data.qne_prno !== ""){
-				$('#qne_prno').append('<p style="padding: 0;"><b>'+data.data.qne_prno+'</b></p>');
+			console.log(data.data.qne_prno)
+			// if(typeof data.data.qne_prno !== "undefined" && data.data.qne_prno !== ""){
+			// 	$('#qne_prno').append('<p style="padding: 0;"><b>'+data.data.qne_prno+'</b></p>');
+			// }else{
+			// 	$('#qne_prno').append('<p style="padding: 0;"><b>---</b></p>');
+			// }
+			if(typeof data.data.qne_status !== "undefined" && data.data.qne_status !== "" && data.data.qne_status != 'Pending'){
+				$('#qne_prno').append('<p style="padding: 0;"><b>'+data.data.qne_status+'</b></p>');
 			}else{
 				$('#qne_prno').append('<p style="padding: 0;"><b>---</b></p>');
 			}
