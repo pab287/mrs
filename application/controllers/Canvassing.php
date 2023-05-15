@@ -52,12 +52,11 @@ class Canvassing extends CI_Controller {
 		$ndata["all_company"] = (isset($allCompanyCount) && $allCompanyCount)? intval($allCompanyCount): 0;
 		$ndata["company_data"] = ($companyData && $companyData->num_rows() > 0)? $companyData->result(): array();
 		$ndata["state"] = $state;
+		$ndata['isAdmin'] = false;
 
 		for ($i=0; $i<sizeof($session_data['privileges']); $i++) {
 			if($session_data['privileges'][$i]->privilege_name == "admin_canvassing"){
 				$ndata['isAdmin'] = true;
-			}else{
-				$ndata['isAdmin'] = false;
 			}
 		}
 
@@ -128,6 +127,7 @@ class Canvassing extends CI_Controller {
 		$session_data = $this->sessionData;
 		$state = (isset($post["status"]) && $post["status"])? $post["status"]: "pending";
 		$state = ($state == "pending")? "FOR CANVASSING": $state;
+		$isAdmin = 0;
 		
 		$project = (isset($post["adv_company"]) && $post["adv_company"])? $post["adv_company"]: "";
 		$section = (isset($post["adv_section"]) && $post["adv_section"])? $post["adv_section"]: "";
@@ -146,11 +146,9 @@ class Canvassing extends CI_Controller {
 		for ($i=0; $i<sizeof($session_data['privileges']); $i++) {
 			if($session_data['privileges'][$i]->privilege_name == "admin_canvassing"){
 				$isAdmin = 1;
-			}else{
-				$isAdmin = 0;
 			}
 		}
-	
+		
 		$resultset = array();
 		$sqlSelect = "a.description, FORMAT(IF(a.edited_qty = 0, a.requested_qty, a.edited_qty), 2) as requested_qty, a.uom, ";
 		$sqlSelect .= "a.id as body_id, b.mrscontrolno, b.id, b.project, b.purpose, b.purpose_reason, b.date_encoded, c.id as itemid, a.category, ";
