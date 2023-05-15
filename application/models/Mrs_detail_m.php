@@ -1812,6 +1812,7 @@ class Mrs_detail_m extends CI_Model {
 		if($mrshead && $mrsdetails){
 			$telegram_msg = '';
 			$telegram_msg .= '<b>MRS #</b>: '.strtoupper($mrshead->mrsnumber).chr(10);
+			$telegram_msg .= '<b>RS #</b>: '.strtoupper($mrshead->date_needed).chr(10);
 			$telegram_msg .= '<b>Purpose: </b>'.strtoupper($mrshead->purpose).chr(10);
 			$telegram_msg .= '<b>Reason: </b>'.strtoupper($mrshead->purpose_reason).chr(10);
 			if($mrshead->isUrgent == 1){
@@ -1820,7 +1821,7 @@ class Mrs_detail_m extends CI_Model {
 			}else{
 				$telegram_msg .= '<b>Urgency: </b>'.'REGULAR'.chr(10);
 			}
-			$telegram_msg .= '<b>Date Needed: </b>'.strtoupper($mrshead->date_needed).chr(10);
+			$telegram_msg .= '<b>Date Needed: </b>'.strtoupper(date('M D, Y', strtotime($mrshead->urgency_date))).chr(10);
 			
 			if($mrshead->boqm_id != 0){
 				$telegram_msg .= '<b>BOQ / BOM Project Site: </b>'.strtoupper($this->boqm->getBoqmSite($mrshead->boqm_id)).chr(10);
@@ -1845,7 +1846,7 @@ class Mrs_detail_m extends CI_Model {
 				$telegram_msg .= '<b>Other Location: </b>'.strtoupper($mrshead->other_location).chr(10);
 			}
 
-			$telegram_msg .= '<b>Date Created: </b>'.strtoupper(date('F M, Y', $mrshead->created_dt)).chr(10);
+			$telegram_msg .= '<b>Date Created: </b>'.strtoupper(date('M D, Y', strtotime($mrshead->created_dt))).chr(10);
 
 			$telegram_msg .= '<b>Requested By: </b>'.strtoupper($mrshead->prepared_by).chr(10);
 			$telegram_msg .= '<b>Created By: </b>'.strtoupper($mrshead->created_by).chr(10);
