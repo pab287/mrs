@@ -28,8 +28,6 @@
                                     data-pagination="true"
                                     data-show-columns="true"
                                     data-mobile-responsive="true"
-                                    data-sort-name ="created_date"
-                                    data-sort-order = "desc"
                                     data-check-on-init="true"
                                     data-page-list="[10, 25, 50, 100, ALL]">
                                 <thead>
