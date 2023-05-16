@@ -1126,7 +1126,8 @@
             if(_tempBoqm.delivery_location == 'other'){
                 var parentDiv = $('#delivery_location').parent("div");
                 var tempTextArea = parentDiv.find("textarea#other_location");
-                parentDiv.append("<textarea id='other_location' name='other_location' class='form-control temp-other_control' style='resize: vertical;' rows='5' data-validation='required'>"+_tempBoqm.other_location+"</textarea>");
+                var _temp_others = _tempBoqm.other_location ? _tempBoqm.other_location : '';
+                parentDiv.append("<textarea id='other_location' name='other_location' class='form-control temp-other_control' style='resize: vertical;' rows='5' data-validation='required'>"+_temp_others+"</textarea>");
             }
         }
 
@@ -1179,7 +1180,7 @@
                 _html += '<div class="portlet-body">';
                     if(requestItem.length > 0){
                         $.each(requestItem, function(index, value){
-                            if(value.status == 'DONE PO' || value.status == 'Complete' || value.status == 'COMPLETED'){
+                            if(value.status == 'Done PO' || value.status == 'Complete' || value.status == 'COMPLETED'){
                                 rsClass = 'label-primary';
                             }else if(value.status == 'PENDING' || value.status == 'FOR VERIFICATION' || value.status == 'IN PROGRESS'){
                                 rsClass = 'bg-orange bg-font-orange';
@@ -1214,7 +1215,7 @@
                 _html += '<div class="portlet-body">';
                     if(requisitionSlip.length > 0){
                         $.each(requisitionSlip, function(index, value){
-                            if(value.status == 'DONE PO' || value.status == 'Complete' || value.status == 'COMPLETED'){
+                            if(value.status == 'Done PO' || value.status == 'Complete' || value.status == 'COMPLETED'){
                                 rqsClass = 'label-primary';
                             }else if(value.status == 'PENDING' || value.status == 'FOR VERIFICATION' || value.status == 'IN PROGRESS'){
                                 rqsClass = 'bg-orange bg-font-orange';

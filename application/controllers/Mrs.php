@@ -455,12 +455,12 @@ class Mrs extends CI_Controller{
             }else if($Mrslist->status=="AWARDED" && count($count_supplier)>=3) {
                  $mrs_status = '<h4> <span class="label label-info">'. strtoupper($Mrslist->status).'</span></h4>';
             // }else if($Mrslist->status=="PR For Approval" && count($count_supplier)>=3 ){
-            }else if($Mrslist->status=="PR For Approval" ){
+            }else if($Mrslist->status=="PR For Approval" || $Mrslist->status=="PO For Approval"){
                  $mrs_status = '<h4> <span class="label label-danger">'. strtoupper($Mrslist->status).'</span></h4>';
             // }else if($Mrslist->status=="PR APPROVED" && count($count_supplier)>=3){
-            }else if($Mrslist->status=="PR APPROVED" ){
+            }else if($Mrslist->status=="PR APPROVED" || $Mrslist->status=="PO APPROVED" ){
                  $mrs_status = '<h4> <span class="label label-primary">'. strtoupper($Mrslist->status).'</span></h4>';
-            }else if($Mrslist->status=="APPROVED PR"){
+            }else if($Mrslist->status=="APPROVED PR" || $Mrslist->status=="APPROVED PO"){
                  $mrs_status = '<h4> <span class="label label-success">'. strtoupper($Mrslist->status).'</span></h4>';
             }else if($Mrslist->status=="PR HOLD"){
                  $mrs_status = '<h4> <span class="label label-warning">'. strtoupper($Mrslist->status).'</span></h4>';
@@ -610,12 +610,12 @@ class Mrs extends CI_Controller{
             }else if($Mrslist->status=="AWARDED" && count($count_supplier)>=3) {
                  $mrs_status = '<h4> <span class="label label-info">'. strtoupper($Mrslist->status).'</span></h4>';
             // }else if($Mrslist->status=="PR For Approval" && count($count_supplier)>=3 ){
-            }else if($Mrslist->status=="PR For Approval" ){
+            }else if($Mrslist->status=="PR For Approval" || $Mrslist->status=="PO For Approval" ){
                  $mrs_status = '<h4> <span class="label label-danger">'. strtoupper($Mrslist->status).'</span></h4>';
             // }else if($Mrslist->status=="PR APPROVED" && count($count_supplier)>=3){
-            }else if($Mrslist->status=="PR APPROVED" ){
+            }else if($Mrslist->status=="PR APPROVED" || $Mrslist->status=="PO APPROVED"){
                  $mrs_status = '<h4> <span class="label label-primary">'. strtoupper($Mrslist->status).'</span></h4>';
-            }else if($Mrslist->status=="APPROVED PR"){
+            }else if($Mrslist->status=="APPROVED PR" || $Mrslist->status=="APPROVED PO"){
                  $mrs_status = '<h4> <span class="label label-success">'. strtoupper($Mrslist->status).'</span></h4>';
             }else if($Mrslist->status=="PR HOLD"){
                  $mrs_status = '<h4> <span class="label label-warning">'. strtoupper($Mrslist->status).'</span></h4>';
@@ -746,12 +746,12 @@ class Mrs extends CI_Controller{
             }else if($Mrslist->status=="AWARDED" && count($count_supplier)>=3) {
                  $mrs_status = '<h4> <span class="label label-info">'. strtoupper($Mrslist->status).'</span></h4>';
             // }else if($Mrslist->status=="PR For Approval" && count($count_supplier)>=3 ){
-            }else if($Mrslist->status=="PR For Approval" ){
+            }else if($Mrslist->status=="PR For Approval" || $Mrslist->status=="PO For Approval"){
                  $mrs_status = '<h4> <span class="label label-danger">'. strtoupper($Mrslist->status).'</span></h4>';
             // }else if($Mrslist->status=="PR APPROVED" && count($count_supplier)>=3){
-            }else if($Mrslist->status=="PR APPROVED" ){
+            }else if($Mrslist->status=="PR APPROVED" || $Mrslist->status=="PO APPROVED"){
                  $mrs_status = '<h4> <span class="label label-primary">'. strtoupper($Mrslist->status).'</span></h4>';
-            }else if($Mrslist->status=="APPROVED PR"){
+            }else if($Mrslist->status=="APPROVED PR" || $Mrslist->status=="APPROVED PO"){
                  $mrs_status = '<h4> <span class="label label-success">'. strtoupper($Mrslist->status).'</span></h4>';
             }else if($Mrslist->status=="PR HOLD"){
                  $mrs_status = '<h4> <span class="label label-warning">'. strtoupper($Mrslist->status).'</span></h4>';
@@ -891,18 +891,18 @@ class Mrs extends CI_Controller{
                     $row[] = '<button type="button" class="btn" style="background-color:#99ffff  !important; width: 100%; font-size: 12px;">COMPLETE</button>';
                     //$row[] = '<button type="button" class="btn" style="background:#69ff96">COMPLETE</button>';
                 }
-                else if($Mrslist->status=="PR For Approval"){
-                    $row[] = '<button type="button" class="btn" style="background-color:#99ff99 !important; width: 100%; font-size: 12px;">PR For Approval</button>';
+                else if($Mrslist->status=="PR For Approval" || $Mrslist->status=="PO For Approval"){
+                    $row[] = '<button type="button" class="btn" style="background-color:#99ff99 !important; width: 100%; font-size: 12px;">PO For Approval</button>';
                     //$row[] = '<button type="button" class="btn" style="background:#ff6161">PR For Approval</button>';
                 }
                 /*else if($Mrslist->status=="Cancelled"){
                     $row[] = '<button type="button" class="btn" style="background:#ff6161">Cancelled</button>';
                 }*/
-                else if($Mrslist->status=="DONE PO"){
+                else if($Mrslist->status=="DONE PO" || $Mrslist->status=="Done PO"){
                     $row[] = '<button type="button" class="btn" style="background-color:#ffdd99 !important; width: 100%; font-size: 12px;">DONE PO</button>';
                     //$row[] = '<button type="button" class="btn btn-success">DONE PO</button>';
-                }else if($Mrslist->status=="PR Approved"){
-                    $row[] = '<button type="button" class="btn" style="background-color:#ff66b3 !important; width: 100%; font-size: 12px;">DONE PO</button>';
+                }else if($Mrslist->status=="PR Approved" || $Mrslist->status=="PO Approved"){
+                    $row[] = '<button type="button" class="btn" style="background-color:#ff66b3 !important; width: 100%; font-size: 12px;">PO APPROVED</button>';
                     //$row[] = '<button type="button" class="btn btn-success">DONE PO</button>';
                 }else if($Mrslist->status=="PR disapprove"){
                     $row[] = '<button type="button" class="btn" style="background-color:#ff471a !important; width: 100%; font-size: 12px;">DONE PO</button>';
@@ -1020,18 +1020,18 @@ class Mrs extends CI_Controller{
                     $row[] = '<button type="button" class="btn" style="background-color:#99ffff  !important; width: 100%; font-size: 12px;">COMPLETE</button>';
                     //$row[] = '<button type="button" class="btn" style="background:#69ff96">COMPLETE</button>';
                 }
-                else if($Mrslist->status=="PR For Approval"){
-                    $row[] = '<button type="button" class="btn" style="background-color:#99ff99 !important; width: 100%; font-size: 12px;">PR For Approval</button>';
+                else if($Mrslist->status=="PR For Approval" || $Mrslist->status=="PO For Approval"){
+                    $row[] = '<button type="button" class="btn" style="background-color:#99ff99 !important; width: 100%; font-size: 12px;">PO For Approval</button>';
                     //$row[] = '<button type="button" class="btn" style="background:#ff6161">PR For Approval</button>';
                 }
                 /*else if($Mrslist->status=="Cancelled"){
                     $row[] = '<button type="button" class="btn" style="background:#ff6161">Cancelled</button>';
                 }*/
-                else if($Mrslist->status=="DONE PO"){
+                else if($Mrslist->status=="DONE PO" || $Mrslist->status=="Done PO"){
                     $row[] = '<button type="button" class="btn" style="background-color:#ffdd99 !important; width: 100%; font-size: 12px;">DONE PO</button>';
                     //$row[] = '<button type="button" class="btn btn-success">DONE PO</button>';
-                }else if($Mrslist->status=="PR Approved"){
-                    $row[] = '<button type="button" class="btn" style="background-color:#ff66b3 !important; width: 100%; font-size: 12px;">DONE PO</button>';
+                }else if($Mrslist->status=="PR Approved" || $Mrslist->status=="PO Approved"){
+                    $row[] = '<button type="button" class="btn" style="background-color:#ff66b3 !important; width: 100%; font-size: 12px;">PO APPROVED</button>';
                     //$row[] = '<button type="button" class="btn btn-success">DONE PO</button>';
                 }else if($Mrslist->status=="PR disapprove"){
                     $row[] = '<button type="button" class="btn" style="background-color:#ff471a !important; width: 100%; font-size: 12px;">DONE PO</button>';
@@ -1143,18 +1143,18 @@ class Mrs extends CI_Controller{
                     $row[] = '<button type="button" class="btn" style="background-color:#99ffff  !important; width: 100%; font-size: 12px;">COMPLETE</button>';
                     //$row[] = '<button type="button" class="btn" style="background:#69ff96">COMPLETE</button>';
                 }
-                else if($Mrslist->status=="PR For Approval"){
-                    $row[] = '<button type="button" class="btn" style="background-color:#99ff99 !important; width: 100%; font-size: 12px;">PR For Approval</button>';
+                else if($Mrslist->status=="PR For Approval" || $Mrslist->status=="PO For Approval"){
+                    $row[] = '<button type="button" class="btn" style="background-color:#99ff99 !important; width: 100%; font-size: 12px;">PO For Approval</button>';
                     //$row[] = '<button type="button" class="btn" style="background:#ff6161">PR For Approval</button>';
                 }
                 /*else if($Mrslist->status=="Cancelled"){
                     $row[] = '<button type="button" class="btn" style="background:#ff6161">Cancelled</button>';
                 }*/
-                else if($Mrslist->status=="DONE PO"){
+                else if($Mrslist->status=="DONE PO" || $Mrslist->status=="Done PO"){
                     $row[] = '<button type="button" class="btn" style="background-color:#ffdd99 !important; width: 100%; font-size: 12px;">DONE PO</button>';
                     //$row[] = '<button type="button" class="btn btn-success">DONE PO</button>';
-                }else if($Mrslist->status=="PR Approved"){
-                    $row[] = '<button type="button" class="btn" style="background-color:#ff66b3 !important; width: 100%; font-size: 12px;">DONE PO</button>';
+                }else if($Mrslist->status=="PR Approved" || $Mrslist->status=="PO Approved"){
+                    $row[] = '<button type="button" class="btn" style="background-color:#ff66b3 !important; width: 100%; font-size: 12px;">PO APPROVED</button>';
                     //$row[] = '<button type="button" class="btn btn-success">DONE PO</button>';
                 }else if($Mrslist->status=="PR disapprove"){
                     $row[] = '<button type="button" class="btn" style="background-color:#ff471a !important; width: 100%; font-size: 12px;">DONE PO</button>';
@@ -1266,21 +1266,21 @@ class Mrs extends CI_Controller{
                     $row[] = '<button type="button" class="btn" style="background-color:#99ffff  !important; width: 100%; font-size: 12px;">COMPLETE</button>';
                     //$row[] = '<button type="button" class="btn" style="background:#69ff96">COMPLETE</button>';
                 }
-                else if($Mrslist->status=="PR For Approval" || $Mrslist->status=="PR For Approval"){
-                    $row[] = '<button type="button" class="btn" style="background-color:#99ff99 !important; width: 100%; font-size: 12px;">PR For Approval</button>';
+                else if($Mrslist->status=="PR For Approval" || $Mrslist->status=="PO For Approval"){
+                    $row[] = '<button type="button" class="btn" style="background-color:#99ff99 !important; width: 100%; font-size: 12px;">PO For Approval</button>';
                     //$row[] = '<button type="button" class="btn" style="background:#ff6161">PR For Approval</button>';
                 }
                 /*else if($Mrslist->status=="Cancelled"){
                     $row[] = '<button type="button" class="btn" style="background:#ff6161">Cancelled</button>';
                 }*/
-                else if($Mrslist->status=="DONE PO"){
+                else if($Mrslist->status=="DONE PO" || $Mrslist->status=="Done PO"){
                     $row[] = '<button type="button" class="btn" style="background-color:#ffdd99 !important; width: 100%; font-size: 12px;">DONE PO</button>';
                     //$row[] = '<button type="button" class="btn btn-success">DONE PO</button>';
-                }else if($Mrslist->status=="PR Approved"){
+                }else if($Mrslist->status=="PR Approved" || $Mrslist->status=="PO Approved"){
                     $row[] = '<button type="button" class="btn" style="background-color:#ff66b3 !important; width: 100%; font-size: 12px;">DONE PO</button>';
                     //$row[] = '<button type="button" class="btn btn-success">DONE PO</button>';
                 }else if($Mrslist->status=="PR disapprove"){
-                    $row[] = '<button type="button" class="btn" style="background-color:#ff471a !important; width: 100%; font-size: 12px;">DONE PO</button>';
+                    $row[] = '<button type="button" class="btn" style="background-color:#ff471a !important; width: 100%; font-size: 12px;">PO APPROVED</button>';
                     //$row[] = '<button type="button" class="btn btn-success">DONE PO</button>';
                 }else if($Mrslist->status=="Disapproved Item" || $Mrslist->status=="Disapprove Item"){
                     $row[] = '<button type="button" class="btn" style="background-color:#ff471a !important; width: 100%; font-size: 12px;">DISAPPROVED</button>';
@@ -1400,18 +1400,18 @@ class Mrs extends CI_Controller{
                     $row[] = '<button type="button" class="btn" style="background-color:#99ffff  !important; width: 100%; font-size: 12px;">COMPLETE</button>';
                     //$row[] = '<button type="button" class="btn" style="background:#69ff96">COMPLETE</button>';
                 }
-                else if($Mrslist->status=="PR For Approval"){
-                    $row[] = '<button type="button" class="btn" style="background-color:#99ff99 !important; width: 100%; font-size: 12px;">PR For Approval</button>';
+                else if($Mrslist->status=="PR For Approval" || $Mrslist->status=="PO For Approval"){
+                    $row[] = '<button type="button" class="btn" style="background-color:#99ff99 !important; width: 100%; font-size: 12px;">PO For Approval</button>';
                     //$row[] = '<button type="button" class="btn" style="background:#ff6161">PR For Approval</button>';
                 }
                 /*else if($Mrslist->status=="Cancelled"){
                     $row[] = '<button type="button" class="btn" style="background:#ff6161">Cancelled</button>';
                 }*/
-                else if($Mrslist->status=="DONE PO"){
+                else if($Mrslist->status=="DONE PO" || $Mrslist->status=="Done PO"){
                     $row[] = '<button type="button" class="btn" style="background-color:#ffdd99 !important; width: 100%; font-size: 12px;">DONE PO</button>';
                     //$row[] = '<button type="button" class="btn btn-success">DONE PO</button>';
-                }else if($Mrslist->status=="PR Approved"){
-                    $row[] = '<button type="button" class="btn" style="background-color:#ff66b3 !important; width: 100%; font-size: 12px;">DONE PO</button>';
+                }else if($Mrslist->status=="PR Approved" || $Mrslist->status=="PO Approved"){
+                    $row[] = '<button type="button" class="btn" style="background-color:#ff66b3 !important; width: 100%; font-size: 12px;">PO APPROVED</button>';
                     //$row[] = '<button type="button" class="btn btn-success">DONE PO</button>';
                 }else if($Mrslist->status=="PR disapprove"){
                     $row[] = '<button type="button" class="btn" style="background-color:#ff471a !important; width: 100%; font-size: 12px;">DONE PO</button>';
@@ -1526,8 +1526,8 @@ class Mrs extends CI_Controller{
                 }
                 else if($Mrslist->status=="DONE PO"){
                     $row[] = '<button type="button" class="btn" style="background-color:#ffdd99 !important; width: 100%; font-size: 12px;">DONE PO</button>';
-                }else if($Mrslist->status=="PR Approved"){
-                    $row[] = '<button type="button" class="btn" style="background-color:#ff66b3 !important; width: 100%; font-size: 12px;">DONE PO</button>';
+                }else if($Mrslist->status=="PR Approved" || $Mrslist->status=="Po Approved"){
+                    $row[] = '<button type="button" class="btn" style="background-color:#ff66b3 !important; width: 100%; font-size: 12px;">PO APPROVED</button>';
                 }else if($Mrslist->status=="PR disapprove"){
                     $row[] = '<button type="button" class="btn" style="background-color:#ff471a !important; width: 100%; font-size: 12px;">DONE PO</button>';
                 }else{
@@ -1667,7 +1667,7 @@ class Mrs extends CI_Controller{
                 if($Mrslist->status=="Warehouse( Complete )"){
                     $row['g'] = '<button type="button" class="btn" style="background:#69ff96">'.$Mrslist->status.'</button>';
                 }
-                if($Mrslist->status=="PR For Approval"){
+                if($Mrslist->status=="PR For Approval" || $Mrslist->status=="PO For Approval"){
                     $row['g'] = '<button type="button" class="btn" style="background:#ff6161">'.$Mrslist->status.'</button>';
                 }
 
@@ -1825,7 +1825,7 @@ class Mrs extends CI_Controller{
                 if($Mrslist->status=="Warehouse( Complete )"){
                     $row[] = '<button type="button" class="btn" style="background:#69ff96">'.$Mrslist->status.'</button>';
                 }
-                if($Mrslist->status=="PR For Approval"){
+                if($Mrslist->status=="PR For Approval" || $Mrslist->status=="PO For Approval"){
                     $row[] = '<button type="button" class="btn" style="background:#ff6161">'.$Mrslist->status.'</button>';
                 }
 
@@ -1980,7 +1980,7 @@ class Mrs extends CI_Controller{
                 if($Mrslist->status=="Warehouse( Complete )"){
                     $row[] = '<button type="button" class="btn" style="background:#69ff96">'.$Mrslist->status.'</button>';
                 }
-                if($Mrslist->status=="PR For Approval"){
+                if($Mrslist->status=="PR For Approval" || $Mrslist->status=="PO For Approval"){
                     $row[] = '<button type="button" class="btn" style="background:#ff6161">'.$Mrslist->status.'</button>';
                 }
 
@@ -2138,7 +2138,7 @@ class Mrs extends CI_Controller{
                 if($Mrslist->status=="Warehouse( Complete )"){
                     $row['g'] = '<button type="button" class="btn" style="background:#69ff96">'.$Mrslist->status.'</button>';
                 }
-                if($Mrslist->status=="PR For Approval"){
+                if($Mrslist->status=="PR For Approval" || $Mrslist->status=="PO For Approval"){
                     $row['g'] = '<button type="button" class="btn" style="background:#ff6161">'.$Mrslist->status.'</button>';
                 }
 
@@ -2297,7 +2297,7 @@ class Mrs extends CI_Controller{
                 if($Mrslist->status=="Warehouse( Complete )"){
                     $row[] = '<button type="button" class="btn" style="background:#69ff96">'.$Mrslist->status.'</button>';
                 }
-                if($Mrslist->status=="PR For Approval"){
+                if($Mrslist->status=="PR For Approval" || $Mrslist->status=="PO For Approval"){
                     $row[] = '<button type="button" class="btn" style="background:#ff6161">'.$Mrslist->status.'</button>';
                 }
 
@@ -2452,7 +2452,7 @@ class Mrs extends CI_Controller{
                 if($Mrslist->status=="Warehouse( Complete )"){
                     $row[] = '<button type="button" class="btn" style="background:#69ff96">'.$Mrslist->status.'</button>';
                 }
-                if($Mrslist->status=="PR For Approval"){
+                if($Mrslist->status=="PR For Approval" || $Mrslist->status=="PO For Approval"){
                     $row[] = '<button type="button" class="btn" style="background:#ff6161">'.$Mrslist->status.'</button>';
                 }
 
@@ -2644,14 +2644,14 @@ class Mrs extends CI_Controller{
             }else if($Mrslist->status=="AWARDED" ) {
                  $mrs_status = '<h4> <span class="label label-info">'. strtoupper($Mrslist->status).'</span></h4>';
             // }else if($Mrslist->status=="PR For Approval" && count($count_supplier)>=3 ){
-            }else if($Mrslist->status=="PR For Approval" ){
+            }else if($Mrslist->status=="PR For Approval" || $Mrslist->status=="PO For Approval"){
                  $mrs_status = '<h4> <span class="label label-danger">'. strtoupper($Mrslist->status).'</span></h4>';
             // }else if($Mrslist->status=="PR APPROVED" && count($count_supplier)>=3){
-            }else if($Mrslist->status=="PR APPROVED" ){
+            }else if($Mrslist->status=="PR APPROVED" || $Mrslist->status=="PO APPROVED"){
                  $mrs_status = '<h4> <span class="label label-primary">'. strtoupper($Mrslist->status).'</span></h4>';
-            }else if($Mrslist->status=="APPROVED PR"){
+            }else if($Mrslist->status=="APPROVED PR" || $Mrslist->status=="PO APPROVED"){
                  $mrs_status = '<h4> <span class="label label-success">'. strtoupper($Mrslist->status).'</span></h4>';
-            }else if($Mrslist->status=="PR HOLD"){
+            }else if($Mrslist->status=="PR HOLD" || $Mrslist->status=="PO HOLD"){
                  $mrs_status = '<h4> <span class="label label-warning">'. strtoupper($Mrslist->status).'</span></h4>';
             }else if($Mrslist->status=="PR DISAPPROVED"){
                  $mrs_status = '<h4> <span class="label label-danger">'. strtoupper($Mrslist->status).'</span></h4>';
@@ -2775,10 +2775,10 @@ class Mrs extends CI_Controller{
             }else if($Mrslist->status=="AWARDED" ) {
                  $mrs_status = '<h4> <span class="label label-info">'. strtoupper($Mrslist->status).'</span></h4>';
             // }else if($Mrslist->status=="PR For Approval" && count($count_supplier)>=3 ){
-            }else if($Mrslist->status=="PR For Approval" ){
+            }else if($Mrslist->status=="PR For Approval" || $Mrslist->status=="PO For Approval"){
                  $mrs_status = '<h4> <span class="label label-danger">'. strtoupper($Mrslist->status).'</span></h4>';
             // }else if($Mrslist->status=="PR APPROVED" && count($count_supplier)>=3){
-            }else if($Mrslist->status=="PR APPROVED" ){
+            }else if($Mrslist->status=="PR APPROVED" || $Mrslist->status=="PO APPROVED"){
                  $mrs_status = '<h4> <span class="label label-primary">'. strtoupper($Mrslist->status).'</span></h4>';
             }else if($Mrslist->status=="APPROVED PR"){
                  $mrs_status = '<h4> <span class="label label-success">'. strtoupper($Mrslist->status).'</span></h4>';
@@ -2909,7 +2909,7 @@ class Mrs extends CI_Controller{
             }else if($Mrslist->status=="PR For Approval" ){
                  $mrs_status = '<h4> <span class="label label-danger">'. strtoupper($Mrslist->status).'</span></h4>';
             // }else if($Mrslist->status=="PR APPROVED" && count($count_supplier)>=3){
-            }else if($Mrslist->status=="PR APPROVED" ){
+            }else if($Mrslist->status=="PR APPROVED" || $Mrslist->status=="PO APPROVED"){
                  $mrs_status = '<h4> <span class="label label-primary">'. strtoupper($Mrslist->status).'</span></h4>';
             }else if($Mrslist->status=="APPROVED PR"){
                  $mrs_status = '<h4> <span class="label label-success">'. strtoupper($Mrslist->status).'</span></h4>';
@@ -3037,10 +3037,10 @@ class Mrs extends CI_Controller{
             }else if($Mrslist->status=="AWARDED" ) {
                  $mrs_status = '<h4> <span class="label label-info">'. strtoupper($Mrslist->status).'</span></h4>';
             // }else if($Mrslist->status=="PR For Approval" && count($count_supplier)>=3 ){
-            }else if($Mrslist->status=="PR For Approval" ){
+            }else if($Mrslist->status=="PR For Approval" || $Mrslist->status=="PO For Approval"){
                  $mrs_status = '<h4> <span class="label label-danger">'. strtoupper($Mrslist->status).'</span></h4>';
             // }else if($Mrslist->status=="PR APPROVED" && count($count_supplier)>=3){
-            }else if($Mrslist->status=="PR APPROVED" ){
+            }else if($Mrslist->status=="PR APPROVED" || $Mrslist->status=="PO APPROVED"){
                  $mrs_status = '<h4> <span class="label label-primary">'. strtoupper($Mrslist->status).'</span></h4>';
             }else if($Mrslist->status=="APPROVED PR"){
                  $mrs_status = '<h4> <span class="label label-success">'. strtoupper($Mrslist->status).'</span></h4>';
@@ -3167,10 +3167,10 @@ class Mrs extends CI_Controller{
             }else if($Mrslist->status=="AWARDED" ) {
                  $mrs_status = '<h4> <span class="label label-info">'. strtoupper($Mrslist->status).'</span></h4>';
             // }else if($Mrslist->status=="PR For Approval" && count($count_supplier)>=3 ){
-            }else if($Mrslist->status=="PR For Approval" ){
+            }else if($Mrslist->status=="PR For Approval" || $Mrslist->status=="PO For Approval"){
                  $mrs_status = '<h4> <span class="label label-danger">'. strtoupper($Mrslist->status).'</span></h4>';
             // }else if($Mrslist->status=="PR APPROVED" && count($count_supplier)>=3){
-            }else if($Mrslist->status=="PR APPROVED" ){
+            }else if($Mrslist->status=="PR APPROVED" || $Mrslist->status=="PO APPROVED"){
                  $mrs_status = '<h4> <span class="label label-primary">'. strtoupper($Mrslist->status).'</span></h4>';
             }else if($Mrslist->status=="APPROVED PR"){
                  $mrs_status = '<h4> <span class="label label-success">'. strtoupper($Mrslist->status).'</span></h4>';
@@ -4012,11 +4012,11 @@ class Mrs extends CI_Controller{
                                 $tooltip_awarded='none';
                             }
 
-                            $row['s1s'] = "<textarea style='font-size: 9pt;resize: horizontal; max-width: 200px; min-width: 200px;border-color:".($Mrslist->s1isawarded==1?'#ff6870;border-width: thick;':'')." '  rows='6' cols='90' data-toggle='tooltip' title=' LAST SUPPLIER: ".$tooltip_awarded."'".($Mrslist->status=='PR For Approval'?'disabled':'')." class='form-control supp' name='a_supp_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id.'_new')."' id='a_supp_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id.'_new')."' onclick=".'"'.'suppliersFilter('."'"."a_supp_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id.'_new')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').")".'"'." onchange=".'"'."autosave(".$Mrslist->body_id.','."'a_price_".($Mrslist->itemid!=null?$Mrslist->itemid:'null')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').")".'"'.">".($Mrslist->s1name!=""||$Mrslist->s1name!=null?$Mrslist->s1name.'#'.$Mrslist->s1comment:'')."</textarea>";
-                            $row['s2s'] = "<textarea style='font-size: 9pt;resize: horizontal; max-width: 200px; min-width: 200px;border-color:".($Mrslist->s2isawarded==1?'#ff6870;border-width: thick;':'')."' rows='6' cols='90' data-toggle='tooltip' title='".$tooltip_awarded."'".($Mrslist->status=='PR For Approval'?'disabled':'')." class='form-control supp' name='b_supp_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id.'_new')."' id='b_supp_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id.'_new')."' onclick=".'"'.'suppliersFilter('."'"."b_supp_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id.'_new')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').")".'"'." onchange=".'"'."autosave(".$Mrslist->body_id.','."'b_price_".($Mrslist->itemid!=null?$Mrslist->itemid:'null')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').")".'"'.">".($Mrslist->s2name!=""||$Mrslist->s2name!=null?$Mrslist->s2name.'#'.$Mrslist->s2comment:'')."</textarea>";
-                            $row['s3s'] = "<textarea style='font-size: 9pt;resize: horizontal; max-width: 200px; min-width: 200px;border-color:".($Mrslist->s3isawarded==1?'#ff6870;border-width: thick;':'')."' rows='6' cols='90' data-toggle='tooltip' title='".$tooltip_awarded."'".($Mrslist->status=='PR For Approval'?'disabled':'')." class='form-control supp' name='c_supp_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id.'_new')."' id='c_supp_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id.'_new')."' onclick=".'"'.'suppliersFilter('."'"."c_supp_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id.'_new')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').")".'"'." onchange=".'"'."autosave(".$Mrslist->body_id.','."'c_price_".($Mrslist->itemid!=null?$Mrslist->itemid:'null')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').")".'"'.">".($Mrslist->s3name!=""||$Mrslist->s3name!=null?$Mrslist->s3name.'#'.$Mrslist->s3comment:'')."</textarea>";
-                            $row['s4s'] = "<textarea style='font-size: 9pt;resize: horizontal; max-width: 200px; min-width: 200px;border-color:".($Mrslist->s4isawarded==1?'#ff6870;border-width: thick;':'')."' rows='6' cols='90' data-toggle='tooltip' title='".$tooltip_awarded."'".($Mrslist->status=='PR For Approval'?'disabled':'')." class='form-control supp' name='d_supp_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id.'_new')."' id='d_supp_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id.'_new')."' onclick=".'"'.'suppliersFilter('."'"."d_supp_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id.'_new')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').")".'"'." onchange=".'"'."autosave(".$Mrslist->body_id.','."'d_price_".($Mrslist->itemid!=null?$Mrslist->itemid:'null')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').")".'"'.">".($Mrslist->s4name!=""||$Mrslist->s4name!=null?$Mrslist->s4name.'#'.$Mrslist->s4comment:'')."</textarea>";
-                            $row['s5s'] = "<textarea style='font-size: 9pt;resize: horizontal; max-width: 200px; min-width: 200px;border-color:".($Mrslist->s5isawarded==1?'#ff6870;border-width: thick;':'')."' rows='6' cols='90' data-toggle='tooltip' title='".$tooltip_awarded."'".($Mrslist->status=='PR For Approval'?'disabled':'')." class='form-control supp' name='e_supp_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id.'_new')."' id='e_supp_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id.'_new')."' onclick=".'"'.'suppliersFilter('."'"."e_supp_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id.'_new')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').")".'"'." onchange=".'"'."autosave(".$Mrslist->body_id.','."'e_price_".($Mrslist->itemid!=null?$Mrslist->itemid:'null')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').")".'"'.">".($Mrslist->s5name!=""||$Mrslist->s5name!=null?$Mrslist->s5name.'#'.$Mrslist->s5comment:'')."</textarea>";
+                            $row['s1s'] = "<textarea style='font-size: 9pt;resize: horizontal; max-width: 200px; min-width: 200px;border-color:".($Mrslist->s1isawarded==1?'#ff6870;border-width: thick;':'')." '  rows='6' cols='90' data-toggle='tooltip' title=' LAST SUPPLIER: ".$tooltip_awarded."'".($Mrslist->status=='PR For Approval' || $Mrslist->status=='PO For Approval' ?'disabled':'')." class='form-control supp' name='a_supp_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id.'_new')."' id='a_supp_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id.'_new')."' onclick=".'"'.'suppliersFilter('."'"."a_supp_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id.'_new')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').")".'"'." onchange=".'"'."autosave(".$Mrslist->body_id.','."'a_price_".($Mrslist->itemid!=null?$Mrslist->itemid:'null')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').")".'"'.">".($Mrslist->s1name!=""||$Mrslist->s1name!=null?$Mrslist->s1name.'#'.$Mrslist->s1comment:'')."</textarea>";
+                            $row['s2s'] = "<textarea style='font-size: 9pt;resize: horizontal; max-width: 200px; min-width: 200px;border-color:".($Mrslist->s2isawarded==1?'#ff6870;border-width: thick;':'')."' rows='6' cols='90' data-toggle='tooltip' title='".$tooltip_awarded."'".($Mrslist->status=='PR For Approval' || $Mrslist->status=='PO For Approval' ?'disabled':'')." class='form-control supp' name='b_supp_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id.'_new')."' id='b_supp_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id.'_new')."' onclick=".'"'.'suppliersFilter('."'"."b_supp_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id.'_new')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').")".'"'." onchange=".'"'."autosave(".$Mrslist->body_id.','."'b_price_".($Mrslist->itemid!=null?$Mrslist->itemid:'null')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').")".'"'.">".($Mrslist->s2name!=""||$Mrslist->s2name!=null?$Mrslist->s2name.'#'.$Mrslist->s2comment:'')."</textarea>";
+                            $row['s3s'] = "<textarea style='font-size: 9pt;resize: horizontal; max-width: 200px; min-width: 200px;border-color:".($Mrslist->s3isawarded==1?'#ff6870;border-width: thick;':'')."' rows='6' cols='90' data-toggle='tooltip' title='".$tooltip_awarded."'".($Mrslist->status=='PR For Approval' || $Mrslist->status=='PO For Approval' ?'disabled':'')." class='form-control supp' name='c_supp_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id.'_new')."' id='c_supp_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id.'_new')."' onclick=".'"'.'suppliersFilter('."'"."c_supp_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id.'_new')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').")".'"'." onchange=".'"'."autosave(".$Mrslist->body_id.','."'c_price_".($Mrslist->itemid!=null?$Mrslist->itemid:'null')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').")".'"'.">".($Mrslist->s3name!=""||$Mrslist->s3name!=null?$Mrslist->s3name.'#'.$Mrslist->s3comment:'')."</textarea>";
+                            $row['s4s'] = "<textarea style='font-size: 9pt;resize: horizontal; max-width: 200px; min-width: 200px;border-color:".($Mrslist->s4isawarded==1?'#ff6870;border-width: thick;':'')."' rows='6' cols='90' data-toggle='tooltip' title='".$tooltip_awarded."'".($Mrslist->status=='PR For Approval' || $Mrslist->status=='PO For Approval' ?'disabled':'')." class='form-control supp' name='d_supp_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id.'_new')."' id='d_supp_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id.'_new')."' onclick=".'"'.'suppliersFilter('."'"."d_supp_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id.'_new')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').")".'"'." onchange=".'"'."autosave(".$Mrslist->body_id.','."'d_price_".($Mrslist->itemid!=null?$Mrslist->itemid:'null')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').")".'"'.">".($Mrslist->s4name!=""||$Mrslist->s4name!=null?$Mrslist->s4name.'#'.$Mrslist->s4comment:'')."</textarea>";
+                            $row['s5s'] = "<textarea style='font-size: 9pt;resize: horizontal; max-width: 200px; min-width: 200px;border-color:".($Mrslist->s5isawarded==1?'#ff6870;border-width: thick;':'')."' rows='6' cols='90' data-toggle='tooltip' title='".$tooltip_awarded."'".($Mrslist->status=='PR For Approval' || $Mrslist->status=='PO For Approval' ?'disabled':'')." class='form-control supp' name='e_supp_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id.'_new')."' id='e_supp_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id.'_new')."' onclick=".'"'.'suppliersFilter('."'"."e_supp_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id.'_new')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').")".'"'." onchange=".'"'."autosave(".$Mrslist->body_id.','."'e_price_".($Mrslist->itemid!=null?$Mrslist->itemid:'null')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').")".'"'.">".($Mrslist->s5name!=""||$Mrslist->s5name!=null?$Mrslist->s5name.'#'.$Mrslist->s5comment:'')."</textarea>";
                           // $att=  "data-inputmask=".'"'."'alias':". "'numeric','groupSeparator': ',', 'autoGroup': true, 'digits': 2, 'digitsOptional': false, 'prefix': '$ ', 'placeholder': '0'".'"';
 
                           //  $att2 = "data-inputmask=".'"'."'".'mask'."':"."'".'[111,111,111]'."'".'"'." data-mask";
@@ -4026,7 +4026,7 @@ class Mrs extends CI_Controller{
                             $row['s1b'] = /*"<input type='text' ".($Mrslist->status=='PR For Approval'?'disabled':'')." class='form-control' value='".$Mrslist->s1amount."' name='a_price_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id."_new")."' id='a_price_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id."_new")."' onclick=".'"'."suppliersFilter("."'"."a_supp_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id.'_new')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').")".'"'." onchange=".'"'."autosave(".$Mrslist->body_id.','."'a_price_".($Mrslist->itemid!=null?$Mrslist->itemid:'null')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').")".'"'." /><button type='button' class='btn btn-primary ".$prev_canvass."' ".($Mrslist->status=="PR For Approval"?'hidden':"")." onclick=".'"'."awardthis('s1',".$Mrslist->body_id.")".'"'.($Mrslist->itemid!=null?'':'isabled').''." width='70%'>AWARD</button>".*/"
                     <div class='col-lg-10' style='float:right'>
                             <div class='input-group'>
-                                <input type='text'".($Mrslist->status=='PR For Approval'?'disabled':'')." class='form-control formatcur' value='".$Mrslist->s1amount."' name='a_price_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id."_new")."' id='a_price_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id."_new")."' onclick=".'"'."suppliersFilter("."'"."a_supp_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id.'_new')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').")".'"'." onchange=".'"'."autosave(".$Mrslist->body_id.','."'a_price_".($Mrslist->itemid!=null?$Mrslist->itemid:'null')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').")".'"'." />
+                                <input type='text'".($Mrslist->status=='PR For Approval' || $Mrslist->status=='PO For Approval' ?'disabled':'')." class='form-control formatcur' value='".$Mrslist->s1amount."' name='a_price_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id."_new")."' id='a_price_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id."_new")."' onclick=".'"'."suppliersFilter("."'"."a_supp_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id.'_new')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').")".'"'." onchange=".'"'."autosave(".$Mrslist->body_id.','."'a_price_".($Mrslist->itemid!=null?$Mrslist->itemid:'null')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').")".'"'." />
                                 <div class='input-group-btn'>". "<button type='button' class='btn btn-primary ".$prev_canvass."' ".($Mrslist->status=="PR For Approval"?'hidden':"")." onclick=".'"'."awardthis('s1',".$Mrslist->body_id.")".'"'.($Mrslist->itemid!=null?'':'isabled').''." width='70%' title='Award this Supplier'><i class='fa fa-trophy'></i></button>"
             ."
 
@@ -4039,7 +4039,7 @@ class Mrs extends CI_Controller{
                             $row['s2b'] = "
                     <div class='col-lg-10' style='float:right'>
                             <div class='input-group'>
-                                <input type='text' ".($Mrslist->status=='PR For Approval'?'disabled':'')." class='form-control formatcur' value='".$Mrslist->s2amount."' name='b_price_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id."_new")."' id='b_price_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id."_new")."' onclick=".'"'."suppliersFilter("."'"."b_supp_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id.'_new')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').")".'"'." onchange=".'"'."autosave(".$Mrslist->body_id.','."'b_price".($Mrslist->itemid!=null?$Mrslist->itemid:'null')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').")".'"'." />
+                                <input type='text' ".($Mrslist->status=='PR For Approval' || $Mrslist->status=='PO For Approval' ?'disabled':'')." class='form-control formatcur' value='".$Mrslist->s2amount."' name='b_price_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id."_new")."' id='b_price_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id."_new")."' onclick=".'"'."suppliersFilter("."'"."b_supp_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id.'_new')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').")".'"'." onchange=".'"'."autosave(".$Mrslist->body_id.','."'b_price".($Mrslist->itemid!=null?$Mrslist->itemid:'null')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').")".'"'." />
                                 <div class='input-group-btn'>". "<button type='button' class='btn btn-primary ".$prev_canvass."' ".($Mrslist->status=="PR For Approval"?'hidden':"")." onclick=".'"'."awardthis('s2',".$Mrslist->body_id.")".'"'.($Mrslist->itemid!=null?'':'isabled').''." width='70%'><i class='fa fa-trophy'></i></button>"
             ."
 
@@ -4050,7 +4050,7 @@ class Mrs extends CI_Controller{
                             $row['s3b'] = "
                     <div class='col-lg-10' style='float:right'>
                             <div class='input-group'>
-                                <input type='text' ".($Mrslist->status=='PR For Approval'?'disabled':'')." class='form-control formatcur' value='".$Mrslist->s3amount."' name='c_price_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id."_new")."' id='c_price_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id."_new")."' onclick=".'"'."suppliersFilter("."'"."c_supp_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id.'_new')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').")".'"'." onchange=".'"'."autosave(".$Mrslist->body_id.','."'c_price".($Mrslist->itemid!=null?$Mrslist->itemid:'null')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').")".'"'." />
+                                <input type='text' ".($Mrslist->status=='PR For Approval' || $Mrslist->status=='PO For Approval' ?'disabled':'')." class='form-control formatcur' value='".$Mrslist->s3amount."' name='c_price_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id."_new")."' id='c_price_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id."_new")."' onclick=".'"'."suppliersFilter("."'"."c_supp_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id.'_new')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').")".'"'." onchange=".'"'."autosave(".$Mrslist->body_id.','."'c_price".($Mrslist->itemid!=null?$Mrslist->itemid:'null')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').")".'"'." />
                                 <div class='input-group-btn'>". "<button type='button' class='btn btn-primary ".$prev_canvass."' ".($Mrslist->status=="PR For Approval"?'hidden':"")." onclick=".'"'."awardthis('s3',".$Mrslist->body_id.")".'"'.($Mrslist->itemid!=null?'':'isabled').''." width='70%'><i class='fa fa-trophy'></i></button>"
             ."
 
@@ -4061,7 +4061,7 @@ class Mrs extends CI_Controller{
                             $row['s4b'] = "
                     <div class='col-lg-10' style='float:right'>
                             <div class='input-group'>
-                                <input type='text' ".($Mrslist->status=='PR For Approval'?'disabled':'')." class='form-control formatcur' value='".$Mrslist->s4amount."' name='d_price_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id."_new")."' id='d_price_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id."_new")."' onclick=".'"'."suppliersFilter("."'"."d_supp_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id.'_new')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').")".'"'." onchange=".'"'."autosave(".$Mrslist->body_id.','."'d_price".($Mrslist->itemid!=null?$Mrslist->itemid:'null')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').")".'"'." />
+                                <input type='text' ".($Mrslist->status=='PR For Approval' || $Mrslist->status=='PO For Approval' ?'disabled':'')." class='form-control formatcur' value='".$Mrslist->s4amount."' name='d_price_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id."_new")."' id='d_price_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id."_new")."' onclick=".'"'."suppliersFilter("."'"."d_supp_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id.'_new')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').")".'"'." onchange=".'"'."autosave(".$Mrslist->body_id.','."'d_price".($Mrslist->itemid!=null?$Mrslist->itemid:'null')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').")".'"'." />
                                 <div class='input-group-btn'>". "<button type='button' class='btn btn-primary ".$prev_canvass."' ".($Mrslist->status=="PR For Approval"?'hidden':"")." onclick=".'"'."awardthis('s4',".$Mrslist->body_id.")".'"'.($Mrslist->itemid!=null?'':'isabled').''." width='70%'><i class='fa fa-trophy'></i></button>"
             ."
 
@@ -4072,7 +4072,7 @@ class Mrs extends CI_Controller{
                             $row['s5b'] = "
                     <div class='col-lg-10' style='float:right'>
                             <div class='input-group'>
-                                <input type='text' ".($Mrslist->status=='PR For Approval'?'disabled':'')." class='form-control formatcur' value='".$Mrslist->s5amount."' name='e_price_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id."_new")."' id='e_price_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id."_new")."' onclick=".'"'."suppliersFilter("."'"."e_supp_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id.'_new')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').")".'"'." onchange=".'"'."autosave(".$Mrslist->body_id.','."'e_price".($Mrslist->itemid!=null?$Mrslist->itemid:'null')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').")".'"'." />
+                                <input type='text' ".($Mrslist->status=='PR For Approval'|| $Mrslist->status=='PO For Approval' ?'disabled':'')." class='form-control formatcur' value='".$Mrslist->s5amount."' name='e_price_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id."_new")."' id='e_price_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id."_new")."' onclick=".'"'."suppliersFilter("."'"."e_supp_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id.'_new')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').")".'"'." onchange=".'"'."autosave(".$Mrslist->body_id.','."'e_price".($Mrslist->itemid!=null?$Mrslist->itemid:'null')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').")".'"'." />
                                 <div class='input-group-btn'>". "<button type='button' class='btn btn-primary ".$prev_canvass."' ".($Mrslist->status=="PR For Approval"?'hidden':"")." onclick=".'"'."awardthis('s5',".$Mrslist->body_id.")".'"'.($Mrslist->itemid!=null?'':'isabled').''." width='70%'><i class='fa fa-trophy'></i></button>"
             ."
 
@@ -4168,7 +4168,7 @@ class Mrs extends CI_Controller{
                             }else if($Mrslist->status=="CANVASSED")
                             {
                                 // $sheet_color='#FFB822';
-                            }else if($Mrslist->status=="PR For Approval")
+                            }else if($Mrslist->status=="PR For Approval" || $Mrslist->status=="PO For Approval")
                             {
                                 // $sheet_color='#34BFA3';
                             }
@@ -4183,16 +4183,16 @@ class Mrs extends CI_Controller{
                                 }
                             }
 
-                            $row['s1s'] = "<textarea style='font-size: 9pt;resize: horizontal; max-width: 200px; min-width: 200px;border-color:".($Mrslist->s1isawarded==1?'#ff6870;border-width: thick;':'')." '  rows='6' cols='90' ".($Mrslist->status=='PR For Approval'?'disabled':'')." class='form-control supp' name='a_supp_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id.'_new')."' id='a_supp_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id.'_new')."' onclick=".'"'.'suppliersFilter('."'"."a_supp_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id.'_new')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').")".'"'." onchange=".'"'."autosave(".$Mrslist->body_id.','."'a_price_".($Mrslist->itemid!=null?$Mrslist->itemid:'null')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').")".'"'.">".($Mrslist->s1name!=""||$Mrslist->s1name!=null?$Mrslist->s1name.'#'.$Mrslist->s1comment:'')."</textarea>";
-                            $row['s2s'] = "<textarea style='font-size: 9pt;resize: horizontal; max-width: 200px; min-width: 200px;border-color:".($Mrslist->s2isawarded==1?'#ff6870;border-width: thick;':'')."' rows='6' cols='90' ".($Mrslist->status=='PR For Approval'?'disabled':'')." class='form-control supp' name='b_supp_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id.'_new')."' id='b_supp_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id.'_new')."' onclick=".'"'.'suppliersFilter('."'"."b_supp_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id.'_new')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').")".'"'." onchange=".'"'."autosave(".$Mrslist->body_id.','."'b_price_".($Mrslist->itemid!=null?$Mrslist->itemid:'null')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').")".'"'.">".($Mrslist->s2name!=""||$Mrslist->s2name!=null?$Mrslist->s2name.'#'.$Mrslist->s2comment:'')."</textarea>";
-                            $row['s3s'] = "<textarea style='font-size: 9pt;resize: horizontal; max-width: 200px; min-width: 200px;border-color:".($Mrslist->s3isawarded==1?'#ff6870;border-width: thick;':'')."' rows='6' cols='90' ".($Mrslist->status=='PR For Approval'?'disabled':'')." class='form-control supp' name='c_supp_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id.'_new')."' id='c_supp_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id.'_new')."' onclick=".'"'.'suppliersFilter('."'"."c_supp_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id.'_new')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').")".'"'." onchange=".'"'."autosave(".$Mrslist->body_id.','."'c_price_".($Mrslist->itemid!=null?$Mrslist->itemid:'null')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').")".'"'.">".($Mrslist->s3name!=""||$Mrslist->s3name!=null?$Mrslist->s3name.'#'.$Mrslist->s3comment:'')."</textarea>";
-                            $row['s4s'] = "<textarea style='font-size: 9pt;resize: horizontal; max-width: 200px; min-width: 200px;border-color:".($Mrslist->s4isawarded==1?'#ff6870;border-width: thick;':'')."' rows='6' cols='90' ".($Mrslist->status=='PR For Approval'?'disabled':'')." class='form-control supp' name='d_supp_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id.'_new')."' id='d_supp_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id.'_new')."' onclick=".'"'.'suppliersFilter('."'"."d_supp_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id.'_new')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').")".'"'." onchange=".'"'."autosave(".$Mrslist->body_id.','."'d_price_".($Mrslist->itemid!=null?$Mrslist->itemid:'null')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').")".'"'.">".($Mrslist->s4name!=""||$Mrslist->s4name!=null?$Mrslist->s4name.'#'.$Mrslist->s4comment:'')."</textarea>";
-                            $row['s5s'] = "<textarea style='font-size: 9pt;resize: horizontal; max-width: 200px; min-width: 200px;border-color:".($Mrslist->s5isawarded==1?'#ff6870;border-width: thick;':'')."' rows='6' cols='90' ".($Mrslist->status=='PR For Approval'?'disabled':'')." class='form-control supp' name='e_supp_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id.'_new')."' id='e_supp_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id.'_new')."' onclick=".'"'.'suppliersFilter('."'"."e_supp_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id.'_new')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').")".'"'." onchange=".'"'."autosave(".$Mrslist->body_id.','."'e_price_".($Mrslist->itemid!=null?$Mrslist->itemid:'null')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').")".'"'.">".($Mrslist->s5name!=""||$Mrslist->s5name!=null?$Mrslist->s5name.'#'.$Mrslist->s5comment:'')."</textarea>";
+                            $row['s1s'] = "<textarea style='font-size: 9pt;resize: horizontal; max-width: 200px; min-width: 200px;border-color:".($Mrslist->s1isawarded==1?'#ff6870;border-width: thick;':'')." '  rows='6' cols='90' ".($Mrslist->status=='PR For Approval' || $Mrslist->status=='PO For Approval' ?'disabled':'')." class='form-control supp' name='a_supp_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id.'_new')."' id='a_supp_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id.'_new')."' onclick=".'"'.'suppliersFilter('."'"."a_supp_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id.'_new')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').")".'"'." onchange=".'"'."autosave(".$Mrslist->body_id.','."'a_price_".($Mrslist->itemid!=null?$Mrslist->itemid:'null')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').")".'"'.">".($Mrslist->s1name!=""||$Mrslist->s1name!=null?$Mrslist->s1name.'#'.$Mrslist->s1comment:'')."</textarea>";
+                            $row['s2s'] = "<textarea style='font-size: 9pt;resize: horizontal; max-width: 200px; min-width: 200px;border-color:".($Mrslist->s2isawarded==1?'#ff6870;border-width: thick;':'')."' rows='6' cols='90' ".($Mrslist->status=='PR For Approval' || $Mrslist->status=='PO For Approval' ?'disabled':'')." class='form-control supp' name='b_supp_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id.'_new')."' id='b_supp_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id.'_new')."' onclick=".'"'.'suppliersFilter('."'"."b_supp_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id.'_new')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').")".'"'." onchange=".'"'."autosave(".$Mrslist->body_id.','."'b_price_".($Mrslist->itemid!=null?$Mrslist->itemid:'null')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').")".'"'.">".($Mrslist->s2name!=""||$Mrslist->s2name!=null?$Mrslist->s2name.'#'.$Mrslist->s2comment:'')."</textarea>";
+                            $row['s3s'] = "<textarea style='font-size: 9pt;resize: horizontal; max-width: 200px; min-width: 200px;border-color:".($Mrslist->s3isawarded==1?'#ff6870;border-width: thick;':'')."' rows='6' cols='90' ".($Mrslist->status=='PR For Approval' || $Mrslist->status=='PO For Approval' ?'disabled':'')." class='form-control supp' name='c_supp_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id.'_new')."' id='c_supp_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id.'_new')."' onclick=".'"'.'suppliersFilter('."'"."c_supp_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id.'_new')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').")".'"'." onchange=".'"'."autosave(".$Mrslist->body_id.','."'c_price_".($Mrslist->itemid!=null?$Mrslist->itemid:'null')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').")".'"'.">".($Mrslist->s3name!=""||$Mrslist->s3name!=null?$Mrslist->s3name.'#'.$Mrslist->s3comment:'')."</textarea>";
+                            $row['s4s'] = "<textarea style='font-size: 9pt;resize: horizontal; max-width: 200px; min-width: 200px;border-color:".($Mrslist->s4isawarded==1?'#ff6870;border-width: thick;':'')."' rows='6' cols='90' ".($Mrslist->status=='PR For Approval' || $Mrslist->status=='PO For Approval' ?'disabled':'')." class='form-control supp' name='d_supp_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id.'_new')."' id='d_supp_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id.'_new')."' onclick=".'"'.'suppliersFilter('."'"."d_supp_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id.'_new')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').")".'"'." onchange=".'"'."autosave(".$Mrslist->body_id.','."'d_price_".($Mrslist->itemid!=null?$Mrslist->itemid:'null')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').")".'"'.">".($Mrslist->s4name!=""||$Mrslist->s4name!=null?$Mrslist->s4name.'#'.$Mrslist->s4comment:'')."</textarea>";
+                            $row['s5s'] = "<textarea style='font-size: 9pt;resize: horizontal; max-width: 200px; min-width: 200px;border-color:".($Mrslist->s5isawarded==1?'#ff6870;border-width: thick;':'')."' rows='6' cols='90' ".($Mrslist->status=='PR For Approval' || $Mrslist->status=='PO For Approval' ?'disabled':'')." class='form-control supp' name='e_supp_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id.'_new')."' id='e_supp_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id.'_new')."' onclick=".'"'.'suppliersFilter('."'"."e_supp_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id.'_new')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').")".'"'." onchange=".'"'."autosave(".$Mrslist->body_id.','."'e_price_".($Mrslist->itemid!=null?$Mrslist->itemid:'null')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').")".'"'.">".($Mrslist->s5name!=""||$Mrslist->s5name!=null?$Mrslist->s5name.'#'.$Mrslist->s5comment:'')."</textarea>";
 
                             $row['s1b'] = /*"<input type='text' ".($Mrslist->status=='PR For Approval'?'disabled':'')." class='form-control' value='".$Mrslist->s1amount."' name='a_price_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id."_new")."' id='a_price_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id."_new")."' onclick=".'"'."suppliersFilter("."'"."a_supp_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id.'_new')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').")".'"'." onchange=".'"'."autosave(".$Mrslist->body_id.','."'a_price_".($Mrslist->itemid!=null?$Mrslist->itemid:'null')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').")".'"'." /><button type='button' class='btn btn-primary ".$prev_canvass."' ".($Mrslist->status=="PR For Approval"?'hidden':"")." onclick=".'"'."awardthis('s1',".$Mrslist->body_id.")".'"'.($Mrslist->itemid!=null?'':'isabled').''." width='70%'>AWARD</button>".*/"
                     <div class='col-lg-10' style='float:right'>
                             <div class='input-group'>
-                                <input type='text' ".($Mrslist->status=='PR For Approval'?'disabled':'')." class='form-control formatcur' value='".$Mrslist->s1amount."' name='a_price_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id."_new")."' id='a_price_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id."_new")."' onclick=".'"'."suppliersFilter("."'"."a_supp_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id.'_new')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').")".'"'." onchange=".'"'."autosave(".$Mrslist->body_id.','."'a_price_".($Mrslist->itemid!=null?$Mrslist->itemid:'null')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').")".'"'." />
+                                <input type='text' ".($Mrslist->status=='PR For Approval' || $Mrslist->status=='PO For Approval' ?'disabled':'')." class='form-control formatcur' value='".$Mrslist->s1amount."' name='a_price_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id."_new")."' id='a_price_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id."_new")."' onclick=".'"'."suppliersFilter("."'"."a_supp_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id.'_new')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').")".'"'." onchange=".'"'."autosave(".$Mrslist->body_id.','."'a_price_".($Mrslist->itemid!=null?$Mrslist->itemid:'null')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').")".'"'." />
                                 <div class='input-group-btn'>". "<button type='button' class='btn btn-primary ".$prev_canvass."' ".($Mrslist->status=="PR For Approval"?'hidden':"")." onclick=".'"'."awardthis('s1',".$Mrslist->body_id.")".'"'.($Mrslist->itemid!=null?'':'isabled').''." width='70%' title='Award this Supplier'><i class='fa fa-trophy'></i></button>"
             ."
 
@@ -4205,7 +4205,7 @@ class Mrs extends CI_Controller{
                             $row['s2b'] = "
                     <div class='col-lg-10' style='float:right'>
                             <div class='input-group'>
-                                <input type='text' ".($Mrslist->status=='PR For Approval'?'disabled':'')." class='form-control formatcur' value='".$Mrslist->s2amount."' name='b_price_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id."_new")."' id='b_price_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id."_new")."' onclick=".'"'."suppliersFilter("."'"."b_supp_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id.'_new')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').")".'"'." onchange=".'"'."autosave(".$Mrslist->body_id.','."'b_price".($Mrslist->itemid!=null?$Mrslist->itemid:'null')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').")".'"'." />
+                                <input type='text' ".($Mrslist->status=='PR For Approval' || $Mrslist->status=='PO For Approval' ?'disabled':'')." class='form-control formatcur' value='".$Mrslist->s2amount."' name='b_price_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id."_new")."' id='b_price_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id."_new")."' onclick=".'"'."suppliersFilter("."'"."b_supp_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id.'_new')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').")".'"'." onchange=".'"'."autosave(".$Mrslist->body_id.','."'b_price".($Mrslist->itemid!=null?$Mrslist->itemid:'null')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').")".'"'." />
                                 <div class='input-group-btn'>". "<button type='button' class='btn btn-primary ".$prev_canvass."' ".($Mrslist->status=="PR For Approval"?'hidden':"")." onclick=".'"'."awardthis('s2',".$Mrslist->body_id.")".'"'.($Mrslist->itemid!=null?'':'isabled').''." width='70%'><i class='fa fa-trophy'></i></button>"
             ."
 
@@ -4216,7 +4216,7 @@ class Mrs extends CI_Controller{
                             $row['s3b'] = "
                     <div class='col-lg-10' style='float:right'>
                             <div class='input-group'>
-                                <input type='text' ".($Mrslist->status=='PR For Approval'?'disabled':'')." class='form-control formatcur' value='".$Mrslist->s3amount."' name='c_price_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id."_new")."' id='c_price_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id."_new")."' onclick=".'"'."suppliersFilter("."'"."c_supp_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id.'_new')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').")".'"'." onchange=".'"'."autosave(".$Mrslist->body_id.','."'c_price".($Mrslist->itemid!=null?$Mrslist->itemid:'null')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').")".'"'." />
+                                <input type='text' ".($Mrslist->status=='PR For Approval' || $Mrslist->status=='PO For Approval' ?'disabled':'')." class='form-control formatcur' value='".$Mrslist->s3amount."' name='c_price_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id."_new")."' id='c_price_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id."_new")."' onclick=".'"'."suppliersFilter("."'"."c_supp_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id.'_new')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').")".'"'." onchange=".'"'."autosave(".$Mrslist->body_id.','."'c_price".($Mrslist->itemid!=null?$Mrslist->itemid:'null')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').")".'"'." />
                                 <div class='input-group-btn'>". "<button type='button' class='btn btn-primary ".$prev_canvass."' ".($Mrslist->status=="PR For Approval"?'hidden':"")." onclick=".'"'."awardthis('s3',".$Mrslist->body_id.")".'"'.($Mrslist->itemid!=null?'':'isabled').''." width='70%'><i class='fa fa-trophy'></i></button>"
             ."
 
@@ -4227,7 +4227,7 @@ class Mrs extends CI_Controller{
                             $row['s4b'] = "
                     <div class='col-lg-10' style='float:right'>
                             <div class='input-group'>
-                                <input type='text' ".($Mrslist->status=='PR For Approval'?'disabled':'')." class='form-control formatcur' value='".$Mrslist->s4amount."' name='d_price_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id."_new")."' id='d_price_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id."_new")."' onclick=".'"'."suppliersFilter("."'"."d_supp_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id.'_new')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').")".'"'." onchange=".'"'."autosave(".$Mrslist->body_id.','."'d_price".($Mrslist->itemid!=null?$Mrslist->itemid:'null')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').")".'"'." />
+                                <input type='text' ".($Mrslist->status=='PR For Approval' || $Mrslist->status=='PO For Approval' ?'disabled':'')." class='form-control formatcur' value='".$Mrslist->s4amount."' name='d_price_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id."_new")."' id='d_price_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id."_new")."' onclick=".'"'."suppliersFilter("."'"."d_supp_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id.'_new')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').")".'"'." onchange=".'"'."autosave(".$Mrslist->body_id.','."'d_price".($Mrslist->itemid!=null?$Mrslist->itemid:'null')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').")".'"'." />
                                 <div class='input-group-btn'>". "<button type='button' class='btn btn-primary ".$prev_canvass."' ".($Mrslist->status=="PR For Approval"?'hidden':"")." onclick=".'"'."awardthis('s4',".$Mrslist->body_id.")".'"'.($Mrslist->itemid!=null?'':'isabled').''." width='70%'><i class='fa fa-trophy'></i></button>"
             ."
 
@@ -4238,7 +4238,7 @@ class Mrs extends CI_Controller{
                             $row['s5b'] = "
                     <div class='col-lg-10' style='float:right'>
                             <div class='input-group'>
-                                <input type='text' ".($Mrslist->status=='PR For Approval'?'disabled':'')." class='form-control formatcur' value='".$Mrslist->s5amount."' name='e_price_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id."_new")."' id='e_price_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id."_new")."' onclick=".'"'."suppliersFilter("."'"."e_supp_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id.'_new')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').")".'"'." onchange=".'"'."autosave(".$Mrslist->body_id.','."'e_price".($Mrslist->itemid!=null?$Mrslist->itemid:'null')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').")".'"'." />
+                                <input type='text' ".($Mrslist->status=='PR For Approval' || $Mrslist->status=='PO For Approval'?'disabled':'')." class='form-control formatcur' value='".$Mrslist->s5amount."' name='e_price_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id."_new")."' id='e_price_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id."_new")."' onclick=".'"'."suppliersFilter("."'"."e_supp_".($Mrslist->itemid!=null?$Mrslist->itemid:$Mrslist->body_id.'_new')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').")".'"'." onchange=".'"'."autosave(".$Mrslist->body_id.','."'e_price".($Mrslist->itemid!=null?$Mrslist->itemid:'null')."',".($Mrslist->itemid!=null?$Mrslist->itemid:'null').")".'"'." />
                                 <div class='input-group-btn'>". "<button type='button' class='btn btn-primary ".$prev_canvass."' ".($Mrslist->status=="PR For Approval"?'hidden':"")." onclick=".'"'."awardthis('s5',".$Mrslist->body_id.")".'"'.($Mrslist->itemid!=null?'':'isabled').''." width='70%'><i class='fa fa-trophy'></i></button>"
             ."
 

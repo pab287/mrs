@@ -182,7 +182,10 @@ class Pr_body_m extends CI_Model {
 		$this->db->from('pr_body2 a');
 		$this->db->join("mrsdetails b", "b.id = a.mrsbody_id");
 		$this->db->where('a.pr_id',$id);
+		$this->db->group_start();
 		$this->db->where('a.itemstatus','PR For Approval');
+		$this->db->or_where('a.itemstatus','PO For Approval');
+		$this->db->group_end();
 		
 		$query = $this->db->get();
 		return $query->result();
@@ -255,13 +258,33 @@ class Pr_body_m extends CI_Model {
 
 	public function update_qty_history($where, $data)
 	{
-		$this->db->update('prhistory', $data, $where);
+		$userId = $this->core_layout->getUserId();
+
+		$query = $this->db->update('prhistory', $data, $where);
+		$po_head_id = $this->getPOHeadID($data['prbody']);
+
+		if($query){
+			$this->core_layout->po_logs($po_head_id->pr_id, "Successfully updated received item with Itemcode of `$po_head_id->code`", 'update', 'receive PO');
+		}else{
+			$this->core_layout->po_logs($po_head_id, "failed to update receive item with Itemcode of `$po_head_id->code`", 'update', 'receive PO');
+		}
+
 		return $this->db->affected_rows();
 	}
 
 	public function save_qty_history($data)
-	{
-		$this->db->insert('prhistory', $data);
+	{	
+		// $this->db->insert('prhistory', $data);
+		// return $this->db->insert_id();
+		$query = $this->db->insert('prhistory', $data);
+		$po_head_id = $this->getPOHeadID($data['prbody']);
+
+		if($query){
+			$this->core_layout->po_logs($po_head_id->pr_id, "Successfully Received item with Itemcode of `$po_head_id->code`", 'insert', 'receive PO');
+		}else{
+			$this->core_layout->po_logs($po_head_id->pr_id, "failed to receive item with Itemcode of `$po_head_id->code`", 'insert', 'receive PO');
+		}
+
 		return $this->db->insert_id();
 	}
 	
@@ -400,24 +423,25 @@ class Pr_body_m extends CI_Model {
 			
 			foreach($query->result() as $rs){
 				if($rs->itemstatus == "PR For Approval"){ $pendingCount++; }
-				if($rs->itemstatus == "Recanvass PR"){ $recanvassCount++; }
-				if($rs->itemstatus == "Cancelled PR"){ $cancelledCount++; }
+				if($rs->itemstatus == "PO For Approval"){ $pendingCount++; }
+				if($rs->itemstatus == "Recanvass PO"){ $recanvassCount++; }
+				if($rs->itemstatus == "Cancelled PO"){ $cancelledCount++; }
 			}
 			
 			if($pendingCount > 0){
-				$this->db->update("gccmrs.pr_head", array("pr_status"=>"PR For Approval"), array("id"=>$id));				
+				$this->db->update("gccmrs.pr_head", array("pr_status"=>"PO For Approval"), array("id"=>$id));				
 			}else{
 				if($recanvassCount > 0){
 					$itemCount = $query->num_rows();
 					if($itemCount == $recanvassCount && $pendingCount == 0){
-						$this->db->update("gccmrs.pr_head", array("pr_status"=>"Recanvassed PR"), array("id"=>$id));
+						$this->db->update("gccmrs.pr_head", array("pr_status"=>"Recanvassed PO"), array("id"=>$id));
 					}
 				}
 				
 				if($cancelledCount > 0){
 					$itemCount = $query->num_rows();
 					if($itemCount == $cancelledCount && $pendingCount == 0){
-						$this->db->update("gccmrs.pr_head", array("pr_status"=>"Cancelled PR"), array("id"=>$id));
+						$this->db->update("gccmrs.pr_head", array("pr_status"=>"Cancelled PO"), array("id"=>$id));
 					}
 				}				
 			}
@@ -454,7 +478,7 @@ class Pr_body_m extends CI_Model {
 		}else{ return false; }
 	}
 	
-	function updatePrRemarks($bodyId=null, $remarks=null, $itemStatus="PR For Approval", $updateCode=null){
+	function updatePrRemarks($bodyId=null, $remarks=null, $itemStatus="PO For Approval", $updateCode=null){
 		if($bodyId && $remarks){
 			$user = $this->core_layout->getUserLoggedIn();
 			$data = array();
@@ -613,8 +637,8 @@ class Pr_body_m extends CI_Model {
 					if($row){
 						$updatePrBody = $this->db->update("gccmrs.pr_body2", array("itemstatus"=>$itemStatus, "remarks"=>$remarks), array("id"=>$row["id"]));
 						if($updatePrBody){
-							$itemSupplierUpdate = $this->db->update("gccmrs.itemsupplier", array("status"=>"Cancelled PR"), array("id"=>$row["itemsupplier_id"]));
-							$mrsBodyUpdate = $this->db->update("gccmrs.mrsdetails", array("itemStatus"=>"Cancelled PR"), array("id"=>$row["mrsbody_id"]));
+							$itemSupplierUpdate = $this->db->update("gccmrs.itemsupplier", array("status"=>"Cancelled PO"), array("id"=>$row["itemsupplier_id"]));
+							$mrsBodyUpdate = $this->db->update("gccmrs.mrsdetails", array("itemStatus"=>"Cancelled PO"), array("id"=>$row["mrsbody_id"]));
 						}
 						
 						if($remarks){
@@ -873,4 +897,12 @@ class Pr_body_m extends CI_Model {
 		}
 	}
 	/***** new code 090318 *****/
+
+	public function getPOHeadID($id){
+		$this->db->where('id', $id);
+		$this->db->from('pr_body2');
+		$query = $this->db->get()->row();
+
+		return $query->pr_id;
+	}
 }

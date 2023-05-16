@@ -60,7 +60,7 @@ $tempPrApprovalUrl = $tempUrl."/pending";
           <th data-field="ad" data-width="10%" data-filter-control="select">Approved Date</th>
           <th data-field="status" data-width="10%" data-filter-control="select">Status</th>
           <th data-field="term" data-width="11%">Terms</th>
-          <th data-field="action" data-width="10%" class="text-center">Action</th>
+          <th data-field="action" data-width="12%" class="text-center">Action</th>
           </tr>
           </thead>
           <tbody>
@@ -108,7 +108,7 @@ $tempPrApprovalUrl = $tempUrl."/pending";
           <th data-field="qne_prno" data-width="8%" data-filter-control="input">QNE PR #</th>
           <th data-field="created_dt" data-width="8%" data-filter-control="input">PR Date</th>
           <th data-field="term" data-width="11%" >Terms</th>
-          <th data-width="10%" data-field="actions">Action</th>
+          <th data-width="12%" data-field="actions" class="text-center">Action</th>
           </tr>
           </thead>
           <tbody></tbody>
@@ -452,7 +452,6 @@ function pr_list()
         dataType: "JSON",
         success: function(data) {
           var a = new Array();
-          // console.log(data);
           for (x = 0; x < data.data.length; x++) {
             var $tempRs = data.data[x][13];
             var $tempSupplier = "<p style='margin-bottom: 5px;'>"+data.data[x][2]+"</p>";
@@ -681,7 +680,6 @@ if(data.data.qne_status == "Pending"){
     _tempHtml +="</div>";
     return _tempHtml;
   }
-
 </script>
 
 <div class="modal fade" id="modal_form_qne" role="dialog">
@@ -724,5 +722,8 @@ span.custom-badge.badge:nth-child(odd) {
 .custom-details > p {
   margin: 0;
   font-weight: 600;
+}
+td a.btn-warning:nth-child(4), td a.btn-warning:nth-child(5) {
+    display: none;
 }
 </style>

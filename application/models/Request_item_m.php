@@ -64,7 +64,7 @@ class Request_item_m extends CI_Model {
 	}
 
 	function get_all_post($limit=10, $offset=0, $sort="id", $order="DESC"){
-		$employeeId = $this->core_layout->getCurrentEmployeeId();
+		// $employeeId = $this->core_layout->getCurrentEmployeeId();
 		$userId = $this->core_layout->getUserId();
 		$sortOrder = array(
 			"id"=>"b.id",
@@ -116,7 +116,7 @@ class Request_item_m extends CI_Model {
 	}
 
 	function get_all_searched_count($filter = array()){
-		$employeeId = $this->core_layout->getCurrentEmployeeId();
+		// $employeeId = $this->core_layout->getCurrentEmployeeId();
 		$userId = $this->core_layout->getUserId();
 		$resultTotal = 0;
 
@@ -195,7 +195,7 @@ class Request_item_m extends CI_Model {
 	}
 
 	function get_all_searched_post($limit=10, $offset=0, $filter = array(), $sort="id", $order="DESC"){
-		$employeeId = $this->core_layout->getCurrentEmployeeId();
+		// $employeeId = $this->core_layout->getCurrentEmployeeId();
 		$userId = $this->core_layout->getUserId();
 
 		$searchFilterIds = $this->search_filter($filter);
@@ -331,7 +331,7 @@ class Request_item_m extends CI_Model {
 	}
 
 	function get_all_post_count(){
-		$employeeId = $this->core_layout->getCurrentEmployeeId();
+		// $employeeId = $this->core_layout->getCurrentEmployeeId();
 		$userId = $this->core_layout->getUserId();
 
 		$this->db->from('mrsdetails b');
@@ -538,7 +538,7 @@ class Request_item_m extends CI_Model {
 		$resultset = array();
 		$projectx = array();
 		$itemStatus = array("FOR VERIFICATION", "ONHAND", "NO STOCK", "FOR CANVASSING", "CANCELLED", 
-		"CANVASSED", "AWARDED", "DONE PO", "Complete", "PR For Approval", "Approved PR", "Dispproved PR", "Cancelled PR");
+		"CANVASSED", "AWARDED", "Done PO", "Complete", "PR For Approval", "Approved PR", "Dispproved PR", "Cancelled PR");
 
 		$projects = $this->db->get("project");
 		if($projects->num_rows() > 0){
@@ -562,7 +562,7 @@ class Request_item_m extends CI_Model {
 
 		if(in_array('admin_canvassing', $this->privilegeNames) === false){
 			$this->db->join("{$this->mrsheadTable} b", 'b.id = a.mrshead_id', 'LEFT');
-    		$this->db->join("{$this->boqmUsersTable} d", "d.boqm_id = b.boqm_id AND d.is_archived = 0", 'LEFT');
+    		$this->db->join("{$this->boqmUsersTable} d", "d.boqm_id = b.boqm_id", 'LEFT');
 
 			$this->db->where('b.created_by', $this->sessionId);
 			$this->db->or_where('d.user_id', $userId);
@@ -585,7 +585,7 @@ class Request_item_m extends CI_Model {
 			$this->db->join("{$this->sectionTable} c", "c.id = b.section OR c.code LIKE CONCAT('%', b.section, '%')", "LEFT");
 		}
 		if(in_array('admin_canvassing', $this->privilegeNames) === false){
-    		$this->db->join("{$this->boqmUsersTable} d", "d.boqm_id = b.boqm_id AND d.is_archived = 0", 'LEFT');
+    		$this->db->join("{$this->boqmUsersTable} d", "d.boqm_id = b.boqm_id", 'LEFT');
 		}
 
 		$this->db->where("a.itemStatus", $status);

@@ -21,7 +21,7 @@ class Telegram_config extends CI_Controller
             $privileges = $session_data['privileges'];
             $viewpage = "";
             for ($i=0; $i<sizeof($privileges); $i++) {
-                if ($privileges[$i]->privilege_name == "Award_view") {
+                if ($privileges[$i]->privilege_name == "telegram_view") {
                     $viewpage = TRUE;
                 }
             }

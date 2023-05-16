@@ -262,11 +262,11 @@ class Mrs_detail_m extends CI_Model {
 				$rowData->created_by_name = (isset($tempCreatedName["display_name_1"]) && $tempCreatedName["display_name_1"])? $tempCreatedName["display_name_1"]: "No Assigned Name";
 				$rowData->is_editable = false;
 				if($rowData->prepared_by == $currentId || $rowData->created_by == $currentId || $currentId == 1){
-					if($rowData->status !== "CANCELLED" || $rowData->status !== "DONE PO"){
+					if($rowData->status !== "CANCELLED" || $rowData->status !== "Done PO"){
 						$rowData->is_editable = true;
 					}
 				}
-				if($rowData->status == "CANCELLED" || $rowData->status == "COMPLETED" || $rowData->status == "DONE PO"){
+				if($rowData->status == "CANCELLED" || $rowData->status == "COMPLETED" || $rowData->status == "Done PO"){
 					$rowData->is_editable = false;
 				}
 
@@ -1366,7 +1366,7 @@ class Mrs_detail_m extends CI_Model {
 	{
 		$this->db->from($this->table);
 		$this->db->where('mrshead_id', $id);
-		$this->db->where('itemStatus !=', 'DONE PO');
+		$this->db->where('itemStatus !=', 'Done PO');
 		$query = $this->db->get();
 		return $query->result();
 	}
@@ -1609,7 +1609,7 @@ class Mrs_detail_m extends CI_Model {
 	public function get_done_po()
 	{
 		$this->db->from('pr_head');
-		$this->db->where('pr_status','DONE PO');
+		$this->db->where('pr_status','Done PO');
 		return $this->db->count_all_results();
 	}
 
@@ -1812,6 +1812,7 @@ class Mrs_detail_m extends CI_Model {
 		if($mrshead && $mrsdetails){
 			$telegram_msg = '';
 			$telegram_msg .= '<b>MRS #</b>: '.strtoupper($mrshead->mrsnumber).chr(10);
+			$telegram_msg .= '<b>RS #</b>: '.strtoupper($mrshead->date_needed).chr(10);
 			$telegram_msg .= '<b>Purpose: </b>'.strtoupper($mrshead->purpose).chr(10);
 			$telegram_msg .= '<b>Reason: </b>'.strtoupper($mrshead->purpose_reason).chr(10);
 			if($mrshead->isUrgent == 1){
@@ -1820,7 +1821,7 @@ class Mrs_detail_m extends CI_Model {
 			}else{
 				$telegram_msg .= '<b>Urgency: </b>'.'REGULAR'.chr(10);
 			}
-			$telegram_msg .= '<b>Date Needed: </b>'.strtoupper($mrshead->date_needed).chr(10);
+			$telegram_msg .= '<b>Date Needed: </b>'.strtoupper(date('M D, Y', strtotime($mrshead->urgency_date))).chr(10);
 			
 			if($mrshead->boqm_id != 0){
 				$telegram_msg .= '<b>BOQ / BOM Project Site: </b>'.strtoupper($this->boqm->getBoqmSite($mrshead->boqm_id)).chr(10);
@@ -1831,7 +1832,11 @@ class Mrs_detail_m extends CI_Model {
 				$telegram_msg .= '<b>Other Project: </b>'.strtoupper($mrshead->other_project).chr(10);
 			}
 
-			$telegram_msg .= '<b>Section: </b>'. (is_numeric($mrshead->section)) ? strtoupper($this->getSection($mrshead->section)).chr(10) : strtoupper($mrshead->section).chr(10);
+			if(is_numeric($mrshead->section)){
+				$telegram_msg .= '<b>Section: </b>'. strtoupper($this->getSection($mrshead->section)->desc).chr(10);
+			}else{
+				$telegram_msg .= '<b>Section: </b>'. strtoupper($mrshead->section).chr(10);
+			}
 			if($mrshead->other_section){
 				$telegram_msg .= '<b>Other Section: </b>'.strtoupper(@unserialize($mrshead->other_project)).chr(10);
 			}
@@ -1841,9 +1846,9 @@ class Mrs_detail_m extends CI_Model {
 				$telegram_msg .= '<b>Other Location: </b>'.strtoupper($mrshead->other_location).chr(10);
 			}
 
-			$telegram_msg .= '<b>Date Needed: </b>'.strtoupper($mrshead->date_needed).chr(10);
+			$telegram_msg .= '<b>Date Created: </b>'.strtoupper(date('M D, Y', strtotime($mrshead->created_dt))).chr(10);
 
-			$telegram_msg .= '<b>Prepared By: </b>'.strtoupper($mrshead->prepared_by).chr(10);
+			$telegram_msg .= '<b>Requested By: </b>'.strtoupper($mrshead->prepared_by).chr(10);
 			$telegram_msg .= '<b>Created By: </b>'.strtoupper($mrshead->created_by).chr(10);
 
 			$telegram_msg .= ' '.chr(10);
@@ -1857,7 +1862,7 @@ class Mrs_detail_m extends CI_Model {
 				if($mrshead->boqm_id == 0){
 					$telegram_msg .= '<b>Requested Quantity: </b>'.strtoupper($row->requested_qty).chr(10);
 				}else{
-					$qty = $this->getSelect2BoqmItem($mrshead->boqm_id);
+					$qty = $this->getSelect2BoqmItem($mrshead->boqm_id, $row->item_id);
 					$telegram_msg .= '<b>Requested Quantity: </b>'.$qty->purchased_qty.'/'.$qty->requested_qty.'/'.$qty->balance_qty.chr(10);
 				}
 				$count++;
@@ -1866,10 +1871,14 @@ class Mrs_detail_m extends CI_Model {
 					$telegram_msg .= ' '.chr(10);
 				}
 			}
-			
+
 			if($this->telegram_config_if_exist('Request Item', 'count') > 0){
 				$this->telegram($telegram_msg);
 			}
+
+			return true;
+		}else{
+			return false;
 		}
 
 	}
@@ -1933,16 +1942,18 @@ class Mrs_detail_m extends CI_Model {
 		$this->db->where('id', $id);
 		$query = $this->db->get();
 
-		return $query->row()->desc;
+		// return $query->row()->desc;
+		return $query->row();
 	}
 
-	public function getSelect2BoqmItem($id){
+	public function getSelect2BoqmItem($id, $item_id){
 		$result = array();
 		$select = 'MAX(b.item_id) as max_id, a.qty, FORMAT(a.qty, 0) as max_qty,
-			IF(b.itemStatus = "DONE PO", IFNULL(a.qty - SUM(b.requested_qty), a.qty), FORMAT(a.qty, 2)) as balance_qty, IF(b.itemStatus = "DONE PO", IFNULL(FORMAT(SUM(b.requested_qty),2), 0), 0) as purchased_qty, FORMAT(b.requested_qty, 2) as requested_qty';
+			IF(b.itemStatus = "Done PO", IFNULL(a.qty - SUM(b.requested_qty), a.qty), FORMAT(a.qty, 2)) as balance_qty, IF(b.itemStatus = "Done PO", IFNULL(FORMAT(SUM(b.requested_qty),2), 0), 0) as purchased_qty, FORMAT(b.requested_qty, 2) as requested_qty';
 
 		$this->db->select($select);
 		$this->db->where('a.boqm_id', $id);
+		$this->db->where('a.item_id', $item_id);
 		$this->db->group_by('a.item_id');
 
 		$this->db->from('boqm_item a');

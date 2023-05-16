@@ -236,9 +236,8 @@ var _executeCanvassTable = function(){
 					
 					if(typeof _supplierColumn !== "undefined" && _supplierColumn !== null && _supplierColumn !== ""){ _showAction = true; }
 				}
-				
-				if(_showAction == true){
-					return "<button type='button' class='btn btn-warning btnApproveCanvass' data-id='"+row.body_id+"'><i class='fa fa-check'></i></button>";
+				if(_showAction == true && row.isAdmin == 1){
+					return "<button type='button' class='btn btn-warning btnApproveCanvass' title='Move to For Awarding' data-id='"+row.body_id+"'><i class='fa fa-check'></i></button>";
 				}
 			},
 		}],
@@ -284,6 +283,8 @@ var _executeCanvassTable = function(){
 				});
 				_clearBindings();
 			}
+
+			$(".details-control").attr({'title' : 'More Details'});
 		},
 		initComplete: function(){
 			var _html = "";
@@ -352,8 +353,8 @@ jQuery(document).on("click","#tbl_canvassed .btnApproveCanvass", function(){
 	var _redirect = "<?php echo site_url("mrsdetails/update_to_canvassed"); ?>";
 	
 	swal({
-		title: "Move to Canvassed Page",
-		text: "Are you sure you want move this item to the canvassed page?",
+		title: "Move for Awarding Page",
+		text: "Are you sure you want move this item to the for awarding page?",
 		type: "warning",
 		showCancelButton: true,
 		confirmButtonClass: "btn-danger",
