@@ -202,27 +202,33 @@ if($loggedIn){
 								<span class="selected"></span>
 							</a>
 						</li>
-						<li class="nav-item mf_boq">
-							<a href="<?php echo site_url("boqm"); ?>" class="nav-link ">
-								<i class="fa fa-file-text"></i>
-								<span class="title">BOQ / BOM</span>
-								<span class="selected"></span>
-							</a>
-						</li>
-						<li class="nav-item mf_logs">
-							<a href="<?php echo site_url("logs"); ?>" class="nav-link ">
-								<i class="fa fa-file-text"></i>
-								<span class="title">Logs</span>
-								<span class="selected"></span>
-							</a>
-						</li>
-						<li class="nav-item mf_archive">
-							<a href="<?php echo site_url("archives"); ?>" class="nav-link ">
-								<i class="fa fa-file-text"></i>
-								<span class="title">Archives</span>
-								<span class="selected"></span>
-							</a>
-						</li>
+						<?php if($this->core_layout->getUserPrivilege("boqm_view")): ?>
+							<li class="nav-item mf_boq">
+								<a href="<?php echo site_url("boqm"); ?>" class="nav-link ">
+									<i class="fa fa-file-text"></i>
+									<span class="title">BOQ / BOM</span>
+									<span class="selected"></span>
+								</a>
+							</li>
+						<?php endif; ?>
+						<?php if($this->core_layout->getUserPrivilege("logs_view")): ?>
+							<li class="nav-item mf_logs">
+								<a href="<?php echo site_url("logs"); ?>" class="nav-link ">
+									<i class="fa fa-file-text"></i>
+									<span class="title">Logs</span>
+									<span class="selected"></span>
+								</a>
+							</li>
+						<?php endif; ?>
+						<?php if($this->core_layout->getUserPrivilege("archive_view")): ?>
+							<li class="nav-item mf_archive">
+								<a href="<?php echo site_url("archives"); ?>" class="nav-link ">
+									<i class="fa fa-file-text"></i>
+									<span class="title">Archives</span>
+									<span class="selected"></span>
+								</a>
+							</li>
+						<?php endif; ?>
 					</ul>
 				</li>
 				<!-- li class="nav-item">
