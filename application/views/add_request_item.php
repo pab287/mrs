@@ -777,6 +777,8 @@
 
                                     if(parseInt(_curr_qty) > parseInt(availableQty)){
                                         $("#qty-warning").removeClass('hidden');
+                                        // modalContent.find('.btnSaveRequestItem').prop('disabled', true);
+                                    }else if(parseInt(_curr_qty) == 0){
                                         modalContent.find('.btnSaveRequestItem').prop('disabled', true);
                                     }else{
                                         modalContent.find('.btnSaveRequestItem').prop('disabled', false);
