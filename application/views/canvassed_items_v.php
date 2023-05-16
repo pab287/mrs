@@ -220,6 +220,8 @@ var _executeCanvassTable = function(){
 				$("#records_total").text(_totalRecords);
 				_clearBindings();
 			}
+
+			$(".details-control").attr({'title' : 'More Details'});
 		},
 		initComplete: function(){
 			var _html = "";
