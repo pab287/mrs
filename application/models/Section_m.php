@@ -194,13 +194,37 @@ class Section_m extends CI_Model {
 
 	public function save($data)
 	{
-		$this->db->insert($this->table, $data);
+		$query = $this->db->insert($this->table, $data);
+
+		if($query){
+			$ndata = array();
+			$userId = $this->core_layout->getUserId();
+			$ndata['module'] = 'Project';
+			$ndata['type'] = 'save';
+			$ndata['msg'] = "Successfully saved Project with a description of `$data[desc]` with a code of `$data[code]` to `$data[company]` Company.";
+			$ndata['created_by'] = $userId;
+
+			$this->db->insert('gccmrs.masterfile_logs', $ndata);
+		}
+
 		return $this->db->insert_id();
 	}
 
 	public function update($where, $data)
 	{
-		$this->db->update($this->table, $data, $where);
+		$query = $this->db->update($this->table, $data, $where);
+
+		if($query){
+			$ndata = array();
+			$userId = $this->core_layout->getUserId();
+			$ndata['module'] = 'Project';
+			$ndata['type'] = 'update';
+			$ndata['msg'] = "Successfully saved Project with a description of `$data[desc]` with a code of `$data[code]` to `$data[company]` Company.";
+			$ndata['created_by'] = $userId;
+
+			$this->db->insert('gccmrs.masterfile_logs', $ndata);
+		}
+
 		return $this->db->affected_rows();
 	}
 
