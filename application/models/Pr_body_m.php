@@ -915,6 +915,6 @@ class Pr_body_m extends CI_Model {
 		$this->db->from('pr_body2');
 		$query = $this->db->get()->row();
 
-		return $query->pr_id;
+		return $query;
 	}
 }
