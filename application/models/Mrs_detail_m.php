@@ -262,11 +262,11 @@ class Mrs_detail_m extends CI_Model {
 				$rowData->created_by_name = (isset($tempCreatedName["display_name_1"]) && $tempCreatedName["display_name_1"])? $tempCreatedName["display_name_1"]: "No Assigned Name";
 				$rowData->is_editable = false;
 				if($rowData->prepared_by == $currentId || $rowData->created_by == $currentId || $currentId == 1){
-					if($rowData->status !== "CANCELLED" || $rowData->status !== "DONE PO"){
+					if($rowData->status !== "CANCELLED" || $rowData->status !== "Done PO"){
 						$rowData->is_editable = true;
 					}
 				}
-				if($rowData->status == "CANCELLED" || $rowData->status == "COMPLETED" || $rowData->status == "DONE PO"){
+				if($rowData->status == "CANCELLED" || $rowData->status == "COMPLETED" || $rowData->status == "Done PO"){
 					$rowData->is_editable = false;
 				}
 
@@ -1366,7 +1366,7 @@ class Mrs_detail_m extends CI_Model {
 	{
 		$this->db->from($this->table);
 		$this->db->where('mrshead_id', $id);
-		$this->db->where('itemStatus !=', 'DONE PO');
+		$this->db->where('itemStatus !=', 'Done PO');
 		$query = $this->db->get();
 		return $query->result();
 	}
@@ -1609,7 +1609,7 @@ class Mrs_detail_m extends CI_Model {
 	public function get_done_po()
 	{
 		$this->db->from('pr_head');
-		$this->db->where('pr_status','DONE PO');
+		$this->db->where('pr_status','Done PO');
 		return $this->db->count_all_results();
 	}
 
@@ -1949,7 +1949,7 @@ class Mrs_detail_m extends CI_Model {
 	public function getSelect2BoqmItem($id, $item_id){
 		$result = array();
 		$select = 'MAX(b.item_id) as max_id, a.qty, FORMAT(a.qty, 0) as max_qty,
-			IF(b.itemStatus = "DONE PO", IFNULL(a.qty - SUM(b.requested_qty), a.qty), FORMAT(a.qty, 2)) as balance_qty, IF(b.itemStatus = "DONE PO", IFNULL(FORMAT(SUM(b.requested_qty),2), 0), 0) as purchased_qty, FORMAT(b.requested_qty, 2) as requested_qty';
+			IF(b.itemStatus = "Done PO", IFNULL(a.qty - SUM(b.requested_qty), a.qty), FORMAT(a.qty, 2)) as balance_qty, IF(b.itemStatus = "Done PO", IFNULL(FORMAT(SUM(b.requested_qty),2), 0), 0) as purchased_qty, FORMAT(b.requested_qty, 2) as requested_qty';
 
 		$this->db->select($select);
 		$this->db->where('a.boqm_id', $id);

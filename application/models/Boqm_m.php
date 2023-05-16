@@ -693,7 +693,7 @@
             $this->db->select('a.*, FORMAT(a.qty, 0) as qty, IFNULL(FORMAT(SUM(c.requested_qty), 0), 0) as purchased_qty');
             $this->db->from('boqm_item a');
             $this->db->join('mrshead b', 'b.boqm_id = a.boqm_id', 'left');
-            $this->db->join('mrsdetails c', "c.mrshead_id = b.id AND c.itemStatus = 'DONE PO' AND c.item_id = a.item_id", 'left');
+            $this->db->join('mrsdetails c', "c.mrshead_id = b.id AND c.itemStatus = 'Done PO' AND c.item_id = a.item_id", 'left');
             $this->db->where('a.is_archived', 0);
 
             if($search){
@@ -738,7 +738,7 @@
             $this->db->select('a.*, FORMAT(a.qty, 0) as qty, IFNULL(FORMAT(SUM(c.requested_qty), 0), 0) as purchased_qty');
             $this->db->from('boqm_item a');
             $this->db->join('mrshead b', 'b.boqm_id = a.boqm_id', 'left');
-            $this->db->join('mrsdetails c', "c.mrshead_id = b.id AND c.itemStatus = 'DONE PO' AND c.item_id = a.item_id", 'left');
+            $this->db->join('mrsdetails c', "c.mrshead_id = b.id AND c.itemStatus = 'Done PO' AND c.item_id = a.item_id", 'left');
             $this->db->where('a.is_archived', 0);
 
             if($search){
@@ -1241,7 +1241,7 @@
             
             $this->db->from('boqm_item a');
             $this->db->join('mrshead c', 'c.boqm_id = a.boqm_id', 'LEFT');
-            $this->db->join('mrsdetails b', "b.mrshead_id = c.id AND b.itemStatus = 'DONE PO' AND b.item_id = a.item_id", 'LEFT');
+            $this->db->join('mrsdetails b', "b.mrshead_id = c.id AND b.itemStatus = 'Done PO' AND b.item_id = a.item_id", 'LEFT');
             $query = $this->db->get();
             
             $result['results'] = $query->result();

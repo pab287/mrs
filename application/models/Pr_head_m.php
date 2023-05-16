@@ -240,7 +240,7 @@ class Pr_head_m extends CI_Model {
 	public function get_donepo()
 	{
 		$this->db->from('pr_head');
-		$this->db->or_where('pr_status','DONE PO');	
+		$this->db->or_where('pr_status','Done PO');	
 		$query = $this->db->get();
 		return $query->result();
 	}
@@ -260,7 +260,7 @@ class Pr_head_m extends CI_Model {
 		$this->db->select("a.id, a.itemsupplier_id, a.mrsbody_id, a.itemstatus");
 		$this->db->from("gccmrs.pr_body2 a");
 		$this->db->join("gccmrs.pr_head b", "b.id = a.pr_id");
-		$this->db->where("b.pr_status", "DONE PO");
+		$this->db->where("b.pr_status", "Done PO");
 		$this->db->group_start();
 		$this->db->where("a.itemstatus", "PR For Approval");
 		$this->db->or_where("a.itemstatus", "PO For Approval");
@@ -276,7 +276,7 @@ class Pr_head_m extends CI_Model {
 				$uPrBody = $this->db->update("gccmrs.pr_body2", array("itemstatus"=>"Approved PO"), array("id"=>$rs->id, "itemstatus"=>"PO For Approval"));
 				if($uPrBody){ $row["pr_body"] = $rs->id; }
 				
-				$uMrsdetails = $this->db->update("gccmrs.mrsdetails", array("itemStatus"=>"DONE PO"), array("id"=>$rs->mrsbody_id, "itemStatus"=>"PO For Approval"));
+				$uMrsdetails = $this->db->update("gccmrs.mrsdetails", array("itemStatus"=>"Done PO"), array("id"=>$rs->mrsbody_id, "itemStatus"=>"PO For Approval"));
 				if($uMrsdetails){ $row["mrsdetails"] = $rs->mrsbody_id; }
 				
 				$uItemsupplier = $this->db->update("gccmrs.itemsupplier", array("status"=>"Approved PO"), array("id"=>$rs->itemsupplier_id, "status"=>"PO For Approval"));

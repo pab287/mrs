@@ -191,7 +191,7 @@ function statusFormatter(value, row, index){
 		case "AWARDED": _htmlObject = "<span class='label label-sm label-custom_status label-success'>"+value+"</span>"; break;
 		case "CANCELLED": _htmlObject = "<span class='label label-sm label-custom_status label-danger'>"+value+"</span>"; break;
 		case "Complete": _htmlObject = "<span class='label label-sm label-custom_status label-primary'>"+value+"</span>"; break;
-		case "DONE PO": _htmlObject = "<span class='label label-sm label-custom_status label-primary'>"+value+"</span>"; break;
+		case "Done PO": _htmlObject = "<span class='label label-sm label-custom_status label-primary'>"+value+"</span>"; break;
 		case "PR For Approval": _htmlObject = "<span class='label label-sm label-custom_status bg-green-jungle'>"+value+"</span>"; break;
 		case "Approved PR": _htmlObject = "<span class='label label-sm label-custom_status label-info'>"+value+"</span>"; break;
 		case "Disapproved PR": _htmlObject = "<span class='label label-sm label-custom_status label-danger'>"+value+"</span>"; break;

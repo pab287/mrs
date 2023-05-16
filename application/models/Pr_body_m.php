@@ -261,12 +261,12 @@ class Pr_body_m extends CI_Model {
 		$userId = $this->core_layout->getUserId();
 
 		$query = $this->db->update('prhistory', $data, $where);
+		$po_head_id = $this->getPOHeadID($data['prbody']);
 
 		if($query){
-			$po_head_id = $this->getPOHeadID($data['prbody']);
-			$this->core_layout->po_logs($po_head_id, 'Successfully Updated received PO', 'update', 'receive PO');
+			$this->core_layout->po_logs($po_head_id->pr_id, "Successfully updated received item with Itemcode of `$po_head_id->code`", 'update', 'receive PO');
 		}else{
-			$this->core_layout->po_logs($po_head_id, 'failed to update receive PO', 'update', 'receive PO');
+			$this->core_layout->po_logs($po_head_id, "failed to update receive item with Itemcode of `$po_head_id->code`", 'update', 'receive PO');
 		}
 
 		return $this->db->affected_rows();
@@ -277,12 +277,12 @@ class Pr_body_m extends CI_Model {
 		// $this->db->insert('prhistory', $data);
 		// return $this->db->insert_id();
 		$query = $this->db->insert('prhistory', $data);
+		$po_head_id = $this->getPOHeadID($data['prbody']);
 
 		if($query){
-			$po_head_id = $this->getPOHeadID($data['prbody']);
-			$this->core_layout->po_logs($po_head_id, 'Successfully Received PO', 'insert', 'receive PO');
+			$this->core_layout->po_logs($po_head_id->pr_id, "Successfully Received item with Itemcode of `$po_head_id->code`", 'insert', 'receive PO');
 		}else{
-			$this->core_layout->po_logs($po_head_id, 'failed to receive PO', 'insert', 'receive PO');
+			$this->core_layout->po_logs($po_head_id->pr_id, "failed to receive item with Itemcode of `$po_head_id->code`", 'insert', 'receive PO');
 		}
 
 		return $this->db->insert_id();

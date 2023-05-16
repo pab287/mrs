@@ -969,12 +969,12 @@ var dtTable = function(){
                 /*** if(typeof tempStatus !== "undefined" && (tempStatus !== "FOR VERIFICATION" || tempStatus !== "PENDING")){
                     _tempButton += "<li><a href='javascript:void(0);' onclick='updateModalTrigger("+row.id+")'><i class='fa fa-edit'></i> Update</a></li>";
                 } ***/
-                if(typeof tempStatus !== "undefined" && (tempStatus !== "CANCELLED" || tempStatus == "DONE PO") && 
-                typeof rowStatus !== "undefined" && (rowStatus !== "CANCELLED" || rowStatus == "DONE PO") && 
+                if(typeof tempStatus !== "undefined" && (tempStatus !== "CANCELLED" || tempStatus == "Done PO") && 
+                typeof rowStatus !== "undefined" && (rowStatus !== "CANCELLED" || rowStatus == "Done PO") && 
                 typeof isEditable !== "undefined" && isEditable == true){
                     _tempButton += "<li><a href='javascript:void(0);' onclick='attachmentImageTrigger("+row.id+")'><i class='fa fa-file-image-o'></i> Attach Image</a></li>";
                 }
-                if(typeof tempStatus !== "undefined" && (tempStatus !== "CANCELLED" || tempStatus !== "DONE PO") && 
+                if(typeof tempStatus !== "undefined" && (tempStatus !== "CANCELLED" || tempStatus !== "Done PO") && 
                 typeof rowStatus !== "undefined" && (rowStatus !== "CANCELLED" || rowStatus == "PR For Approval") && 
                 typeof isEditable !== "undefined" && isEditable == true){
                     _tempButton += "<li><a href='javascript:void(0);' onclick='cancelPrItemModalTrigger("+row.id+")'><i class='fa fa-ban'></i> Cancel PR</a></li>";
@@ -1005,7 +1005,7 @@ var dtTable = function(){
                 html += "</div>";
 
                 if(_tempButton == "" && (rowStatus !== "FOR VERIFICATION" || rowStatus !== "PENDING" || rowStatus !== "NO STOCK")){ html = "---"; }
-                else if(rowStatus == "CANCELLED" || rowStatus == "DONE PO"){ html = "---"; }
+                else if(rowStatus == "CANCELLED" || rowStatus == "Done PO"){ html = "---"; }
                 return html;
             }
         }],
