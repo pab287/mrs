@@ -39,7 +39,7 @@
                     LEFT JOIN
                         gccmrs.pr_head as d1 ON d1.id = a1.po_id
                 UNION ALL
-                    SELECT 'Privilege' as tablename, 'test' as dbtable, a2.msg as message, a2.type as action, DATE_FORMAT(a2.created_dt, '%b %d, %Y %r') as created_date, a2.created_dt as temp_date, CONCAT(c2.firstname, ' ', c2.lastname) as created_by FROM gccmrs.privilege_logs as a2
+                    SELECT 'Privilege' as tablename, 'privilege' as dbtable, a2.msg as message, a2.type as action, DATE_FORMAT(a2.created_dt, '%b %d, %Y %r') as created_date, a2.created_dt as temp_date, CONCAT(c2.firstname, ' ', c2.lastname) as created_by FROM gccmrs.privilege_logs as a2
                     LEFT JOIN 
                         gccmaster.tblusers as b2 ON b2.id = a2.created_by
                     LEFT JOIN
@@ -50,6 +50,12 @@
                         gccmrs.mrshead as b3 ON b3.id = a3.mrshead_id
                     LEFT JOIN
                         gccmaster.tblemployees as c3 ON c3.id = a3.employee_id
+                UNION ALL
+                    SELECT a4.module as tablename, 'masterfile' as dbtable, a4.msg as message, a4.type as action, DATE_FORMAT(a4.created_at, '%b %d, %Y %r') as created_date, a4.created_at as temp_date, CONCAT(c4.firstname, ' ', c4.lastname) as created_by FROM gccmrs.masterfile_logs as a4
+                    LEFT JOIN 
+                        gccmaster.tblusers as b4 ON b4.id = a4.created_by
+                    LEFT JOIN
+                        gccmaster.tblemployees as c4 ON c4.id = b4.emp_id
                 ) as table1 ORDER BY temp_date DESC"
             );
 
