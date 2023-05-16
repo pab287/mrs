@@ -1180,7 +1180,7 @@
                 _html += '<div class="portlet-body">';
                     if(requestItem.length > 0){
                         $.each(requestItem, function(index, value){
-                            if(value.status == 'DONE PO' || value.status == 'Complete' || value.status == 'COMPLETED'){
+                            if(value.status == 'Done PO' || value.status == 'Complete' || value.status == 'COMPLETED'){
                                 rsClass = 'label-primary';
                             }else if(value.status == 'PENDING' || value.status == 'FOR VERIFICATION' || value.status == 'IN PROGRESS'){
                                 rsClass = 'bg-orange bg-font-orange';
@@ -1215,7 +1215,7 @@
                 _html += '<div class="portlet-body">';
                     if(requisitionSlip.length > 0){
                         $.each(requisitionSlip, function(index, value){
-                            if(value.status == 'DONE PO' || value.status == 'Complete' || value.status == 'COMPLETED'){
+                            if(value.status == 'Done PO' || value.status == 'Complete' || value.status == 'COMPLETED'){
                                 rqsClass = 'label-primary';
                             }else if(value.status == 'PENDING' || value.status == 'FOR VERIFICATION' || value.status == 'IN PROGRESS'){
                                 rqsClass = 'bg-orange bg-font-orange';

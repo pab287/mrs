@@ -334,7 +334,10 @@ class Pr_head extends CI_Controller
 		if($prId){
 			$this->db->where("id", $prId);
 			$this->db->where("pr_status !=", "PO For Approval");
+            $this->db->group_start();
 			$this->db->where("pr_status", "DONE PO");
+			$this->db->or_where("pr_status", "Done PO");
+            $this->db->group_end();
 			$this->db->from("gccmrs.pr_head");
 			$prHead = $this->db->get();
 			
@@ -1172,7 +1175,7 @@ class Pr_head extends CI_Controller
         $currDate  = date("Y-m-d");
         $session_data = $this->session->userdata('logged_in');  
         $data = array(
-            'pr_status' => "DONE PO", 
+            'pr_status' => "Done PO", 
             'done_po_dt' => $this->input->post('pono'),
             'done_po_by' => $session_data['firstname'].' '.$session_data['lastname'],    
         );
@@ -1435,10 +1438,10 @@ class Pr_head extends CI_Controller
         $currDate  = date("Y-m-d H:i:s");
         $session_data = $this->session->userdata('logged_in'); 
         $pr_po = $this->input->post('qne_stat');
-        $pr_stat = "PO APPROVED";
+        $pr_stat = "PO Approved";
         if($pr_po!=null)
         {
-            $pr_stat = "DONE PO";
+            $pr_stat = "Done PO";
         }
 
         $data = array(
@@ -1448,7 +1451,12 @@ class Pr_head extends CI_Controller
             'qne_dt' => $currDate,
             'qne_by' => $session_data['firstname'].' '.$session_data['lastname'],
         );        
-        $this->prheadtbl->update(array('id' => $this->input->post('qne_id')), $data);
+        $_update = $this->prheadtbl->update(array('id' => $this->input->post('qne_id')), $data);
+        if($_update){
+            $this->core_layout->po_logs($this->input->post('qne_id'), "Successfully Done PO with PO no. of `$data[qne_status]` with remarks of `$data[qne_remarks]`", 'update', 'Done PO');
+        }else{
+            $this->core_layout->po_logs($this->input->post('qne_id'), "Failed to Done PO with PO no. of `$data[qne_status]` with remarks of `$data[qne_remarks]`", 'update', 'Done PO');
+        }
 
         $getbypr = $this->prheadtbl->get_pr_id($this->input->post('qne_id'));     
 
@@ -1458,7 +1466,7 @@ class Pr_head extends CI_Controller
                 'update_po_dt' => $currDate,
                 'update_po_by' => $session_data['firstname'].' '.$session_data['lastname'],      
                 'itempo' => $this->input->post('qne_stat'),
-                'itemStatus' => "DONE PO",
+                'itemStatus' => "Done PO",
             );
             if($pr_po!=null)
             {
@@ -1474,12 +1482,7 @@ class Pr_head extends CI_Controller
                 'update_po_by' => $session_data['firstname'].' '.$session_data['lastname'],      
                 'itempo' => $this->input->post('qne_stat'),
             );
-            $update = $this->prbodytbl->update(array('mrsbody_id' => $key->mrsbody_id), $data2);
-            if($update){
-                $this->core_layout->po_logs($this->input->post('qne_id'), 'Successfully Done PO', 'update', 'Done PO');
-            }else{
-                $this->core_layout->po_logs($this->input->post('qne_id'), 'Failed to Done PO', 'update', 'Done PO');
-            }
+            $this->prbodytbl->update(array('mrsbody_id' => $key->mrsbody_id), $data2);
         }
         echo json_encode(array(
             "status" => TRUE,

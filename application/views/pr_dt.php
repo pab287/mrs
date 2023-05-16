@@ -995,7 +995,7 @@ function pr_details(){
 	}
 	
 	if(getUrlParameter('status')=="prDonePO"){
-		toastr.info("The status of this purchase request is `DONE PO`.", null, { timeOut: 7000 });
+		toastr.info("The status of this purchase request is `Done PO`.", null, { timeOut: 7000 });
 	}
 	
 	if(getUrlParameter('status')=="prApproved"){
