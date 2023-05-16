@@ -142,12 +142,45 @@ class Users_m extends CI_Model {
 
 	public function save_privileges($data)
 	{
+		if($data){
+			$userId = $this->core_layout->getUserId();
+			$ndata = array();
+
+			$_name = $this->get_user_name($data['user_id']);
+			$_privi = $this->get_privilege($data['privilege_id']);
+
+			$ndata['privilege_id'] = $data['privilege_id'];
+			$ndata['user_id'] = $data['user_id'];
+			$ndata['type'] = 'save';
+			$ndata['msg'] = "Privilege added to user `$_name->fullname` with privilege name of `$_privi->privilege_name`";
+			$ndata['created_by'] = $userId;
+
+			$this->db->insert('privilege_logs', $ndata);
+		}
+
 		$this->db->insert('tblprivilegeusers', $data);
 		return $this->db->insert_id();
 	}
 
 	public function delete_privileges($id)
 	{
+		if($id){
+			$userId = $this->core_layout->getUserId();
+			$_priv = $this->db->get_where('tblprivilegeusers', array('id' => $id))->row();
+			$ndata = array();
+
+			$_name = $this->get_user_name($_priv->user_id);
+			$_privi = $this->get_privilege($_priv->privilege_id);
+
+			$ndata['privilege_id'] = $_priv->privilege_id;
+			$ndata['user_id'] = $_priv->user_id;
+			$ndata['type'] = 'delete';
+			$ndata['msg'] = "Privilege removed to user `$_name->fullname` with privilege name of `$_privi->privilege_name`";
+			$ndata['created_by'] = $userId;
+
+			$this->db->insert('privilege_logs', $ndata);
+		}
+
 		$this->db->where('id', $id);
 		$this->db->delete('tblprivilegeusers');
 	}
@@ -168,6 +201,26 @@ class Users_m extends CI_Model {
 		$this->db->order_by('lastname','asc');
 		$query = $this->db->get();
 		return $query->result();
+	}
+
+	public function get_user_name($id){
+		$select = "CONCAt(b.firstname, ' ', b.lastname) as fullname";
+		$this->db->select($select);
+		$this->db->from('gccmaster.tblusers as a');
+		$this->db->join('gccmaster.tblemployees as b', "b.id = a.emp_id", "left");
+		$this->db->where('a.id', $id);
+		$query = $this->db->get();
+		return $query->row();
+	}
+
+	public function get_privilege($id){
+		$select = 'privilege_name, description';
+		$this->db->select($select);
+		$this->db->from('tblprivileges');
+		$this->db->where('id', $id);
+
+		$query = $this->db->get();
+		return $query->row();
 	}
 
 }

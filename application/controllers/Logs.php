@@ -53,11 +53,16 @@ class Logs extends CI_Controller
 		foreach ($list as $myList){
 			$row = array();
 
+            
             $module = '';
-            $module .= '<div>';
-            $module .= "<p style='margin: 0 !important'>$myList->tablename</p>";
-            $module .= "<small style='font-weight: 800'>$myList->dbtable</small>";
-            $module .= '</div>';
+            if($myList->tablename != 'Privilege'){
+                $module .= '<div>';
+                $module .= "<p style='margin: 0 !important'>$myList->tablename</p>";
+                $module .= "<small style='font-weight: 800'>$myList->dbtable</small>";
+                $module .= '</div>';
+            }else{
+                $module = $myList->tablename;
+            }
 
 			$row[] = $module;
 			$row[] = $myList->message;
