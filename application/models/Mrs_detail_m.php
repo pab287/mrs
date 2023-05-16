@@ -1811,8 +1811,8 @@ class Mrs_detail_m extends CI_Model {
 		$count = 1;
 		if($mrshead && $mrsdetails){
 			$telegram_msg = '';
-			$telegram_msg .= '<b>MRS #</b>: '.strtoupper($mrshead->mrsnumber).chr(10);
-			$telegram_msg .= '<b>RS #</b>: '.strtoupper($mrshead->date_needed).chr(10);
+			$telegram_msg .= '<b>RS #</b>: '.strtoupper($mrshead->mrscontrolno).chr(10);
+			$telegram_msg .= '<b>RS Date</b>: '.strtoupper($mrshead->date_needed).chr(10);
 			$telegram_msg .= '<b>Purpose: </b>'.strtoupper($mrshead->purpose).chr(10);
 			$telegram_msg .= '<b>Reason: </b>'.strtoupper($mrshead->purpose_reason).chr(10);
 			if($mrshead->isUrgent == 1){
@@ -1821,44 +1821,44 @@ class Mrs_detail_m extends CI_Model {
 			}else{
 				$telegram_msg .= '<b>Urgency: </b>'.'REGULAR'.chr(10);
 			}
-			$telegram_msg .= '<b>Date Needed: </b>'.strtoupper(date('M D, Y', strtotime($mrshead->urgency_date))).chr(10);
+			$telegram_msg .= '<b>Date Needed: </b>'.strtoupper(date('M d, Y', strtotime($mrshead->urgency_date))).chr(10);
 			
 			if($mrshead->boqm_id != 0){
 				$telegram_msg .= '<b>BOQ / BOM Project Site: </b>'.strtoupper($this->boqm->getBoqmSite($mrshead->boqm_id)).chr(10);
 			}
-
-			$telegram_msg .= '<b>Project: </b>'.strtoupper($mrshead->project).chr(10);
+	
+			$telegram_msg .= '<b>Company: </b>'.strtoupper($mrshead->project).chr(10);
 			if($mrshead->other_project){
 				$telegram_msg .= '<b>Other Project: </b>'.strtoupper($mrshead->other_project).chr(10);
 			}
-
+	
 			if(is_numeric($mrshead->section)){
-				$telegram_msg .= '<b>Section: </b>'. strtoupper($this->getSection($mrshead->section)->desc).chr(10);
+				$telegram_msg .= '<b>Project: </b>'. strtoupper($this->getSection($mrshead->section)->desc).chr(10);
 			}else{
-				$telegram_msg .= '<b>Section: </b>'. strtoupper($mrshead->section).chr(10);
+				$telegram_msg .= '<b>Project: </b>'. strtoupper($mrshead->section).chr(10);
 			}
 			if($mrshead->other_section){
-				$telegram_msg .= '<b>Other Section: </b>'.strtoupper(@unserialize($mrshead->other_project)).chr(10);
+				$telegram_msg .= '<b>Other Project: </b>'.strtoupper(@unserialize($mrshead->other_section)).chr(10);
 			}
-
-			$telegram_msg .= '<b>Delivery Location: </b>'.strtoupper($mrshead->project).chr(10);
+	
+			$telegram_msg .= '<b>Delivery Location: </b>'.strtoupper($mrshead->delivery_location).chr(10);
 			if($mrshead->other_location){
 				$telegram_msg .= '<b>Other Location: </b>'.strtoupper($mrshead->other_location).chr(10);
 			}
-
-			$telegram_msg .= '<b>Date Created: </b>'.strtoupper(date('M D, Y', strtotime($mrshead->created_dt))).chr(10);
-
+	
+			$telegram_msg .= '<b>Date Created: </b>'.strtoupper(date('M d, Y', strtotime($mrshead->created_dt))).chr(10);
+	
 			$telegram_msg .= '<b>Requested By: </b>'.strtoupper($mrshead->prepared_by).chr(10);
 			$telegram_msg .= '<b>Created By: </b>'.strtoupper($mrshead->created_by).chr(10);
-
+	
 			$telegram_msg .= ' '.chr(10);
-
+	
 			$telegram_msg .= '<b>Requested Item(s)</b>'.chr(10);
 			foreach($mrsdetails as $row){
 				$telegram_msg .= '<b>Itemcode: </b>'.strtoupper($row->itemcode).chr(10);
 				$telegram_msg .= '<b>Item: </b>'.strtoupper($row->description).chr(10);
 				$telegram_msg .= '<b>UOM: </b>'.strtoupper($row->uom).chr(10);
-
+	
 				if($mrshead->boqm_id == 0){
 					$telegram_msg .= '<b>Requested Quantity: </b>'.strtoupper($row->requested_qty).chr(10);
 				}else{
@@ -1866,21 +1866,21 @@ class Mrs_detail_m extends CI_Model {
 					$telegram_msg .= '<b>Requested Quantity: </b>'.$qty->purchased_qty.'/'.$qty->requested_qty.'/'.$qty->balance_qty.chr(10);
 				}
 				$count++;
-
+	
 				if($count > 1){
 					$telegram_msg .= ' '.chr(10);
 				}
 			}
-
+	
 			if($this->telegram_config_if_exist('Request Item', 'count') > 0){
 				$this->telegram($telegram_msg);
 			}
-
+	
 			return true;
 		}else{
 			return false;
 		}
-
+	
 	}
 
 	public function telegram_config_if_exist($module, $data){
