@@ -55,15 +55,17 @@ class Logs extends CI_Controller
 
             
             $module = '';
-            if($myList->tablename != 'Privilege'){
+            if($myList->tablename != 'Privilege' && $myList->dbtable != 'masterfile'){
                 $module .= '<div>';
                 $module .= "<p style='margin: 0 !important'>$myList->tablename</p>";
                 $module .= "<small style='font-weight: 800'>$myList->dbtable</small>";
                 $module .= '</div>';
+            }else{
+                $module = $myList->tablename;
             }
             
-            if($myList->tablename != 'Privilege' || $myList->dbtable != 'masterfile'){
-                $module = $myList->tablename;
+            if($myList->tablename != 'Privilege' ){
+                
             }
 
 			$row[] = $module;
