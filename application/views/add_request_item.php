@@ -167,7 +167,7 @@
                         <div class="portlet-footer">
                             <div class="form-actions text-right">
                                 <button type="button" id="requestItemSubmit" class="btn btn-lg btn-success" onclick="requestItemSubmit()">Save</button>
-                                <button type="button" class="btn btn-lg btn-danger">Close</button>
+                                <button type="button" class="btn btn-lg btn-danger" onclick="close_window()">Close</button>
                             </div>
                         </div>
                     </div>
@@ -1177,6 +1177,14 @@ var _tempItems = [
     { id: "Stop Operation", text: "Stop Operation" },
     { id: "Last Item", text: "Last Item" },
 ];
+
+function close_window() {
+    if(close()){
+        close();
+    }else{
+        window.location.href = '<?=site_url('mrs/viewmrs') ?>';
+    }
+}
 </script>
 <style>
 .custom-content { padding: 5px; }
