@@ -64,6 +64,9 @@ $tempPrApprovalUrl = $tempUrl."/pending";
           </tr>
           </thead>
           <tbody>
+            <tr>
+              <td colspan="10" class="text-center">Loading, please wait...</td>  
+            </tr>
           </tbody>
           </table>
       </div>
