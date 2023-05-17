@@ -666,7 +666,7 @@ class Pr_head_m extends CI_Model {
 			if($tempIds && count($tempIds) > 0){
 				if($tempStatus){
 					foreach($tempIds as $kk => $vv){
-						$tempQ = $this->db->get_where($this->table, array("id"=>$vv, "pr_status"=>"PR For Approval"));
+						$tempQ = $this->db->get_where($this->table, array("id"=>$vv, "pr_status"=>"PO For Approval"));
 						if($tempQ->num_rows() == 1){
 							$tempRow = $tempQ->row();
 							$tempData = array();

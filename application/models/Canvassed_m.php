@@ -144,8 +144,8 @@ class Canvassed_m extends CI_Model {
 		$this->db->where($where);
 		
 		$this->db->group_start();
-		$this->db->where("a.pr_status", "PR For Approval");
-		$this->db->or_where("a.pr_status", "Recanvassed PR");
+		$this->db->where("a.pr_status", "PO For Approval");
+		$this->db->or_where("a.pr_status", "Recanvassed PO");
 		$this->db->group_end();
 		
 		$query = $this->db->get();
@@ -182,7 +182,7 @@ class Canvassed_m extends CI_Model {
 				$data["price"] = $price;
 				$data["qty"] = $qty;
 				$data["uom"] = $unit;
-				$data["itemstatus"] = "PR For Approval";
+				$data["itemstatus"] = "PO For Approval";
 				$update = $this->db->update("gccmrs.pr_body2", $data, $where);
 				if($update){
 					$sIndex = (isset($post["supplier_index"]) && $post["supplier_index"])? $post["supplier_index"]: 1;
@@ -193,7 +193,7 @@ class Canvassed_m extends CI_Model {
 					$where2["status"] = "FOR CANVASSING";
 					
 					$data2 = array();
-					$data2["status"] = "PR For Approval";
+					$data2["status"] = "PO For Approval";
 					$data2["s{$sIndex}qty"] = $qty;
 					$data2["s{$sIndex}uom"] = $unit;
 					$data2["s{$sIndex}comment"] = (isset($post["remarks"]) && $post["remarks"])? $post["remarks"]: "";
@@ -209,7 +209,7 @@ class Canvassed_m extends CI_Model {
 					$data3 = array();
 					$data3["edited_qty"] = $qty;
 					$data3["uom"] = $unit;
-					$data3["itemStatus"] = "PR For Approval";
+					$data3["itemStatus"] = "PO For Approval";
 					$requestItem = $this->db->get_where("gccmrs.mrsdetails", $where3);
 					$rowRequest = ($requestItem->num_rows() == 1)? $requestItem->row(): array();
 	
@@ -252,14 +252,14 @@ class Canvassed_m extends CI_Model {
 		if($query->num_rows() == 1){
 			$row = $query->row();
 			
-			$queryBody = $this->db->get_where("gccmrs.pr_body2", array("pr_id"=>$row->pr_id, "itemstatus"=>"PR For Approval"));
+			$queryBody = $this->db->get_where("gccmrs.pr_body2", array("pr_id"=>$row->pr_id, "itemstatus"=>"PO For Approval"));
 			if($queryBody->num_rows() > 0){
 				$prId = $queryBody->row()->pr_id;
 				
-				$prHead = $this->db->get_where("gccmrs.pr_head", array("id"=>$prId, "pr_status"=>"Recanvassed PR"));
+				$prHead = $this->db->get_where("gccmrs.pr_head", array("id"=>$prId, "pr_status"=>"Recanvassed PO"));
 				if($prHead->num_rows() == 1){
 					$data = array();
-					$data["pr_status"] = "PR For Approval";
+					$data["pr_status"] = "PO For Approval";
 					
 					$where = array();
 					$where["id"] = $prId;
@@ -283,7 +283,7 @@ class Canvassed_m extends CI_Model {
 	
 	private function setSupplierMetaSelectedBrand($id=null, $sAmount=1200.50, $currency="php", $sIndex="s1", $index=0){
 		$selectedBrand = array();
-		$querySupplier = $this->db->get_where("gccmrs.itemsupplier", array("mrsdetailid"=>$id, "status"=>"PR For Approval"));
+		$querySupplier = $this->db->get_where("gccmrs.itemsupplier", array("mrsdetailid"=>$id, "status"=>"PO For Approval"));
 		if($querySupplier->num_rows() == 1){
 			$row = $querySupplier->row_array();
 			$supplierId = $row["id"];
