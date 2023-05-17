@@ -351,7 +351,7 @@ class Mrs_detail_m extends CI_Model {
 	}
 
 	function resetTempRequestItem(){
-		$employeeId = $this->core_layout->getCurrentEmployeeId();
+		$employeeId = $this->core_layout->getUserId();
 		if($employeeId){
 			$removed = $this->db->delete($this->tempTable, array("user_id"=>$employeeId));
 			if($removed){
@@ -846,7 +846,7 @@ class Mrs_detail_m extends CI_Model {
 
 	function tempRequestItemListing(){
 		$post = $this->input->post();
-		$employeeId = $this->core_layout->getCurrentEmployeeId();
+		$employeeId = $this->core_layout->getUserId();
 		if($post){
 			$orderx = (isset($post["order"]) && $post["order"])? $post["order"]: false;
 			$columns = array("item_name", "qty", "unit", "category", "id", "user_id", "itemcode");
@@ -1136,7 +1136,7 @@ class Mrs_detail_m extends CI_Model {
 
 		$post = $this->input->post();
 		if(isset($post) && $post){
-			$employeeId = $this->core_layout->getCurrentEmployeeId();
+			$employeeId = $this->core_layout->getUserId();
 			/*** $neededDate = (isset($post["needed_date"]) && $post["needed_date"])? $post["needed_date"]: Date("Y-m-d");
 			if(isset($post["urgency"]) && $post["urgency"] == "Urgent"){
 				$neededDate = Date("Y-m-d");
