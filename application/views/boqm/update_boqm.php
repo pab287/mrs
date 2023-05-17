@@ -1184,7 +1184,7 @@
                                 rsClass = 'label-primary';
                             }else if(value.status == 'PENDING' || value.status == 'FOR VERIFICATION' || value.status == 'IN PROGRESS'){
                                 rsClass = 'bg-orange bg-font-orange';
-                            }else if(value.status == 'CANCELLED' || value.status == 'Disapproved PR'){
+                            }else if(value.status == 'CANCELLED' || value.status == 'Disapproved PO'){
                                 rsClass = 'label-danger';
                             }else if(value.status == 'FOR CANVASSING' || value.status == 'Recanvass'){
                                 rsClass = 'label-warning';
@@ -1192,9 +1192,9 @@
                                 rsClass = 'label-success';
                             }else if(value.status == 'NO STOCK'){
                                 rsClass = 'label-danger';
-                            }else if(value.status == 'PR For Approval'){
+                            }else if(value.status == 'PO For Approval'){
                                 rsClass = 'bg-green-jungle';
-                            }else if(value.status == 'Approved PR'){
+                            }else if(value.status == 'Approved PO'){
                                 rsClass = 'label-info';
                             }else{
                                 rsClass = 'bg-dark';
@@ -1219,7 +1219,7 @@
                                 rqsClass = 'label-primary';
                             }else if(value.status == 'PENDING' || value.status == 'FOR VERIFICATION' || value.status == 'IN PROGRESS'){
                                 rqsClass = 'bg-orange bg-font-orange';
-                            }else if(value.status == 'CANCELLED' || value.status == 'Disapproved PR'){
+                            }else if(value.status == 'CANCELLED' || value.status == 'Disapproved PO'){
                                 rqsClass = 'label-danger';
                             }else if(value.status == 'FOR CANVASSING' || value.status == 'Recanvass'){
                                 rqsClass = 'label-warning';
@@ -1227,9 +1227,9 @@
                                 rqsClass = 'label-success';
                             }else if(value.status == 'NO STOCK'){
                                 rqsClass = 'label-danger';
-                            }else if(value.status == 'PR For Approval'){
+                            }else if(value.status == 'PO For Approval'){
                                 rqsClass = 'bg-green-jungle';
-                            }else if(value.status == 'Approved PR'){
+                            }else if(value.status == 'Approved PO'){
                                 rqsClass = 'label-info';
                             }else{
                                 rqsClass = 'bg-dark';

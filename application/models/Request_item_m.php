@@ -538,7 +538,7 @@ class Request_item_m extends CI_Model {
 		$resultset = array();
 		$projectx = array();
 		$itemStatus = array("FOR VERIFICATION", "ONHAND", "NO STOCK", "FOR CANVASSING", "CANCELLED", 
-		"CANVASSED", "AWARDED", "Done PO", "Complete", "PR For Approval", "Approved PR", "Dispproved PR", "Cancelled PR");
+		"CANVASSED", "AWARDED", "Done PO", "Complete", "PO For Approval", "Approved PO", "Dispproved PO", "Cancelled PO");
 
 		$projects = $this->db->get("project");
 		if($projects->num_rows() > 0){
