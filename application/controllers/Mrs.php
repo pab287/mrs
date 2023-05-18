@@ -3679,16 +3679,16 @@ class Mrs extends CI_Controller{
         $output = array();
         
         if($tempId){
-            $cancelData = array('itemStatus' => 'Cancelled PR', 'cancel_reason'=>$post["reason"]);
+            $cancelData = array('itemStatus' => 'Cancelled PO', 'cancel_reason'=>$post["reason"]);
             $qTemp = $this->mrsdetails->get_by_id($tempId);
             if($qTemp){
                 $updatedItem = $this->mrsdetails->update(array('id' => $qTemp->id), $cancelData);
                 if($updatedItem){
-                    $tempPRBody = $this->db->get_where($this->prBodyTable, array("mrsbody_id"=>$qTemp->id, "itemstatus !="=>"Cancelled PR"));
+                    $tempPRBody = $this->db->get_where($this->prBodyTable, array("mrsbody_id"=>$qTemp->id, "itemstatus !="=>"Cancelled PO"));
                     if($tempPRBody->num_rows() == 1){
                         $tempRowPR = $tempPRBody->row();
                         $tempWherePR = array("id"=>$tempRowPR->id);
-                        $updatedPRItem = $this->db->update($this->prBodyTable, array("itemstatus"=>"Cancelled PR", "remarks"=>$post["reason"]), $tempWherePR);
+                        $updatedPRItem = $this->db->update($this->prBodyTable, array("itemstatus"=>"Cancelled PO", "remarks"=>$post["reason"]), $tempWherePR);
                         if($updatedPRItem && $this->db->affected_rows() > 0){
                             $this->prbody_m->updatePrStatus($tempRowPR->pr_id);
                         }

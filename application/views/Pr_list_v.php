@@ -54,7 +54,7 @@ $tempPrApprovalUrl = $tempUrl."/pending";
           <th data-field="company" data-width="7%" data-filter-control="input">Company</th>
           <th data-field="supp" data-width="*" data-filter-control="input">Supplier</th>
           <th data-field="prno" data-width="8%" data-filter-control="input">PR No</th>
-          <th data-field="qne_prno" data-width="8%" data-filter-control="input">QNE PR #</th>
+          <!-- <th data-field="qne_prno" data-width="8%" data-filter-control="input">QNE PR #</th> -->
           <th data-field="prdate" data-width="8%" data-filter-control="select">PR Date</th>
           <th data-field="qne" data-width="10%" data-filter-control="input">PO No</th>
           <th data-field="ad" data-width="10%" data-filter-control="select">Approved Date</th>
@@ -83,10 +83,10 @@ $tempPrApprovalUrl = $tempUrl."/pending";
                 <i class="fa fa-angle-down"></i>
             </button>
             <ul class="dropdown-menu" role="menu">
-                <li><a href="javascript:void(0);" id="MrsBtnApprove" onclick="selectMassApproval('approve', 'Approved PR')"><i class="fa fa-thumbs-o-up"></i> Mass - PR Approve</a></li>
-                <li><a href="javascript:void(0);" id="MrsBtnDisapprove" onclick="selectMassApproval('disapprove', 'Disapproved PR')"><i class="fa fa-thumbs-o-down"></i> Mass - PR Disapprove</a></li>
+                <li><a href="javascript:void(0);" id="MrsBtnApprove" onclick="selectMassApproval('approve', 'Approved PO')"><i class="fa fa-thumbs-o-up"></i> Mass - PR Approve</a></li>
+                <li><a href="javascript:void(0);" id="MrsBtnDisapprove" onclick="selectMassApproval('disapprove', 'Disapproved PO')"><i class="fa fa-thumbs-o-down"></i> Mass - PR Disapprove</a></li>
                 <li class="divider"></li>
-                <li><a href="javascript:void(0);" id="MrsBtnCancel" onclick="selectMassApproval('cancel','Cancelled PR')"><i class="fa fa-ban"></i> Mass - PR Cancel</a></li>
+                <li><a href="javascript:void(0);" id="MrsBtnCancel" onclick="selectMassApproval('cancel','Cancelled PO')"><i class="fa fa-ban"></i> Mass - PR Cancel</a></li>
             </ul>
           </div>
           <?php endif; ?>
@@ -108,7 +108,7 @@ $tempPrApprovalUrl = $tempUrl."/pending";
           <th data-field="company" data-width="10%" data-filter-control="input">Company</th>
           <th data-field="supplier" data-width="*" data-filter-control="input" data-formatter="supplierContent">Supplier</th>
           <th data-field="prno" data-width="8%" data-filter-control="input">PR No</th>
-          <th data-field="qne_prno" data-width="8%" data-filter-control="input">QNE PR #</th>
+          <!-- <th data-field="qne_prno" data-width="8%" data-filter-control="input">QNE PR #</th> -->
           <th data-field="created_dt" data-width="8%" data-filter-control="input">PR Date</th>
           <th data-field="term" data-width="11%" >Terms</th>
           <th data-width="12%" data-field="actions" class="text-center">Action</th>
@@ -277,7 +277,7 @@ function delete_Mrs(id) {
   }
 }
 
-function selectMassApproval(status='approve', pr_status='Approved PR'){
+function selectMassApproval(status='approve', pr_status='Approved PO'){
   var tempSelected = [];
   var selected = $("#table-pr_approval").bootstrapTable("getSelections");
   if(typeof selected == "object" && selected.length > 0){
@@ -304,7 +304,7 @@ function selectMassApproval(status='approve', pr_status='Approved PR'){
 
 var vmTempSelected = new Vue({
   el: "#tempMassModal",
-  data: { selected: [], has_selection: false, status: "APPROVE", pr_status: "Approved PR" },
+  data: { selected: [], has_selection: false, status: "APPROVE", pr_status: "Approved PO" },
 });
 
 function canvas_report(id) {
