@@ -1367,6 +1367,8 @@
                         }else{
                             $tempSection = "";
                         }
+                    }else{
+                        $tempSection = "";
                     }
 
                     $rs->section = $tempSection;
