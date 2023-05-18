@@ -1854,10 +1854,14 @@ class Mrs_detail_m extends CI_Model {
 			if(is_numeric($mrshead->section)){
 				$telegram_msg .= '<b>Project: </b>'. strtoupper($this->getSection($mrshead->section)->desc).chr(10);
 			}else{
-				$telegram_msg .= '<b>Project: </b>'. strtoupper($mrshead->section).chr(10);
+				$telegram_msg .= '<b>Project: </b> OTHER PROJECT'.chr(10);
 			}
-			if($mrshead->other_section){
-				$telegram_msg .= '<b>Other Project: </b>'.strtoupper(@unserialize($mrshead->other_section)).chr(10);
+			if($mrshead->other_section && $mrshead->other_section != ''){
+				if(@unserialize($mrshead->other_section)){
+					$telegram_msg .= '<b>Other Project: </b>'.strtoupper(@unserialize($mrshead->other_section)).chr(10);
+				}else{
+					$telegram_msg .= '<b>Other Project: </b>'.strtoupper($mrshead->other_section).chr(10);
+				}
 			}
 	
 			$telegram_msg .= '<b>Delivery Location: </b>'.strtoupper($mrshead->delivery_location).chr(10);
