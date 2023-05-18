@@ -1463,7 +1463,23 @@ class Mrs_detail_m extends CI_Model {
 
 	public function update($where, $data)
 	{
-		$this->db->update($this->table, $data, $where);
+		$query = $this->db->update($this->table, $data, $where);
+
+		if($query){
+			$ndata = array();
+			$userId = $this->core_layout->getUserId();
+
+			$headId = $this->db->get_where($this->table, $where)->row();
+			$rs = $this->db->get_where($this->mrsHeadTable, array('id' => $headId->mrshead_id))->row();
+
+			$ndata['module'] = 'Canvass';
+			$ndata['type'] = 'update';
+
+			$ndata['msg'] = "Successfully updated requested item to `$data[itemStatus]` with RS # `$rs->mrscontrolno`";
+			$ndata['created_by'] = $userId;
+
+			$this->db->insert('gccmrs.masterfile_logs', $ndata);
+		}
 		return $this->db->affected_rows();
 	}
 

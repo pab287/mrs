@@ -59,7 +59,7 @@
                 <span class="info-box-icon bg-yellow"><i class="fa fa-pause"></i></span>
                 <div class="info-box-content">
                   <!-- <span class="info-box-text"><a href="<?php echo site_url('Mrs?Status=pending pr')?>">Pending PR</a></span> -->
-                  <span class="info-box-text"><a href="<?php echo site_url('Pr_head/pr_list?status=pending')?>"> Pending PR</a></span>
+                  <span class="info-box-text"><a href="<?php echo site_url('Pr_head/pr_list?status=pending')?>"> Pending PO</a></span>
                   <span class="info-box-number" id="pending_pr_request"></span>
                 </div>
               </div>
@@ -77,7 +77,7 @@
               <div class="info-box">
                <span class="info-box-icon bg-maroon"><i class="fa fa-thumbs-o-up"></i></span>
                 <div class="info-box-content">
-                  <span class="info-box-text"><a href="<?php echo site_url('Pr_head/pr_list?status=approved')?>"> Approved PR</a></span>
+                  <span class="info-box-text"><a href="<?php echo site_url('Pr_head/pr_list?status=approved')?>"> Approved PO</a></span>
                   <span class="info-box-number" id="awards"></span>
                 </div>
               </div>
@@ -87,7 +87,7 @@
                 <span class="info-box-icon bg-orange"><i class="fa fa-hand-stop-o"></i></span>
                 <div class="info-box-content">
                   <!-- <span class="info-box-text"><a href="<?php echo site_url('MRS?Status=pr_hold')?>"> Hold PR</a></span> -->
-                  <span class="info-box-text"><a href="<?php echo site_url('Pr_head/pr_list?status=hold')?>"> Hold PR</a></span>
+                  <span class="info-box-text"><a href="<?php echo site_url('Pr_head/pr_list?status=hold')?>"> Hold PO</a></span>
                   <span class="info-box-number" id="hold_pr"></span>
                 </div>
               </div>
