@@ -1618,7 +1618,10 @@ class Mrs_detail_m extends CI_Model {
 	public function get_approved_pr2()
 	{
 		$this->db->from('pr_head');
+		$this->db->group_start();
 		$this->db->where('pr_status','Approved PR');
+		$this->db->or_where('pr_status','Approved PO');
+		$this->db->group_end();
 		return $this->db->count_all_results();
 	}
 

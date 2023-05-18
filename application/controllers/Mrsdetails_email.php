@@ -39,7 +39,7 @@ class Mrsdetails_Email extends CI_Controller
             //'prno' => $prno,
             'approved_by' => 'Charles M. Dumancas',
             'approved_dt' => date("Y-m-d"),
-            'pr_status' =>  "PR ".$status
+            'pr_status' =>  "PO ".$status
         );        
         $this->prheadtbl->update(array('id' => $id), $data);
 
@@ -48,7 +48,7 @@ class Mrsdetails_Email extends CI_Controller
         foreach ($get_mrs_ids as $key) {
             $data = array(
             //'itempr' =>  $prno
-            'itemStatus' => "PR ".$status
+            'itemStatus' => "PO ".$status
             ); 
             $this->mrsdetails->update(array('id' => $key->mrsbody_id), $data);
         }
@@ -62,7 +62,7 @@ class Mrsdetails_Email extends CI_Controller
         $data = array(
             'approved_by' => 'Charles M. Dumancas',
             'approved_dt' => date("Y-m-d"),
-            'pr_status' =>  "{$status} PR",
+            'pr_status' =>  "{$status} PO",
         );        
         $this->prheadtbl->update(array('id' => $id), $data);
 
@@ -87,16 +87,16 @@ class Mrsdetails_Email extends CI_Controller
             }
 
             if($status=="Disapproved"){
-                $data4 = array('itemstatus' => 'Disapproved PR'); 
+                $data4 = array('itemstatus' => 'Disapproved PO'); 
 				$this->prbodytbl->update(array('mrsbody_id' => $key->mrsbody_id), $data4);
-				$update_itemsupplier = array('status' => 'Disapproved PR'); 
+				$update_itemsupplier = array('status' => 'Disapproved PO'); 
                 $this->tblItemSupplier->update(array('id' => $key->itemsupplier_id), $update_itemsupplier);
             }
 
             if($status=="Approved"){
-                $data4 = array('itemstatus' => "Approved PR"); 
+                $data4 = array('itemstatus' => "Approved PO"); 
 				$this->prbodytbl->update(array('mrsbody_id' => $key->mrsbody_id), $data4);
-				$update_itemsupplier = array('status' => 'Approved PR');
+				$update_itemsupplier = array('status' => 'Approved PO');
 				$this->tblItemSupplier->update(array('id' => $key->itemsupplier_id), $update_itemsupplier);
             }
         }
