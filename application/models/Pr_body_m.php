@@ -501,9 +501,9 @@ class Pr_body_m extends CI_Model {
 			if($prBody->num_rows() > 0){
 				$row = $prBody->row();
 				if($row){
-					$itemSupplierUpdate = $this->db->update("gccmrs.itemsupplier", array("status"=>"Cancelled PR"), array("id"=>$row->itemsupplier_id));
+					$itemSupplierUpdate = $this->db->update("gccmrs.itemsupplier", array("status"=>"Cancelled PO"), array("id"=>$row->itemsupplier_id));
 					if($itemSupplierUpdate){ $updateCount++; }
-					$mrsBodyUpdate = $this->db->update("gccmrs.mrsdetails", array("itemStatus"=>"Cancelled PR"), array("id"=>$row->mrsbody_id));
+					$mrsBodyUpdate = $this->db->update("gccmrs.mrsdetails", array("itemStatus"=>"Cancelled PO"), array("id"=>$row->mrsbody_id));
 					if($mrsBodyUpdate){ $updateCount++; }
 				}
 				if($updateCount > 0){
@@ -800,6 +800,10 @@ class Pr_body_m extends CI_Model {
 					case "Disapproved PR": $tempSubject .= " has been Disapproved"; break;					
 					case "Recanvass PR": $tempSubject .= ", Items has been Recanvassed"; break;					
 					case "Cancelled PR": $tempSubject .= ", Items has been Cancelled"; break;
+					case "Approved PO": $tempSubject .= " has been Approved"; break;					
+					case "Disapproved PO": $tempSubject .= " has been Disapproved"; break;					
+					case "Recanvass PO": $tempSubject .= ", Items has been Recanvassed"; break;					
+					case "Cancelled PO": $tempSubject .= ", Items has been Cancelled"; break;
 				}
 				
                 $subject = $tempSubject;
