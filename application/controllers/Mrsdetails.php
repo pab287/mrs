@@ -1513,20 +1513,20 @@ class Mrsdetails extends CI_Controller{
         {
             //$get_pr_body_det = $this->tblPrbody->get_itemsupplier_id($key->itemsupplier_id);
             $data1 = array(
-                'status' => 'Cancelled PR',
+                'status' => 'Cancelled PO',
                 'prno' => ''
             );
             $update = $this->tblItemSupplier->update(array('id' => $key->itemsupplier_id), $data1);
 
             $data2 = array(
-                'itemStatus' => 'Cancelled PR',
+                'itemStatus' => 'Cancelled PO',
                 'itempr' => ''
             );
             $update = $this->mrsdetails->update(array('id' => $key->mrsbody_id), $data2);
         }
 
          $data3 = array(
-                'pr_status' => 'Cancelled PR',
+                'pr_status' => 'Cancelled PO',
             );
             $update = $this->tblPrhead->update(array('id' => $id), $data3);
 

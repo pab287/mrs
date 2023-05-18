@@ -83,10 +83,10 @@ $tempPrApprovalUrl = $tempUrl."/pending";
                 <i class="fa fa-angle-down"></i>
             </button>
             <ul class="dropdown-menu" role="menu">
-                <li><a href="javascript:void(0);" id="MrsBtnApprove" onclick="selectMassApproval('approve', 'Approved PR')"><i class="fa fa-thumbs-o-up"></i> Mass - PR Approve</a></li>
-                <li><a href="javascript:void(0);" id="MrsBtnDisapprove" onclick="selectMassApproval('disapprove', 'Disapproved PR')"><i class="fa fa-thumbs-o-down"></i> Mass - PR Disapprove</a></li>
+                <li><a href="javascript:void(0);" id="MrsBtnApprove" onclick="selectMassApproval('approve', 'Approved PO')"><i class="fa fa-thumbs-o-up"></i> Mass - PR Approve</a></li>
+                <li><a href="javascript:void(0);" id="MrsBtnDisapprove" onclick="selectMassApproval('disapprove', 'Disapproved PO')"><i class="fa fa-thumbs-o-down"></i> Mass - PR Disapprove</a></li>
                 <li class="divider"></li>
-                <li><a href="javascript:void(0);" id="MrsBtnCancel" onclick="selectMassApproval('cancel','Cancelled PR')"><i class="fa fa-ban"></i> Mass - PR Cancel</a></li>
+                <li><a href="javascript:void(0);" id="MrsBtnCancel" onclick="selectMassApproval('cancel','Cancelled PO')"><i class="fa fa-ban"></i> Mass - PR Cancel</a></li>
             </ul>
           </div>
           <?php endif; ?>
@@ -277,7 +277,7 @@ function delete_Mrs(id) {
   }
 }
 
-function selectMassApproval(status='approve', pr_status='Approved PR'){
+function selectMassApproval(status='approve', pr_status='Approved PO'){
   var tempSelected = [];
   var selected = $("#table-pr_approval").bootstrapTable("getSelections");
   if(typeof selected == "object" && selected.length > 0){
@@ -304,7 +304,7 @@ function selectMassApproval(status='approve', pr_status='Approved PR'){
 
 var vmTempSelected = new Vue({
   el: "#tempMassModal",
-  data: { selected: [], has_selection: false, status: "APPROVE", pr_status: "Approved PR" },
+  data: { selected: [], has_selection: false, status: "APPROVE", pr_status: "Approved PO" },
 });
 
 function canvas_report(id) {
