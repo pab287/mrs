@@ -608,7 +608,7 @@ class Pr_head extends CI_Controller
                 }
                 $rsno = $this->generateRsNumberByPrId($lst->id);
                 $lst->rsno = ($rsno)? $rsno: "";
-                $lst->has_checkbox = (strtolower($lst->pr_status) == "pr for approval")? true: false;
+                $lst->has_checkbox = (strtolower($lst->pr_status) == "pr for approval" || strtolower($lst->pr_status) == "po for approval")? true: false;
                 $lst->actions = $btn;
                 $tempList[$key] = $lst;
             }
@@ -1399,7 +1399,7 @@ class Pr_head extends CI_Controller
             'req_date' => $formatted_date,
             'created_dt' => $currDate ,
             'created_by' => $session_data['id'],
-            'pr_status' => 'PR For Approval' ,
+            'pr_status' => 'PO For Approval' ,
             'company' =>  $this->input->post('company') ,
         );        
         $insert = $this->prheadtbl->save($data);
