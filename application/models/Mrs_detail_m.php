@@ -1274,7 +1274,7 @@ class Mrs_detail_m extends CI_Model {
 
 					$employeeId = $this->core_layout->getCurrentEmployeeId();
 					$ndata = array();
-					$ndata["mrshead_id"] = $$tempId;
+					$ndata["mrshead_id"] = $tempId;
                     $ndata["notification"] = "Requested item Successfully saved!";
                     $ndata["type"] = "save";
                     $ndata["employee_id"] = $employeeId;
@@ -1864,10 +1864,24 @@ class Mrs_detail_m extends CI_Model {
 			if(is_numeric($mrshead->section)){
 				$telegram_msg .= '<b>Project: </b>'. strtoupper($this->getSection($mrshead->section)->desc).chr(10);
 			}else{
-				$telegram_msg .= '<b>Project: </b>'. strtoupper($mrshead->section).chr(10);
+				$telegram_msg .= '<b>Project: </b> OTHER PROJECT'.chr(10);
 			}
-			if($mrshead->other_section){
-				$telegram_msg .= '<b>Other Project: </b>'.strtoupper(@unserialize($mrshead->other_section)).chr(10);
+			if($mrshead->other_section && $mrshead->other_section != ''){
+
+				if(@unserialize($mrshead->other_section)){
+					$_other_sections = '';
+					$_sections = @unserialize($mrshead->other_section);
+					$_section_count = count($_sections);
+					$tempcount = 1;
+					foreach($_sections as $section){
+						$_temps = $tempcount++;
+						$_tempcount = $_section_count > 1 && $_temps++ != $_section_count ? '; ' : '';
+						$_other_sections .= strtoupper($this->getSection($section)->desc).$_tempcount;
+					}
+					$telegram_msg .= '<b>Other Project: </b>'.$_other_sections.chr(10);
+				}else{
+					$telegram_msg .= '<b>Other Project: </b>'.strtoupper($mrshead->other_section).chr(10);
+				}
 			}
 	
 			$telegram_msg .= '<b>Delivery Location: </b>'.strtoupper($mrshead->delivery_location).chr(10);

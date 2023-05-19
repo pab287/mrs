@@ -2797,7 +2797,7 @@ class Mrsdetails extends CI_Controller{
     }
 
     function test_telegram(){
-        $data = $this->mrsdetails->sendTelegram(4207);
+        $data = $this->mrsdetails->sendTelegram(4197);
 		$this->output
         ->set_content_type('json')
         ->set_output(json_encode($data));
