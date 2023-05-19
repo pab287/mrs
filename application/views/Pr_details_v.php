@@ -306,7 +306,7 @@ foreach($suppliers as $row) {
  <div class="row hidden" id="tblforpoapproved">
   <hr>
           <div class="col-md-6">
-  <h4><span class="label label-success">Approved PR</span></h4>
+  <h4><span class="label label-success">Approved <progress value="" max=""></progress></span></h4>
             <div class="table-responsive">
           <div class="table-responsive">
 

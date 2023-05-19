@@ -78,13 +78,39 @@ class Suppliers_m extends CI_Model {
 
 	public function save($data)
 	{
-		$this->db->insert($this->table, $data);
+		$query = $this->db->insert($this->table, $data);
+
+		if($query){
+			$ndata = array();
+			$userId = $this->core_layout->getUserId();
+			$ndata['module'] = 'Suppliers';
+			$ndata['type'] = 'save';
+
+			$ndata['msg'] = "Successfully saved supplier with supplier name `$data[supplier_name]`";
+			$ndata['created_by'] = $userId;
+
+			$this->db->insert('gccmrs.masterfile_logs', $ndata);
+		}
+
 		return $this->db->insert_id();
 	}
 
 	public function update($where, $data)
 	{
-		$this->db->update($this->table, $data, $where);
+		$query = $this->db->update($this->table, $data, $where);
+
+		if($query){
+			$ndata = array();
+			$userId = $this->core_layout->getUserId();
+			$ndata['module'] = 'Suppliers';
+			$ndata['type'] = 'update';
+
+			$ndata['msg'] = "Successfully updated supplier with supplier name `$data[supplier_name]`";
+			$ndata['created_by'] = $userId;
+
+			$this->db->insert('gccmrs.masterfile_logs', $ndata);
+		}
+
 		return $this->db->affected_rows();
 	}
 

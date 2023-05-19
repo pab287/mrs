@@ -220,7 +220,10 @@ class Pr_head_m extends CI_Model {
 	public function get_approved_pr()
 	{
 		$this->db->from('pr_head');
+		$this->db->group_start();
+		$this->db->where('pr_status','Approved PO');	
 		$this->db->or_where('pr_status','Approved PR');	
+		$this->db->group_end();
 		$query = $this->db->get();
 		return $query->result();
 	}
