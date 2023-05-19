@@ -87,13 +87,39 @@ class Uom_m extends CI_Model {
 
 	public function save($data)
 	{
-		$this->db->insert($this->table, $data);
+		$query = $this->db->insert($this->table, $data);
+
+		if($query){
+			$ndata = array();
+			$userId = $this->core_layout->getUserId();
+			$ndata['module'] = 'UOM';
+			$ndata['type'] = 'save';
+
+			$ndata['msg'] = "Successfully saved category Item with a description of `$data[uom_desc]` and code of `$data[uom_code]`";
+			$ndata['created_by'] = $userId;
+
+			$this->db->insert('gccmrs.masterfile_logs', $ndata);
+		}
+
 		return $this->db->insert_id();
 	}
 
 	public function update($where, $data)
 	{
-		$this->db->update($this->table, $data, $where);
+		$query = $this->db->update($this->table, $data, $where);
+
+		if($query){
+			$ndata = array();
+			$userId = $this->core_layout->getUserId();
+			$ndata['module'] = 'UOM';
+			$ndata['type'] = 'update';
+
+			$ndata['msg'] = "Successfully update category Item with a description of `$data[uom_desc]` and code of `$data[uom_code]`";
+			$ndata['created_by'] = $userId;
+
+			$this->db->insert('gccmrs.masterfile_logs', $ndata);
+		}
+
 		return $this->db->affected_rows();
 	}
 

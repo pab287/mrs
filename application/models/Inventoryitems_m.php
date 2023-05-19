@@ -137,13 +137,43 @@ class Inventoryitems_m extends CI_Model {
 
 	public function save($data)
 	{
-		$this->db->insert('gccmrs.inventoryitems', $data);
+		$query = $this->db->insert('gccmrs.inventoryitems', $data);
+
+		if($query){
+			$ndata = array();
+			$userId = $this->core_layout->getUserId();
+			$ndata['module'] = 'Items';
+			$ndata['type'] = 'save';
+
+			$category = ($data['item_category']) ? "category of `$data[item_category]`,": '';
+			$code = ($data['inventorycode']) ? "with a code of `$data[inventorycode]`" : '';
+			$ndata['msg'] = "Successfully saved Item with a description of `$data[item_description]` $code and $category UOM `$data[uom]`";
+			$ndata['created_by'] = $userId;
+
+			$this->db->insert('gccmrs.masterfile_logs', $ndata);
+		}
+
 		return $this->db->insert_id();
 	}
 
 	public function update($where, $data)
 	{
-		$this->db->update('gccmrs.inventoryitems', $data, $where);
+		$query = $this->db->update('gccmrs.inventoryitems', $data, $where);
+
+		if($query){
+			$ndata = array();
+			$userId = $this->core_layout->getUserId();
+			$ndata['module'] = 'Project';
+			$ndata['type'] = 'update';
+
+			$category = ($data['item_category']) ? "category of `$data[item_category]`,": '';
+			$code = ($data['inventorycode']) ? "with a code of `$data[inventorycode]`" : '';
+			$ndata['msg'] = "Successfully updated Item with a description of `$data[item_description]` $code and $category UOM `$data[uom]`";
+			$ndata['created_by'] = $userId;
+
+			$this->db->insert('gccmrs.masterfile_logs', $ndata);
+		}
+
 		return $this->db->affected_rows();
 	}
 
