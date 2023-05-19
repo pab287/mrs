@@ -975,7 +975,7 @@ var dtTable = function(){
                     _tempButton += "<li><a href='javascript:void(0);' onclick='attachmentImageTrigger("+row.id+")'><i class='fa fa-file-image-o'></i> Attach Image</a></li>";
                 }
                 if(typeof tempStatus !== "undefined" && (tempStatus !== "CANCELLED" || tempStatus !== "Done PO") && 
-                typeof rowStatus !== "undefined" && (rowStatus !== "CANCELLED" || rowStatus == "PR For Approval") || rowStatus == "PO For Approval") && 
+                typeof rowStatus !== "undefined" && (rowStatus !== "CANCELLED" || rowStatus == "PR For Approval" || rowStatus == "PO For Approval" ) && 
                 typeof isEditable !== "undefined" && isEditable == true){
                     _tempButton += "<li><a href='javascript:void(0);' onclick='cancelPrItemModalTrigger("+row.id+")'><i class='fa fa-ban'></i> Cancel PR</a></li>";
                 }

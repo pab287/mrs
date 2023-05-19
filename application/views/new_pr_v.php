@@ -162,7 +162,7 @@
 								var footerRecords = btTable.find("table#table1 tfoot span#total_records");
 								footerRecords.empty().text(jsonData.length);
 								
-								var _htmlButton = '<button type="button" id="btnCreateNewPR" class="btn btn-primary" onclick="triggerModalConfirmation()"><i class="fa fa-save"></i> CREATE PR</button>';
+								var _htmlButton = '<button type="button" id="btnCreateNewPR" class="btn btn-primary" onclick="triggerModalConfirmation()"><i class="fa fa-save"></i> CREATE PO</button>';
 								btToolbar.empty().append(_htmlButton);
 							}else{
 								$('#table1').bootstrapTable({ data: json.data });
@@ -635,7 +635,7 @@ function addmultiple(send_email=false){
 			}
 		});
 	}else{
-		toastr.error('No selected item(s)!','Add PR');
+		toastr.error('No selected item(s)!','Add PO');
 	}
 }
 		   

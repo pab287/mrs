@@ -422,7 +422,7 @@ class Pr_body_m extends CI_Model {
 			$cancelledCount = 0;
 			
 			foreach($query->result() as $rs){
-				if($rs->itemstatus == "PR For Approval"){ $pendingCount++; }
+				// if($rs->itemstatus == "PR For Approval"){ $pendingCount++; }
 				if($rs->itemstatus == "PO For Approval"){ $pendingCount++; }
 				if($rs->itemstatus == "Recanvass PO"){ $recanvassCount++; }
 				if($rs->itemstatus == "Cancelled PO"){ $cancelledCount++; }

@@ -1432,7 +1432,7 @@ class Add_supplier extends CI_Controller
         $datas['item_Detail1'] = $this->load->model('Mrs_detail_m');
         $datas['id'] = $id;
         
-        $prno = "PR".date("y-").str_pad($id, 5, "0", STR_PAD_LEFT);
+        $prno = "PO".date("y-").str_pad($id, 5, "0", STR_PAD_LEFT);
         $data = array(
             'prno' => $prno,
         );        
@@ -1496,7 +1496,7 @@ class Add_supplier extends CI_Controller
        // $message.="<b>PR Status: </b>".($getMrsDet->pr_status=="PR For Approval"?"PR For Approval":$getMrsDet->pr_status)."<br>";
 
        
-        $this->email->subject("PR No:".$prno);
+        $this->email->subject("PO No:".$prno);
         $message.=$this->input->post('content');
         $message.= $this->load->view('templates/pr3',$datas,TRUE);
         $this->email->message($message);
