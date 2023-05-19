@@ -1248,7 +1248,7 @@ class Add_supplier extends CI_Controller
             //'contact_person' => $sup->contact_person,
             'created_dt' => $currDate ,
             'created_by' => $session_data['id'],
-            'pr_status' => 'PR For Approval' ,
+            'pr_status' => 'PO For Approval' ,
         );        
         $insert = $this->pr_head->save($data);
         $prno = "PR".date("y-").str_pad($insert, 5, "0", STR_PAD_LEFT);
@@ -1317,7 +1317,7 @@ class Add_supplier extends CI_Controller
                 'uom' => $uom,
                 'qty' => $qty,
                 'mrsbody_id' => $sp[2],
-                'itemstatus' => 'PR For Approval',
+                'itemstatus' => 'PO For Approval',
                 'pr_status' => '' ,
                 'itempr' => $prno,
                 'itemsupplier_id' => $sp[0],
@@ -1326,14 +1326,14 @@ class Add_supplier extends CI_Controller
 
             $data4 = array(
                 'itempr' => $prno,
-                'itemStatus' => 'PR For Approval',
+                'itemStatus' => 'PO For Approval',
             );
             $update = $this->mrsdetails->update(array('id' => $get_item->mrsdetailid), $data4); 
 
             //update itemsupplier
             $data5 = array(
                 'prno' => $prno,
-                'status' => 'PR For Approval',
+                'status' => 'PO For Approval',
             );
             $this->tblItemSupplier->update(array('id' => $sp[0]), $data5);  
 
@@ -1432,7 +1432,7 @@ class Add_supplier extends CI_Controller
         $datas['item_Detail1'] = $this->load->model('Mrs_detail_m');
         $datas['id'] = $id;
         
-        $prno = "PR".date("y-").str_pad($id, 5, "0", STR_PAD_LEFT);
+        $prno = "PO".date("y-").str_pad($id, 5, "0", STR_PAD_LEFT);
         $data = array(
             'prno' => $prno,
         );        
@@ -1496,7 +1496,7 @@ class Add_supplier extends CI_Controller
        // $message.="<b>PR Status: </b>".($getMrsDet->pr_status=="PR For Approval"?"PR For Approval":$getMrsDet->pr_status)."<br>";
 
        
-        $this->email->subject("PR No:".$prno);
+        $this->email->subject("PO No:".$prno);
         $message.=$this->input->post('content');
         $message.= $this->load->view('templates/pr3',$datas,TRUE);
         $this->email->message($message);

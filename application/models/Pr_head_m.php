@@ -745,9 +745,12 @@ class Pr_head_m extends CI_Model {
 		$this->db->from('gccmrs.pr_head as a');
 		$this->db->join('gccmrs.pr_body2 as b', "b.pr_id = a.id", 'left');
 		$this->db->where('a.id', $id);
+		$this->db->group_start();
 		$this->db->where('b.itemstatus', 'PO For Approval');
+		$this->db->or_where('b.itemstatus', 'PR For Approval');
+		$this->db->group_end();
 		$query = $this->db->get();
-
+	
 		if($query->num_rows() > 0){
 			return true;
 		}else{
