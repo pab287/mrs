@@ -53,10 +53,10 @@ $tempPrApprovalUrl = $tempUrl."/pending";
           <tr>
           <th data-field="company" data-width="7%" data-filter-control="input">Company</th>
           <th data-field="supp" data-width="*" data-filter-control="input">Supplier</th>
-          <th data-field="prno" data-width="8%" data-filter-control="input">PR No</th>
+          <th data-field="prno" data-width="8%" data-filter-control="input">PO No</th>
           <!-- <th data-field="qne_prno" data-width="8%" data-filter-control="input">QNE PR #</th> -->
-          <th data-field="prdate" data-width="8%" data-filter-control="select">PR Date</th>
-          <th data-field="qne" data-width="10%" data-filter-control="input">PO No</th>
+          <th data-field="prdate" data-width="8%" data-filter-control="select">PO Date</th>
+          <th data-field="qne" data-width="10%" data-filter-control="input">QNE PO No</th>
           <th data-field="ad" data-width="10%" data-filter-control="select">Approved Date</th>
           <th data-field="status" data-width="10%" data-filter-control="select">Status</th>
           <th data-field="term" data-width="11%">Terms</th>
@@ -107,9 +107,9 @@ $tempPrApprovalUrl = $tempUrl."/pending";
           <th data-checkbox="true" data-width="2%" data-formatter="checkboxFormatter"></th>
           <th data-field="company" data-width="10%" data-filter-control="input">Company</th>
           <th data-field="supplier" data-width="*" data-filter-control="input" data-formatter="supplierContent">Supplier</th>
-          <th data-field="prno" data-width="8%" data-filter-control="input">PR No</th>
+          <th data-field="prno" data-width="8%" data-filter-control="input">PO No</th>
           <!-- <th data-field="qne_prno" data-width="8%" data-filter-control="input">QNE PR #</th> -->
-          <th data-field="created_dt" data-width="8%" data-filter-control="input">PR Date</th>
+          <th data-field="created_dt" data-width="8%" data-filter-control="input">PO Date</th>
           <th data-field="term" data-width="11%" >Terms</th>
           <th data-width="12%" data-field="actions" class="text-center">Action</th>
           </tr>
