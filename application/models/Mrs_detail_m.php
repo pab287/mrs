@@ -1272,6 +1272,14 @@ class Mrs_detail_m extends CI_Model {
 
 					$this->sendTelegram($tempId);
 
+					$employeeId = $this->core_layout->getCurrentEmployeeId();
+					$ndata = array();
+					$ndata["mrshead_id"] = $$tempId;
+                    $ndata["notification"] = "Requested item Successfully saved!";
+                    $ndata["type"] = "save";
+                    $ndata["employee_id"] = $employeeId;
+					$this->db->insert($this->requestLogTable, $ndata);
+
 					$resultset["response"] = true;
 					$resultset["created_id"] = $tempId;
 				}else{
@@ -1466,19 +1474,21 @@ class Mrs_detail_m extends CI_Model {
 		$query = $this->db->update($this->table, $data, $where);
 
 		if($query){
-			$ndata = array();
-			$userId = $this->core_layout->getUserId();
-
-			$headId = $this->db->get_where($this->table, $where)->row();
-			$rs = $this->db->get_where($this->mrsHeadTable, array('id' => $headId->mrshead_id))->row();
-
-			$ndata['module'] = 'Canvass';
-			$ndata['type'] = 'update';
-
-			$ndata['msg'] = "Successfully updated requested item to `$data[itemStatus]` with RS # `$rs->mrscontrolno`";
-			$ndata['created_by'] = $userId;
-
-			$this->db->insert('gccmrs.masterfile_logs', $ndata);
+			if(!isset($where['itemStatus'])){
+				$ndata = array();
+				$userId = $this->core_layout->getUserId();
+	
+				$headId = $this->db->get_where($this->table, $where)->row();
+				$rs = $this->db->get_where($this->mrsHeadTable, array('id' => $headId->mrshead_id))->row();
+	
+				$ndata['module'] = 'Canvass';
+				$ndata['type'] = 'update';
+	
+				$ndata['msg'] = "Successfully updated requested item to `$data[itemStatus]` with RS # `$rs->mrscontrolno`";
+				$ndata['created_by'] = $userId;
+	
+				$this->db->insert('gccmrs.masterfile_logs', $ndata);
+			}
 		}
 		return $this->db->affected_rows();
 	}

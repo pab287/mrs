@@ -2906,7 +2906,7 @@ class Mrs extends CI_Controller{
             }else if($Mrslist->status=="AWARDED" ) {
                  $mrs_status = '<h4> <span class="label label-info">'. strtoupper($Mrslist->status).'</span></h4>';
             // }else if($Mrslist->status=="PR For Approval" && count($count_supplier)>=3 ){
-            }else if($Mrslist->status=="PR For Approval" ){
+            }else if($Mrslist->status=="PR For Approval" || $Mrslist->status=="PO For Approval"){
                  $mrs_status = '<h4> <span class="label label-danger">'. strtoupper($Mrslist->status).'</span></h4>';
             // }else if($Mrslist->status=="PR APPROVED" && count($count_supplier)>=3){
             }else if($Mrslist->status=="PR APPROVED" || $Mrslist->status=="PO APPROVED"){
