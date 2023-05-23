@@ -39,7 +39,11 @@
                                         <th data-field="created_date" data-width="165" data-sortable="true" data-align="left">Created Date</th>
                                     </tr>
                                 </thead>
-                                <tbody></tbody>
+                                <tbody>
+                                    <tr>
+                                        <td colspan="5" class="text-center">Loading... Please Wait</td>
+                                    </tr>
+                                </tbody>
                             </table>
                         </div>
                     </div>
