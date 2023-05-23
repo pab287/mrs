@@ -44,7 +44,11 @@
           <th data-field="action" data-align="center" data-width="105px">Action</th>
         </tr>
       </thead>
-		<tbody></tbody>
+		<tbody>
+      <tr>
+        <td colspan="8" class="text-center">Loading... Please Wait</td>
+      </tr>
+    </tbody>
 		</table>
 		</div>
 		</div>
