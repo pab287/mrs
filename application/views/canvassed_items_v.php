@@ -424,7 +424,7 @@ var _backToPrSupplierCanvass = function(){
 
 	if(selected.length > 0){
 		$.ajax({
-			url: "<?php //echo site_url("mrs/back_topr_canvass"); ?>",
+			url: "<?php echo site_url("mrs/back_topr_canvass"); ?>",
 			type: "post",
 			dataType: "json",
 			data: _formData,
@@ -434,7 +434,7 @@ var _backToPrSupplierCanvass = function(){
 					$("#modal-canvass").modal("hide");
 				}else{
 					if(typeof json.toastr_msg !== "undefined"){
-						toastr.warning(json.toastr_msg, "Canvassed item back to PR");
+						toastr.warning(json.toastr_msg, "Canvassed item back to PO");
 					}
 				}
 			}

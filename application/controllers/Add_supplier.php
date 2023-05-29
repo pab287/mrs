@@ -174,6 +174,16 @@ class Add_supplier extends CI_Controller
 
 		$update = $this->tblItemSupplier->update(array('mrsdetailid' => $this->input->post('id')), $data);
 		$arrSelected = $this->setSupplierMetaSelectedBrand($mrsId, $amount, $currency, $brand, $sIndex, $selectedIndex);
+
+        if($this->check_item_if_po($mrsId) > 0){
+            $this->db->update('pr_body2', array('itemstatus' => 'Cancelled PO'), array('mrsbody_id' => $mrsId));
+
+            $this->db->select('pr_id');
+            $this->db->from('pr_body2');
+            $q = $this->db->get()->row();
+
+            $this->db->update('pr_body2', array('pr_status' => 'Cancelled PO'), array('id' => $q->pr_id));
+        }
 		
 		$data = array(
 			'itemStatus' => 'AWARDED',
@@ -1985,5 +1995,22 @@ class Add_supplier extends CI_Controller
             $result = $this->tblSuppliers->getPrItems($id, $prno);
             echo json_encode($result);
         }
+   }
+
+   function check_item_if_po($id){
+    $this->db->from('pr_body2');
+    $this->db->where('mrsbody_id', $id);
+    $query = $this->db->get();
+
+    return $query->num_rows();
+   }
+
+   function testx($id = 10434){
+        $this->db->select('pr_id');
+        $this->db->from('pr_body2');
+        $this->db->where('mrsbody_id', $id);
+        $q = $this->db->get()->row();
+
+        var_dump($q->pr_id);
    }
 }
