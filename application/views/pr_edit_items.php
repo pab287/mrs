@@ -333,7 +333,7 @@
 				<div class="row">
 					<div class="col-md-12 text-right">
 						<button type="button" class="btn btn-primary">SAVE CHANGES</button>
-						<button type="button" class="btn btn-danger">BACK TO PR</button>
+						<button type="button" class="btn btn-danger">BACK TO PO</button>
 					</div>
 				</div>
 			</div>

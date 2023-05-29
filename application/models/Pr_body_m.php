@@ -377,7 +377,7 @@ class Pr_body_m extends CI_Model {
 					
 					$insertedQty = $this->updatePrQty($mrsBody, $arrData);
 					if($insertedQty){
-						if($_ItemStatus == "Recanvass PO"){
+						if($_ItemStatus == "Recanvassed PO"){
 							$updateRecanvass = $this->updateRecanvassPrItems($cId, $cQty);
 							if($updateRecanvass){ $editedPr = true; }
 						}else if($_ItemStatus == "Cancelled PO"){
@@ -424,7 +424,7 @@ class Pr_body_m extends CI_Model {
 			foreach($query->result() as $rs){
 				// if($rs->itemstatus == "PR For Approval"){ $pendingCount++; }
 				if($rs->itemstatus == "PO For Approval"){ $pendingCount++; }
-				if($rs->itemstatus == "Recanvass PO"){ $recanvassCount++; }
+				if($rs->itemstatus == "Recanvassed PO"){ $recanvassCount++; }
 				if($rs->itemstatus == "Cancelled PO"){ $cancelledCount++; }
 			}
 			
@@ -701,7 +701,7 @@ class Pr_body_m extends CI_Model {
 		$emailSent = false;
 		if(isset($post["id"], $post["pr_id"]) && $post["id"] && $post["pr_id"]){
 			$prId = $post["pr_id"];
-			$itemStatus = "Recanvass PR";
+			$itemStatus = "Recanvassed PO";
 			$remarks = $post["remarks"];
 			
 			foreach($post["id"] as $id){
@@ -805,11 +805,11 @@ class Pr_body_m extends CI_Model {
 				switch($itemStatus){
 					case "Approved PR": $tempSubject .= " has been Approved"; break;					
 					case "Disapproved PR": $tempSubject .= " has been Disapproved"; break;					
-					case "Recanvass PR": $tempSubject .= ", Items has been Recanvassed"; break;					
+					case "Recanvassed PR": $tempSubject .= ", Items has been Recanvassed"; break;					
 					case "Cancelled PR": $tempSubject .= ", Items has been Cancelled"; break;
 					case "Approved PO": $tempSubject .= " has been Approved"; break;					
 					case "Disapproved PO": $tempSubject .= " has been Disapproved"; break;					
-					case "Recanvass PO": $tempSubject .= ", Items has been Recanvassed"; break;					
+					case "Recanvassed PO": $tempSubject .= ", Items has been Recanvassed"; break;					
 					case "Cancelled PO": $tempSubject .= ", Items has been Cancelled"; break;
 				}
 				
