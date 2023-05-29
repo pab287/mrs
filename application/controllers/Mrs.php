@@ -115,11 +115,10 @@ class Mrs extends CI_Controller{
     }
 
 	public function back_topr_canvass(){
-		// $data = $this->canvassed->backToPrCanvass();
-        return 0;
-		// $this->output
-        // ->set_content_type('json')
-        // ->set_output(json_encode($data));
+		$data = $this->canvassed->backToPrCanvass();
+		$this->output
+        ->set_content_type('json')
+        ->set_output(json_encode($data));
 	}
 
 	public function save_canvassed_modal(){
