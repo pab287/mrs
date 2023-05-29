@@ -161,6 +161,7 @@ $currencyData["eur"] = "&#8364; EUR";
 		<table id="table_pr" class="table table-striped table-bordered table-hover" 
 			data-toggle="table"
 			data-url="<?php echo site_url("pr_head/ajax_table_pr/{$prId}"); ?>"
+			data-row-attributes="rowAttributes"
 			data-mobile-responsive="true">
 		<thead>
 			<tr>
@@ -373,6 +374,12 @@ $currencyData["eur"] = "&#8364; EUR";
 		</div><!-- /.modal-content -->
 	</div><!-- /.modal-dialog -->
 </div><!-- /.modal -->
+
+<style>
+	#table_pr tbody tr.row-disabled td.status{
+		color: #e7505a;
+	}
+</style>
 <script type="text/javascript">
 var prno;
 var _awardedItemList = $("#awarded-item_list");
@@ -428,8 +435,8 @@ $(document).ready(function() {
 			
 			setTimeout(function(){
 				_disableCancelledItems(_data);
-			}, 200);
-
+			}, 1000);
+			
 			if(result.data.length == 0){
 				$("#btnApproved").prop('disabled', true);
 			}
@@ -582,6 +589,8 @@ $(document).ready(function() {
 			$("#modal-change_supplier input#supplier_name").val(currentText);
 		});
 	}, 200);
+
+	
 });
 
 jQuery(document).on("click", ".btnSaveChanges", function(){
@@ -1024,7 +1033,6 @@ function pr_details(){
 			var _createdAt = moment(data.data.created_dt).format('MMMM DD, YYYY');
 			var _prAddress = (data.data.address)? data.data.address: "No Assigned Address";
 			$('#prno').append('<p style="padding: 0;"><b>'+data.data.prno+'</b></p>');
-			console.log(data.data.qne_prno)
 			// if(typeof data.data.qne_prno !== "undefined" && data.data.qne_prno !== ""){
 			// 	$('#qne_prno').append('<p style="padding: 0;"><b>'+data.data.qne_prno+'</b></p>');
 			// }else{
@@ -1710,6 +1718,14 @@ function undoPO(id){
 			}
 		});         
 	});
+}
+
+function rowAttributes(row, index){
+	if(row.state == false){
+		return {
+			'class' : 'row-disabled'
+		}
+	}
 }
 </script>
 <div class="modal fade" id="modal-resend_pr" role="dialog">

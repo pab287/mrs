@@ -977,15 +977,15 @@ var dtTable = function(){
                 if(typeof tempStatus !== "undefined" && (tempStatus !== "CANCELLED" || tempStatus !== "Done PO") && 
                 typeof rowStatus !== "undefined" && (rowStatus !== "CANCELLED" || rowStatus == "PR For Approval" || rowStatus == "PO For Approval" ) && 
                 typeof isEditable !== "undefined" && isEditable == true){
-                    _tempButton += "<li><a href='javascript:void(0);' onclick='cancelPrItemModalTrigger("+row.id+")'><i class='fa fa-ban'></i> Cancel PR</a></li>";
+                    _tempButton += "<li><a href='javascript:void(0);' onclick='cancelPrItemModalTrigger("+row.id+")'><i class='fa fa-ban'></i> Cancel PO</a></li>";
                 }
-                if(typeof tempStatus !== "undefined" && (tempStatus == "FOR VERIFICATION" || tempStatus == "PENDING")){
+                if(typeof tempStatus !== "undefined" && (tempStatus == "FOR VERIFICATION" || tempStatus == "PENDING" || tempStatus == 'IN PROGRESS')){
                     if(typeof isEditable !== "undefined" && isEditable == true){
                         /* user and requestor section */
                         _tempButton += "<li><a href='javascript:void(0);' onclick='updateModalTrigger("+row.id+")'><i class='fa fa-edit'></i> Edit</a></li>";
                         _tempButton += "<li><a href='javascript:void(0);' onclick='cancelModalTrigger("+row.id+")'><i class='fa fa-ban'></i> Cancel</a></li>";
                     }
-                    if(_warehouseRequestItemVerification && (typeof rowStatus !== "undefined" && (rowStatus == "FOR VERIFICATION" || rowStatus == "PENDING"))){
+                    if(_warehouseRequestItemVerification && (typeof rowStatus !== "undefined" && (rowStatus == "FOR VERIFICATION" || rowStatus == "PENDING" || rowStatus == 'IN PROGRESS'))){
                         /* validator section */
                         _tempButton += "<li><a href='javascript:void(0);' onclick='onHandModalTrigger("+row.id+")'><i class='fa fa-thumbs-o-up'></i> On-hand</a></li>";
                         _tempButton += "<li><a href='javascript:void(0);' onclick='noStockModalTrigger("+row.id+")'><i class='fa fa-thumbs-o-down'></i> No Stock</a></li>";
@@ -993,7 +993,7 @@ var dtTable = function(){
                     if(_requestItemVerification && (typeof rowStatus !== "undefined" && rowStatus == "NO STOCK")){
                         _tempButton += "<li><a href='javascript:void(0);' onclick='verifyModalTrigger("+row.id+")'><i class='fa fa-edit'></i> For Canvassing</a></li>";
                     }
-                    if(_requestItemVerification && (typeof rowStatus !== "undefined" && (rowStatus == "FOR VERIFICATION"|| rowStatus == "PENDING"))){
+                    if(_requestItemVerification && (typeof rowStatus !== "undefined" && (rowStatus == "FOR VERIFICATION"|| rowStatus == "PENDING" || rowStatus == 'IN PROGRESS'))){
                         _tempButton += "<li class='divider'></li>";
                         _tempButton += "<li><a href='javascript:void(0);' onclick='confirmRemoveItem("+row.id+")'><i class='fa fa-trash'></i> Remove</a></li>";
                     }
@@ -1012,7 +1012,7 @@ var dtTable = function(){
         drawCallback: function(){
             var isEditable = _tempData.is_editable;
             var tempStatus = _tempData.status;
-            if((typeof isEditable !== "undefined" && isEditable == true) && (typeof tempStatus !== "undefined" && (tempStatus == "FOR VERIFICATION" || tempStatus == "PENDING"))){
+            if((typeof isEditable !== "undefined" && isEditable == true) && (typeof tempStatus !== "undefined" && (tempStatus == "FOR VERIFICATION" || tempStatus == "PENDING" || tempStatus == 'IN PROGRESS'))){
                 var tempId = (typeof _tempData.id !== "undefined")? _tempData.id: 0;
                 var toolbar = jQuery("#toolbar-request_item");
                 toolbar.empty().append("<div class='toolbar-actions'><button type='button' class='btn btn-primary' onClick='modalAdditem("+tempId+")'><i class='fa fa-plus'></i> Add Item</button></div>");
