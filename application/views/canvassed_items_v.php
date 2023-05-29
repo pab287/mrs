@@ -421,23 +421,28 @@ var _backToPrSupplierCanvass = function(){
 	
 	var _formData = _form.serialize();
 	_formData += "&selected_index="+_index;
-	
-	$.ajax({
-		url: "<?php echo site_url("mrs/back_topr_canvass"); ?>",
-		type: "post",
-		dataType: "json",
-		data: _formData,
-		success: function(json){
-			if(json.response){
-				_dtCanvassed.ajax.reload();
-				$("#modal-canvass").modal("hide");
-			}else{
-				if(typeof json.toastr_msg !== "undefined"){
-					toastr.warning(json.toastr_msg, "Canvassed item back to PR");
+
+	if(selected.length > 0){
+		$.ajax({
+			url: "<?php //echo site_url("mrs/back_topr_canvass"); ?>",
+			type: "post",
+			dataType: "json",
+			data: _formData,
+			success: function(json){
+				if(json.response){
+					_dtCanvassed.ajax.reload();
+					$("#modal-canvass").modal("hide");
+				}else{
+					if(typeof json.toastr_msg !== "undefined"){
+						toastr.warning(json.toastr_msg, "Canvassed item back to PR");
+					}
 				}
 			}
-		}
-	});
+		});
+	}else{
+		toastr.error( "Select atleast one(1) Brand.","New Request Item",5000);
+	}
+	
 }
 
 var closeDtCanvassedRow = function(){

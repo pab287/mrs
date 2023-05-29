@@ -282,7 +282,7 @@ class Pr_head extends CI_Controller
 		if($prId){
 			$where = array(
 				"pr_id"=> $prId,
-				"itemstatus"=> "Recanvass PO",
+				"itemstatus"=> "Recanvassed PO",
 				"itemstatus !="=> "PO For Approval", 
 			);
 			
@@ -888,13 +888,13 @@ class Pr_head extends CI_Controller
 				$prStatus = "";
 
                 $for_approval_selected = ($lst->itemstatus == "PR For Approval" || $lst->itemstatus == 'PO For Approval') ? 'selected' : "";
-                $recanvass_selected = ($lst->itemstatus == "Recanvass PR" || $lst->itemstatus == 'Recanvass PO') ? 'selected' : "";
+                $recanvass_selected = ($lst->itemstatus == "Recanvassed PR" || $lst->itemstatus == 'Recanvassed PO') ? 'selected' : "";
                 $cancelled_selected = ($lst->itemstatus == 'Cancelled PR' || $lst->itemstatus == 'Cancelled PO') ? 'selected' : "";
 
 				$statusHtml = "";
 				$statusHtml .= "<select id='item_status' name='item_status[]' class='form-control' data-id='{$lst->id}'>";
 				$statusHtml .= "<option value='PO For Approval' {$for_approval_selected}>PO FOR APPROVAL</option>";
-				$statusHtml .= "<option value='Recanvass PO' {$recanvass_selected}>RECANVASS ITEM</option>";
+				$statusHtml .= "<option value='Recanvassed PO' {$recanvass_selected}>RECANVASS ITEM</option>";
 				$statusHtml .= "<option value='Cancelled PO' {$cancelled_selected}>CANCEL ITEM</option>";
 				$statusHtml .= "</select>";
 				

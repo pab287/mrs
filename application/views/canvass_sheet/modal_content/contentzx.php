@@ -242,7 +242,7 @@ $metaSelected = (isset($meta["s{$index}selected_brand"]) && $meta["s{$index}sele
 <div class="modal-footer">
 <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
 <?php if($backToPr && $prbody_id): ?>
-<button type="button" class="btn btn-warning btnPR">Back to PR</button>
+<button type="button" class="btn btn-warning btnPR">Back to PO</button>
 <?php endif; ?>
 <?php if($isPage == "pending"): ?>
 <button type="button" class="btn btn-primary btnSave">Save</button>

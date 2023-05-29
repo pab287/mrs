@@ -44,7 +44,7 @@ class Pr_head_link_update extends CI_Controller
 					$this->mrsdetails->update(array('id'=>$key->mrsbody_id, 'itemStatus'=>'PO For Approval'), $update_mrsdetail);
 					
 					$updateCancelled = array("itemStatus"=>"FOR CANVASSING", "itempr"=>NULL);
-					$this->mrsdetails->update(array('id'=>$key->mrsbody_id, 'itemStatus'=>'Recanvass PO'), $updateCancelled);
+					$this->mrsdetails->update(array('id'=>$key->mrsbody_id, 'itemStatus'=>'Recanvassed PO'), $updateCancelled);
 
 					/*** supplier table ***/
 					$update_itemsupplier = array('status' => 'Approved PO'); 
@@ -136,7 +136,7 @@ class Pr_head_link_update extends CI_Controller
 					$this->mrsdetails->update(array('id'=>$key->mrsbody_id, 'itemStatus'=>'PO For Approval'), $update_mrsdetail);
 					
 					$updateCancelled = array("itemStatus"=>"FOR CANVASSING", "itempr"=>NULL);
-					$this->mrsdetails->update(array('id'=>$key->mrsbody_id, 'itemStatus'=>'Recanvass PO'), $updateCancelled);
+					$this->mrsdetails->update(array('id'=>$key->mrsbody_id, 'itemStatus'=>'Recanvassed PO'), $updateCancelled);
 					
 					$update_itemsupplier = array('status' => 'Disapproved PO'); 
 					$this->tblItemSupplier->update(array('id' => $key->itemsupplier_id, 'status'=>'PO For Approval'), $update_itemsupplier);
@@ -183,7 +183,7 @@ class Pr_head_link_update extends CI_Controller
 					$this->mrsdetails->update(array('id'=>$key->mrsbody_id, 'itemStatus'=>'PO For Approval'), $update_mrsdetail);
 					
 					$updateCancelled = array("itemStatus"=>"FOR CANVASSING", "itempr"=>NULL);
-					$this->mrsdetails->update(array('id'=>$key->mrsbody_id, 'itemStatus'=>'Recanvass PO'), $updateCancelled);
+					$this->mrsdetails->update(array('id'=>$key->mrsbody_id, 'itemStatus'=>'Recanvassed PO'), $updateCancelled);
 					
 					$update_itemsupplier = array('status' => 'Cancelled PO'); 
 					$this->tblItemSupplier->update(array('id' => $key->itemsupplier_id, 'status'=>'PO For Approval'), $update_itemsupplier);

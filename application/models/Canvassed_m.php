@@ -176,7 +176,7 @@ class Canvassed_m extends CI_Model {
 				
 				$where = array();
 				$where["id"] = $post["prbody_id"];
-				$where["itemstatus"] = "Recanvass PR";
+				$where["itemstatus"] = "Recanvassed PO";
 				
 				$data = array();
 				$data["price"] = $price;
@@ -219,7 +219,7 @@ class Canvassed_m extends CI_Model {
 							$ndata = array();
 							$ndata["mrshead_id"] = $rowRequest->mrshead_id;
 							$ndata["mrsdetail_id"] = $rowRequest->id;
-							$ndata["notification"] = "Request item `{$rowRequest->description}` has been updated and was brought back to PR.";
+							$ndata["notification"] = "Request item `{$rowRequest->description}` has been updated and was brought back to PO.";
 							$ndata["current_qty"] = $rowRequest->edited_qty;
 							$ndata["updated_qty"] = $qty;
 							$ndata["unit"] = $unit;

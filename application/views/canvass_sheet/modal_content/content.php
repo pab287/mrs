@@ -333,7 +333,7 @@ $actionCounter = 0;
 		</button>
 		<ul class="dropdown-menu" role="menu" aria-labelledby="btnGroupVerticalDrop4">
 			<?php if(($backToPr && $backToPrCanvassed) && $prbody_id): ?>
-				<li><a href="javascript:void(0);" class="btnPR"><i class="fa fa-share-square-o"></i> Back to PR</a></li>
+				<li><a href="javascript:void(0);" class="btnPR"><i class="fa fa-share-square-o"></i> Back to PO</a></li>
 			<?php endif; ?>
 			<?php if($isPage == "pending"): ?>
 				<li><a href="javascript:void(0);" class="btnSave"><i class="fa fa-save"></i> Save</a></li>
@@ -346,7 +346,7 @@ $actionCounter = 0;
 <?php else: ?>
 	<?php if(($backToPr && $backToPrCanvassed) && $prbody_id): ?>
 	<?php $isBackToPr = true; ?>
-		<button type="button" class="btn btn-warning btnPR">Back to PR</button>
+		<button type="button" class="btn btn-warning btnPR">Back to PO</button>
 	<?php endif; ?>
 	<?php if($isPage == "pending"): ?>
 		<button type="button" class="btn btn-primary btnSave">Save</button>
