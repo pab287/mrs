@@ -597,7 +597,12 @@ class Pr_head extends CI_Controller
                     }
                     if ($privileges[$i]->privilege_name == "purchasers_action") {
                         $btn .='<a class="btn btn-sm yellow-soft" href="javascript:void()" title="Print" onclick="print_pr(' . "'" . $lst->id . "'" . ')"><i class="fa fa-print"></i></a>';
-                        $btn .='<a class="btn btn-sm green-dark" href="javascript:void()" title="QNE Status" onclick="qne_stat(' . "'" . $lst->id . "'" . ')"><i class="fa fa-file"></i></a>';
+                        // $btn .='<a class="btn btn-sm green-dark" href="javascript:void()" title="QNE Status" onclick="qne_stat(' . "'" . $lst->id . "'" . ')"><i class="fa fa-file"></i></a>';
+                        if($lst->pr_status == 'Done PO' || $lst->pr_status == 'Approved PO'){
+                            $btn .='<a class="btn btn-sm green-dark" href="javascript:void()" title="QNE Status" onclick="qne_stat(' . "'" . $lst->id . "'" . ')"><i class="fa fa-file"></i></a>';
+                        }else{
+                            $btn .='<a class="btn btn-sm green-dark" href="javascript:void()" title="QNE Status"><i class="fa fa-file"></i></a>';
+                        }
                     }
                     if ($privileges[$i]->privilege_name == "cmd_view_pr_dt") {
                         // $btn .= '<a class="btn btn-xs red" href="javascript:void(0);" title="View" onclick="check_pr(' . "'" . $lst->id . "','".$st."'".')"><i class="fa fa-eye"></i></a>';
@@ -719,7 +724,12 @@ class Pr_head extends CI_Controller
 			
                      /*** $btn .='<a class="btn btn-xs purple" href="javascript:void()" title="View" onclick="view_pr(' . "'" . $myList->id . "'" . ')"><i class="fa fa-eye"></i></a>'; ***/
 			 		$btn .='<a class="btn btn-sm yellow-soft" href="javascript:void()" title="Print" onclick="print_pr(' . "'" . $myList->id . "'" . ')"><i class="fa fa-print"></i></a>';
-			 		$btn .='<a class="btn btn-sm green-dark" href="javascript:void()" title="QNE Status" onclick="qne_stat(' . "'" . $myList->id . "'" . ')"><i class="fa fa-file"></i></a>';
+			 		// $btn .='<a class="btn btn-sm green-dark" href="javascript:void()" title="QNE Status" onclick="qne_stat(' . "'" . $myList->id . "'" . ')"><i class="fa fa-file"></i></a>';
+                     if($myList->pr_status == 'Approved PO' || $myList->pr_status == 'Done PO'){
+                        $btn .='<a class="btn btn-sm green-dark" href="javascript:void()" title="QNE Status" onclick="qne_stat(' . "'" . $myList->id . "'" . ')"><i class="fa fa-file"></i></a>';
+                    }else{
+                        $btn .='<a class="btn btn-sm green-dark disabled" href="javascript:void()" title="QNE Status"><i class="fa fa-file"></i></a>';
+                    }
                  }
              }
 			
