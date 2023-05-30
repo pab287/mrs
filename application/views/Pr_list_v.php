@@ -683,6 +683,18 @@ if(data.data.qne_status == "Pending"){
     _tempHtml +="</div>";
     return _tempHtml;
   }
+
+  function toDone(){
+    swal({
+      title: "Approved PO",
+      text: "Purchase Order must be in `Done` status to receive.",
+      type: "warning",
+      showCancelButton: false,
+      confirmButtonClass: "btn-danger",
+      confirmButtonText: "Close",
+      closeOnConfirm: true,
+    });
+  }
 </script>
 
 <div class="modal fade" id="modal_form_qne" role="dialog">

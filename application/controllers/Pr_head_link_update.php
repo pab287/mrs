@@ -23,6 +23,7 @@ class Pr_head_link_update extends CI_Controller
 		$post = $this->input->post();
 		$resultset = array();
 		$emailSent = false;
+
 		if(isset($post["id"], $post["type"]) && $post["id"] && $post["type"]){
 			$id= $post["id"];
 			$type= $post["type"];
