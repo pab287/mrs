@@ -177,12 +177,13 @@ class Add_supplier extends CI_Controller
 
         if($this->check_item_if_po($mrsId) > 0){
             $this->db->update('pr_body2', array('itemstatus' => 'Cancelled PO'), array('mrsbody_id' => $mrsId));
-
+        
             $this->db->select('pr_id');
             $this->db->from('pr_body2');
+            $this->db->where('mrsbody_id', $mrsId);
             $q = $this->db->get()->row();
-
-            $this->db->update('pr_body2', array('pr_status' => 'Cancelled PO'), array('id' => $q->pr_id));
+        
+            $this->db->update('pr_head', array('pr_status' => 'Cancelled PO'), array('id' => $q->pr_id));
         }
 		
 		$data = array(

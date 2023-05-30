@@ -603,7 +603,15 @@ class Pr_head extends CI_Controller
                         // $btn .= '<a class="btn btn-xs red" href="javascript:void(0);" title="View" onclick="check_pr(' . "'" . $lst->id . "','".$st."'".')"><i class="fa fa-eye"></i></a>';
                     }
                     if ($privileges[$i]->privilege_name == "view_receiving") {
-                        $btn .= '<a class="btn btn-sm red" href="'.base_url().'pr_head/receiving?id='. $lst->id .'" title="Receive"><i class="fa fa-inbox"></i></a>';
+                        // $btn .= '<a class="btn btn-sm red" href="'.base_url().'pr_head/receiving?id='. $lst->id .'" title="Receive"><i class="fa fa-inbox"></i></a>';
+                        if($lst->pr_status == 'Done PO'){
+                            $btn .= '<a class="btn btn-sm red" href="'.base_url().'pr_head/receiving?id='. $lst->id .'" title="Receive"><i class="fa fa-inbox"></i></a>';
+                        }else if($lst->pr_status == 'Cancelled PO' || $lst->pr_status == 'Recanvassed PO' || $lst->pr_status == 'PO For Approval'){
+                            $btn .= '<a class="btn btn-sm red disabled" href="javascript:void(0)" title="Receive"><i class="fa fa-inbox"></i></a>';
+                        }else{
+                            $toDone = 'onclick="toDone()"';
+                            $btn .= '<a class="btn btn-sm red" href="javascript:void(0)" '.$toDone.' title="Receive"><i class="fa fa-inbox"></i></a>';
+                        }
                     }
                 }
                 $rsno = $this->generateRsNumberByPrId($lst->id);
@@ -727,7 +735,14 @@ class Pr_head extends CI_Controller
             for ($i=0; $i<sizeof($privileges); $i++) {
                 if ($privileges[$i]->privilege_name == "view_receiving") {
                     /* $btn .= '<a class="btn btn-xs red" href="'.base_url().'pr_head/receiving?id='. $myList->id .'" title="Receive"><i class="fa fa-eye"></i> Receive</a>'; */
-                    $btn .= '<a class="btn btn-sm red" href="'.base_url().'pr_head/receiving?id='. $myList->id .'" title="Receive"><i class="fa fa-inbox"></i></a>';
+                    if($myList->pr_status == 'Done PO'){
+                        $btn .= '<a class="btn btn-sm red" href="'.base_url().'pr_head/receiving?id='. $myList->id .'" title="Receive"><i class="fa fa-inbox"></i></a>';
+                    }else if($myList->pr_status == 'Cancelled PO' || $myList->pr_status == 'Recanvassed PO' || $myList->pr_status == 'PO For Approval'){
+                        $btn .= '<a class="btn btn-sm red disabled" href="javascript:void(0)" title="Receive"><i class="fa fa-inbox"></i></a>';
+                    }else{
+                        $toDone = 'onclick="toDone()"';
+                        $btn .= '<a class="btn btn-sm red" href="javascript:void(0)" '.$toDone.' title="Receive"><i class="fa fa-inbox"></i></a>';
+                    }
                 }
             }
 
@@ -879,7 +894,7 @@ class Pr_head extends CI_Controller
 				
 				$remarks = ($lst->remarks)? $lst->remarks: "";
 				$state = ($remarks)? "btn-info": "";
-				$itemStatus = ($lst->itemstatus == "PR For Approval" || $lst->itemstatus == "Approved Item" || $lst->itemstatus == 'PO For Approval' || $lst->itemstatus == 'Approved PO') ? true: false;
+				$itemStatus = ($lst->itemstatus == "PR For Approval" || $lst->itemstatus == "Approved Item" || $lst->itemstatus == 'PO For Approval' || $lst->itemstatus == 'Approved PO' || $lst->itemstatus == 'Done PO') ? true: false;
 				$noData = true;
 				$qtyHtml = "";
 				
@@ -898,7 +913,8 @@ class Pr_head extends CI_Controller
 				$statusHtml .= "<option value='Cancelled PO' {$cancelled_selected}>CANCEL ITEM</option>";
 				$statusHtml .= "</select>";
 				
-				if($editable && $itemStatus && ($this->editPrList || $this->managePr)){
+				$isCancelledPO = $editable && $lst->itemstatus == 'Cancelled PO';
+                if($editable && $itemStatus && ($this->editPrList || $this->managePr) || $isCancelledPO){
 					$prStatus = $statusHtml;
 					$remarksHtml .= "<input type='hidden' class='pr_id' name='pr_id[]' value='{$lst->id}' />";
 					$remarksHtml .= "<input type='hidden' id='pr_remarks-{$lst->id}' class='pr_remarks' name='remarks[]' />";
@@ -1013,6 +1029,7 @@ class Pr_head extends CI_Controller
         $list = $this->prbodytbl->get_by_pr_head_id($id);              
         foreach ($list as $Mrslist)
         {                   
+            // var_dump($Mrslist);
             $row   = array();
             /*** $row[] = '<h4> <span class="label label-success">'.$Mrslist->mrsno.'</span></h4>'; ***/
             $row[] = $Mrslist->id;
@@ -1048,25 +1065,39 @@ class Pr_head extends CI_Controller
             $row[] = $Mrslist->item_unit;     
             $get_det = $this->test->get_items_pending_detail($Mrslist->mrsbody_id);
             $row[] = $get_det;
-            $row[] = '<input type="number" value="'.$Mrslist->served.'" id="served_qty'.$Mrslist->id.'" class="form-control" />';
-            $row[] = '<select name="served_status" id="served_status'.$Mrslist->id.'" class="form-control"><option value="Complete" '.($Mrslist->served_status=="Complete"?" selected":"").'>Complete </option>
-            <option value="Partial" '.($Mrslist->served_status=="Partial"?" selected":"").'>Partial </option></select>';
+            if($Mrslist->itemstatus == 'Done PO'){
+                $row[] = '<input type="number" value="'.$Mrslist->served.'" id="served_qty'.$Mrslist->id.'" class="form-control" />';
+                $row[] = '<select name="served_status" id="served_status'.$Mrslist->id.'" class="form-control"><option value="Complete" '.($Mrslist->served_status=="Complete"?" selected":"").'>Complete </option>
+                <option value="Partial" '.($Mrslist->served_status=="Partial"?" selected":"").'>Partial </option></select>';
+            }else{
+                $row[] = ' --- ';
+                $row[] = $Mrslist->itemstatus;
+            }
 
              $a = new DateTime($Mrslist->served_dt);
 			$formatted_date = $a->format('M d, Y'); // 2003-10-16
 
-            $row[] = ' <div class="form-group"><div class="input-group date dt_ndd_rsd">
+                if($Mrslist->itemstatus == 'Done PO'){
+                    $row[] = ' <div class="form-group"><div class="input-group date dt_ndd_rsd">
                     <input type="text" class="form-control" name="date_needed'.$Mrslist->id.'" id="date_needed'.$Mrslist->id.'" value="'.$formatted_date.'"/>
                     <span class="input-group-addon"><span class="glyphicon glyphicon-calendar"></span></span>
                 </div</div>';
-            $row[] = '<a class="btn btn-sm btn-primary"  title="Receive" onclick="receive(' . "'" . $Mrslist->id . "'" . ')">Receive</a>';
+                    $row[] = '<a class="btn btn-sm btn-primary"  title="Receive" onclick="receive(' . "'" . $Mrslist->id . "'" . ')">Receive</a>';
+                }else{
+                    $row[] = ' --- ';
+                    $row[] = ' --- ';
+                }
             $row[] = $Mrslist->qty;
             for ($i=0; $i<sizeof($privileges); $i++) {
                 if ($privileges[$i]->privilege_name == "view_receiving") {
                     $btn .= '<a class="btn btn-sm red" href="'.base_url().'?id='. $Mrslist->id .'" title="Receive"><i class="fa fa-eye"></i> Receive</a>';
                 }
             }
-            $row[] = '<textarea width="150px" id="served_rr'.$Mrslist->id.'" class="form-control" style="resize: none;">'.$Mrslist->served_rr.'</textarea>';
+            if($Mrslist->itemstatus == 'Done PO'){
+                $row[] = '<textarea width="150px" id="served_rr'.$Mrslist->id.'" class="form-control" style="resize: none;">'.$Mrslist->served_rr.'</textarea>';
+            }else{
+                $row[] = ' --- ';
+            }
             $data[] = $row;
         }         
         
@@ -1438,7 +1469,7 @@ class Pr_head extends CI_Controller
         $currDate  = date("Y-m-d H:i:s");
         $session_data = $this->session->userdata('logged_in'); 
         $pr_po = $this->input->post('qne_stat');
-        $pr_stat = "PO Approved";
+        $pr_stat = "Approved PO";
         if($pr_po!=null)
         {
             $pr_stat = "Done PO";
@@ -1450,7 +1481,8 @@ class Pr_head extends CI_Controller
             'pr_status' => $pr_stat,
             'qne_dt' => $currDate,
             'qne_by' => $session_data['firstname'].' '.$session_data['lastname'],
-        );        
+        ); 
+        
         $_update = $this->prheadtbl->update(array('id' => $this->input->post('qne_id')), $data);
         if($_update){
             $this->core_layout->po_logs($this->input->post('qne_id'), "Successfully Done PO with PO no. of `$data[qne_status]` with remarks of `$data[qne_remarks]`", 'update', 'Done PO');
@@ -1459,7 +1491,7 @@ class Pr_head extends CI_Controller
         }
 
         $getbypr = $this->prheadtbl->get_pr_id($this->input->post('qne_id'));     
-
+    
         foreach ($getbypr as $key)
         {
             $data2 = array(
@@ -1477,11 +1509,14 @@ class Pr_head extends CI_Controller
 
         foreach ($getbypr as $key)
         {
+            $status = $key->itemstatus == 'Approved PO' ? 'Done PO' : $key->itemstatus;
             $data2 = array(
                 'update_po_dt' => $currDate,
                 'update_po_by' => $session_data['firstname'].' '.$session_data['lastname'],      
                 'itempo' => $this->input->post('qne_stat'),
+                'itemstatus' => $status
             );
+
             $this->prbodytbl->update(array('mrsbody_id' => $key->mrsbody_id), $data2);
         }
         echo json_encode(array(

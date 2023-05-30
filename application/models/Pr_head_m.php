@@ -729,6 +729,7 @@ class Pr_head_m extends CI_Model {
 			);
 
 			$this->db->where("pr_id", $get['id']);
+			$this->db->where('itemstatus', 'Done PO');
 			$this->db->update('gccmrs.pr_body2', $_data);
 
 			$result['state'] = true;
