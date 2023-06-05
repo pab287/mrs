@@ -1507,7 +1507,7 @@ class Add_supplier extends CI_Controller
        // $message.="<b>PR Status: </b>".($getMrsDet->pr_status=="PR For Approval"?"PR For Approval":$getMrsDet->pr_status)."<br>";
 
        
-        $this->email->subject("PO No:".$prno);
+        $this->email->subject("PR No:".$prno);
         $message.=$this->input->post('content');
         $message.= $this->load->view('templates/pr3',$datas,TRUE);
         $this->email->message($message);
