@@ -1399,7 +1399,7 @@ function save_status(type, type2){
 				},
 				success: function(json) {
 					if(json.response){
-						toastr.success("PO "+type+" item(s)", "PO No. "+prno+" has been "+type2);						
+						toastr.success("PO "+type+" item(s)", "PR No. "+prno+" has been "+type2);						
 						setTimeout(function(){
 							window.location.href = json.redirect;
 						}, 3000);
@@ -1410,7 +1410,7 @@ function save_status(type, type2){
 					if(json.email_sent){ toastr.success("PO "+type2+" item(s)", "Email has been sent."); }
 				},
 				error: function(jqXHR, textStatus, errorThrown){
-					toastr.error("PO "+type2+" item(s)", "Failed to "+type+" PO No. "+prno);
+					toastr.error("PO "+type2+" item(s)", "Failed to "+type+" PR No. "+prno);
 				}
 			});         
 		});

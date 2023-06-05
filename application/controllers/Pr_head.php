@@ -1495,9 +1495,9 @@ class Pr_head extends CI_Controller
         
         $_update = $this->prheadtbl->update(array('id' => $this->input->post('qne_id')), $data);
         if($_update){
-            $this->core_layout->po_logs($this->input->post('qne_id'), "Successfully Done PO with PO no. of `$data[qne_status]` with remarks of `$data[qne_remarks]`", 'update', 'Done PO');
+            $this->core_layout->po_logs($this->input->post('qne_id'), "Successfully Done PO with PR no. of `$data[qne_status]` with remarks of `$data[qne_remarks]`", 'update', 'Done PO');
         }else{
-            $this->core_layout->po_logs($this->input->post('qne_id'), "Failed to Done PO with PO no. of `$data[qne_status]` with remarks of `$data[qne_remarks]`", 'update', 'Done PO');
+            $this->core_layout->po_logs($this->input->post('qne_id'), "Failed to Done PO with PR no. of `$data[qne_status]` with remarks of `$data[qne_remarks]`", 'update', 'Done PO');
         }
 
         $getbypr = $this->prheadtbl->get_pr_id($this->input->post('qne_id'));     
@@ -1913,7 +1913,7 @@ $this->mrsdetails->update(array('id' => $get_mrs_body->id), $data2);
         //$getMrsDetails = $this->prbodytbl->send_for_po($id);
 
 
-        $pono = "PO".date("y-").str_pad($id, 5, "0", STR_PAD_LEFT);
+        $pono = "PR".date("y-").str_pad($id, 5, "0", STR_PAD_LEFT);
         $data = array(
             'pono' => $pono,
         );        
