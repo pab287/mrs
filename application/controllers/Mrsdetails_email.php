@@ -198,7 +198,7 @@ class Mrsdetails_Email extends CI_Controller
     public function send_email_po($status,$id)
     {
         //$last_record = $this->prheadtbl->get_last_record();
-        $pono = "PO".date("y-").str_pad($id, 5, "0", STR_PAD_LEFT);
+        $pono = "PR".date("y-").str_pad($id, 5, "0", STR_PAD_LEFT);
         $data = array(
             'pono' => $pono,
             'pr_status' =>  $status." PO"

@@ -1443,7 +1443,7 @@ class Add_supplier extends CI_Controller
         $datas['item_Detail1'] = $this->load->model('Mrs_detail_m');
         $datas['id'] = $id;
         
-        $prno = "PO".date("y-").str_pad($id, 5, "0", STR_PAD_LEFT);
+        $prno = "PR".date("y-").str_pad($id, 5, "0", STR_PAD_LEFT);
         $data = array(
             'prno' => $prno,
         );        
