@@ -48,7 +48,7 @@
                                     <th data-field="project_site" data-width="350" data-sortable="true">Project Site</th>
                                     <th data-field="company" data-width="125" data-sortable="true">Company</th>
                                     <th data-field="section" data-width="165" data-sortable="true" data-align="left">Project</th>
-                                    <th data-field="delivery_location" data-width="200" data-sortable="true" data-align="left">Delivery Location</th>
+                                    <!-- <th data-field="delivery_location" data-width="200" data-sortable="true" data-align="left">Delivery Location</th> -->
                                     <th data-field="action" data-width="100" data-align="center">Action</th>
                                     </tr>
                                 </thead>
