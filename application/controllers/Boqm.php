@@ -372,4 +372,11 @@ class Boqm extends CI_Controller
         ->set_content_type('json')
         ->set_output(json_encode($data));
     }
+
+    function request_delivery_listing($id){
+        $data = $this->boqm->requestDeliveryListing($id);
+		$this->output
+        ->set_content_type('json')
+        ->set_output(json_encode($data));
+    }
 }

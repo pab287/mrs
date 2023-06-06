@@ -54,14 +54,12 @@
                                                 <select id="section" name="section" class="form-control select2" data-validation="required"></select>
                                             </div>
                                         </div>
-                                        <div class="col-4 col-md-4">
+                                        <!-- <div class="col-4 col-md-4">
                                             <div class="form-group">
                                                 <label>Delivery Location *</label>
                                                 <select id="delivery_location" name="delivery_location" class="form-control select2" data-validation="required"></select>
                                             </div>
-                                        </div>
-                                    </div>
-                                    <div class="row">
+                                        </div> -->
                                         <div class="col-4 col-md-4">
                                             <div class="form-group">
                                                 <label>Requested By *</label>
@@ -69,6 +67,14 @@
                                             </div>
                                         </div>
                                     </div>
+                                    <!-- <div class="row">
+                                        <div class="col-4 col-md-4">
+                                            <div class="form-group">
+                                                <label>Requested By *</label>
+                                                <select id="requested_by" name="prepared_by" class="form-control select2" data-validation="required"></select>
+                                            </div>
+                                        </div>
+                                    </div> -->
                                 </div>
                             </form>
                         </div>
@@ -81,6 +87,9 @@
                             <ul class="nav nav-tabs">
                                 <li class="active">
                                     <a href="#tab_item-list" class="active" data-toggle="tab" aria-expanded="true">Item List <span id="items_" class="glyphicon glyphicon-exclamation-sign text-danger hidden" aria-hidden="true"></span></a>
+                                </li>
+                                <li>
+                                    <a href="#tab_item-delivery" onclick="deliveryDtTable()" data-toggle="tab" aria-expanded="true">Delivery Location <span id="delivery_" class="glyphicon glyphicon-exclamation-sign text-danger hidden" aria-hidden="true"></span></a>
                                 </li>
                                 <li class="">
                                     <a href="#tab_item-user" onclick="userDtTable()" data-toggle="tab" aria-expanded="false">User List <span id="users_" class="glyphicon glyphicon-exclamation-sign text-danger hidden" aria-hidden="true"></span></a>
@@ -99,6 +108,23 @@
                                                 <th>PO'ED Quantity</th>
                                                 <th>Unit</th>
                                                 <th>Action</th>
+                                            </tr>
+                                        </thead>
+                                    </table>
+                                </div>
+                                <div class="tab-pane" id="tab_item-delivery">
+                                    <table id="table-delivery_item" class="table table-bordered table-striped mt-2" style="width: 100%;">
+                                    <!-- <colgroup>
+                                    <col width="15%">
+                                    <col width="*">
+                                    </colgroup> -->
+                                        <thead>
+                                            <tr>
+                                                <th>MRS #</th>
+                                                <th>Item</th>
+                                                <th>Delivery Location</th>
+                                                <th>Status</th>
+                                                <th>Date Needed</th>
                                             </tr>
                                         </thead>
                                     </table>
@@ -267,6 +293,7 @@
                 targets: 0,
                 orderable: false,
                 defaultContent: "",
+                width: "5%"
             },{
                 data: "item",
                 targets: 1,
@@ -359,6 +386,78 @@
                 var toolbar = jQuery("#toolbar-request_user");
                 toolbar.empty().append("<div class='toolbar-actions'><button type='button' class='btn btn-primary' onClick='modalAddUser()'><i class='fa fa-plus'></i> Add User</button></div>");
             }
+        });
+    }
+
+    var deliveryDtTable = function(){
+        userTable = $("#table-delivery_item").DataTable({
+            dom: '<"#toolbar-request_delivery.dt_request-item toolbar">frtlip',
+            serverSide: true,
+            processing: true,
+            retrieve: true,
+            autowidth: false,
+            order: [[4, 'desc']],
+            ajax: {
+                url: "<?php echo site_url("boqm/request_delivery_listing/"); ?>" + boqmId,
+                type: "post",
+                global: false,
+            },
+            columns: [
+                { data: "mrsnumber", width: "10%", className: 'text-center' },
+                { data: "item",  width: "40%" },
+                { data: "delivery_location",  width: "20%", className: "text-center" },
+                { data: "status",  width: "15%", className: "text-center" },
+                { data: "urgency_date", className: "text-center"}
+            ],
+            columnDefs: [
+                {
+                    targets : 1,
+                    render: function(data, type, row){
+                        var tempItemCode = (typeof row.itemcode !== "undefined" && row.itemcode)? row.itemcode: "No stock code";
+                        var html = "";
+                        html += "<div class='custom-content'>";
+                        html += "<p style='margin-bottom: 0;'>"+data+"</p>";
+                        html += "<p style='margin-bottom: 0; font-weight: 700'>Item Code: "+tempItemCode+"</p>";
+                        html += "<p style='margin-bottom: 0; font-size: 12px'>Date Created: "+row.date_needed+"</p>";
+                        html += "<p style='margin-bottom: 0; font-size: 12px'>Date Needed: "+moment(row.urgency_date).format('MMMM DD, YYYY')+"</p>";
+                        html += "</div>";
+                        return html;
+                    }
+                },
+                {
+                    targets: 3,
+                    render: function(data){
+                        var rqsClass = '';
+
+                        if(data == 'Done PO' || data == 'Complete' || data == 'COMPLETED'){
+                            rqsClass = 'label-primary';
+                        }else if(data == 'PENDING' || data == 'FOR VERIFICATION' || data == 'IN PROGRESS'){
+                            rqsClass = 'bg-orange bg-font-orange';
+                        }else if(data == 'CANCELLED' || data == 'Disapproved PO'){
+                            rqsClass = 'label-danger';
+                        }else if(data == 'FOR CANVASSING' || data == 'Recanvass'){
+                            rqsClass = 'label-warning';
+                        }else if(data == 'ONHAND' || data == 'CANVASSED' || data == 'AWARDED'){
+                            rqsClass = 'label-success';
+                        }else if(data == 'NO STOCK'){
+                            rqsClass = 'label-danger';
+                        }else if(data == 'PO For Approval'){
+                            rqsClass = 'bg-green-jungle';
+                        }else if(data == 'Approved PO'){
+                            rqsClass = 'label-info';
+                        }else{
+                            rqsClass = 'bg-dark';
+                        }
+
+                        return '<span class="label label-sm label-custom_status '+rqsClass+'">' + data + '</span>';
+                    }
+                },
+                {
+                    targets: 4,
+                    visible: false,
+                    searchable: false,
+                }
+            ]
         });
     }
 
@@ -1140,6 +1239,7 @@
         userDtTable();
         validateAddRequestForm();
         getActivityLog();
+        deliveryDtTable();
     });
 
     var getActivityLog = function(){

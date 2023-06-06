@@ -598,20 +598,20 @@
                     // section
 
                     // delivery location
-                    const delivery_location = new Option(data.delivery_location, data.delivery_location, true, true);
-                    $("#delivery_location").html(delivery_location);
+                    // const delivery_location = new Option(data.delivery_location, data.delivery_location, true, true);
+                    // $("#delivery_location").html(delivery_location);
 
-                    if(data.delivery_location == 'other'){
-                        var parentDiv = $('#delivery_location').parent("div");
-                        location_tempTextArea = parentDiv.find("textarea#other_location");
-                        if(data.delivery_location == "other" && location_tempTextArea.length == 0){
-                            parentDiv.append("<textarea id='other_location' name='other_location' class='form-control temp-other_control' style='resize: vertical;' rows='5' data-validation='required'>"+data.other_location+"</textarea>");
-                        }else{
-                            location_tempTextArea.remove();
-                        }
-                    }else{
-                        $("textarea#other_location").remove();
-                    }
+                    // if(data.delivery_location == 'other'){
+                    //     var parentDiv = $('#delivery_location').parent("div");
+                    //     location_tempTextArea = parentDiv.find("textarea#other_location");
+                    //     if(data.delivery_location == "other" && location_tempTextArea.length == 0){
+                    //         parentDiv.append("<textarea id='other_location' name='other_location' class='form-control temp-other_control' style='resize: vertical;' rows='5' data-validation='required'>"+data.other_location+"</textarea>");
+                    //     }else{
+                    //         location_tempTextArea.remove();
+                    //     }
+                    // }else{
+                    //     $("textarea#other_location").remove();
+                    // }
                     // delivery location
                 }
             }).on('select2:unselect', function(e){
