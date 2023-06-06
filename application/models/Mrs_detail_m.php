@@ -35,7 +35,7 @@ class Mrs_detail_m extends CI_Model {
 			$employeeId = $this->core_layout->getCurrentEmployeeId();
 			$otherSection = (isset($post["other_section"]) && $post["other_section"])? $post["other_section"]: array();
 			$post['boqm_id'] = (isset($post['boqm_id']) && $post['boqm_id'] != '') ? $post['boqm_id'] : '0';
-			$post['isUrgent'] = $post['isUrgent'] == 0 ? 0 : 1;
+			$post['isUrgent'] = (isset($post['isUrgent']) && $post['isUrgent']) ? 1 : NULL;
 			if(is_array($otherSection) && count($otherSection) > 0){
 				$post["other_section"] = serialize($post["other_section"]);
 			}
@@ -1224,7 +1224,8 @@ class Mrs_detail_m extends CI_Model {
 		if(isset($post) && $post){
 			$rsNumber = (isset($post["mrscontrolno"]) && $post["mrscontrolno"])? $post["mrscontrolno"]: 0;
 			$post['boqm_id'] = (isset($post['boqm_id']) && $post['boqm_id'] != '') ? $post['boqm_id'] : 0;
-			$post['isUrgent'] = $post['isUrgent'] == 0 ? 0 : 1;
+			// $post['isUrgent'] = $post['isUrgent'] == 0 ? 0 : 1;
+			$post['isUrgent'] = (isset($post['isUrgent']) && $post['isUrgent']) ? 1 : NULL;
 
 			$mrsNoExist = $this->checkMrsControlNoExist($rsNumber);
 			if($mrsNoExist == false){
