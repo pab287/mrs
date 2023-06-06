@@ -1181,8 +1181,8 @@ class Mrs_detail_m extends CI_Model {
 				$arrData["urgent"] = (isset($tempRow->isUrgent) && $tempRow->isUrgent == "1")? "Urgent": "Regular";
 				$arrData["urgent_type"] = (isset($tempRow->urgent_type) && $tempRow->urgent_type)? $tempRow->urgent_type: "Not Urgent";
 				$arrData["date_needed"] = (isset($tempRow->urgency_date) && $tempRow->urgency_date !== "0000-00-00")? $tempRow->urgency_date: Date("Y-m-d");
-				// $arrData["itemStatus"] = "FOR VERIFICATION"; -> original source code
-				$arrData["itemStatus"] = "FOR CANVASSING";
+				$arrData["itemStatus"] = "FOR VERIFICATION"; // -> original source code
+				// $arrData["itemStatus"] = "FOR CANVASSING";
 				$arrData["specs"] = $post["specification"];
 
 				$inserted = $this->db->insert($this->table, $arrData);
@@ -1251,8 +1251,8 @@ class Mrs_detail_m extends CI_Model {
 				}
 				$post["urgency_date"] = date("Y-m-d", strtotime($tempDate));
 
-				// $post["status"] = "FOR VERIFICATION"; -> original source code
-				$post["status"] = "FOR CANVASSING";
+				$post["status"] = "FOR VERIFICATION"; // -> original source code
+				// $post["status"] = "FOR CANVASSING";
 
 				$otherSection = (isset($post["other_section"]) && $post["other_section"])? $post["other_section"]: array();
 				if(is_array($otherSection) && count($otherSection) > 0){
@@ -1335,8 +1335,8 @@ class Mrs_detail_m extends CI_Model {
 							$rowData["date_needed"] = Date("Y-m-d", strtotime($tempRow->urgency_date));
 						}
 						$rowData["specs"] = $value->specification;
-						// $rowData["itemStatus"] = "FOR VERIFICATION"; -> original source code
-						$rowData["itemStatus"] = "FOR CANVASSING";
+						$rowData["itemStatus"] = "FOR VERIFICATION"; // -> original source code
+						// $rowData["itemStatus"] = "FOR CANVASSING";
 	
 						$data = $this->db->insert($this->table, $rowData);
 					}
