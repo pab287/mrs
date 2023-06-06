@@ -98,7 +98,7 @@
                                         </div>
                                     </div>
                                     <div class="row">
-                                        <div class="col-4 col-md-4">
+                                        <!-- <div class="col-4 col-md-4">
                                             <div class="form-group">
                                                 <label>Urgency *</label>
                                                 <template v-if="item.is_editable == true">
@@ -112,7 +112,7 @@
                                                 <p class="form-control" disabled>{{item.isUrgent === '1'? 'Urgent': 'Regular'}}</p>
                                                 </template>
                                             </div>
-                                        </div>
+                                        </div> -->
                                         <div id="urgency_type-content">
                                             <template v-if="item.isUrgent == '1'">
                                             <div class="col-4 col-md-4">

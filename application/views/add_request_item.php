@@ -66,7 +66,7 @@
                                         </div>
                                     </div>
                                     <div class="row">
-                                        <div class="col-4 col-md-4">
+                                        <!-- <div class="col-4 col-md-4">
                                             <div class="form-group">
                                                 <label>Urgency *</label>
                                                 <select id="isUrgent" class="form-control select2" name="isUrgent" data-validation="required">
@@ -75,7 +75,7 @@
                                                     <option value="1">Urgent</option>
                                                 </select>
                                             </div>
-                                        </div>
+                                        </div> -->
                                         <div id="urgency_type-content"></div>
                                         <div class="col-2 col-md-2">
                                             <div class="form-group">
@@ -84,7 +84,7 @@
                                                     <span class="input-group-addon">
                                                         <i class="fa fa-calendar"></i>
                                                     </span>
-                                                    <input id="urgency_date" name="urgency_date" type="text" class="form-control" data-validation="required" autocomplete="off" disabled />
+                                                    <input id="urgency_date" name="urgency_date" type="text" class="form-control" data-validation="required" autocomplete="off" />
                                                 </div>
                                             </div>
                                         </div>
@@ -643,6 +643,28 @@
         $("#date_needed").val( new_date2.format("MMM DD, YYYY"));
         dtTable();
         validateAddRequestForm();
+
+        var rsNeeded = $(".dt_rsneeded");
+        var d = new Date();
+        var y = d.getFullYear();
+        var m = d.getMonth()+1;
+        var t = d.getDate();
+
+        var datesArray = [];
+        for(var i=0; i<=6; i++){
+            var tempDate = new Date(y, m - 1, t+i);
+            datesArray.push(tempDate);
+        }
+        var tempMinDate = moment(new Date(y, m - 1, t+7));
+
+        rsNeeded.find("#urgency_date").prop("disabled", false);
+        rsNeeded.datetimepicker({
+            format: "MMM DD, YYYY",
+            locale: "en",
+            allowInputToggle: true,
+            minDate: tempMinDate,
+            disabledDates: datesArray,
+        });
     });
 
     var modalAdditem = function(){
