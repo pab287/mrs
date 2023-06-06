@@ -49,9 +49,8 @@
                 'project_site' => $post['project_site'],
                 'company' => $post['company'],
                 'section' => $post['section'],
-                'delivery_location' => $post['delivery_location'],
+                // 'delivery_location' => $post['delivery_location'],
                 'prepared_by' => $post['prepared_by'],
-                'delivery_location' => $post['delivery_location'],
                 'added_by' => $userId,
                 'other_project' => $other_project,
                 'other_section' => $other_section,
@@ -1425,5 +1424,85 @@
             $this->db->where('id', $id);
             $query = $this->db->get();
             return $query->row()->project_site;
+        }
+
+        function requestDeliveryListing($id){
+            $resultset = array();
+            $post = $this->input->post();
+
+            $order_val = array(array("column"=>"1", "dir"=>"desc"));
+            $search = (isset($post["search"]['value']) && $post["search"]['value'])? $post["search"]['value']: false;
+            $limit = (isset($post["length"]) && $post["length"])? $post["length"]: 10;
+            $offset = (isset($post["start"]) && $post["start"])? $post["start"]: 0;
+            $sortBy =  (isset($post["columns"]) && $post["columns"])? $post["columns"]: 1;
+            $sortOrder = (isset($post["order"]) && $post["order"])? $post["order"]: $order_val;
+
+            $rowData = $this->get_all_dt_delivery($limit, $offset, $sortBy, $sortOrder, $search, $id);
+            $rowCount = $this->get_all_dt_delivery_count($search, $id);
+
+            $resultset["recordsTotal"] = $rowCount;
+            $resultset["recordsFiltered"] = $rowCount;
+            $resultset["data"] = $rowData;
+
+            return $resultset;
+        }
+
+        function get_all_dt_delivery($limit, $offset, $sortBy, $sortOrder, $search = null, $id){
+            $data = array();
+            $arrData = array();
+            $filterFields = array('mrsnumber', 'item', 'delivery_location', 'other_location', 'status');
+
+            $this->db->select('a.*, b.mrsnumber, b.delivery_location, b.status, b.date_needed, b.urgency_date');
+            $this->db->from('boqm_item a');
+            $this->db->join('mrshead b', 'b.boqm_id = a.boqm_id');
+            $this->db->join('mrsdetails c', "c.mrshead_id = b.id AND c.item_id = a.item_id", 'left');
+            $this->db->where('a.boqm_id', $id);
+            
+            if($limit != -1){
+                $this->db->limit($limit, $offset);
+            }
+
+            if($search){
+                foreach($filterFields as $key => $field){
+                    if($key == 0){
+                        $this->db->like($field, $search, "both");
+                    }else{
+                        $this->db->or_like($field, $search, "both");
+                    }
+                }
+            }
+            
+            $i = $sortOrder[0]['column'];
+            $this->db->order_by($sortBy[$i]['data'], $sortOrder[0]['dir']);
+            $this->db->group_by('b.id');
+            $query = $this->db->get();
+
+            return $query->result();
+        }
+
+        function get_all_dt_delivery_count($search = null, $id){
+            $data = array();
+            // $arrData = array();
+
+            $filterFields = array('mrsnumber', 'item', 'delivery_location', 'other_location', 'status');
+            
+            $this->db->select('a.*, b.mrsnumber, b.delivery_location, b.status, b.date_needed, b.urgency_date');
+            $this->db->from('boqm_item a');
+            $this->db->join('mrshead b', 'b.boqm_id = a.boqm_id');
+            $this->db->join('mrsdetails c', "c.mrshead_id = b.id AND c.item_id = a.item_id", 'left');
+            $this->db->where('a.boqm_id', $id);
+            
+            if($search){
+                foreach($filterFields as $key => $field){
+                    if($key == 0){
+                        $this->db->like($field, $search, "both");
+                    }else{
+                        $this->db->or_like($field, $search, "both");
+                    }
+                }
+            }
+            $this->db->group_by('b.id');
+            $query = $this->db->get();
+            return $query->num_rows();
         }
     }

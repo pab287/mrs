@@ -53,14 +53,12 @@
                                                 <select id="section" name="section" class="form-control select2" data-validation="required"></select>
                                             </div>
                                         </div>
-                                        <div class="col-4 col-md-4">
+                                        <!-- <div class="col-4 col-md-4">
                                             <div class="form-group">
                                                 <label>Delivery Location *</label>
                                                 <select id="delivery_location" name="delivery_location" class="form-control select2" data-validation="required"></select>
                                             </div>
-                                        </div>
-                                    </div>
-                                    <div class="row">
+                                        </div> -->
                                         <div class="col-4 col-md-4">
                                             <div class="form-group">
                                                 <label>Requested By *</label>
@@ -68,6 +66,14 @@
                                             </div>
                                         </div>
                                     </div>
+                                    <!-- <div class="row">
+                                        <div class="col-4 col-md-4">
+                                            <div class="form-group">
+                                                <label>Requested By *</label>
+                                                <select id="requested_by" name="prepared_by" class="form-control select2" data-validation="required"></select>
+                                            </div>
+                                        </div>
+                                    </div> -->
                                 </div>
                             </form>
                         </div>
