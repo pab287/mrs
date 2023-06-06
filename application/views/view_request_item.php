@@ -113,7 +113,7 @@
                                                 </template>
                                             </div>
                                         </div> -->
-                                        <div id="urgency_type-content">
+                                        <!-- <div id="urgency_type-content">
                                             <template v-if="item.isUrgent == '1'">
                                             <div class="col-4 col-md-4">
                                                 <div class="form-group">
@@ -130,7 +130,7 @@
                                                 </div>
                                             </div>
                                             </template>
-                                        </div>
+                                        </div> -->
                                         <div class="col-2 col-md-2">
                                             <div class="form-group">
                                                 <label>Date Needed *</label>
@@ -2940,6 +2940,9 @@ var getActivityLog = function(){
 .custom-content.request-description p:nth-child(4) { margin-top: 5px; color: #606c7d; font-weight: bold; }
 input.select2-search__field {
     text-transform: uppercase;
+}
+.cont .desc{
+    word-break: break-all
 }
 </style>
 </div>
