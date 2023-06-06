@@ -101,14 +101,12 @@ class Request_item_m extends CI_Model {
 		if(in_array("view_own_request", $this->privilegeNames)){
 			$this->db->where("h.created_by", $this->sessionId);
 			$this->db->or_where('bs.user_id', $userId);
-		}else{
-			$this->db->where("h.created_by", $this->sessionId);
-			$this->db->or_where('bs.user_id', $userId);
 		}
 
 		$this->db->limit($limit, $offset);
 		/*** $this->db->order_by('h.mrscontrolno','desc'); ***/
 		$this->db->order_by($tempSorting, $order);
+		$this->db->group_by('h.id');
 
 		$query = $this->db->get();
 		if($query->num_rows() > 0){ return $query->result(); }
@@ -136,9 +134,6 @@ class Request_item_m extends CI_Model {
 				$this->db->join('boqm_users bs', 'bs.boqm_id = boqm.id', "LEFT");
 
 				if(in_array("view_own_request", $this->privilegeNames)){
-					$this->db->where("h.created_by", $this->sessionId);
-					$this->db->or_where('bs.user_id', $userId);
-				}else{
 					$this->db->where("h.created_by", $this->sessionId);
 					$this->db->or_where('bs.user_id', $userId);
 				}
@@ -177,10 +172,8 @@ class Request_item_m extends CI_Model {
 					if(in_array("view_own_request", $this->privilegeNames)){
 						$this->db->where("h.created_by", $this->sessionId);
 						$this->db->or_where('bs.user_id', $userId);
-					}else{
-						$this->db->where("h.created_by", $this->sessionId);
-						$this->db->or_where('bs.user_id', $userId);
 					}
+
 					$this->db->where($arrFields);
 					if($arrLikeDescription){ $this->db->like("b.description", $arrLikeDescription); }
 					$query = $this->db->get();
@@ -234,11 +227,8 @@ class Request_item_m extends CI_Model {
 
 			if(in_array("view_own_request", $this->privilegeNames)){
 				$this->db->where("h.created_by", $this->sessionId);
-			}else{
-				$this->db->where("h.created_by", $this->sessionId);
 				$this->db->or_where('bs.user_id', $userId);
 			}
-			$this->db->or_where('bs.user_id', $userId);
 
 			$this->db->limit($limit, $offset);
 			$this->db->order_by($tempSorting, $order);
@@ -342,9 +332,6 @@ class Request_item_m extends CI_Model {
 		$this->db->join('boqm_users bs', 'bs.boqm_id = boqm.id', "LEFT");
 
 		if(in_array("view_own_request", $this->privilegeNames)){
-			$this->db->where("h.created_by", $this->sessionId);
-			$this->db->or_where('bs.user_id', $userId);
-		}else{
 			$this->db->where("h.created_by", $this->sessionId);
 			$this->db->or_where('bs.user_id', $userId);
 		}
