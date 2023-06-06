@@ -156,6 +156,7 @@ class Mrs_detail_m extends CI_Model {
 			if($query->num_rows() == 1){
 				$row = $query->row();
 			}
+			unset($post['category_id']);
 
 			$update = $this->db->update($this->table, $post, $where);
 			$affectedRows = $this->db->affected_rows();
@@ -1055,7 +1056,8 @@ class Mrs_detail_m extends CI_Model {
 					$logData["notification"] = "Request Item `{$row->description}` verification from warehouse with quantity of {$tempQty} has been set to on hand!";
 					$this->db->insert($this->requestLogTable, $logData);
 				}
-				$this->db->select("id as mrsdetail_id, mrshead_id");
+				// $this->db->select("id as mrsdetail_id, mrshead_id");
+				$this->db->select("mrshead_id");
 				$qTemp = $this->db->get_where($this->table, $post);
 				if($qTemp->num_rows() == 1){
 					$tempRow = $qTemp->row();
@@ -1108,7 +1110,8 @@ class Mrs_detail_m extends CI_Model {
 					$logData["notification"] = "Request Item `{$row->description}` verification from warehouse with quantity of {$tempQty} has been set to no stock!";
 					$this->db->insert($this->requestLogTable, $logData);
 				}
-				$this->db->select("id as mrsdetail_id, mrshead_id");
+				// $this->db->select("id as mrsdetail_id, mrshead_id");
+				$this->db->select("mrshead_id");
 				$qTemp = $this->db->get_where($this->table, $post);
 				if($qTemp->num_rows() == 1){
 					$tempRow = $qTemp->row();
