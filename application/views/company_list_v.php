@@ -1,6 +1,7 @@
 <?php
 $stateLabel = "Company List";
 $companyData = array();
+$_temprowCount = 0;
 if(isset($company_data) && $company_data){
     foreach ($company_data as $key => $value) {
         $companyData[$value->project] = $value->records;
@@ -141,8 +142,112 @@ $stateLabel = $stateLabel." - <small>{$tempStatus}</small>";
                 <?php endif; ?>
             </div>
         </section>
+
+        <hr style="border-top: 2px solid #3641503d;">
+        <section class="content">
+            <?php foreach($projects as $key => $value): ?>
+                <?php $_temprowCount = (isset($companyData[$value->code]) && $companyData[$value->code])? intval($companyData[$value->code]): 0; ?>
+            <?php endforeach; ?>
+            <?php $_rowCountOthers = (isset($companyData["other"]) && $companyData["other"])? intval($companyData["other"]): 0; ?>
+            <?php if($hwc_asphalt == 0 || $hwc_dpwh == 0 || $_temprowCount == 0 || $rowCountOthers == 0): ?>
+                <div class="row" style="margin-bottom: 20px">
+                    <div class="col-lg-3 col-md-4 col-sm-6 col-xs-12">
+                        <h4 class="widget-thumb-heading" style="color: #364150d9;">
+                            <b>No <?=$tempStatus ?> Data</b>
+                        </h4>
+                    </div>
+                </div>
+            <?php endif; ?>
+            <div class="row">
+                <?php if($hwc_asphalt == 0): ?>
+                    <div id="#" class="col-lg-3 col-md-4 col-sm-6 col-xs-12 <?=$isAdmin || $has_hwc_asphalt ? '' :'hidden' ?>">
+                        <a class="canvassing-company_list" href="javascript:void(0)">
+                            <div class="widget-thumb text-uppercase margin-bottom-20 bordered" style="background: #3641503d;">
+                                <h4 class="widget-thumb-heading" style="color: #ffff !important">Homeworld Construction Corporation<br><br><span style="color: #ffff !important">Asphalt</span></h4>
+                                <div class="widget-thumb-wrap">
+                                    <i class="widget-thumb-icon bg-green fa fa-cubes" style="background: #32c5d2a6"></i>
+                                    <div class="widget-thumb-body">
+                                        <span class="widget-thumb-subtitle" style="color: #ffff !important"><?php echo $tempStatus; ?></span>
+                                        <span class="widget-thumb-body-stat" data-counter="counterup" data-value="<?php echo $hwc_asphalt; ?>" style="color: #ffff !important"><?php echo $hwc_asphalt; ?></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+                <?php endif; ?>
+                <?php if($hwc_dpwh == 0): ?>
+                    <div id="#" class="col-lg-3 col-md-4 col-sm-6 col-xs-12 <?=$isAdmin || $has_hwc_dpwh ? '' :'hidden' ?> DPWH">
+                        <a class="canvassing-company_list" href="javascript:void(0)">
+                        <div class="widget-thumb text-uppercase margin-bottom-20" style="background: #3641503d;">
+                            <h4 class="widget-thumb-heading" style="color: #ffff !important">Homeworld Construction Corporation <br><br><span style="color: #ffff !important">DPWH</spabordered">n></h4>
+                            <div class="widget-thumb-wrap">
+                                <i class="widget-thumb-icon bg-green fa fa-cubes" style="background: #32c5d2a6"></i>
+                                <div class="widget-thumb-body">
+                                    <span class="widget-thumb-subtitle" style="color: #ffff !important"><?php echo $tempStatus; ?></span>
+                                    <span class="widget-thumb-body-stat" data-counter="counterup" data-value="<?php echo $hwc_dpwh; ?>" style="color: #ffff !important"><?php echo $hwc_dpwh; ?></span>
+                                </div>
+                            </div>
+                        </div>
+                        </a>
+                    </div>
+                <?php endif; ?>
+                <?php if(isset($projects) && $projects): ?>
+                    <?php foreach($projects as $key => $value): ?>
+                        <?php $_rowCount = (isset($companyData[$value->code]) && $companyData[$value->code])? intval($companyData[$value->code]): 0; ?>
+                        <?php if($_rowCount == 0): ?>
+                            <div id="#" class="col-lg-3 col-md-4 col-sm-6 col-xs-12 <?php echo strtoupper($value->desc); ?>">
+                                <a class="canvassing-company_list" href="javascript:void(0)">
+                                <div id="proj" class="widget-thumb text-uppercase margin-bottom-20 bordered" style="background: #3641503d;">
+                                    <h4 class="widget-thumb-heading" style="color: #ffff !important"><?php echo $value->desc; ?></h4>
+                                    <div class="widget-thumb-wrap">
+                                        <i class="widget-thumb-icon bg-green fa fa-cubes" style="background: #32c5d2a6"></i>
+                                        <div class="widget-thumb-body">
+                                            <span class="widget-thumb-subtitle" style="color: #ffff !important"><?php echo $tempStatus; ?></span>
+                                            <span class="widget-thumb-body-stat" data-counter="counterup" data-value="<?php echo $_rowCount; ?>" style="color: #ffff !important"><?php echo $_rowCount; ?></span>
+                                        </div>
+                                    </div>
+                                </div>
+                                </a>
+                            </div>
+                        <?php endif; ?>
+                    <?php endforeach; ?>
+                    <?php if($_rowCountOthers == 0): ?>
+                        <div id="#" class="col-lg-3 col-md-4 col-sm-6 col-xs-12 OTHERS">
+                            <a class="canvassing-company_list" href="javascript:void(0)">
+                            <div id="proj" class="widget-thumb text-uppercase margin-bottom-20 bordered" style="background: #3641503d;">
+                                <h4 class="widget-thumb-heading" style="color: #ffff !important">Others</h4>
+                                <div class="widget-thumb-wrap">
+                                    <i class="widget-thumb-icon bg-green fa fa-cubes" style="background: #32c5d2a6"></i>
+                                    <div class="widget-thumb-body">
+                                        <span class="widget-thumb-subtitle" style="color: #ffff !important"><?php echo $tempStatus; ?></span>
+                                        <span class="widget-thumb-body-stat" data-counter="counterup" data-value="<?php echo $_rowCountOthers; ?>" style="color: #ffff !important"><?php echo $_rowCountOthers; ?></span>
+                                    </div>
+                                </div>
+                            </div>
+                            </a>
+                        </div>
+                    <?php endif; ?>
+                <?php endif; ?>
+            </div>
+        </section>
     </div>
 </div>
+
+<?php if($hwc_asphalt == 0 || $hwc_dpwh == 0): ?>
+    <style>
+        #proj{
+            min-height: 186px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        #proj .widget-thumb-heading{
+            flex: 0 0 100%;
+            max-width: 100%;
+            margin: 0;
+        }
+    </style>
+<?php endif; ?>
 
 <script>
     $('#generalSearch').donetyping(function(e){
