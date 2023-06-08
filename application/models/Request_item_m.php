@@ -138,6 +138,7 @@ class Request_item_m extends CI_Model {
 					$this->db->or_where('bs.user_id', $userId);
 				}
 				
+				$this->db->group_by('h.id');
 				$this->db->group_start();
 				foreach ($arrLikeFields as $key => $value) {
 					if($key == 0){ $this->db->like($value, $tempSearch, "both"); }
@@ -229,6 +230,8 @@ class Request_item_m extends CI_Model {
 				$this->db->where("h.created_by", $this->sessionId);
 				$this->db->or_where('bs.user_id', $userId);
 			}
+
+			$this->db->group_by('h.id');
 
 			$this->db->limit($limit, $offset);
 			$this->db->order_by($tempSorting, $order);

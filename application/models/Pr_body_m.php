@@ -272,17 +272,18 @@ class Pr_body_m extends CI_Model {
 		return $this->db->affected_rows();
 	}
 
-	public function save_qty_history($data)
+	public function save_qty_history($data, $status)
 	{	
 		// $this->db->insert('prhistory', $data);
 		// return $this->db->insert_id();
 		$query = $this->db->insert('prhistory', $data);
 		$po_head_id = $this->getPOHeadID($data['prbody']);
 
+		$_status = $status == 'Complete' ? 'recieved item' : 'Partially recieved item';
 		if($query){
-			$this->core_layout->po_logs($po_head_id->pr_id, "Successfully Received item with Itemcode of `$po_head_id->code`", 'insert', 'receive PO');
+			$this->core_layout->po_logs($po_head_id->pr_id, "Successfully {$_status} with Itemcode of `$po_head_id->code`", 'insert', 'receive PO');
 		}else{
-			$this->core_layout->po_logs($po_head_id->pr_id, "failed to receive item with Itemcode of `$po_head_id->code`", 'insert', 'receive PO');
+			$this->core_layout->po_logs($po_head_id->pr_id, "failed to {$_status} with Itemcode of `$po_head_id->code`", 'insert', 'receive PO');
 		}
 
 		return $this->db->insert_id();
@@ -920,5 +921,29 @@ class Pr_body_m extends CI_Model {
 		$query = $this->db->get()->row();
 
 		return $query;
+	}
+
+	function getActivityLog($id=null){
+		$resultset = array();
+		if($id){
+			$tempDate = date('Y-m-d', strtotime('-7 days last sunday'));
+			$this->db->order_by("created_at", "DESC");
+			$query = $this->db->get_where("po_logs", array("po_id"=>$id, "created_at >="=>$tempDate, 'action' => 'receive PO'));
+			if($query->num_rows() > 0){
+				$tempRs = array();
+				foreach($query->result() as $kk => $vv){
+					$vv->logged_time = $this->core_layout->getTimeAgo($vv->created_at);
+					$tempRs[$kk] = $vv;
+				}
+				$resultset["response"] = true;
+				$resultset["count"] = $query->num_rows();
+				$resultset["rows"] = $tempRs;
+			}else{
+				$resultset["response"] = false;
+			}
+		}else{
+			$resultset["response"] = false;
+		}
+		return $resultset;
 	}
 }

@@ -197,6 +197,7 @@ function statusFormatter(value, row, index){
 		case "Disapproved PO": _htmlObject = "<span class='label label-sm label-custom_status label-danger'>"+value+"</span>"; break;
 		case "Recanvass": _htmlObject = "<span class='label label-sm label-custom_status label-warning'>"+value+"</span>"; break;
 		case "Cancelled PO": _htmlObject = "<span class='label label-sm label-custom_status bg-dark'>"+value+"</span>"; break;
+		case "Received": _htmlObject = "<span class='label label-sm label-custom_status label-primary'>"+value+"</span>"; break;
 	}
 	return _htmlObject;
 }
