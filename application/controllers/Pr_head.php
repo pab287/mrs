@@ -220,10 +220,11 @@ class Pr_head extends CI_Controller
 		// $approvedPR = ($prApproved || $prDonePo)? true: false;
 		$approvedPR = $this->prHeadApproved($prId);
 		$donePo = $this->prHeadDonePo($prId);
+		$received = $this->prHeadReceived($prId);
 
 		$prDisapproved = $this->prHeadDisapproved($prId);
 		
-		$data["_state"] = array("pending"=>$_prPending, "recanvass"=>$prPendingRecanvass, "cancelled"=>$prCancelled,"approved"=>$approvedPR, "disapproved"=>$prDisapproved, "donePo" => $donePo);
+		$data["_state"] = array("pending"=>$_prPending, "recanvass"=>$prPendingRecanvass, "cancelled"=>$prCancelled,"approved"=>$approvedPR, "disapproved"=>$prDisapproved, "donePo" => $donePo, "received" => $received);
 		
 		$astate = ($prDisapproved == false && $prApproved == false)? true: false;
 
@@ -375,6 +376,19 @@ class Pr_head extends CI_Controller
 				if($updatedCount == $prBody->num_rows()){ return true; }
 				else{ return false;	}
 			}
+			else{ return false; }
+		}else{ return false; }
+	}
+
+    private function prHeadReceived($prId=null){
+		if($prId){
+			$this->db->where("id", $prId);
+			$this->db->where("pr_status !=", "PO For Approval");
+			$this->db->where("pr_status", "Received");
+			$this->db->from("gccmrs.pr_head");
+			$prHead = $this->db->get();
+			
+			if($prHead->num_rows() > 0){ return true; }
 			else{ return false; }
 		}else{ return false; }
 	}
@@ -598,7 +612,7 @@ class Pr_head extends CI_Controller
                     if ($privileges[$i]->privilege_name == "purchasers_action") {
                         $btn .='<a class="btn btn-sm yellow-soft" href="javascript:void()" title="Print" onclick="print_pr(' . "'" . $lst->id . "'" . ')"><i class="fa fa-print"></i></a>';
                         // $btn .='<a class="btn btn-sm green-dark" href="javascript:void()" title="QNE Status" onclick="qne_stat(' . "'" . $lst->id . "'" . ')"><i class="fa fa-file"></i></a>';
-                        if($lst->pr_status == 'Done PO' || $lst->pr_status == 'Approved PO'){
+                        if($lst->pr_status == 'Done PO' || $lst->pr_status == 'Approved PO' || $lst->pr_status == 'Received'){
                             $btn .='<a class="btn btn-sm green-dark" href="javascript:void()" title="QNE Status" onclick="qne_stat(' . "'" . $lst->id . "'" . ')"><i class="fa fa-file"></i></a>';
                         }else{
                             $btn .='<a class="btn btn-sm green-dark" href="javascript:void()" title="QNE Status"><i class="fa fa-file"></i></a>';
@@ -611,7 +625,7 @@ class Pr_head extends CI_Controller
                         // $btn .= '<a class="btn btn-sm red" href="'.base_url().'pr_head/receiving?id='. $lst->id .'" title="Receive"><i class="fa fa-inbox"></i></a>';
                         if($lst->pr_status == 'Done PO'){
                             $btn .= '<a class="btn btn-sm red" href="'.base_url().'pr_head/receiving?id='. $lst->id .'" title="Receive"><i class="fa fa-inbox"></i></a>';
-                        }else if($lst->pr_status == 'Cancelled PO' || $lst->pr_status == 'Recanvassed PO' || $lst->pr_status == 'PO For Approval'){
+                        }else if($lst->pr_status == 'Cancelled PO' || $lst->pr_status == 'Recanvassed PO' || $lst->pr_status == 'PO For Approval' || $lst->pr_status == 'Received'){
                             $btn .= '<a class="btn btn-sm red disabled" href="javascript:void(0)" title="Receive"><i class="fa fa-inbox"></i></a>';
                         }else{
                             $toDone = 'onclick="toDone()"';
@@ -725,7 +739,7 @@ class Pr_head extends CI_Controller
                      /*** $btn .='<a class="btn btn-xs purple" href="javascript:void()" title="View" onclick="view_pr(' . "'" . $myList->id . "'" . ')"><i class="fa fa-eye"></i></a>'; ***/
 			 		$btn .='<a class="btn btn-sm yellow-soft" href="javascript:void()" title="Print" onclick="print_pr(' . "'" . $myList->id . "'" . ')"><i class="fa fa-print"></i></a>';
 			 		// $btn .='<a class="btn btn-sm green-dark" href="javascript:void()" title="QNE Status" onclick="qne_stat(' . "'" . $myList->id . "'" . ')"><i class="fa fa-file"></i></a>';
-                     if($myList->pr_status == 'Approved PO' || $myList->pr_status == 'Done PO'){
+                     if($myList->pr_status == 'Approved PO' || $myList->pr_status == 'Done PO' || $myList->pr_status == 'Received'){
                         $btn .='<a class="btn btn-sm green-dark" href="javascript:void()" title="QNE Status" onclick="qne_stat(' . "'" . $myList->id . "'" . ')"><i class="fa fa-file"></i></a>';
                     }else{
                         $btn .='<a class="btn btn-sm green-dark disabled" href="javascript:void()" title="QNE Status"><i class="fa fa-file"></i></a>';
@@ -745,7 +759,7 @@ class Pr_head extends CI_Controller
             for ($i=0; $i<sizeof($privileges); $i++) {
                 if ($privileges[$i]->privilege_name == "view_receiving") {
                     /* $btn .= '<a class="btn btn-xs red" href="'.base_url().'pr_head/receiving?id='. $myList->id .'" title="Receive"><i class="fa fa-eye"></i> Receive</a>'; */
-                    if($myList->pr_status == 'Done PO'){
+                    if($myList->pr_status == 'Done PO' || $myList->pr_status == 'Received'){
                         $btn .= '<a class="btn btn-sm red" href="'.base_url().'pr_head/receiving?id='. $myList->id .'" title="Receive"><i class="fa fa-inbox"></i></a>';
                     }else if($myList->pr_status == 'Cancelled PO' || $myList->pr_status == 'Recanvassed PO' || $myList->pr_status == 'PO For Approval'){
                         $btn .= '<a class="btn btn-sm red disabled" href="javascript:void(0)" title="Receive"><i class="fa fa-inbox"></i></a>';
@@ -904,7 +918,7 @@ class Pr_head extends CI_Controller
 				
 				$remarks = ($lst->remarks)? $lst->remarks: "";
 				$state = ($remarks)? "btn-info": "";
-				$itemStatus = ($lst->itemstatus == "PR For Approval" || $lst->itemstatus == "Approved Item" || $lst->itemstatus == 'PO For Approval' || $lst->itemstatus == 'Approved PO' || $lst->itemstatus == 'Done PO') ? true: false;
+				$itemStatus = ($lst->itemstatus == "PR For Approval" || $lst->itemstatus == "Approved Item" || $lst->itemstatus == 'PO For Approval' || $lst->itemstatus == 'Approved PO' || $lst->itemstatus == 'Done PO' || $lst->itemstatus == 'Received') ? true: false;
 				$noData = true;
 				$qtyHtml = "";
 				
@@ -1076,9 +1090,15 @@ class Pr_head extends CI_Controller
             $get_det = $this->test->get_items_pending_detail($Mrslist->mrsbody_id);
             $row[] = $get_det;
             if($Mrslist->itemstatus == 'Done PO'){
-                $row[] = '<input type="number" value="'.$Mrslist->served.'" id="served_qty'.$Mrslist->id.'" class="form-control" />';
-                $row[] = '<select name="served_status" id="served_status'.$Mrslist->id.'" class="form-control"><option value="Complete" '.($Mrslist->served_status=="Complete"?" selected":"").'>Complete </option>
+                if($Mrslist->served_status == 'Complete' && round($Mrslist->qty, 0) == $Mrslist->served){
+                    $row[] = $Mrslist->served;
+                    $row[] = $Mrslist->served_status;
+                }else{
+                    $_qty = $Mrslist->qty == 1 ? round($Mrslist->qty, 0) : ($Mrslist->served == 0 ? '' : $Mrslist->served);
+                    $row[] = '<input type="number" value="'.$_qty.'" id="served_qty'.$Mrslist->id.'" class="form-control" /><small id="served_msg'.$Mrslist->id.'" class="hidden" style="color: #e77676">Current qty is greater than Purchased order qty.</small>';
+                    $row[] = '<select name="served_status" id="served_status'.$Mrslist->id.'" class="form-control"><option value="Complete" '.($Mrslist->served_status=="Complete"?" selected":"").'>Complete </option>
                 <option value="Partial" '.($Mrslist->served_status=="Partial"?" selected":"").'>Partial </option></select>';
+                }
             }else{
                 $row[] = ' --- ';
                 $row[] = $Mrslist->itemstatus;
@@ -1088,11 +1108,16 @@ class Pr_head extends CI_Controller
 			$formatted_date = $a->format('M d, Y'); // 2003-10-16
 
                 if($Mrslist->itemstatus == 'Done PO'){
-                    $row[] = ' <div class="form-group"><div class="input-group date dt_ndd_rsd">
-                    <input type="text" class="form-control" name="date_needed'.$Mrslist->id.'" id="date_needed'.$Mrslist->id.'" value="'.$formatted_date.'"/>
-                    <span class="input-group-addon"><span class="glyphicon glyphicon-calendar"></span></span>
-                </div</div>';
-                    $row[] = '<a class="btn btn-sm btn-primary"  title="Receive" onclick="receive(' . "'" . $Mrslist->id . "'" . ')">Receive</a>';
+                    if($Mrslist->served_status == 'Complete' && round($Mrslist->qty, 0) == $Mrslist->served){
+                        $row[] = $formatted_date;
+                        $row[] = ' --- ';
+                    }else{
+                        $row[] = ' <div class="form-group"><div class="input-group date dt_ndd_rsd">
+                        <input type="text" class="form-control" name="date_needed'.$Mrslist->id.'" id="date_needed'.$Mrslist->id.'" value="'.$formatted_date.'"/>
+                        <span class="input-group-addon"><span class="glyphicon glyphicon-calendar"></span></span>
+                    </div</div>';
+                        $row[] = '<a class="btn btn-sm btn-primary"  title="Receive" onclick="receive(' . "'" . $Mrslist->id . "'" . ')">Receive</a>';
+                    }
                 }else{
                     $row[] = ' --- ';
                     $row[] = ' --- ';
@@ -1104,10 +1129,15 @@ class Pr_head extends CI_Controller
                 }
             }
             if($Mrslist->itemstatus == 'Done PO'){
-                $row[] = '<textarea width="150px" id="served_rr'.$Mrslist->id.'" class="form-control" style="resize: none;">'.$Mrslist->served_rr.'</textarea>';
+                if($Mrslist->served_status == 'Complete' && round($Mrslist->qty, 0) == $Mrslist->served){
+                    $row[] = $Mrslist->served_rr;
+                }else{
+                    $row[] = '<textarea width="150px" id="served_rr'.$Mrslist->id.'" class="form-control" style="resize: none;">'.$Mrslist->served_rr.'</textarea>';
+                }
             }else{
                 $row[] = ' --- ';
             }
+            $row['qty'] = round($Mrslist->qty);
             $data[] = $row;
         }         
         
@@ -2184,54 +2214,60 @@ $this->mrsdetails->update(array('id' => $get_mrs_body->id), $data2);
     public function edit_remarks()
     {
         $data = array(
-                            'remarks' => $this->input->post('field'),
-                        ); 
-                        $this->prbodytbl->update(array('id' => $this->input->post('id')), $data);
-                        echo json_encode(array(
+            'remarks' => $this->input->post('field'),
+        ); 
+        $this->prbodytbl->update(array('id' => $this->input->post('id')), $data);
+        echo json_encode(array(
             "status" => TRUE, 
         ));
     }
 
-    public function receive()
-    {
-        $date=date_create($this->input->post('date'));
-        $served_dt = date_format($date,"Y-m-d H:i:s");
-        $data = array(
-                            'served' => $this->input->post('qty'),
-                            'served_status' => $this->input->post('status'),
-                            'served_rr' => $this->input->post('rr'),
-                            'served_dt' => $served_dt,
-                        ); 
-                        $this->prbodytbl->update(array('id' => $this->input->post('id')), $data);
+    public function receive(){
+        $post = $this->input->post();
         
+        $check_qty = $this->db->get_where('gccmrs.pr_body2', array('id' => $post['id']))->row();
+        if($post['qty'] > round($check_qty->qty, 0)){
+            echo json_encode(
+                array(
+                    "status" => FALSE,
+                    "msg" => 'Served quantity must not be greater than the Purchase Order quantity.'
+                )
+            );
+        }else{
+            $date=date_create($this->input->post('date'));
+            $served_dt = date_format($date,"Y-m-d H:i:s");
+            $data = array(
+                'served' => $this->input->post('qty'),
+                'served_status' => $this->input->post('status'),
+                'served_rr' => $this->input->post('rr'),
+                'served_dt' => $served_dt,
+                'itemStatus' => $this->input->post('status') == 'Complete' ? 'Received' : 'Done PO'
+            ); 
+            $this->prbodytbl->update(array('id' => $this->input->post('id')), $data);
+            
+            $data2 = array(
+                'prbody' => $this->input->post('id'),
+                'qty' => $this->input->post('qty'),
+                'date' => $served_dt,
+            ); 
 
-        $data2 = array(
-            'prbody' => $this->input->post('id'),
-            'qty' => $this->input->post('qty'),
-            'date' => $served_dt,
-        ); 
+            $get_pr_body = $this->prbodytbl->get_by_id($this->input->post('id'));
 
-        $get_pr_body = $this->prbodytbl->get_by_id($this->input->post('id'));
+            $update_data = array(
+                'served_qty' => $this->input->post('qty'),                            
+                'rr' => $this->input->post('rr'),
+                'itemStatus' => $this->input->post('status') == 'Complete' ? 'Received' : $this->input->post('status'),
+            ); 
+            $this->mrsdetails->update(array('id' => $get_pr_body->mrsbody_id), $update_data, 'recieve');
 
-         $update_data = array(
-                            'served_qty' => $this->input->post('qty'),                            
-                            'rr' => $this->input->post('rr'),
-                            'itemStatus' => $this->input->post('status'),
-                        ); 
-                        $this->mrsdetails->update(array('id' => $get_pr_body->mrsbody_id), $update_data);
+            $this->prheadtbl->update(array('id' => $get_pr_body->pr_id), array('pr_status' => 'Received'));
 
+            $insert = $this->prbodytbl->save_qty_history($data2, $this->input->post('status')); 
 
-
-
-
-       $insert = $this->prbodytbl->save_qty_history($data2); 
-
-
-        echo json_encode(array(
-            "status" => TRUE, 
-        ));
-
-                        
+            echo json_encode(array(
+                "status" => TRUE, 
+            ));
+        }     
     }
     
     public function readd_item($id)
@@ -2373,4 +2409,12 @@ $this->mrsdetails->update(array('id' => $get_mrs_body->id), $data2);
         ->set_content_type('json')
         ->set_output(json_encode($data));
     }
+
+    function get_activity_log($id=null){
+		$data = $this->prbodytbl->getActivityLog($id);
+
+		$this->output
+        ->set_content_type('json')
+        ->set_output(json_encode($data));
+	}
 }

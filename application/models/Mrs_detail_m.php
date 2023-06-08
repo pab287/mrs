@@ -1473,7 +1473,7 @@ class Mrs_detail_m extends CI_Model {
 		return $this->db->insert_id();
 	}
 
-	public function update($where, $data)
+	public function update($where, $data, $status = null)
 	{
 		$query = $this->db->update($this->table, $data, $where);
 
@@ -1485,13 +1485,15 @@ class Mrs_detail_m extends CI_Model {
 				$headId = $this->db->get_where($this->table, $where)->row();
 				$rs = $this->db->get_where($this->mrsHeadTable, array('id' => $headId->mrshead_id))->row();
 	
-				$ndata['module'] = 'Canvass';
-				$ndata['type'] = 'update';
-	
-				$ndata['msg'] = "Successfully updated requested item to `$data[itemStatus]` with RS # `$rs->mrscontrolno`";
-				$ndata['created_by'] = $userId;
-	
-				$this->db->insert('gccmrs.masterfile_logs', $ndata);
+				if($status == null && empty($status)){
+					$ndata['module'] = 'Canvass';
+					$ndata['type'] = 'update';
+		
+					$ndata['msg'] = "Successfully updated requested item to `$data[itemStatus]` with RS # `$rs->mrscontrolno`";
+					$ndata['created_by'] = $userId;
+		
+					$this->db->insert('gccmrs.masterfile_logs', $ndata);
+				}
 			}
 		}
 		return $this->db->affected_rows();

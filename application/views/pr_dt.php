@@ -145,11 +145,11 @@ $currencyData["eur"] = "&#8364; EUR";
 		<div id="toolbar">
 			<div class="form-group">
 				<?php if($this->core_layout->getUserPrivilege("pr_view_only") == false): ?>
-					<?php if($_state['donePo'] == false && ($_state["recanvass"] == false && $_state["cancelled"] == false) || $_state["pending"] == true || $_state['approved'] == true || $_state['cancelled'] == true): ?>
-						<?php if($_state["disapproved"] == false && $_state["approved"] == false || $_state['approved'] == true): ?>
-							<?php if($this->core_layout->getUserPrivilege("resend_email")): ?>
+					<?php if($_state['donePo'] == false && ($_state["recanvass"] == false && $_state["cancelled"] == false) || $_state["pending"] == true || $_state['approved'] == true || $_state['cancelled'] == true || $_state['received'] == false): ?>
+						<?php if($_state["disapproved"] == false && $_state["approved"] == false && $_state['received'] == false || $_state['approved'] == true): ?>
+							<?php //if($this->core_layout->getUserPrivilege("resend_email")): ?>
 								<!-- <button id="btnresend" type="button" class="btn btn-sm btn-info" onclick="resend_pr('approve')">Resend</button> -->
-							<?php endif; ?>
+							<?php //endif; ?>
 							<?php if(($this->core_layout->getUserPrivilege("edit_pr_list"))): ?>
 								<button type="button" class="btn btn-success btn-sm ml-1 btnEditList" data-id="<?php echo $prId; ?>"><i class="fa fa-edit"></i> Edit</button>
 							<?php endif; ?>
@@ -163,56 +163,56 @@ $currencyData["eur"] = "&#8364; EUR";
 			data-url="<?php echo site_url("pr_head/ajax_table_pr/{$prId}"); ?>"
 			data-row-attributes="rowAttributes"
 			data-mobile-responsive="true">
-		<thead>
-			<tr>
-			  <th data-field="code" data-width="10%" data-class="code">Stock Code</th>
-			  <th data-field="item" data-width="30%" data-class="item">Item Name</th>
-			  <th data-field="delivery_location" data-width="15%" data-class="location">Delivery Location</th>
-			  <th data-field="qty" data-width="10%" data-halign="center" data-align="center" data-class="qty">Qty</th>
-			  <th data-field="uom" data-width="5%" data-halign="center" data-align="center">Uom</th>
-			  <th data-field="price" data-width="10%" data-halign="right" data-align="right" data-class="price">Price</th>
-			  <th data-field="total" data-width="10%" data-halign="right" data-align="right" data-class="total">Total</th>
-			  <th data-field="status" data-width="10%" data-halign="center" data-align="center" data-class="status">Status</th>
-			  <?php if($prApproveDisapprove == false && $this->core_layout->getUserPrivilege("pr_view_only") == false): ?>
-			  <th data-field="remarks" data-width="5%" data-halign="center" data-align="center">Action</th>
-			  <?php endif; ?>
-			</tr>
-		</thead>
-		<tbody></tbody>
-		<tfoot>
-			<tr>
-				<td colspan="9">Row Count: [ <span id="total_records">0</span> ]</td>
-			</tr>
-		</tfoot>
+			<thead>
+				<tr>
+				<th data-field="code" data-width="10%" data-class="code">Stock Code</th>
+				<th data-field="item" data-width="30%" data-class="item">Item Name</th>
+				<th data-field="delivery_location" data-width="15%" data-class="location">Delivery Location</th>
+				<th data-field="qty" data-width="10%" data-halign="center" data-align="center" data-class="qty">Qty</th>
+				<th data-field="uom" data-width="5%" data-halign="center" data-align="center">Uom</th>
+				<th data-field="price" data-width="10%" data-halign="right" data-align="right" data-class="price">Price</th>
+				<th data-field="total" data-width="10%" data-halign="right" data-align="right" data-class="total">Total</th>
+				<th data-field="status" data-width="10%" data-halign="center" data-align="center" data-class="status">Status</th>
+				<?php if($prApproveDisapprove == false && $this->core_layout->getUserPrivilege("pr_view_only") == false): ?>
+				<th data-field="remarks" data-width="5%" data-halign="center" data-align="center">Action</th>
+				<?php endif; ?>
+				</tr>
+			</thead>
+			<tbody></tbody>
+			<tfoot>
+				<tr>
+					<td colspan="9">Row Count: [ <span id="total_records">0</span> ]</td>
+				</tr>
+			</tfoot>
 		</table>
 		</div>
 		<table id="table3" class="table table-striped table-bordered table-hover hidden" >
-		<thead>
-		<tr>
-		  <th data-field="sc">Stock Code</th>
-		  <!-- <th data-field="mrsno">MRS Noy</th> -->
-		  <th data-field="desc">Item Name</th>
-		  <th data-field="dl">Delivery Location</th>
-		  <th data-field="qty">Qty</th>
-		  <th data-field="uom">UOM</th>
-		  <th data-field="price">Price</th>
-		  <th data-field="total">Total</th>
-		  <th data-field="remarks">Remarks</th>
-		  <th data-field="status">Status</th>
-		  <!-- <th data-field="fname">fn</th> -->
-		  <th data-field="action">Action</th>
-		</tr>
-		</thead>
-		<tbody id="tbody3">
-		</tbody> 
+			<thead>
+			<tr>
+			<th data-field="sc">Stock Code</th>
+			<!-- <th data-field="mrsno">MRS Noy</th> -->
+			<th data-field="desc">Item Name</th>
+			<th data-field="dl">Delivery Location</th>
+			<th data-field="qty">Qty</th>
+			<th data-field="uom">UOM</th>
+			<th data-field="price">Price</th>
+			<th data-field="total">Total</th>
+			<th data-field="remarks">Remarks</th>
+			<th data-field="status">Status</th>
+			<!-- <th data-field="fname">fn</th> -->
+			<th data-field="action">Action</th>
+			</tr>
+			</thead>
+			<tbody id="tbody3">
+			</tbody> 
 		</table>
 		</div>
 		<?php if($this->core_layout->getUserPrivilege("manage_pr") && $prApproveDisapprove == false && $this->core_layout->getUserPrivilege("pr_view_only") == false): ?>
 		<div class="form-actions">
 			<div class="row">
 				<div class="col-md-12">
-				<?php if(($_state["recanvass"] == false && $_state["cancelled"] == false) || $_state["pending"] == true && $_state['donePo'] == false || $_state['cancelled'] == true): ?>
-					<?php if($_state["disapproved"] == false && $_state["approved"] == false && $_state['donePo'] == false): ?>
+				<?php if(($_state["recanvass"] == false && $_state["cancelled"] == false) || $_state["pending"] == true && $_state['donePo'] == false || $_state['cancelled'] == true || $_state['received'] == false): ?>
+					<?php if($_state["disapproved"] == false && $_state["approved"] == false && $_state['donePo'] == false && $_state['received'] == false): ?>
 						<?php if($this->core_layout->getUserPrivilege("approved_by_purchaser") || $this->core_layout->getUserPrivilege("manage_pr")): ?>
 							<?php if($has_po_for_approval): ?>
 								<button id="btnCancelled" type="button" class="btn btn-sm btn-warning ml-1 pull-right" onclick="save_status('cancel','cancelled')">Cancel</button> &nbsp;
@@ -226,7 +226,7 @@ $currencyData["eur"] = "&#8364; EUR";
 							<!-- <button id="btnDisApproved" type="button" class="btn btn-sm btn-danger ml-1 pull-right" onclick="save_status('disapprove','disapproved')">Disapprove</button> &nbsp; -->
 						<?php endif; ?>
 					<?php endif; ?>
-					<?php if($_state["disapproved"] == false && $_state["approved"] == false && $_state['donePo'] == false): ?>
+					<?php if($_state["disapproved"] == false && $_state["approved"] == false && $_state['donePo'] == false && $_state['received'] == false): ?>
 						<?php if($this->core_layout->getUserPrivilege("approved_by_purchaser") || $this->core_layout->getUserPrivilege("manage_pr")): ?>
 							<?php if($has_po_for_approval): ?>
 								<button id="btnApproved" type="button" class="btn btn-sm btn-success ml-1 pull-right" onclick="save_status('approve','approved')">Approve</button> &nbsp;
