@@ -567,6 +567,7 @@
         status: $("#served_status"+id).val(),
         date: $("#date_needed"+id).val(),
         rr: $("#served_rr"+id).val(),
+        pr_id: <?=$_GET['id'] ?>
       },
       dataType: "JSON",
       success: function(data){
@@ -678,6 +679,12 @@
   });
 
 </script>
+
+<style>
+  #tbody2 tr td:nth-child(8) {
+    text-align: center;
+  }
+</style>
 
 <div class="modal fade" id="modal_form_loading" role="dialog">
   <div class="modal-dialog" style="margin-top:15%;"> 
