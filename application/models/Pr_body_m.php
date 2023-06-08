@@ -264,15 +264,15 @@ class Pr_body_m extends CI_Model {
 		$po_head_id = $this->getPOHeadID($data['prbody']);
 
 		if($query){
-			$this->core_layout->po_logs($po_head_id->pr_id, "Successfully updated received item with Itemcode of `$po_head_id->code`", 'update', 'receive PO');
+			$this->core_layout->po_logs($po_head_id->pr_id, "Successfully updated received item `$po_head_id->item` with Itemcode of `$po_head_id->code`", 'update', 'receive PO');
 		}else{
-			$this->core_layout->po_logs($po_head_id, "failed to update receive item with Itemcode of `$po_head_id->code`", 'update', 'receive PO');
+			$this->core_layout->po_logs($po_head_id, "failed to update receive item `$po_head_id->item` with Itemcode of `$po_head_id->code`", 'update', 'receive PO');
 		}
 
 		return $this->db->affected_rows();
 	}
 
-	public function save_qty_history($data, $status)
+	public function save_qty_history($data, $status, $qty)
 	{	
 		// $this->db->insert('prhistory', $data);
 		// return $this->db->insert_id();
@@ -281,9 +281,9 @@ class Pr_body_m extends CI_Model {
 
 		$_status = $status == 'Complete' ? 'recieved item' : 'Partially recieved item';
 		if($query){
-			$this->core_layout->po_logs($po_head_id->pr_id, "Successfully {$_status} with Itemcode of `$po_head_id->code`", 'insert', 'receive PO');
+			$this->core_layout->po_logs($po_head_id->pr_id, "Successfully {$_status} `$po_head_id->item` with Itemcode of `$po_head_id->code` with quantity of `$qty`", 'insert', 'receive PO');
 		}else{
-			$this->core_layout->po_logs($po_head_id->pr_id, "failed to {$_status} with Itemcode of `$po_head_id->code`", 'insert', 'receive PO');
+			$this->core_layout->po_logs($po_head_id->pr_id, "failed to {$_status} `$po_head_id->item` with Itemcode of `$po_head_id->code` with quantity of `$qty`", 'insert', 'receive PO');
 		}
 
 		return $this->db->insert_id();
@@ -933,5 +933,122 @@ class Pr_body_m extends CI_Model {
 			$resultset["response"] = false;
 		}
 		return $resultset;
+	}
+
+	public function sendTelegram($id){
+		$prhead = $this->getPrHead($id);
+		$prbody = $this->getPrBody($id);
+		$mrshead = $this->getMrshead($id);
+
+		if($prhead && $prbody){
+			$telegram_msg = '';
+			$status = $prbody->served_status == 'Complete' ? 'Recieved Item' : 'Partially Received Item';
+			$telegram_msg .= '<b>MRS #</b>: '.strtoupper($prbody->mrsno).chr(10);
+			$telegram_msg .= '<b>RS #</b>: '.strtoupper($prbody->rsno).chr(10);
+			$telegram_msg .= '<b>PR #</b>: '.strtoupper($prhead->prno).chr(10);
+			$telegram_msg .= '<b>QNE PO #</b>: '.strtoupper($prhead->qne_status).chr(10);
+			$telegram_msg .= '<b>Supplier </b>: '.strtoupper($prhead->supplier).chr(10);
+			$telegram_msg .= '<b>Item</b>: '.strtoupper($prbody->item).chr(10);
+			$telegram_msg .= '<b>Itemcode</b>: '.strtoupper($prbody->code).chr(10);
+			$telegram_msg .= '<b>Served Quantity</b>: '.strtoupper($prbody->served).chr(10);
+			$telegram_msg .= '<b>Quantity</b>: '.strtoupper($prbody->served).'/'.strtoupper(round($prbody->qty, 0)).chr(10);
+			$telegram_msg .= "<b>Status: </b>".strtoupper($prbody->served_status).chr(10);
+			$telegram_msg .= "<b>Reference #: </b>".strtoupper($prbody->served_rr).chr(10);
+			$telegram_msg .= "<b>Delivery Location: </b>".strtoupper($mrshead->delivery_location != 'other' ? $mrshead->delivery_location : $mrshead->other_location ).chr(10);
+			$telegram_msg .= '<b>Requested By: </b>'.strtoupper($mrshead->prepared_by).chr(10);
+			$telegram_msg .= '<b>Received Date: </b>'.date('F j, Y', strtotime($prbody->served_dt)).chr(10);
+			$telegram_msg .= "<b>Received By: </b>".strtoupper($prbody->served_by).chr(10);
+		}
+
+		if($this->telegram_config_if_exist('Receiving Item', 'count') > 0){
+			$this->telegram($telegram_msg);
+		}
+
+		return $telegram_msg;
+	}
+
+	public function telegram_config_if_exist($module, $data){
+		$this->db->where("module",$module);
+		$this->db->where('is_archived', 0);
+		$telegram_details = $this->db->get("gccmrs.telegram_config");
+		$details = $telegram_details->row();
+		$count = $telegram_details->num_rows();
+		if($data == 'count'){
+			return $count;
+		}else{
+			return $details;
+		}
+	}
+
+	public function telegram($msg){
+		try {
+			$data = $this->telegram_config_if_exist('Receiving Item', 'data');
+			if($data){
+				$telegrambot=$data->telegram_token_id;
+				$telegramchatid= $data->chat_id;
+				$url='https://api.telegram.org/bot'.$telegrambot.'/sendMessage';$data=array('chat_id'=>$telegramchatid,'text'=>$msg,'parse_mode'=>'html');
+				$options=array('http'=>array('method'=>'POST','header'=>"Content-Type:application/x-www-form-urlencoded\r\n",'content'=>http_build_query($data),'ignore_errors'=>true),);
+				$context=stream_context_create($options);
+				$result=file_get_contents($url,false,$context);
+				return $result;
+			}else{
+				return false;
+			}
+			
+		} catch (Exception $e) {
+			return false;
+		}
+	}
+
+	public function getPrHead($id){
+		$result = array();
+
+		$this->db->select('a.*');
+		$this->db->join($this->table.' b', 'b.pr_id = a.id', 'left');
+		$this->db->from('gccmrs.pr_head a');
+		$this->db->where('b.id', $id);
+		$query = $this->db->get();
+
+		if($query->num_rows() > 0){
+			$result = $query->row();
+		}
+
+		return $result;
+	}
+
+	public function getPrBody($id){
+		$result = array();
+
+		$this->db->select("a.*, CONCAT(c.lastname, ', ',c.firstname, ' ', c.middlename) AS served_by, CONCAT(d.lastname, ', ', d.firstname, ' ', d.middlename) AS _served_by");
+		$this->db->join('gccmaster.tblusers b', 'b.id = a.served_by', 'LEFT');
+		$this->db->join('gccmaster.tblemployees c', 'c.id = b.emp_id', 'LEFT');
+		$this->db->join('gccmaster.tblemployees d', 'd.id = a.served_by', 'LEFT');
+		$this->db->from($this->table.' a');
+		$this->db->where('a.id', $id);
+		$query = $this->db->get();
+
+		if($query->num_rows() > 0){
+			$result = $query->row();
+		}
+
+		return $result;
+	}
+
+	public function getMrshead($id){
+		$result = array();
+		$this->db->select('c.delivery_location, c.other_location, CONCAT(d.lastname, " ",d.firstname, " ", d.middlename) AS prepared_by');
+		$this->db->join('gccmrs.mrsdetails b', 'b.id = a.mrsbody_id', 'left');
+		$this->db->join('gccmrs.mrshead c', 'c.id = b.mrshead_id', 'left');
+		$this->db->join('gccmaster.tblemployees d', 'd.id = c.prepared_by', 'LEFT');
+		$this->db->from($this->table.' a');
+		$this->db->where('a.id', $id);
+
+		$query = $this->db->get();
+
+		if($query->num_rows() > 0){
+			$result = $query->row();
+		}
+
+		return $result;
 	}
 }

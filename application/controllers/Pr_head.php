@@ -1089,7 +1089,7 @@ class Pr_head extends CI_Controller
             $row[] = $Mrslist->item_unit;     
             $get_det = $this->test->get_items_pending_detail($Mrslist->mrsbody_id);
             $row[] = $get_det;
-            if($Mrslist->itemstatus == 'Done PO'){
+            if($Mrslist->itemstatus == 'Done PO' || $Mrslist->itemstatus == 'Received'){
                 if($Mrslist->served_status == 'Complete' && round($Mrslist->qty, 0) == $Mrslist->served){
                     $row[] = $Mrslist->served;
                     $row[] = $Mrslist->served_status;
@@ -1107,10 +1107,10 @@ class Pr_head extends CI_Controller
              $a = new DateTime($Mrslist->served_dt);
 			$formatted_date = $a->format('M d, Y'); // 2003-10-16
 
-                if($Mrslist->itemstatus == 'Done PO'){
+                if($Mrslist->itemstatus == 'Done PO' || $Mrslist->itemstatus == 'Received'){
                     if($Mrslist->served_status == 'Complete' && round($Mrslist->qty, 0) == $Mrslist->served){
                         $row[] = $formatted_date;
-                        $row[] = ' --- ';
+                        $row[] = ' <span class="glyphicon glyphicon-lock"></span> ';
                     }else{
                         $row[] = ' <div class="form-group"><div class="input-group date dt_ndd_rsd">
                         <input type="text" class="form-control" name="date_needed'.$Mrslist->id.'" id="date_needed'.$Mrslist->id.'" value="'.$formatted_date.'"/>
@@ -1128,7 +1128,7 @@ class Pr_head extends CI_Controller
                     $btn .= '<a class="btn btn-sm red" href="'.base_url().'?id='. $Mrslist->id .'" title="Receive"><i class="fa fa-eye"></i> Receive</a>';
                 }
             }
-            if($Mrslist->itemstatus == 'Done PO'){
+            if($Mrslist->itemstatus == 'Done PO' || $Mrslist->itemstatus == 'Received'){
                 if($Mrslist->served_status == 'Complete' && round($Mrslist->qty, 0) == $Mrslist->served){
                     $row[] = $Mrslist->served_rr;
                 }else{
@@ -2224,8 +2224,11 @@ $this->mrsdetails->update(array('id' => $get_mrs_body->id), $data2);
 
     public function receive(){
         $post = $this->input->post();
+        $userId = $this->core_layout->getUserId();
         
         $check_qty = $this->db->get_where('gccmrs.pr_body2', array('id' => $post['id']))->row();
+        $checkItems = $this->db->get_where('gccmrs.pr_body2', array('pr_id' => $post['pr_id'], 'itemstatus' => 'Done PO'))->num_rows();
+        $_status = 'Done PO';
         if($post['qty'] > round($check_qty->qty, 0)){
             echo json_encode(
                 array(
@@ -2241,9 +2244,14 @@ $this->mrsdetails->update(array('id' => $get_mrs_body->id), $data2);
                 'served_status' => $this->input->post('status'),
                 'served_rr' => $this->input->post('rr'),
                 'served_dt' => $served_dt,
-                'itemStatus' => $this->input->post('status') == 'Complete' ? 'Received' : 'Done PO'
+                'itemStatus' => $this->input->post('status') == 'Complete' ? 'Received' : 'Done PO',
+                'served_by' => $userId
             ); 
-            $this->prbodytbl->update(array('id' => $this->input->post('id')), $data);
+            $up = $this->prbodytbl->update(array('id' => $this->input->post('id')), $data);
+            if($up){
+                $checkItems = $this->db->get_where('gccmrs.pr_body2', array('pr_id' => $post['pr_id'], 'itemstatus' => 'Done PO'))->num_rows();
+                $_status = $checkItems > 0 ? 'Done PO' : 'Received';
+            }
             
             $data2 = array(
                 'prbody' => $this->input->post('id'),
@@ -2260,14 +2268,19 @@ $this->mrsdetails->update(array('id' => $get_mrs_body->id), $data2);
             ); 
             $this->mrsdetails->update(array('id' => $get_pr_body->mrsbody_id), $update_data, 'recieve');
 
-            $this->prheadtbl->update(array('id' => $get_pr_body->pr_id), array('pr_status' => 'Received'));
+            
+            $this->prheadtbl->update(array('id' => $get_pr_body->pr_id), array('pr_status' => $_status));
 
-            $insert = $this->prbodytbl->save_qty_history($data2, $this->input->post('status')); 
+            $insert = $this->prbodytbl->save_qty_history($data2, $this->input->post('status'), $this->input->post('qty')); 
+
+            if($insert){
+                $this->prbodytbl->sendTelegram($post['id']);
+            }
 
             echo json_encode(array(
                 "status" => TRUE, 
             ));
-        }     
+        }  
     }
     
     public function readd_item($id)
