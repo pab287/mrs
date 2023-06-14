@@ -78,7 +78,11 @@
                     $_items[] = $_temp;
                 }
 
-                $this->db->insert_batch('boqm_item', $_items);
+                $_item = $this->db->insert_batch('boqm_item', $_items);
+                if($_items){
+                    $this->db->where('created_by', $userId);
+                    $this->db->delete('boqm_item_temp');
+                }
 
                 $_users = array();
                 $users = $this->db->where('created_by', $userId)->get('boqm_users_temp')->result();
@@ -93,7 +97,11 @@
                     $_users[] = $_temp;
                 }
 
-                $this->db->insert_batch('boqm_users', $_users);
+                $_user = $this->db->insert_batch('boqm_users', $_users);
+                if($_user){
+                    $this->db->where('created_by', $userId);
+                    $this->db->delete('boqm_users_temp');
+                }
 
                 $result['state'] = true;
                 $result['msg'] = 'Successfully Added BOQ / BOM';
@@ -149,6 +157,7 @@
         function get_all_temp_items($limit, $offset, $sortBy, $sortOrder, $search = null){
             $result = array();
             $filterFields = array('item', 'unit', 'qty');
+            $employeeId = $this->core_layout->getUserId();
 
             $this->db->from('boqm_item_temp');
 
@@ -161,6 +170,8 @@
                     }
                 }
             }
+
+            $this->db->where('created_by', $employeeId);
 
             if($limit != -1){
                 $this->db->limit($limit, $offset);
@@ -176,8 +187,10 @@
         function get_all_temp_items_count($search = null){
             $result = array();
             $filterFields = array('item', 'unit', 'qty');
+            $employeeId = $this->core_layout->getUserId();
 
             $this->db->from('boqm_item_temp');
+            $this->db->where('created_by', $employeeId);
 
             if($search){
                 foreach($filterFields as $key => $field){
@@ -450,8 +463,10 @@
         function get_all_temp_users($limit, $offset, $sortBy, $sortOrder, $search = null){
             $result = array();
             $filterFields = array('name');
+            $employeeId = $this->core_layout->getUserId();
 
             $this->db->from('boqm_users_temp');
+            $this->db->where('created_by', $employeeId);
 
             if($search){
                 foreach($filterFields as $key => $field){
@@ -477,8 +492,10 @@
         function get_all_temp_users_count($search = null){
             $result = array();
             $filterFields = array('name');
+            $employeeId = $this->core_layout->getUserId();
 
             $this->db->from('boqm_users_temp');
+            $this->db->where('created_by', $employeeId);
 
             if($search){
                 foreach($filterFields as $key => $field){
@@ -1192,6 +1209,7 @@
             $data = array();
             $get = $this->input->get();
 
+            $filterFields = array('a.boqmcode', 'a.project_site');
             $select = "a.id, CONCAT(a.boqmcode, ' | ', a.project_site) as text, a.company, a.section, a.delivery_location, b.desc as company_desc, b.code, c.desc as section_desc, other_project, other_section, other_location";
 
             $this->db->select($select);
@@ -1199,6 +1217,17 @@
             $this->db->join('section c', 'c.id = a.section', 'LEFT');
             $this->db->join('delivery_location d', 'd.location = a.delivery_location', 'LEFT');
             $this->db->where("is_archived", 0);
+
+            if(isset($get['q']) && $get){
+                foreach($filterFields as $key => $field){
+                    if($key == 0){
+                        $this->db->like($field, $get['q'], "both");
+                    }else{
+                        $this->db->or_like($field, $get['q'], "both");
+                    }
+                }
+            }
+
             $this->db->order_by('boqmcode', 'asc');
             $query = $this->db->get('boqm a');
 
@@ -1267,7 +1296,8 @@
                 if($query->num_rows() > 0){
                     $tempRs = array();
                     foreach($query->result() as $kk => $vv){
-                        $vv->logged_time = $this->core_layout->getTimeAgo($vv->created_at);
+                        // $vv->logged_time = $this->core_layout->getTimeAgo($vv->created_at);
+                        $vv->logged_time = date('M d, Y h:i A', strtotime($vv->created_at));
                         $tempRs[$kk] = $vv;
                     }
                     $resultSet["response"] = true;

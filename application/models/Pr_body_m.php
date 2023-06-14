@@ -920,7 +920,8 @@ class Pr_body_m extends CI_Model {
 			if($query->num_rows() > 0){
 				$tempRs = array();
 				foreach($query->result() as $kk => $vv){
-					$vv->logged_time = $this->core_layout->getTimeAgo($vv->created_at);
+					// $vv->logged_time = $this->core_layout->getTimeAgo($vv->created_at);
+					$vv->logged_time = date('M d, Y h:i A', strtotime($vv->created_at));
 					$tempRs[$kk] = $vv;
 				}
 				$resultset["response"] = true;
@@ -951,7 +952,8 @@ class Pr_body_m extends CI_Model {
 			$telegram_msg .= '<b>Item</b>: '.strtoupper($prbody->item).chr(10);
 			$telegram_msg .= '<b>Itemcode</b>: '.strtoupper($prbody->code).chr(10);
 			$telegram_msg .= '<b>Served Quantity</b>: '.strtoupper($prbody->served).chr(10);
-			$telegram_msg .= '<b>Quantity</b>: '.strtoupper($prbody->served).'/'.strtoupper(round($prbody->qty, 0)).chr(10);
+			// $telegram_msg .= '<b>Quantity</b>: '.strtoupper($prbody->served).'/'.strtoupper(round($prbody->qty, 0)).chr(10);
+			$telegram_msg .= '<b>Quantity</b>: '.strtoupper(round($prbody->qty, 0)).chr(10);
 			$telegram_msg .= "<b>Status: </b>".strtoupper($prbody->served_status).chr(10);
 			$telegram_msg .= "<b>Reference #: </b>".strtoupper($prbody->served_rr).chr(10);
 			$telegram_msg .= "<b>Delivery Location: </b>".strtoupper($mrshead->delivery_location != 'other' ? $mrshead->delivery_location : $mrshead->other_location ).chr(10);

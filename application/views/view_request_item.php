@@ -439,7 +439,7 @@
                                         <ul class="feeds">
                                             <li v-for="(item, index) in logs">
                                                 <div class="col1">
-                                                    <div class="cont">
+                                                    <div class="cont" style="margin-right: 0 !important">
                                                         <div class="cont-col1">
                                                             <div class="label label-sm label-success">
                                                                 <i class="fa fa-bell-o"></i>
@@ -450,8 +450,8 @@
                                                         </div>
                                                     </div>
                                                 </div>
-                                                <div class="col2">
-                                                    <div class="date">{{item.logged_time}}</div>
+                                                <div style="float:right">
+                                                    <div class="date"><small style="color: #bd4848; font-weight: 600;">{{item.logged_time}}</small></div>
                                                 </div>
                                             </li>
                                         </ul>
@@ -887,128 +887,128 @@ var dtImagesTable = function(){
 
 var dtTable = function(){
     tempTable = $("#table-request_item").DataTable({
-        dom: '<"#toolbar-request_item.dt_request-item toolbar">frtlip',
-        serverSide: true,
-        processing: true,
-        ordering: false,
-        ajax: {
-            url: "<?php echo site_url("mrsdetails/request_item_listing"); ?>",
-            type: "post",
-            data: function(d){
-                d.id = _tempData.id;
-                return d;
+    dom: '<"#toolbar-request_item.dt_request-item toolbar">frtlip',
+    serverSide: true,
+    processing: true,
+    ordering: false,
+    ajax: {
+        url: "<?php echo site_url("mrsdetails/request_item_listing"); ?>",
+        type: "post",
+        data: function(d){
+            d.id = _tempData.id;
+            return d;
+        }
+    },
+    columns: [
+        { className : "details-control", width: "5%" },
+        { data: "item_name", width: "50%" },
+        { data: "item_status", width: "10%", className: "text-center" },
+        { data: "needed_date", width: "15%", className: "text-center" },
+        { data: "qty", width: "10%", className: "text-center", orderable: false },
+        { data: "unit", width: "5%", className: "text-center" },
+        { width: "5%", className: "text-center" },
+    ],
+    columnDefs: [{
+        targets: 0,
+        orderable: false,
+        defaultContent: "",
+    },{
+        data: "item_name",
+        targets: 1,
+        orderable: false, 
+        defaultContent: "",
+        render: function(data, type, row){
+            var tempItemCode = (typeof row.itemcode !== "undefined" && row.itemcode)? row.itemcode: "No stock code";
+            var html = "";
+            html += "<div class='custom-content'>";
+            html += "<p>"+data+"</p>";
+            html += "<p>"+tempItemCode+"</p>";
+            html += "</div>";
+            return html;
+        }
+    },{
+        data: "item_status",
+        targets: 2,
+        orderable: false, 
+        defaultContent: "",
+        render: function(data, type, row){
+            var tempClass = "badge temp--badge badge-warning";
+            data = data.toLowerCase();
+            switch(data){
+                case "onhand": tempClass = "badge temp--badge badge-success"; break;
+                case "no stock": tempClass = "badge temp--badge badge-danger"; break;
+                case "for canvassing": tempClass = "badge temp--badge badge-primary"; break;
+                case "pending": tempClass = "badge temp--badge badge-warning"; break;
+                case "cancelled": tempClass = "badge temp--badge badge-danger"; break;
+                case "done po": tempClass = "badge temp--badge badge-success"; break;
+                default: tempClass = "badge temp--badge badge-warning"; break;
             }
-        },
-        columns: [
-            { className : "details-control", width: "5%" },
-            { data: "item_name", width: "50%" },
-            { data: "item_status", width: "10%", className: "text-center" },
-            { data: "needed_date", width: "15%", className: "text-center" },
-            { data: "qty", width: "10%", className: "text-center", orderable: false },
-            { data: "unit", width: "5%", className: "text-center" },
-            { width: "5%", className: "text-center" },
-        ],
-        columnDefs: [{
-            targets: 0,
-            orderable: false,
-            defaultContent: "",
-        },{
-            data: "item_name",
-            targets: 1,
-            orderable: false, 
-            defaultContent: "",
-            render: function(data, type, row){
-                var tempItemCode = (typeof row.itemcode !== "undefined" && row.itemcode)? row.itemcode: "No stock code";
-                var html = "";
-                html += "<div class='custom-content'>";
-                html += "<p>"+data+"</p>";
-                html += "<p>"+tempItemCode+"</p>";
-                html += "</div>";
-                return html;
-            }
-        },{
-            data: "item_status",
-            targets: 2,
-            orderable: false, 
-            defaultContent: "",
-            render: function(data, type, row){
-                var tempClass = "badge temp--badge badge-warning";
-                data = data.toLowerCase();
-                switch(data){
-                    case "onhand": tempClass = "badge temp--badge badge-success"; break;
-                    case "no stock": tempClass = "badge temp--badge badge-danger"; break;
-                    case "for canvassing": tempClass = "badge temp--badge badge-primary"; break;
-                    case "pending": tempClass = "badge temp--badge badge-warning"; break;
-                    case "cancelled": tempClass = "badge temp--badge badge-danger"; break;
-                    case "done po": tempClass = "badge temp--badge badge-success"; break;
-                    default: tempClass = "badge temp--badge badge-warning"; break;
-                }
-                var html = "";
-                html += "<span class='"+tempClass+"'>"+data+"</span>";
-                return html;
-            }
-        },{
-            defaultContent: "",
-            targets: -1,
-            orderable: false,
-            render: function(data, type, row){
-                var rowStatus = row.item_status;
-                var isEditable = _tempData.is_editable;
-                var tempStatus = _tempData.status;
-                var tempId = _tempData.id;
+            var html = "";
+            html += "<span class='"+tempClass+"'>"+data+"</span>";
+            return html;
+        }
+    },{
+        defaultContent: "",
+        targets: -1,
+        orderable: false,
+        render: function(data, type, row){
+            var rowStatus = row.item_status;
+            var isEditable = _tempData.is_editable;
+            var tempStatus = _tempData.status;
+            var tempId = _tempData.id;
 
-                tempId = (typeof _tempData.id !== "undefined" && _tempData.id)? _tempData.id: 0;
-                var html = "";
-                var _tempButton = "";
-                html += "<div class='btn-group'>";
-                html += "<a class='btn btn-success btn-sm dropdown-toggle' data-toggle='dropdown' href='javascript:void(0);'>";
-                html += "<span class='drop-text'>Action</span>";
-                html += "<i class='fa fa-angle-down'></i></a>";
-                html += "<ul class='dropdown-menu'>";
-                /*** _tempButton += "<li><a href='javascript:void(0);' onclick='getCurrentItemComments("+tempId+","+row.id+")'><i class='fa fa-comments-o'></i> Comment</a></li>"; ***/
-                /*** if(typeof tempStatus !== "undefined" && (tempStatus !== "FOR VERIFICATION" || tempStatus !== "PENDING")){
-                    _tempButton += "<li><a href='javascript:void(0);' onclick='updateModalTrigger("+row.id+")'><i class='fa fa-edit'></i> Update</a></li>";
-                } ***/
-                if(typeof tempStatus !== "undefined" && (tempStatus !== "CANCELLED" || tempStatus == "Done PO") && 
-                typeof rowStatus !== "undefined" && (rowStatus !== "CANCELLED" || rowStatus == "Done PO") && 
-                typeof isEditable !== "undefined" && isEditable == true){
-                    _tempButton += "<li><a href='javascript:void(0);' onclick='attachmentImageTrigger("+row.id+")'><i class='fa fa-file-image-o'></i> Attach Image</a></li>";
-                }
-                if(typeof tempStatus !== "undefined" && (tempStatus !== "CANCELLED" || tempStatus !== "Done PO") && 
-                typeof rowStatus !== "undefined" && (rowStatus !== "CANCELLED" || rowStatus == "PR For Approval" || rowStatus == "PO For Approval" ) && 
-                typeof isEditable !== "undefined" && isEditable == true){
-                    _tempButton += "<li><a href='javascript:void(0);' onclick='cancelPrItemModalTrigger("+row.id+")'><i class='fa fa-ban'></i> Cancel PO</a></li>";
-                }
-                if(typeof tempStatus !== "undefined" && (tempStatus == "FOR VERIFICATION" || tempStatus == "PENDING" || tempStatus == 'IN PROGRESS')){
-                    if(typeof isEditable !== "undefined" && isEditable == true){
-                        /* user and requestor section */
-                        _tempButton += "<li><a href='javascript:void(0);' onclick='updateModalTrigger("+row.id+")'><i class='fa fa-edit'></i> Edit</a></li>";
-                        _tempButton += "<li><a href='javascript:void(0);' onclick='cancelModalTrigger("+row.id+")'><i class='fa fa-ban'></i> Cancel</a></li>";
-                    }
-                    if(_warehouseRequestItemVerification && (typeof rowStatus !== "undefined" && (rowStatus == "FOR VERIFICATION" || rowStatus == "PENDING" || rowStatus == 'IN PROGRESS'))){
-                        /* validator section */
-                        _tempButton += "<li><a href='javascript:void(0);' onclick='onHandModalTrigger("+row.id+")'><i class='fa fa-thumbs-o-up'></i> On-hand</a></li>";
-                        _tempButton += "<li><a href='javascript:void(0);' onclick='noStockModalTrigger("+row.id+")'><i class='fa fa-thumbs-o-down'></i> No Stock</a></li>";
-                    }
-                    if(_requestItemVerification && (typeof rowStatus !== "undefined" && rowStatus == "NO STOCK")){
-                        _tempButton += "<li><a href='javascript:void(0);' onclick='verifyModalTrigger("+row.id+")'><i class='fa fa-edit'></i> For Canvassing</a></li>";
-                    }
-                    if(_requestItemVerification && (typeof rowStatus !== "undefined" && (rowStatus == "FOR VERIFICATION"|| rowStatus == "PENDING" || rowStatus == 'IN PROGRESS'))){
-                        _tempButton += "<li class='divider'></li>";
-                        _tempButton += "<li><a href='javascript:void(0);' onclick='confirmRemoveItem("+row.id+")'><i class='fa fa-trash'></i> Remove</a></li>";
-                    }
-                }
-                if(_tempButton){
-                    html += _tempButton;
-                }
-                html += "</ul>";
-                html += "</div>";
-
-                if(_tempButton == "" && (rowStatus !== "FOR VERIFICATION" || rowStatus !== "PENDING" || rowStatus !== "NO STOCK")){ html = "---"; }
-                else if(rowStatus == "CANCELLED" || rowStatus == "Done PO"){ html = "---"; }
-                return html;
+            tempId = (typeof _tempData.id !== "undefined" && _tempData.id)? _tempData.id: 0;
+            var html = "";
+            var _tempButton = "";
+            html += "<div class='btn-group'>";
+            html += "<a class='btn btn-success btn-sm dropdown-toggle' data-toggle='dropdown' href='javascript:void(0);'>";
+            html += "<span class='drop-text'>Action</span>";
+            html += "<i class='fa fa-angle-down'></i></a>";
+            html += "<ul class='dropdown-menu'>";
+            /*** _tempButton += "<li><a href='javascript:void(0);' onclick='getCurrentItemComments("+tempId+","+row.id+")'><i class='fa fa-comments-o'></i> Comment</a></li>"; ***/
+            /*** if(typeof tempStatus !== "undefined" && (tempStatus !== "FOR VERIFICATION" || tempStatus !== "PENDING")){
+                _tempButton += "<li><a href='javascript:void(0);' onclick='updateModalTrigger("+row.id+")'><i class='fa fa-edit'></i> Update</a></li>";
+            } ***/
+            if(typeof tempStatus !== "undefined" && (tempStatus !== "CANCELLED" || tempStatus == "Done PO") && 
+            typeof rowStatus !== "undefined" && (rowStatus !== "CANCELLED" || rowStatus == "Done PO") && 
+            typeof isEditable !== "undefined" && isEditable == true){
+                _tempButton += "<li><a href='javascript:void(0);' onclick='attachmentImageTrigger("+row.id+")'><i class='fa fa-file-image-o'></i> Attach Image</a></li>";
             }
-        }],
+            if(typeof tempStatus !== "undefined" && (tempStatus !== "CANCELLED" || tempStatus !== "Done PO") && 
+            typeof rowStatus !== "undefined" && (rowStatus !== "CANCELLED" || rowStatus == "PR For Approval" || rowStatus == "PO For Approval" ) && 
+            typeof isEditable !== "undefined" && isEditable == true){
+                _tempButton += "<li><a href='javascript:void(0);' onclick='cancelPrItemModalTrigger("+row.id+")'><i class='fa fa-ban'></i> Cancel PO</a></li>";
+            }
+            if(typeof tempStatus !== "undefined" && (tempStatus == "FOR VERIFICATION" || tempStatus == "PENDING" || tempStatus == 'IN PROGRESS')){
+                if(typeof isEditable !== "undefined" && isEditable == true){
+                    /* user and requestor section */
+                    _tempButton += "<li><a href='javascript:void(0);' onclick='updateModalTrigger("+row.id+")'><i class='fa fa-edit'></i> Edit</a></li>";
+                    _tempButton += "<li><a href='javascript:void(0);' onclick='cancelModalTrigger("+row.id+")'><i class='fa fa-ban'></i> Cancel</a></li>";
+                }
+                if(_warehouseRequestItemVerification && (typeof rowStatus !== "undefined" && (rowStatus == "FOR VERIFICATION" || rowStatus == "PENDING" || rowStatus == 'IN PROGRESS'))){
+                    /* validator section */
+                    _tempButton += "<li><a href='javascript:void(0);' onclick='onHandModalTrigger("+row.id+")'><i class='fa fa-thumbs-o-up'></i> On-hand</a></li>";
+                    _tempButton += "<li><a href='javascript:void(0);' onclick='noStockModalTrigger("+row.id+")'><i class='fa fa-thumbs-o-down'></i> No Stock</a></li>";
+                }
+                if(_requestItemVerification && (typeof rowStatus !== "undefined" && rowStatus == "NO STOCK")){
+                    _tempButton += "<li><a href='javascript:void(0);' onclick='verifyModalTrigger("+row.id+")'><i class='fa fa-edit'></i> For Canvassing</a></li>";
+                }
+                if(_requestItemVerification && (typeof rowStatus !== "undefined" && (rowStatus == "FOR VERIFICATION"|| rowStatus == "PENDING" || rowStatus == 'IN PROGRESS'))){
+                    _tempButton += "<li class='divider'></li>";
+                    _tempButton += "<li><a href='javascript:void(0);' onclick='confirmRemoveItem("+row.id+")'><i class='fa fa-trash'></i> Remove</a></li>";
+                }
+            }
+            if(_tempButton){
+                html += _tempButton;
+            }
+            html += "</ul>";
+            html += "</div>";
+
+            if(_tempButton == "" && (rowStatus !== "FOR VERIFICATION" || rowStatus !== "PENDING" || rowStatus !== "NO STOCK")){ html = "---"; }
+            else if(rowStatus == "CANCELLED" || rowStatus == "Done PO"){ html = "---"; }
+            return html;
+        }
+    }],
         drawCallback: function(){
             var isEditable = _tempData.is_editable;
             var tempStatus = _tempData.status;
@@ -1037,7 +1037,7 @@ var dtTable = function(){
             }
         }
     });
-    
+
     tempTable.on( 'draw', function () {
         $.each( detailRows, function ( i, id ) {
             $('#'+id+' td.details-control').trigger('click');

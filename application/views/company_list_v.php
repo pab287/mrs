@@ -153,7 +153,7 @@ $stateLabel = $stateLabel." - <small>{$tempStatus}</small>";
                 <div class="row" style="margin-bottom: 20px">
                     <div class="col-lg-3 col-md-4 col-sm-6 col-xs-12">
                         <h4 class="widget-thumb-heading" style="color: #364150d9;">
-                            <b>No <?=$tempStatus ?> Data</b>
+                            <b>No "<?=$tempStatus ?>" Data</b>
                         </h4>
                     </div>
                 </div>
@@ -179,7 +179,7 @@ $stateLabel = $stateLabel." - <small>{$tempStatus}</small>";
                     <div id="#" class="col-lg-3 col-md-4 col-sm-6 col-xs-12 <?=$isAdmin || $has_hwc_dpwh ? '' :'hidden' ?> DPWH">
                         <a class="canvassing-company_list" href="javascript:void(0)">
                         <div class="widget-thumb text-uppercase margin-bottom-20" style="background: #3641503d;">
-                            <h4 class="widget-thumb-heading" style="color: #ffff !important">Homeworld Construction Corporation <br><br><span style="color: #ffff !important">DPWH</spabordered">n></h4>
+                            <h4 class="widget-thumb-heading" style="color: #ffff !important">Homeworld Construction Corporation <br><br><span style="color: #ffff !important">DPWH</span></h4>
                             <div class="widget-thumb-wrap">
                                 <i class="widget-thumb-icon bg-green fa fa-cubes" style="background: #32c5d2a6"></i>
                                 <div class="widget-thumb-body">

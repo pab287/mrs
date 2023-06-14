@@ -759,9 +759,11 @@ class Pr_head extends CI_Controller
             for ($i=0; $i<sizeof($privileges); $i++) {
                 if ($privileges[$i]->privilege_name == "view_receiving") {
                     /* $btn .= '<a class="btn btn-xs red" href="'.base_url().'pr_head/receiving?id='. $myList->id .'" title="Receive"><i class="fa fa-eye"></i> Receive</a>'; */
-                    if($myList->pr_status == 'Done PO' || $myList->pr_status == 'Received'){
+                    if($myList->pr_status == 'Done PO'){
                         $btn .= '<a class="btn btn-sm red" href="'.base_url().'pr_head/receiving?id='. $myList->id .'" title="Receive"><i class="fa fa-inbox"></i></a>';
                     }else if($myList->pr_status == 'Cancelled PO' || $myList->pr_status == 'Recanvassed PO' || $myList->pr_status == 'PO For Approval'){
+                        $btn .= '<a class="btn btn-sm red disabled" href="javascript:void(0)" title="Receive"><i class="fa fa-inbox"></i></a>';
+                    }else if($myList->pr_status == 'Received'){
                         $btn .= '<a class="btn btn-sm red disabled" href="javascript:void(0)" title="Receive"><i class="fa fa-inbox"></i></a>';
                     }else{
                         $toDone = 'onclick="toDone()"';
