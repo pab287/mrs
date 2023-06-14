@@ -199,8 +199,8 @@
                                                         </div>
                                                     </div>
                                                 </div>
-                                                <div class="col2">
-                                                    <div class="date">{{ item.logged_time }}</div>
+                                                <div style="float:right">
+                                                    <div class="date"><small style="color: #bd4848; font-weight: 600;">{{item.logged_time}}</small></div>
                                                 </div>
                                             </li>
                                         </ul>

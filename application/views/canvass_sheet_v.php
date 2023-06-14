@@ -392,7 +392,7 @@ $(document).on('click', '#tbl_canvassed td.details-control', function () {
 } );
 
 var bindOneClickEvent = function(){
-	jQuery(document).one("click","#modal-canvass .btnSave", function(){
+	jQuery(document).one('click', "#modal-canvass .btnSave", function(){
 		_saveSupplierCanvass();
 	});
 }

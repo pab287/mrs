@@ -106,7 +106,7 @@ class Request_item_m extends CI_Model {
 		$this->db->limit($limit, $offset);
 		/*** $this->db->order_by('h.mrscontrolno','desc'); ***/
 		$this->db->order_by($tempSorting, $order);
-		$this->db->group_by('h.id');
+		$this->db->group_by(array('b.itemcode', 'itemStatus'));
 
 		$query = $this->db->get();
 		if($query->num_rows() > 0){ return $query->result(); }
@@ -138,7 +138,7 @@ class Request_item_m extends CI_Model {
 					$this->db->or_where('bs.user_id', $userId);
 				}
 				
-				$this->db->group_by('h.id');
+				$this->db->group_by(array('b.itemcode', 'itemStatus'));
 				$this->db->group_start();
 				foreach ($arrLikeFields as $key => $value) {
 					if($key == 0){ $this->db->like($value, $tempSearch, "both"); }
@@ -175,6 +175,7 @@ class Request_item_m extends CI_Model {
 						$this->db->or_where('bs.user_id', $userId);
 					}
 
+					$this->db->group_by(array('b.itemcode', 'itemStatus'));
 					$this->db->where($arrFields);
 					if($arrLikeDescription){ $this->db->like("b.description", $arrLikeDescription); }
 					$query = $this->db->get();
@@ -231,7 +232,7 @@ class Request_item_m extends CI_Model {
 				$this->db->or_where('bs.user_id', $userId);
 			}
 
-			$this->db->group_by('h.id');
+			$this->db->group_by(array('b.itemcode', 'itemStatus'));
 
 			$this->db->limit($limit, $offset);
 			$this->db->order_by($tempSorting, $order);
@@ -338,6 +339,8 @@ class Request_item_m extends CI_Model {
 			$this->db->where("h.created_by", $this->sessionId);
 			$this->db->or_where('bs.user_id', $userId);
 		}
+
+		$this->db->group_by(array('b.itemcode', 'itemStatus'));
 
 		$query = $this->db->get();
 
@@ -664,7 +667,7 @@ class Request_item_m extends CI_Model {
 			$this->db->order_by("id", "ASC");
 			$tempWhere = array();
 			$tempWhere["mrshead_id"] = $id;
-			if($mrsdetail_id){ $tempWhere["mrsdetail_id"] = $mrsdetail_id; }
+			// if($mrsdetail_id){ $tempWhere["mrsdetail_id"] = $mrsdetail_id; }
 
 			$query = $this->db->get_where($this->conversationTable, $tempWhere);
 			if($query->num_rows() > 0){
@@ -705,7 +708,7 @@ class Request_item_m extends CI_Model {
 
 			$this->db->from($this->conversationTable);
 			$this->db->where("mrshead_id", $mrsid);
-			if($mrsdetail_id){ $this->db->where("mrsdetail_id", $mrsdetail_id); }
+			// if($mrsdetail_id){ $this->db->where("mrsdetail_id", $mrsdetail_id); }
 			$this->db->where("created_by !=", $employeeId);
 			$query = $this->db->get();
 			if($query->num_rows() > 0){
@@ -1108,7 +1111,8 @@ class Request_item_m extends CI_Model {
 			if($query->num_rows() > 0){
 				$tempRs = array();
 				foreach($query->result() as $kk => $vv){
-					$vv->logged_time = $this->core_layout->getTimeAgo($vv->created_at);
+					// $vv->logged_time = $this->core_layout->getTimeAgo($vv->created_at);
+					$vv->logged_time = date('M d, Y h:i A', strtotime($vv->created_at));
 					$tempRs[$kk] = $vv;
 				}
 				$resultset["response"] = true;

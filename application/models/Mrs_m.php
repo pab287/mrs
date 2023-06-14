@@ -6,6 +6,7 @@ class Mrs_m extends CI_Model {
 	var $table = 'mrshead';
 	var $sectionTable = 'gccmrs.section';
 	private $sessionId = 0;
+	private $privilegeNames = array();
 
 	var $column = array('mrsnumber',
 						  'mrscontrolno',
@@ -37,6 +38,10 @@ class Mrs_m extends CI_Model {
 		$session_data = $this->session->userdata('logged_in');
 		if($session_data){
 			$this->sessionId = $session_data["id"];
+			$privileges = $session_data['privileges'];
+			if($privileges){
+				foreach($privileges as $priv){ $this->privilegeNames[] = $priv->privilege_name; }
+			}
 		}
 	}
 
@@ -285,9 +290,11 @@ class Mrs_m extends CI_Model {
 		$this->db->join('gccmrs.boqm b', 'b.id = a.boqm_id', 'left');
 		$this->db->join('gccmrs.boqm_users c', 'c.boqm_id = b.id', 'left');
 
-		$this->db->where('a.created_by', $this->sessionId);
-		$this->db->or_where('c.user_id', $userId);
-		$this->db->order_by('date_encoded', 'desc');
+		if(in_array("view_own_request", $this->privilegeNames)){
+			$this->db->where('a.created_by', $this->sessionId);
+			$this->db->or_where('c.user_id', $userId);
+		}
+		$this->db->order_by('a.date_encoded', 'desc');
 		$this->db->group_by('a.id');
 		$query = $this->db->get();
 		return $query->result();
