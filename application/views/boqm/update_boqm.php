@@ -199,7 +199,7 @@
                                                         </div>
                                                     </div>
                                                 </div>
-                                                <div style="float:right">
+                                                <div style="float:right; margin-right: 5px">
                                                     <div class="date"><small style="color: #bd4848; font-weight: 600;">{{item.logged_time}}</small></div>
                                                 </div>
                                             </li>
@@ -242,6 +242,12 @@
     }
     .sweet-alert .lead{
         margin-bottom: 15px !important
+    }
+    .feeds li .col1>.cont{
+        margin-right: 5px !important;
+    }
+    .feeds li .col1>.cont>.cont-col2>.desc{
+        margin-right: 5px;
     }
 </style>
 
