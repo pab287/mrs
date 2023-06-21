@@ -165,7 +165,7 @@ $supplierCount = (isset($post_data["supplier_count"])) ? $post_data['supplier_co
 					<?php endforeach; endif; ?>
 				</select>
 			</td>
-			<td><input type="text" name="price[]" class="form-control input-sm text-right format-currency" placeholder="0.00" autocomplete="off" value="<?php echo $_amount; ?>" /></td>
+			<td><input type="text" name="price[]" class="form-control input-sm text-right format-currency a" placeholder="0.00" autocomplete="off" value="<?php echo $_amount; ?>" /></td>
 			<td class="text-center"><button type="button" class="btn btn-sm btn-danger btnRemoveRow"><i class="fa fa-close"></i></button></td>
 		</tr>
 		<?php endforeach; ?>
@@ -375,7 +375,7 @@ var _supplierAutoComplete = function(){
 			/*** console.log(event.target.value); ***/
 		}
 	});
-	$('.format-currency').mask('000,000,000,000,000.00', {reverse: true});
+	// $('.format-currency').mask('000,000,000,000,000.00', {reverse: true});
 }
 jQuery(document).ready(function(){
 	_supplierAutoComplete();

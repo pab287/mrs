@@ -2771,7 +2771,7 @@ class Mrsdetails extends CI_Controller{
     public function remove_all_suppliers($id)
     {
         $data = array(
-            'itemStatus' => 'PENDING',
+            'itemStatus' => 'FOR CANVASSING',
         );
 
         $this->mrsdetails->update(array(
