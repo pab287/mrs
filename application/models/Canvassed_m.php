@@ -77,7 +77,7 @@ class Canvassed_m extends CI_Model {
 			$arrData["post_data"]["item_id"] = $itemId;
 			$arrData["post_data"]["supplier_index"] = $supplierIndex;
 			$arrData["post_data"]["is_page"] = $isPage;
-			$arrData["post_data"]["supplier_count"] = $post["count"];
+			$arrData["post_data"]["supplier_count"] = (isset($post["count"])) ? $post['count'] : 0;
 			
 			if($itemId){
 				$sqlQuery .= "WHERE b.id = '{$bodyId}' AND h.id = '{$id}' AND i.id = '{$itemId}'";				
