@@ -90,6 +90,11 @@ class Canvassing extends CI_Controller {
 	function canvassed_items(){
 		$this->core_layout->setPageIdentifier("canvassed_items");
 		$session_data = $this->sessionData;
+
+		if(isset($session_data['multipleSupplier']) && $session_data['multipleSupplier']){
+			$session_data['multipleSupplier'] = [];
+			$this->session->set_userdata('logged_in', $session_data);
+		}
 			
 		$data['id'] = $session_data['id'];
 		$data['username'] = $session_data['firstname'].' '.$session_data['lastname'];
@@ -128,6 +133,9 @@ class Canvassing extends CI_Controller {
 		$state = (isset($post["status"]) && $post["status"])? $post["status"]: "pending";
 		$state = ($state == "pending")? "FOR CANVASSING": $state;
 		$isAdmin = 0;
+		$hasSupplier = false;
+		$result = array();
+		$arrData = array();
 		
 		$project = (isset($post["adv_company"]) && $post["adv_company"])? $post["adv_company"]: "";
 		$section = (isset($post["adv_section"]) && $post["adv_section"])? $post["adv_section"]: "";
@@ -151,7 +159,7 @@ class Canvassing extends CI_Controller {
 		
 		$resultset = array();
 		$sqlSelect = "a.description, FORMAT(IF(a.edited_qty = 0, a.requested_qty, a.edited_qty), 2) as requested_qty, a.uom, ";
-		$sqlSelect .= "a.id as body_id, b.mrscontrolno, b.id, b.project, b.purpose, b.purpose_reason, b.date_encoded, c.id as itemid, a.category, ";
+		$sqlSelect .= "a.id as body_id, b.mrscontrolno, b.id, b.project, b.purpose, b.purpose_reason, b.date_encoded, c.id as itemid, a.category, a.is_cloned, ";
 		$sqlSelect .= "c.s1name, c.s2name, c.s3name, c.s4name, c.s5name, ";
 		$sqlSelect .= "c.s1comment, c.s2comment, c.s3comment, c.s4comment, c.s5comment, ";
 		$sqlSelect .= "c.s1remarks, c.s2remarks, c.s3remarks, c.s4remarks, c.s5remarks, ";
@@ -218,7 +226,19 @@ class Canvassing extends CI_Controller {
 		
 		$query = $this->db->get();
 		if($query->num_rows() > 0){
-			$result = $query->result_array();
+			foreach($query->result() as $key => $rs){
+				if(isset($session_data['multipleSupplier'][$rs->body_id]) && $session_data['multipleSupplier'][$rs->body_id]){
+					$rs->multipleSupplier = json_encode($session_data['multipleSupplier'][$rs->body_id]);
+				}
+
+				$arrData[$key] = $rs;
+			}
+
+			foreach ($arrData as $k => $v) {
+                $result[] = $v;
+            }
+
+			// $result = $query->result_array();
 			$resultset["data"] = $result;
 			$resultset["resultsTotal"] = $query->num_rows();
 		}else{

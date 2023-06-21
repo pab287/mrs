@@ -189,12 +189,19 @@ var _executeCanvassTable = function(){
 					case 8: _column = 5; break;
 				}
 				
-				
 				var _sName = cellData;
 				if((!_sName) && (typeof _state !== "undefined" && _state == "canvassed")){
 					if(_currentCell.hasClass("custom-clickable")){ _currentCell.removeClass("custom-clickable"); }
 				}else{
-					var _doCellItem = ""+_dataId+","+_bodyId+","+_itemId+","+_column+"";
+					var suppliers = [rowData.s1name, rowData.s2name, rowData.s3name, rowData.s4name, rowData.s5name];
+					var count_supplier = 0;
+					$.each(suppliers, function(index, item){
+						if(item){
+							count_supplier += 1;
+						}
+					});
+
+					var _doCellItem = ""+_dataId+","+_bodyId+","+_itemId+","+_column+","+count_supplier;
 					_currentCell.attr("onclick", "doCellModal("+_doCellItem+");");					
 				}
 				
@@ -205,7 +212,14 @@ var _executeCanvassTable = function(){
 			targets: -1,
 			render: function( data, type, row, meta ){
 				var _html = "";
-				if(row.body_id){ _html = "<button type='button' data-id='"+row.body_id+"' title='Back to For Canvassing' class='btn btn-error btnBackToPending'><i class='fa fa-undo'></i></button>"; }
+
+				if(row.body_id){
+					_html += "<button type='button' data-id='"+row.body_id+"' title='Back to For Canvassing' class='btn btn-error btnBackToPending'><i class='fa fa-undo'></i></button>";
+					if(row.multipleSupplier){
+						var rowData = JSON.stringify(Object.assign({}, {id: row.id, qty: row.requested_qty, uom: row.uom}));
+						_html += "<button type='button' data-id='"+rowData+"' data-row='"+row.multipleSupplier+"' title='Save Multiple Award' class='btn btn-success btnMultipleAward' style='margin-top: 10px'><i class='fa fa-trophy'></i></button>";
+					}
+				}
 				return _html;
 			},
 		}],
@@ -229,6 +243,13 @@ var _executeCanvassTable = function(){
 			_html += " <button type='button' class='btn btn-danger btn-sm btnResetFilter'><i class='fa fa-refresh'></i> RESET FILTER</button>";
 			_html += " <button type='button' class='btn btn-success btn-sm btnSortFilter'><i class='fa fa-refresh'></i>  SORT </button>";
 			$("#tbl_canvassed_toolbar").empty().append(_html);
+		},
+		createdRow: function(tr, row, data, dataIndex){
+			var _currentRow = $(tr);
+			if(typeof row.multipleSupplier !== 'undefined' && row.multipleSupplier){
+				_currentRow.addClass("custom-multiple");
+				_currentRow.attr('title', 'Multiple For Award');
+			}
 		}
 	});
 }
@@ -273,6 +294,99 @@ jQuery(document).on("click","#tbl_canvassed .btnBackToPending", function(){
 				if(json.status){
 					_dtCanvassed.ajax.reload();
 					swal.close();
+				}
+			}
+		});
+	});
+});
+
+jQuery(document).on("click","#tbl_canvassed .btnMultipleAward", function(){
+	var _self = $(this);
+	var _dataRow = _self.data("row");
+	var _data = _self.data("id");
+	var html = "";
+	var remarks = "";
+
+	html += "<div style='margin-bottom: 10px'>";
+	html += "<p style='margin: 0 !important; text-align: left'> <b>Requested Quantity:</b> "+_data.qty+' '+_data.uom+"</p>";
+	html += "</div>";
+
+	html += '<table class="table table-bordered" width="100%" style="margin-bottom: 10px">';
+	html += '<thead>';
+	html += '<th>Variant</th>';
+	html += '<th>Brand</th>';
+	html += '<th>Price</th>';
+	html += '<th>Quantity</th>';
+	html += '<th>UOM</th>';
+	html += '</thead>';
+	html += '<tbody>';
+
+	$.each(_dataRow, function(index, item){
+		var supplier = "";
+		switch(item.supplierno){
+			case "s1":
+				supplier = "Price A";
+				break;
+			case "s2":
+				supplier = "Price B";
+				break;
+			case "s3":
+				supplier = "Price C";
+				break;
+			case "s4":
+				supplier = "Price D";
+				break;
+			case "s5":
+				supplier = "Price E";
+				break;
+		};
+
+		var _remark = (item.remarks) ? item.remarks : "";
+		remarks = "<small style='text-align:left'><b>"+supplier+" Remarks: </b>"+_remark+"</small>";
+
+		html += '<tr>';
+		html += "<td><b>"+supplier+"</b></td>";
+		html += "<td>"+item.brand+"</td>"; 
+		html += "<td>"+item.currency+item.amount+"</td>";
+		html += "<td>"+item.altered_data.qty+"</td>";
+		html += "<td>"+item.altered_data.uom+"</td>";
+		html += '</tr>';
+		html += "<tr>";
+		html += "<td colspan='5'>";
+		if(_remark){
+			html += remarks;
+		}
+		html += "</td>";
+		html += "</tr>";
+	});
+	html += '</tbody>';
+	html += '</table>';
+
+	swal({
+		title: "For Awarding / Multiple Supplier",
+		text: html,
+		type: "warning",
+		html: true,
+		showCancelButton: true,
+		confirmButtonClass: "btn-danger",
+		confirmButtonText: "Yes",
+		cancelButtonText: "Cancel",
+		closeOnConfirm: false,
+	}, function(){
+		$.ajax({
+			url: "<?=site_url('add_supplier/addMultiple') ?>",
+			dataType: "json",
+			type: "post",
+			data: {
+				row: _dataRow,
+				id: _data.id
+			},
+			success: function(response){
+				if(response.status){
+					_dtCanvassed.ajax.reload();
+					swal.close();
+				}else{
+					toastr.error(response.msg,"Multiple Supplier");
 				}
 			}
 		});
@@ -331,6 +445,15 @@ jQuery(document).on("click", "#modal-canvass .btnAwardSupplier", function(){
 	var checked = $("input.ci_selected:checked");
 	if(typeof checked !== "undefined" && checked.length == 1){
 		_awardSupplierCanvass();		
+	}else{
+		toastr.error("Please select the price on the price list!","Canvassed Item");
+	}
+});
+
+jQuery(document).on("click", "#modal-canvass .btnAwardMultiple", function(){
+	var checked = $("input.ci_selected:checked");
+	if(typeof checked !== "undefined" && checked.length == 1){
+		_awardMultipleSupplier();		
 	}else{
 		toastr.error("Please select the price on the price list!","Canvassed Item");
 	}
@@ -455,12 +578,12 @@ var closeDtCanvassedRow = function(){
 	});
 }
 
-var doCellModal = function(dataId, bodyId, itemId, columnId){
+var doCellModal = function(dataId, bodyId, itemId, columnId, count){
 	$.ajax({
 		url: "<?php echo site_url("mrs/get_canvassed_modal"); ?>",
 		type: "post",
 		dataType: "json",
-		data: { id: dataId, body_id: bodyId, item_id: itemId, supplier_index: columnId, is_page: "canvassed" },
+		data: { id: dataId, body_id: bodyId, item_id: itemId, supplier_index: columnId, is_page: "canvassed", count: count },
 		success: function(json){
 			$("#modal-canvass").find(".modal-content").empty().append(json.html);
 			$("#modal-canvass").modal("show");
@@ -513,6 +636,58 @@ var _awardSupplierCanvass = function(){
 			if(json.status){
 				_dtCanvassed.ajax.reload();
 				$("#modal-canvass").modal("hide");
+			}
+		}
+	});
+}
+
+var _awardMultipleSupplier = function(){
+	var _form = $("form#frmCanvass");
+	var _supplierIndex = _form.find("input#supplier_index").val();
+	var _mrsId = _form.find("input#mrsdetails_id").val();
+	var _cremarks = "";
+	var _remarks = _form.find("textarea#remarks");
+	if(typeof _remarks !== "undefined" && _remarks.length > 0){
+		_cremarks = _remarks.val();
+	}else{
+		var _premarks = _form.find("p#premarks");
+		if(typeof _premarks !== "undefined" && _premarks.length > 0){
+			_cremarks = _premarks.text();
+		}
+	}
+	
+	var sIndex = (_supplierIndex)? _supplierIndex: 0;
+	var sId = (_mrsId)? _mrsId: 0;
+	
+	var selected = _form.find("input.ci_selected:checked");
+	var _index = selected.closest("tr").index();
+	var _price = _form.find("input.ci_price").get(_index);
+	var _brand = _form.find("input.ci_brand").get(_index);
+	var _currency = _form.find("select.ci_currency").get(_index);
+	
+	var _nprice = $(_price).val();
+	var _nbrand = $(_brand).val();
+	var _ncurrency = $(_currency).val();
+
+	var _tempUnit = _form.find("input#uom").val();
+	var _tempQty = _form.find("input#qty").val();
+
+
+	$.ajax({
+		url: "<?php echo site_url("add_supplier/awardMultiple"); ?>",
+		type: "post",
+		dataType: "json",
+		data: { 
+			id: sId, supplierno: "s"+sIndex, 
+			amount: _nprice, brand: _nbrand, currency: _ncurrency,
+			selected_index: _index, remarks: _cremarks,
+			altered_data: { qty: _tempQty, uom: _tempUnit }
+		},
+		success: function(json){
+			if(json.status){
+				_dtCanvassed.ajax.reload();
+				$("#modal-canvass").modal("hide");
+				toastr.success("Supplier added to multiple award","Canvassed Item");
 			}
 		}
 	});
@@ -573,5 +748,8 @@ td.add-border_bottom {
 }
 .extra_container {
     margin: 5px 15px;
+}
+.custom-multiple{
+	background: #fbdcdc !important;
 }
 </style>

@@ -183,6 +183,7 @@ var _executeCanvassTable = function(){
 				var _itemId = rowData.itemid;
 				var _dataId = rowData.id;
 				var _column = 1;
+				var _isCloned = rowData.is_cloned;
 				
 				switch(col){
 					case 4: _column = 1; break;
@@ -237,6 +238,15 @@ var _executeCanvassTable = function(){
 			_html += " <button type='button' class='btn btn-danger btn-sm btnResetFilter'><i class='fa fa-refresh'></i> RESET FILTER</button>";
 			_html += " <button type='button' class='btn btn-success btn-sm btnSortFilter'><i class='fa fa-refresh'></i>  SORT </button>";
 			$("#tbl_canvassed_toolbar").empty().append(_html);
+		},
+		createdRow: function(tr, row, data, dataIndex){
+			var _currentRow = $(tr);
+			var _isCloned = row.is_cloned;
+
+			if(typeof _isCloned !== 'undefined' && _isCloned == 1){
+				_currentRow.addClass("custom-cloned");
+				_currentRow.attr('title', 'Multiple Awarded');
+			}
 		}
 	});
 
@@ -423,5 +433,8 @@ td.add-border_bottom {
 }
 .extra_container {
     margin: 5px 15px;
+}
+.custom-cloned {
+    background: #fbdcdc !important;
 }
 </style>

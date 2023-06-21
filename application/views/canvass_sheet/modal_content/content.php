@@ -40,6 +40,9 @@ $currencyData["eur"] = "&#8364; EUR";
 
 $isBackToPr = false;
 $actionCounter = 0;
+
+$multipleSupplier = (isset($this->session->logged_in['multipleSupplier'][$mrsdetails_id]["s{$index}"]['altered_data']['qty'])) ? $this->session->logged_in['multipleSupplier'][$mrsdetails_id]["s{$index}"]['altered_data']['qty'] : 0;
+$supplierCount = (isset($post_data["supplier_count"])) ? $post_data['supplier_count'] : 0;
 ?>
 <div class="modal-header">
 <button type="button" class="close" data-dismiss="modal" aria-label="Close">
@@ -352,6 +355,9 @@ $actionCounter = 0;
 		<button type="button" class="btn btn-primary btnSave">Save</button>
 	<?php endif; ?>
 	<?php if($isPage == "canvassed" && $awardAction): ?>
+		<?php if($qty > 1 && $supplierCount > 1): ?>
+			<button type="button" class="btn btn-info btnAwardMultiple">Save for Multiple Award</button>
+		<?php endif; ?>
 		<button type="button" class="btn btn-danger btnAwardSupplier">Award</button>
 	<?php endif; ?>
 <?php endif; ?>
