@@ -324,7 +324,6 @@ class Add_supplier extends CI_Controller
                         $q = $this->db->insert('gccmrs.mrsdetails', $details_duplicate);
                         if($q){
                             $detailsId = $this->db->insert_id();
-    
                             $itemsupplier_duplicate = array(
                                 "mrsdetailid" => $detailsId,
                                 "prno" => $itemsupplier->prno,

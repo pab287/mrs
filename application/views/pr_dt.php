@@ -29,7 +29,7 @@ $currencyData["eur"] = "&#8364; EUR";
 <div class="portlet light bordered">
 	<div class="portlet-body">
 		<div class="row">
-			<div class="col-md-6">
+			<div class="col-md-4">
 				<div class="portlet box blue">
 					<div class="portlet-title">
 						<div class="caption">
@@ -76,7 +76,7 @@ $currencyData["eur"] = "&#8364; EUR";
 					</div>
 				</div>
 			</div>
-			<div class="col-md-6">
+			<div class="col-md-4">
 				<div class="portlet box blue">
 					<div class="portlet-title">
 						<div class="caption">
@@ -127,6 +127,48 @@ $currencyData["eur"] = "&#8364; EUR";
 							</div>
 						</div>
 						</div>
+					</div>
+				</div>
+			</div>
+			<div id="col-right_pane" class="col-md-4">
+				<div class="portlet box blue">
+					<div class="portlet-title">
+						<div class="caption">
+							<i class="fa fa-gift"></i>Activity Logs
+						</div>
+						<div class="tools">
+							<a href="javascript:;" class="collapse"> </a>
+						</div>
+					</div>
+					<div class="portlet-body">
+						<template v-if="log_count > 0">
+							<div id="tempLogs" class="temp-feed">
+								<div class="scroller" style="min-height: 290px; max-height: 290px;" data-always-visible="1" data-rail-visible="0" data-start="bottom">
+									<ul class="feeds">
+										<li v-for="(item, index) in logs">
+											<div class="col1">
+												<div class="cont">
+													<div class="cont-col1">
+														<div class="label label-sm label-success">
+															<i class="fa fa-bell-o"></i>
+														</div>
+													</div>
+													<div class="cont-col2">
+														<div class="desc">{{item.msg}}</div>
+													</div>
+												</div>
+											</div>
+											<div style="float:right; margin-right: 5px">
+												<div class="date"><small style="color: #bd4848; font-weight: 600;">{{item.logged_time}}</small></div>
+											</div>
+										</li>
+									</ul>
+								</div>
+							</div>
+							</template>
+						<template v-else>
+							No Activity logs Found.
+						</template>
 					</div>
 				</div>
 			</div>
@@ -590,7 +632,7 @@ $(document).ready(function() {
 		});
 	}, 200);
 
-	
+	activityLogs();
 });
 
 jQuery(document).on("click", ".btnSaveChanges", function(){
@@ -634,16 +676,28 @@ jQuery(document).on("change", "#item_status", function(){
 	var _dataId = _self.data("id");
 	var _value = _self.val();
 	var _title = "";
+	var _htmlx = "";
 	
-	if(_value == "Recanvass Item"){
+	if(_value == "Recanvassed PO"){
 		_title = "Purchase Order - Recanvass Item";
 	}
-	if(_value == "Cancelled Item"){
+	if(_value == "Cancelled PO"){
 		_title = "Purchase Order - Cancelled Item";	
 	}
 	
 	if(typeof _value !== "undefined" && _value !== "Pending Item"){
-		var _htmlx = "<p>Leave your remarks?</p>";
+		if(_value == 'Recanvassed PO'){
+			_htmlx += "<div class='row'>";
+			_htmlx += "<div class='col-md-8' style='text-align:left'>";
+			_htmlx += '<div class="row" style="display: flex;"><div class="col-md-1" style="margin-right: 10px;"><input type="checkbox" id="isOther" aria-label="Checkbox for following text input" value="1"></div><div class="col-md-10" style="padding: 0">Recanvass to other Supplier</div></div>';
+			_htmlx += "</div>";
+			_htmlx += "<div id='recanvassQty' class='col-md-4 hidden' style='text-align:left'>";
+			_htmlx += "Quantity: ";
+			_htmlx += "<input type='number' id='recanvass_qty' class='form-control form-control-sm'>";
+			_htmlx += "</div>";
+			_htmlx += "</div>";
+		}
+		_htmlx += "<p>Leave your remarks?</p>";
 		_htmlx += "<textarea id='txtRemarks' class='form-control' rows='5' placeholder='Enter Remarks (Optional)'></textarea>";
 		swal({
 			title: _title,
@@ -653,13 +707,43 @@ jQuery(document).on("change", "#item_status", function(){
 			confirmButtonClass: "btn-danger",
 			confirmButtonText: "Yes",
 			cancelButtonText: "No",
-			closeOnConfirm: true,
+			closeOnConfirm: false,
 		}, function(d){
 			var _remarks = document.getElementById("txtRemarks").value;
 			var rowRemarks = $("#pr_remarks-"+_dataId);
 			rowRemarks.addClass("edited-content");
 			rowRemarks.val(_remarks);
+			
+			if(_value == 'Recanvassed PO'){
+				var _recanvass_qty = document.getElementById("recanvass_qty").value;
+				var rowRecanvass_qty = $("#pr_recanvassQty-"+_dataId);
+				rowRecanvass_qty.addClass("edited-content");
+				rowRecanvass_qty.val(_recanvass_qty);
+	
+				var _isOther = typeof $("#isOther:checked").val() !== 'undefined' ? $("#isOther:checked").val() : 0;
+				var rowIsOther = $("#pr_isOther-"+_dataId);
+				rowIsOther.addClass("edited-content");
+				rowIsOther.val(_isOther);
+
+				if(!$("#recanvassQty").hasClass('hidden')){
+					if(typeof _recanvass_qty !== 'undefined' && _recanvass_qty){
+						swal.close();
+					}else{
+						toastr.error("Purchase Order - Recanvass Item", "Recanvass Quantity field is empty!");
+					}
+				}else{
+					swal.close();
+				}
+			}
 		});		
+	}
+});
+
+jQuery(document).on('click', '#isOther', function(){
+	if($(this).is(":checked")){
+		$("#recanvassQty").removeClass('hidden');
+	}else{
+		$("#recanvassQty").addClass('hidden');
 	}
 });
 
@@ -1187,121 +1271,121 @@ function view_items(id){
 
 function numberWithCommas(x)
 {
-return x.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+	return x.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
 }
 
 function formatThousandsWithRounding(n, dp){
-var w = n.toFixed(dp), k = w|0, b = n < 0 ? 1 : 0,
-u = Math.abs(w-k), d = (''+u.toFixed(dp)).substr(2, dp),
-s = ''+k, i = s.length, r = '';
-while ( (i-=3) > b ) { r = ',' + s.substr(i, 3) + r; }
-return s.substr(0, i + 3) + r + (d ? '.'+d: '');
+	var w = n.toFixed(dp), k = w|0, b = n < 0 ? 1 : 0,
+	u = Math.abs(w-k), d = (''+u.toFixed(dp)).substr(2, dp),
+	s = ''+k, i = s.length, r = '';
+	while ( (i-=3) > b ) { r = ',' + s.substr(i, 3) + r; }
+	return s.substr(0, i + 3) + r + (d ? '.'+d: '');
 };
 
 
 function actionbtn(status)
 {
-$('#modal_form_loading').modal({backdrop: 'static',keyboard: false});
-var getUrlParameter = function getUrlParameter(sParam){var sPageURL = decodeURIComponent(window.location.search.substring(1)),sURLVariables = sPageURL.split('&'),sParameterName,i;for (i = 0; i < sURLVariables.length; i++){sParameterName = sURLVariables[i].split('=');if (sParameterName[0] === sParam){return sParameterName[1] === undefined ? true : sParameterName[1];}}};
-$.ajax({
-url : "<?php echo site_url('Mrsdetails_Email/mrs_request_status_offline')?>/" +status+"/"+ getUrlParameter('id'),
-type: "POST",
-dataType: "JSON",
-success: function(data)
-{  
-$('#modal_form_loading').modal('hide');
-//closex();
-},
-error: function (jqXHR, textStatus, errorThrown)
-{
-alert('Error: "ajax_view_destinations"');
-}
-});
+	$('#modal_form_loading').modal({backdrop: 'static',keyboard: false});
+	var getUrlParameter = function getUrlParameter(sParam){var sPageURL = decodeURIComponent(window.location.search.substring(1)),sURLVariables = sPageURL.split('&'),sParameterName,i;for (i = 0; i < sURLVariables.length; i++){sParameterName = sURLVariables[i].split('=');if (sParameterName[0] === sParam){return sParameterName[1] === undefined ? true : sParameterName[1];}}};
+	$.ajax({
+		url : "<?php echo site_url('Mrsdetails_Email/mrs_request_status_offline')?>/" +status+"/"+ getUrlParameter('id'),
+		type: "POST",
+		dataType: "JSON",
+		success: function(data)
+		{  
+			$('#modal_form_loading').modal('hide');
+			//closex();
+		},
+		error: function (jqXHR, textStatus, errorThrown)
+		{
+			alert('Error: "ajax_view_destinations"');
+		}
+	});
 }
 function updateitemstatus(id,item,select)
 {
-var getUrlParameter = function getUrlParameter(sParam){var sPageURL = decodeURIComponent(window.location.search.substring(1)),sURLVariables = sPageURL.split('&'),sParameterName,i;for (i = 0; i < sURLVariables.length; i++){sParameterName = sURLVariables[i].split('=');if (sParameterName[0] === sParam){return sParameterName[1] === undefined ? true : sParameterName[1];}}};
+	var getUrlParameter = function getUrlParameter(sParam){var sPageURL = decodeURIComponent(window.location.search.substring(1)),sURLVariables = sPageURL.split('&'),sParameterName,i;for (i = 0; i < sURLVariables.length; i++){sParameterName = sURLVariables[i].split('=');if (sParameterName[0] === sParam){return sParameterName[1] === undefined ? true : sParameterName[1];}}};
 
-BootstrapDialog.show({
-title: 'Suspend User Account',
-type: 'type-primary',
-message: 'Do you want to update <b>'+item+'</b> item to <b>'+$("#"+select).val()+'</b> status?',
-buttons: [{
-label: '  Yes',
-icon: 'glyphicon glyphicon-ok',
-cssClass: 'btn-primary',
-action: function(dialog) {
-$.ajax({
-url : "<?php echo site_url('Pr_head/ajax_update_item_status')?>/" + id+"/"+$("#"+select).val(),
-type: "POST",
-dataType: "JSON",
-success: function(data)
-{
-dialog.close();
-$('#tbody2').empty();
-view_items(getUrlParameter('id'));
-},
-error: function (jqXHR, textStatus, errorThrown)
-{
-alert('Error in adding or updating data!');
-}
-});
-}
-}, {
-label: '  No',
-icon: 'glyphicon glyphicon-remove',
-cssClass: 'btn-danger',
-action: function(dialog) {
-dialog.close(); 
-}
-}]
-});
+	BootstrapDialog.show({
+		title: 'Suspend User Account',
+		type: 'type-primary',
+		message: 'Do you want to update <b>'+item+'</b> item to <b>'+$("#"+select).val()+'</b> status?',
+		buttons: [{
+		label: '  Yes',
+		icon: 'glyphicon glyphicon-ok',
+		cssClass: 'btn-primary',
+		action: function(dialog) {
+			$.ajax({
+				url : "<?php echo site_url('Pr_head/ajax_update_item_status')?>/" + id+"/"+$("#"+select).val(),
+				type: "POST",
+				dataType: "JSON",
+				success: function(data)
+				{
+					dialog.close();
+					$('#tbody2').empty();
+					view_items(getUrlParameter('id'));
+				},
+				error: function (jqXHR, textStatus, errorThrown)
+				{
+					alert('Error in adding or updating data!');
+				}
+			});
+		}
+		}, {
+			label: '  No',
+			icon: 'glyphicon glyphicon-remove',
+			cssClass: 'btn-danger',
+			action: function(dialog) {
+			dialog.close(); 
+		}
+		}]
+	});
 }
 
 function closex()
 {                
-var getUrlParameter = function getUrlParameter(sParam){var sPageURL = decodeURIComponent(window.location.search.substring(1)),sURLVariables = sPageURL.split('&'),sParameterName,i;for (i = 0; i < sURLVariables.length; i++){sParameterName = sURLVariables[i].split('=');if (sParameterName[0] === sParam){return sParameterName[1] === undefined ? true : sParameterName[1];}}};
-window.location.replace("<?php echo site_url('Pr_head/pr_list?status='); ?>");
+	var getUrlParameter = function getUrlParameter(sParam){var sPageURL = decodeURIComponent(window.location.search.substring(1)),sURLVariables = sPageURL.split('&'),sParameterName,i;for (i = 0; i < sURLVariables.length; i++){sParameterName = sURLVariables[i].split('=');if (sParameterName[0] === sParam){return sParameterName[1] === undefined ? true : sParameterName[1];}}};
+	window.location.replace("<?php echo site_url('Pr_head/pr_list?status='); ?>");
 }
 
 function update_po(id,item) {
-$("#mrsdetailid").val(id);
-$("#modal_form_po").modal("show");
-$("#desc").empty('');
-$("#desc").append('<p style="padding: 7px 0px 0px 0px;"><b>'+item+'</b></p>');
+	$("#mrsdetailid").val(id);
+	$("#modal_form_po").modal("show");
+	$("#desc").empty('');
+	$("#desc").append('<p style="padding: 7px 0px 0px 0px;"><b>'+item+'</b></p>');
 }
 
 function update_pono()
 {
-$.ajax({
-url : "<?php echo site_url('Mrsdetails/ajax_item_pono')?>/" + $("#mrsdetailid").val(),
-type: "POST",
-data: $('#form_po').serialize(), 
-dataType: "JSON",
-success: function(data)
-{  
-$("#modal_form_po").modal("hide");                    
-},
-error: function (jqXHR, textStatus, errorThrown)
-{
-alert('Error: "ajax_view_destinations"');
-}
-});
+	$.ajax({
+		url : "<?php echo site_url('Mrsdetails/ajax_item_pono')?>/" + $("#mrsdetailid").val(),
+		type: "POST",
+		data: $('#form_po').serialize(), 
+		dataType: "JSON",
+		success: function(data)
+		{  
+			$("#modal_form_po").modal("hide");                    
+		},
+		error: function (jqXHR, textStatus, errorThrown)
+		{
+			alert('Error: "ajax_view_destinations"');
+		}
+	});
 
-$.ajax({
-url : "<?php echo site_url('Pr_head/ajax_item_pono')?>/" + $("#mrsdetailid").val(),
-type: "POST",
-data: $('#form_po').serialize(), 
-dataType: "JSON",
-success: function(data)
-{  
-$("#modal_form_po").modal("hide");                    
-},
-error: function (jqXHR, textStatus, errorThrown)
-{
-alert('Error: "ajax_view_destinations"');
-}
-});
+	$.ajax({
+		url : "<?php echo site_url('Pr_head/ajax_item_pono')?>/" + $("#mrsdetailid").val(),
+		type: "POST",
+		data: $('#form_po').serialize(), 
+		dataType: "JSON",
+		success: function(data)
+		{  
+			$("#modal_form_po").modal("hide");                    
+		},
+		error: function (jqXHR, textStatus, errorThrown)
+		{
+			alert('Error: "ajax_view_destinations"');
+		}
+	});
 }
 
 function done_po(){
@@ -1322,8 +1406,8 @@ function done_po(){
 }
 
 function finance_approved() {
-$("#modal_form_finance").modal("show");
-$("#finance_remarks").val('');
+	$("#modal_form_finance").modal("show");
+	$("#finance_remarks").val('');
 }
 
 function finance_approved_btn() {
@@ -1441,23 +1525,23 @@ function remove_item(id) {
 }
 
 function edit_remarks(id) {
-$.ajax({
-url :  "<?php echo site_url('Pr_head/edit_remarks')?>/",
-type: "POST",
-data:{
-id: id,
-field: $("#ip_id_"+id).val(),
-},
-dataType: "JSON",
-success: function(data)
-{
-toastr.success('Remarks has been Saved!','Message:');
-},
+	$.ajax({
+		url :  "<?php echo site_url('Pr_head/edit_remarks')?>/",
+		type: "POST",
+		data:{
+			id: id,
+			field: $("#ip_id_"+id).val(),
+		},
+		dataType: "JSON",
+		success: function(data)
+		{
+			toastr.success('Remarks has been Saved!','Message:');
+		},
 
-error: function (jqXHR, textStatus, errorThrown)
-{
-alert('Error adding / update data');
-}
+		error: function (jqXHR, textStatus, errorThrown)
+		{
+			alert('Error adding / update data');
+		}
 });
 
 
@@ -1465,20 +1549,20 @@ alert('Error adding / update data');
 }
 
 function readd_item(id) {
-var getUrlParameter = function getUrlParameter(sParam){var sPageURL = decodeURIComponent(window.location.search.substring(1)),sURLVariables = sPageURL.split('&'),sParameterName,i;for (i = 0; i < sURLVariables.length; i++){sParameterName = sURLVariables[i].split('=');if (sParameterName[0] === sParam){return sParameterName[1] === undefined ? true : sParameterName[1];}}};
-$.ajax({
-url :  "<?php echo site_url('Pr_head/readd_item')?>/"+id,
-type: "POST",
-dataType: "JSON",
-success: function(data)
-{
-//view_items(getUrlParameter('id'));
-location = location;
-},
+	var getUrlParameter = function getUrlParameter(sParam){var sPageURL = decodeURIComponent(window.location.search.substring(1)),sURLVariables = sPageURL.split('&'),sParameterName,i;for (i = 0; i < sURLVariables.length; i++){sParameterName = sURLVariables[i].split('=');if (sParameterName[0] === sParam){return sParameterName[1] === undefined ? true : sParameterName[1];}}};
+	$.ajax({
+		url :  "<?php echo site_url('Pr_head/readd_item')?>/"+id,
+		type: "POST",
+		dataType: "JSON",
+		success: function(data)
+		{
+		//view_items(getUrlParameter('id'));
+		location = location;
+	},
 
-error: function (jqXHR, textStatus, errorThrown)
-{
-alert('Error adding / update data');
+		error: function (jqXHR, textStatus, errorThrown)
+	{
+	alert('Error adding / update data');
 }
 });
 
@@ -1545,18 +1629,18 @@ $(document).on("click", ".btnResendPr", function(){
 });
 
 function cancelpr () {
-var getUrlParameter = function getUrlParameter(sParam){var sPageURL = decodeURIComponent(window.location.search.substring(1)),sURLVariables = sPageURL.split('&'),sParameterName,i;for (i = 0; i < sURLVariables.length; i++){sParameterName = sURLVariables[i].split('=');if (sParameterName[0] === sParam){return sParameterName[1] === undefined ? true : sParameterName[1];}}};
-$.ajax({
-url: "<?php echo site_url('Mrsdetails/cancelpr')?>/"+getUrlParameter('id') ,
-type: "POST",
-dataType: "JSON",
-success: function(data) {
-// location = "<?php echo site_url('Pr_head/pr_list')?>"; 
-location = location;
-},
-error: function(jqXHR, textStatus, errorThrown) {
-alert('Error get data from ajax');
-}
+	var getUrlParameter = function getUrlParameter(sParam){var sPageURL = decodeURIComponent(window.location.search.substring(1)),sURLVariables = sPageURL.split('&'),sParameterName,i;for (i = 0; i < sURLVariables.length; i++){sParameterName = sURLVariables[i].split('=');if (sParameterName[0] === sParam){return sParameterName[1] === undefined ? true : sParameterName[1];}}};
+	$.ajax({
+		url: "<?php echo site_url('Mrsdetails/cancelpr')?>/"+getUrlParameter('id') ,
+		type: "POST",
+		dataType: "JSON",
+		success: function(data) {
+		// location = "<?php echo site_url('Pr_head/pr_list')?>"; 
+		location = location;
+	},
+		error: function(jqXHR, textStatus, errorThrown) {
+		alert('Error get data from ajax');
+	}
 });
 }
 
@@ -1727,6 +1811,34 @@ function rowAttributes(row, index){
 		}
 	}
 }
+
+function activityLogs(){
+	var currentId = <?=isset($_GET['id']) && $_GET['id'] ? $_GET['id'] : 0 ?>;
+    if(typeof currentId !== "undefined" && currentId){
+      $.ajax({
+        url: "<?php echo site_url("pr_head/get_activity_log"); ?>"+"/"+currentId+"/"+true,
+        dataType: "json",
+        success: function(json){
+          if(json.response){
+              vmRightPane.log_count = json.count;
+              vmRightPane.logs = Object.assign({}, json.rows);
+              setTimeout(function(){
+                  App.initSlimScroll();
+                  App.initComponents();
+              }, 1500);
+          }else{
+              vmRightPane.log_count = 0;
+              vmRightPane.logs = {};
+          }
+        }
+      });
+    }
+}
+
+var vmRightPane = new Vue({
+	el: "#col-right_pane",
+	data: { right_pane: 0, log_count: 0, logs: {} },
+});
 </script>
 <div class="modal fade" id="modal-resend_pr" role="dialog">
 	<div class="modal-dialog"> 

@@ -293,6 +293,15 @@ var _executeCanvassTable = function(){
 			_html += " <button type='button' class='btn btn-success btn-sm btnSortFilter'><i class='fa fa-refresh'></i>  SORT </button>";
 			$("#tbl_canvassed_toolbar").empty().append(_html);
 			bindOneClickEvent();
+		},
+		createdRow: function(tr, row, data, dataIndex){
+			var _currentRow = $(tr);
+			var _isCloned = row.is_cloned;
+
+			if(typeof _isCloned !== 'undefined' && _isCloned == 1){
+				_currentRow.addClass("custom-cloned");
+				_currentRow.attr('title', 'From Recanvassed PO Item');
+			}
 		}
 	});
 
@@ -575,5 +584,8 @@ td.add-border_bottom {
 }
 .extra_container {
     margin: 5px 15px;
+}
+.custom-cloned {
+    background: #fbdcdc !important;
 }
 </style>

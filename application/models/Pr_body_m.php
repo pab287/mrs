@@ -320,6 +320,7 @@ class Pr_body_m extends CI_Model {
 		$post = $this->input->post();
 		$resultset = array();
 		$updateCode = "";
+		$userId = $this->core_layout->getUserId();
 		
 		if(isset($post["id"], $post["pr_id"], $post["qty"]) && ($post["pr_id"] && $post["qty"] && $post["id"])){
 			$id = (isset($post["id"]) && $post["id"])? $post["id"]: 0;
@@ -331,12 +332,62 @@ class Pr_body_m extends CI_Model {
 			$qty = (isset($post["qty"]) && $post["qty"])? $post["qty"]: array();
 			$item_status = (isset($post["item_status"]) && $post["item_status"])? $post["item_status"]: array();
 			$item_remarks = (isset($post["remarks"]) && $post["remarks"])? $post["remarks"]: array();
-			
+			$item_recanvass_qty = (isset($post["recanvass_qty"]) && $post["recanvass_qty"]) ? $post['recanvass_qty'] : array();
+			$item_isOther = (isset($post["isOther"]) && $post["isOther"]) ? $post['isOther'] : array();
+
 			$cancelCount = 0;
 			
 			foreach($ids as $index => $cId){
-				$cQty = (isset($qty[$index]) && $qty[$index])? str_replace(",","",$qty[$index]): 0;
-				$_ItemStatus = (isset($item_status[$index]) && $item_status[$index])? $item_status[$index]: "PO For Approval";
+				$_isOther = (isset($item_isOther[$index]) && $item_isOther[$index] == 1) ? $item_isOther[$index] : 0;
+				if($_isOther == 1){
+					$requested_qty = (isset($qty[$index]) && $qty[$index])? str_replace(",","",$qty[$index]): 0;
+					$_cQty = (isset($item_recanvass_qty[$index]) && $item_recanvass_qty[$index])? str_replace(",","",$item_recanvass_qty[$index]): 0;
+					$cQty = str_replace(",","",$requested_qty - $_cQty);
+					$_ItemStatus = ($requested_qty - $_cQty == 0) ? $item_status[$index] : "PO For Approval";
+
+					$prbody_ = $this->db->get_where("gccmrs.pr_body2", array('id' => $cId))->row_array();
+					$mrsdetails_duplicate = $this->db->get_where("gccmrs.mrsdetails", array('id' => $prbody_['mrsbody_id']))->row_array();
+					$itemSupplier_duplicate = $this->db->get_where("gccmrs.itemsupplier", array('mrsdetailid' => $prbody_['mrsbody_id']))->row_array();
+					$itemMeta_duplicate = $this->db->get_where("gccmrs.itemsupplier_meta", array('meta_id' => $itemSupplier_duplicate['id']))->result_array();
+
+					unset($mrsdetails_duplicate['id']);
+					$mrsdetails_duplicate['itemStatus'] = 'FOR CANVASSING';
+					$mrsdetails_duplicate['requested_qty'] = $_cQty;
+					$mrsdetails_duplicate['edited_qty'] = $_cQty;
+					$mrsdetails_duplicate['is_cloned'] = 1;
+
+					$mrsdetail_ = $this->db->insert("gccmrs.mrsdetails", $mrsdetails_duplicate);
+					if($mrsdetail_){
+						unset($itemSupplier_duplicate['id']);
+						unset($itemSupplier_duplicate['created_at']);
+						unset($itemSupplier_duplicate['updated_at']);
+						unset($itemSupplier_duplicate['prno']);
+						$itemSupplier_duplicate['status'] = 'FOR CANVASSING';
+
+						$mrsId_ = $this->db->insert_id();
+						$itemSupplier_duplicate['mrsdetailid'] = $mrsId_;
+						$itemSupplier_duplicate['created_by'] = $mrsId_;
+
+						$mrsItemSupplier_ = $this->db->insert("gccmrs.itemsupplier", $itemSupplier_duplicate);
+
+						if($mrsItemSupplier_){
+							$itemSupplier_ = $this->db->insert_id();
+
+							foreach($itemMeta_duplicate as $meta){
+									unset($meta['id']);
+                                    $meta['meta_id'] = $itemSupplier_;
+                                    $this->db->insert("itemsupplier_meta", $meta);
+							}
+						}
+						$msg = "Successfully Recanvassed Item with MRS number `{$prbody_['mrsno']}` with a quantity of `{$_cQty}` from the requested qty of `{$requested_qty}` and a status of Recanvassed PO";
+						$this->core_layout->po_logs($id, $msg, 'update', $_ItemStatus);
+					}
+
+				}else{
+					$cQty = (isset($qty[$index]) && $qty[$index])? str_replace(",","",$qty[$index]): 0;
+					$_ItemStatus = (isset($item_status[$index]) && $item_status[$index])? $item_status[$index]: "PO For Approval";
+				}
+
 				$_ItemRemarks = (isset($item_remarks[$index]) && $item_remarks[$index])? $item_remarks[$index]: "";
 				
 				$data = array();
@@ -388,7 +439,7 @@ class Pr_body_m extends CI_Model {
 					}
 					
 					$this->updatePrRemarks($cId, $_ItemRemarks, $_ItemStatus, $updateCode);
-					$this->core_layout->po_logs($id, "Successfully {$_ItemStatus} PO For Approval", 'update', $_ItemStatus);
+					$this->core_layout->po_logs($id, "Successfully updated Purchased Order item with MRS number `{$qq->row()->mrsno}` and a status of `{$_ItemStatus}`", 'update', $_ItemStatus);
 					$countUpdates++;
 				}
 			}
@@ -911,12 +962,13 @@ class Pr_body_m extends CI_Model {
 		return $query;
 	}
 
-	function getActivityLog($id=null){
+	function getActivityLog($id=null, $isPO = false){
 		$resultset = array();
 		if($id){
+			$action = $isPO ? : "'action' => 'receive PO'";
 			$tempDate = date('Y-m-d', strtotime('-7 days last sunday'));
 			$this->db->order_by("created_at", "DESC");
-			$query = $this->db->get_where("po_logs", array("po_id"=>$id, "created_at >="=>$tempDate, 'action' => 'receive PO'));
+			$query = $this->db->get_where("po_logs", array("po_id"=>$id, "created_at >="=>$tempDate, $action));
 			if($query->num_rows() > 0){
 				$tempRs = array();
 				foreach($query->result() as $kk => $vv){
