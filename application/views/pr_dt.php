@@ -143,7 +143,7 @@ $currencyData["eur"] = "&#8364; EUR";
 					<div class="portlet-body">
 						<template v-if="log_count > 0">
 							<div id="tempLogs" class="temp-feed">
-								<div class="scroller" style="min-height: 290px; max-height: 290px;" data-always-visible="1" data-rail-visible="0" data-start="bottom">
+								<div class="scroller" style="min-height: 188px; max-height: 188px;" data-always-visible="1" data-rail-visible="0" data-start="bottom">
 									<ul class="feeds">
 										<li v-for="(item, index) in logs">
 											<div class="col1">
