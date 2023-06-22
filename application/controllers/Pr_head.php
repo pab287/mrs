@@ -944,6 +944,8 @@ class Pr_head extends CI_Controller
 					$prStatus = $statusHtml;
 					$remarksHtml .= "<input type='hidden' class='pr_id' name='pr_id[]' value='{$lst->id}' />";
 					$remarksHtml .= "<input type='hidden' id='pr_remarks-{$lst->id}' class='pr_remarks' name='remarks[]' />";
+                    $remarksHtml .= "<input type='hidden' id='pr_recanvassQty-{$lst->id}' class='pr_recanvass_qty' name='recanvass_qty[]'>";
+                    $remarksHtml .= "<input type='hidden' id='pr_isOther-{$lst->id}' class='pr_isOther' name='isOther[]'>";
 					$qtyHtml .= "<input type='text' class='pr_qty numeric-qty form-control' name='qty[]' value='{$qty}' data-index='{$index}' style='width: 100%; text-align: right; padding-right: 5px !important;' />";
 				}else{
 					$prStatus = $lst->itemstatus;
@@ -2433,8 +2435,8 @@ $this->mrsdetails->update(array('id' => $get_mrs_body->id), $data2);
         ->set_output(json_encode($data));
     }
 
-    function get_activity_log($id=null){
-		$data = $this->prbodytbl->getActivityLog($id);
+    function get_activity_log($id=null, $isPO = false){
+		$data = $this->prbodytbl->getActivityLog($id, $isPO);
 
 		$this->output
         ->set_content_type('json')
