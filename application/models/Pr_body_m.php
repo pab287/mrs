@@ -380,7 +380,7 @@ class Pr_body_m extends CI_Model {
 							}
 						}
 						$msg = "Successfully Recanvassed Item with MRS number `{$prbody_['mrsno']}` with a quantity of `{$_cQty}` from the requested qty of `{$requested_qty}` and a status of Recanvassed PO";
-						$this->core_layout->po_logs($id, $msg, 'update', $_ItemStatus);
+						$this->core_layout->po_logs($id, $msg, 'update', 'Recanvassed PO');
 					}
 
 				}else{

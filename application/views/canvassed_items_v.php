@@ -352,11 +352,11 @@ jQuery(document).on("click","#tbl_canvassed .btnMultipleAward", function(){
 		html += "<td>"+item.altered_data.uom+"</td>";
 		html += '</tr>';
 		html += "<tr>";
-		html += "<td colspan='5'>";
 		if(_remark){
+			html += "<td colspan='5'>";
 			html += remarks;
+			html += "</td>";
 		}
-		html += "</td>";
 		html += "</tr>";
 	});
 	html += '</tbody>';
