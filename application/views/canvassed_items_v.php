@@ -304,6 +304,7 @@ jQuery(document).on("click","#tbl_canvassed .btnMultipleAward", function(){
 	var _self = $(this);
 	var _dataRow = _self.data("row");
 	var _data = _self.data("id");
+	var _bodyId = "";
 	var html = "";
 	var remarks = "";
 
@@ -322,6 +323,7 @@ jQuery(document).on("click","#tbl_canvassed .btnMultipleAward", function(){
 	html += '<tbody>';
 
 	$.each(_dataRow, function(index, item){
+		_bodyId = item.id;
 		var supplier = "";
 		switch(item.supplierno){
 			case "s1":
@@ -379,7 +381,10 @@ jQuery(document).on("click","#tbl_canvassed .btnMultipleAward", function(){
 			type: "post",
 			data: {
 				row: _dataRow,
-				id: _data.id
+				id: _data.id,
+				body_id: _bodyId,
+				qty: _data.qty,
+				uom: _data.uom,
 			},
 			success: function(response){
 				if(response.status){
