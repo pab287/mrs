@@ -684,6 +684,10 @@ jQuery(document).on("change", "#item_status", function(){
 	if(_value == "Cancelled PO"){
 		_title = "Purchase Order - Cancelled Item";	
 	}
+
+	if(_value == "PO For Approval"){
+		_title = "Purchase Order - PO For Approval";	
+	}
 	
 	if(typeof _value !== "undefined" && _value !== "Pending Item"){
 		if(_value == 'Recanvassed PO'){
@@ -734,6 +738,8 @@ jQuery(document).on("change", "#item_status", function(){
 				}else{
 					swal.close();
 				}
+			}else{
+				swal.close();
 			}
 		});		
 	}
