@@ -140,14 +140,25 @@ $stateLabel = $stateLabel." - <small>{$tempStatus}</small>";
                         </div>
                     <?php endif; ?>
                 <?php endif; ?>
+                <div class="no-data-found" hidden>
+                    <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12">
+                        <h4 class="widget-thumb-heading" style="color: #364150d9;">
+                            <b>No Data Found.</b>
+                        </h4>
+                    </div>
+                </div>
             </div>
         </section>
 
-        <hr style="border-top: 2px solid #3641503d;">
+        <?php if(isset($projects) && $projects): ?>
+            <hr style="border-top: 2px solid #3641503d;">
+        <?php endif; ?>
         <section class="content">
-            <?php foreach($projects as $key => $value): ?>
-                <?php $_temprowCount = (isset($companyData[$value->code]) && $companyData[$value->code])? intval($companyData[$value->code]): 0; ?>
-            <?php endforeach; ?>
+            <?php if(isset($projects) && $projects): ?>
+                <?php foreach($projects as $key => $value): ?>
+                    <?php $_temprowCount = (isset($companyData[$value->code]) && $companyData[$value->code])? intval($companyData[$value->code]): 0; ?>
+                <?php endforeach; ?>
+            <?php endif; ?>
             <?php $_rowCountOthers = (isset($companyData["other"]) && $companyData["other"])? intval($companyData["other"]): 0; ?>
             <?php if($hwc_asphalt == 0 || $hwc_dpwh == 0 || $_temprowCount == 0 || $rowCountOthers == 0): ?>
                 <div class="row" style="margin-bottom: 20px">
@@ -252,10 +263,10 @@ $stateLabel = $stateLabel." - <small>{$tempStatus}</small>";
 <script>
     $('#generalSearch').donetyping(function(e){
         if(this.value){
-            $(".searchable #searchable-column:not([class~='"+this.value.toUpperCase()+"'])").hide();
+            $(".searchable #searchable-column:not([class*='"+this.value.toUpperCase()+"'])").hide();
             $(".searchable #searchable-column."+this.value.toUpperCase()).show();
         }else{
             $(".searchable #searchable-column").show();
         }
-    }, 400)
+    }, 400);
 </script>
