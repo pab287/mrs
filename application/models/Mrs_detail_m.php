@@ -995,7 +995,8 @@ class Mrs_detail_m extends CI_Model {
 
 				$updated = $this->db->update($this->table, $data, $where);
 				$affectedRow = $this->db->affected_rows();
-				if($updated && count($affectedRow) == 1){
+				// if($updated && count($affectedRow) == 1){
+				if($updated && $affectedRow == 1){
 					$logData = array();
 					$logData["mrshead_id"] = $row->mrshead_id;
 					$logData["mrsdetail_id"] = $row->id;
