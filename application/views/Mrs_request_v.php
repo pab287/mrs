@@ -218,7 +218,7 @@
                     "dr": data.data[x][2],
                     "comp": data.data[x][3],
                     "sec": data.data[x][4],
-                    "pur": data.data[x][4],
+                    "pur": data.data[x][5],
                     "status": data.data[x][6],
                     "action": data.data[x][7],
                   };
