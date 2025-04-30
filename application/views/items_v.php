@@ -49,6 +49,9 @@ for ($i=0; $i<sizeof($privileges); $i++) {
     </tr>
   </thead>
   <tbody>
+    <tr>
+      <td colspan="6" class="text-center">Loading... Please Wait</td>
+    </tr>
   </tbody>
 </table>
 </div>

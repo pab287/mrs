@@ -63,28 +63,28 @@ class Pr_head extends CI_Controller
     }
 	
 	function email_settings(){
-		$from = "procureaide@gccph.com";
-		$to = "jclucasan@gccph.com";
+		// $from = "procureaide@gccph.com";
+		// $to = "jclucasan@gccph.com";
 		
-		$cccSender = array();
-		$cccSender[] = "procureaide@gccph.com";
-		$cccSender[] = "jclucasan@gccph.com";
-		$ccData = serialize($cccSender);
+		// $cccSender = array();
+		// $cccSender[] = "procureaide@gccph.com";
+		// $cccSender[] = "jclucasan@gccph.com";
+		// $ccData = serialize($cccSender);
 		
-		$arrData = array();
-		$arrData["from"] = $from;
-		$arrData["to"] = $to;
-		$arrData["cc"] = $ccData;
-		echo "<pre>";
-		var_dump($arrData);
-		echo "</pre>";
+		// $arrData = array();
+		// $arrData["from"] = $from;
+		// $arrData["to"] = $to;
+		// $arrData["cc"] = $ccData;
+		// echo "<pre>";
+		// var_dump($arrData);
+		// echo "</pre>";
 		
-		$temp = $this->getEmailTemplate("procurement_system");
-		if($temp){
-			echo "<pre>";
-			var_dump($temp);
-			echo "</pre>";
-		}
+		// $temp = $this->getEmailTemplate("procurement_system");
+		// if($temp){
+		// 	echo "<pre>";
+		// 	var_dump($temp);
+		// 	echo "</pre>";
+		// }
 	}
 	
 	function getEmailTemplate($name=null){
@@ -1649,41 +1649,43 @@ $this->mrsdetails->update(array('id' => $get_mrs_body->id), $data2);
 
   public function ajax_send_email1($id)
     {      
-         $config = Array(
-            'protocol' => 'smtp',
-            'smtp_host' => 'ssl://smtp.googlemail.com',  
-            'smtp_port' => 465, 
-            'smtp_user' => 'procureaide@gmail.com',
-            'smtp_pass' => 'user!234',
-            'mailtype'  => 'html', 
-            'charset'   => 'iso-8859-1'
-         );
+        // original source code
+    //      $config = Array(
+    //         'protocol' => 'smtp',
+    //         'smtp_host' => 'ssl://smtp.googlemail.com',  
+    //         'smtp_port' => 465, 
+    //         'smtp_user' => 'procureaide@gmail.com',
+    //         'smtp_pass' => 'user!234',
+    //         'mailtype'  => 'html', 
+    //         'charset'   => 'iso-8859-1'
+    //      );
 
 
        
-                $this->load->library('email', $config);
+    //             $this->load->library('email', $config);
                 
-     $this->email->set_newline("\r\n");
-                $this->email->from("procureaide@gccph.com", "Procurement System");
-                $this->email->to('jclucasan@gccph.com');
-                $this->email->cc('procureaide@gmail.com');
+    //  $this->email->set_newline("\r\n");
+    //             $this->email->from("procureaide@gccph.com", "Procurement System");
+    //             $this->email->to('jclucasan@gccph.com');
+    //             $this->email->cc('procureaide@gmail.com');
                
             
-                 $message='test';
+    //              $message='test';
 
            
-                $this->email->subject("PR No:");
+    //             $this->email->subject("PR No:");
 
                
-                $this->email->message(nl2br($message));
+    //             $this->email->message(nl2br($message));
                 
-                $aa= $this->email->send(); 
-                // $this->email->print_debugger();
+    //             $aa= $this->email->send(); 
+    //             // $this->email->print_debugger();
                
 
-                 echo json_encode(array(
-                    "debugger" => $aa,
-                ));
+    //              echo json_encode(array(
+    //                 "debugger" => $aa,
+    //             ));
+    // original source code
     }
 
     //cmd will set pr to appr3oved
@@ -1838,50 +1840,54 @@ $this->mrsdetails->update(array('id' => $get_mrs_body->id), $data2);
            'charset'   => 'utf-8',//'iso-8859-1'
         );   
 
-        $this->load->library('email', $config);
-        $this->email->set_newline("\r\n");
-        $this->email->from("procureaide@gccph.com", "Procurement System");
-        $this->email->to("jc0cjp@gmail.com");
-        $this->email->cc('jclucasan@gccph.com');
-        $this->email->cc('procureaide@gmail.com');
-        $message = '';
+        // original source code
+        // $this->load->library('email', $config);
+        // $this->email->set_newline("\r\n");
+        // $this->email->from("procureaide@gccph.com", "Procurement System");
+        // $this->email->to("jc0cjp@gmail.com");
+        // $this->email->cc('jclucasan@gccph.com');
+        // $this->email->cc('procureaide@gmail.com');
+        // $message = '';
 
-        $sup  = $this->tblSuppliers->get_by_id($getMrsDet->supplier);
-        $message.="Supplier: ".$sup->supplier_name."<br>";
-        $message.="Address: ".$getMrsDet->address."<br>";
-        $message.="Contact No: ".$getMrsDet->contact_person."<br>";
-        //$message.="Delivery: ".$getMrsDet->delivery."<br>";
-        $message.="Term: ".$getMrsDet->term."<br>";
-        $message.="Request Date: ".$getMrsDet->req_date."<br>";
+        // $sup  = $this->tblSuppliers->get_by_id($getMrsDet->supplier);
+        // $message.="Supplier: ".$sup->supplier_name."<br>";
+        // $message.="Address: ".$getMrsDet->address."<br>";
+        // $message.="Contact No: ".$getMrsDet->contact_person."<br>";
+        // //$message.="Delivery: ".$getMrsDet->delivery."<br>";
+        // $message.="Term: ".$getMrsDet->term."<br>";
+        // $message.="Request Date: ".$getMrsDet->req_date."<br>";
 
        
-                $this->email->subject("PR No:".$prno);
-                $message.=$this->input->post('content');
-                $message.= $this->load->view('templates/pr',$datas,TRUE);
-                $this->email->message($message);                
-                /*$at = '';
-                $bt = '';
-                $g = $this->input->post('attachment');
-                    $x=0;
-                            if($g!=null){
-                                $x=1;
-                                    foreach ($g as $key=>$val) {
-                              foreach ($val as $keys ) {
-                                    $fet = trim($keys," ");
-                                    $bt = trim($keys," ");
-                                 $at = $this->email->attach(base_url().'server/php/files/'.$fet);
-                              }
-                        }
-                            }*/
+        //         $this->email->subject("PR No:".$prno);
+        //         $message.=$this->input->post('content');
+        //         $message.= $this->load->view('templates/pr',$datas,TRUE);
+        //         $this->email->message($message);                
+        //         /*$at = '';
+        //         $bt = '';
+        //         $g = $this->input->post('attachment');
+        //             $x=0;
+        //                     if($g!=null){
+        //                         $x=1;
+        //                             foreach ($g as $key=>$val) {
+        //                       foreach ($val as $keys ) {
+        //                             $fet = trim($keys," ");
+        //                             $bt = trim($keys," ");
+        //                          $at = $this->email->attach(base_url().'server/php/files/'.$fet);
+        //                       }
+        //                 }
+        //                     }*/
                         
                     
                
   
                 
-                $aa= $this->email->send(); 
-                 $this->email->print_debugger();
-               
+        //         $aa= $this->email->send(); 
+        //          $this->email->print_debugger();
+        // original source code
 
+        // temp
+        $aa = '';
+        // temp
                  echo json_encode(array(
                     "debugger" => $aa,
                     "get_mrs_ids" =>$get_mrs_ids,
@@ -1970,94 +1976,96 @@ $this->mrsdetails->update(array('id' => $get_mrs_body->id), $data2);
         foreach ($rec as $key ) {
             $r.=$key.',';
         }           
-        $this->load->library('email', $config);
-        $this->email->set_newline("\r\n");
-        $this->email->from("procureaide@gccph.com", "Procurement System");
-        $this->email->to("jc0cjp@gmail.com");
-        $this->email->cc('jclucasan@gccph.com');
-        $message = '';
-        $message.="Supplier: ".$getMrsDet->supplier."<br>";
-        $message.="Address: ".$getMrsDet->address."<br>";
-        $message.="Contact No: ".$getMrsDet->contact_person."<br>";
-        $message.="Delivery: ".$getMrsDet->delivery."<br>";
-        $message.="Term: ".$getMrsDet->term."<br>";
-        $message.="Request Date: ".$getMrsDet->req_date."<br>";
-        $message.="Status : ".$getMrsDet->pr_status."<br>";
+        // original source code
+        // $this->load->library('email', $config);
+        // $this->email->set_newline("\r\n");
+        // $this->email->from("procureaide@gccph.com", "Procurement System");
+        // $this->email->to("jc0cjp@gmail.com");
+        // $this->email->cc('jclucasan@gccph.com');
+        // $message = '';
+        // $message.="Supplier: ".$getMrsDet->supplier."<br>";
+        // $message.="Address: ".$getMrsDet->address."<br>";
+        // $message.="Contact No: ".$getMrsDet->contact_person."<br>";
+        // $message.="Delivery: ".$getMrsDet->delivery."<br>";
+        // $message.="Term: ".$getMrsDet->term."<br>";
+        // $message.="Request Date: ".$getMrsDet->req_date."<br>";
+        // $message.="Status : ".$getMrsDet->pr_status."<br>";
 
-              //  $message .='<table class="table table-striped table-bordered" style="border-color: #666;border: 1px solid black;" cellpadding="10"><thead><tr> <th>Reuqested By</th> <th>Purpose</th> <th>Stock Code</th> <th>Description</th><th>Description</th></tr></thead>';
-        $message .='<table class="table table-striped table-bordered" style="border-color: #666;border: 1px solid black;" cellpadding="10"><thead><tr> <th>Reuqested By</th> <th>Purpose</th> <th>Stock Code</th> <th>Description</th>    <th>Quantity</th>  <th>UOM</th> <th>Supplier1</th> <th>Supplier2</th> <th>Supplier3</th> <th>Supplier4</th> <th>Awarded</th> </tr></thead>';
-
-
-                foreach ($getMrsDetails as $val)
-                {
-                    //$getMrs=$this->mrs_m->get_by_id($val->mrshead_id);
-                    //$getPreparedBy = $this->emp->get_by_id($getMrs->prepared_by);
+        //       //  $message .='<table class="table table-striped table-bordered" style="border-color: #666;border: 1px solid black;" cellpadding="10"><thead><tr> <th>Reuqested By</th> <th>Purpose</th> <th>Stock Code</th> <th>Description</th><th>Description</th></tr></thead>';
+        // $message .='<table class="table table-striped table-bordered" style="border-color: #666;border: 1px solid black;" cellpadding="10"><thead><tr> <th>Reuqested By</th> <th>Purpose</th> <th>Stock Code</th> <th>Description</th>    <th>Quantity</th>  <th>UOM</th> <th>Supplier1</th> <th>Supplier2</th> <th>Supplier3</th> <th>Supplier4</th> <th>Awarded</th> </tr></thead>';
 
 
-                    //$getMrsAwardedSuppliers= $this->canvas_model->get_datatables_supplier_list($val->id);   
-                      $getmrshead = $this->test->get_by_mrsno($val->mrsno);    
-                    $getmrsbody = $this->mrsdetails->get_by_id($val->mrsbody_id);    
-                    $getuserdata = $this->tblusers->check_employee($getmrshead->prepared_by);
+        //         foreach ($getMrsDetails as $val)
+        //         {
+        //             //$getMrs=$this->mrs_m->get_by_id($val->mrshead_id);
+        //             //$getPreparedBy = $this->emp->get_by_id($getMrs->prepared_by);
 
-                    $getMrsAwardedSuppliers= $this->canvas_model->get_datatables_supplier_list($val->mrsbody_id);      
-                            $message.='<tr style="background: #eee;">';
-                            $message.='<td>'.$getuserdata->firstname.' '.$getuserdata->lastname.'</td>';
-                            $message.='<td>'.$getmrsbody->purpose.'</td>';
-                            $message.='<td>'.$val->code.'</td>';
-                            $message.='<td>'.$val->item.'</td>';
-                            $message.='<td>'.$val->qty.'</td>';
-                           $message.='<td> UOM</td>';
-                            $approved_supplier ='';
-                            $approved_price ='';
-                            $currency = '₱';
-                            foreach($getMrsAwardedSuppliers as $match)
-                            {                   
-                                    $getSupllierName = $this->tblSuppliers->get_by_id($match->supplierid);
 
-                                    if($match->isAwarded=='1'){
-                                        $approved_supplier=$getSupllierName->supplier_name;
-                                    $message.='<td bgcolor="green">'.$getSupllierName->supplier_name.' - Php'.$match->Price.'</td>';
-                                    }else{
+        //             //$getMrsAwardedSuppliers= $this->canvas_model->get_datatables_supplier_list($val->id);   
+        //               $getmrshead = $this->test->get_by_mrsno($val->mrsno);    
+        //             $getmrsbody = $this->mrsdetails->get_by_id($val->mrsbody_id);    
+        //             $getuserdata = $this->tblusers->check_employee($getmrshead->prepared_by);
 
-                                    $message.='<td>'.$getSupllierName->supplier_name.' - Php'.$match->Price.'</td>';
-                                    } 
-                                    $approved_price = $match->Price;
+        //             $getMrsAwardedSuppliers= $this->canvas_model->get_datatables_supplier_list($val->mrsbody_id);      
+        //                     $message.='<tr style="background: #eee;">';
+        //                     $message.='<td>'.$getuserdata->firstname.' '.$getuserdata->lastname.'</td>';
+        //                     $message.='<td>'.$getmrsbody->purpose.'</td>';
+        //                     $message.='<td>'.$val->code.'</td>';
+        //                     $message.='<td>'.$val->item.'</td>';
+        //                     $message.='<td>'.$val->qty.'</td>';
+        //                    $message.='<td> UOM</td>';
+        //                     $approved_supplier ='';
+        //                     $approved_price ='';
+        //                     $currency = '₱';
+        //                     foreach($getMrsAwardedSuppliers as $match)
+        //                     {                   
+        //                             $getSupllierName = $this->tblSuppliers->get_by_id($match->supplierid);
+
+        //                             if($match->isAwarded=='1'){
+        //                                 $approved_supplier=$getSupllierName->supplier_name;
+        //                             $message.='<td bgcolor="green">'.$getSupllierName->supplier_name.' - Php'.$match->Price.'</td>';
+        //                             }else{
+
+        //                             $message.='<td>'.$getSupllierName->supplier_name.' - Php'.$match->Price.'</td>';
+        //                             } 
+        //                             $approved_price = $match->Price;
                                    
-                            }
-                                 if(count($getMrsAwardedSuppliers)==3){
+        //                     }
+        //                          if(count($getMrsAwardedSuppliers)==3){
                                           
-                                              $message.='<td></td>';
-                                    }else if(count($getMrsAwardedSuppliers)==2){
-                                        $message.='<td></td>';
-                                            $message.='<td></td>';
-                                    }else if(count($getMrsAwardedSuppliers)==1){
+        //                                       $message.='<td></td>';
+        //                             }else if(count($getMrsAwardedSuppliers)==2){
+        //                                 $message.='<td></td>';
+        //                                     $message.='<td></td>';
+        //                             }else if(count($getMrsAwardedSuppliers)==1){
                                          
-                                            $message.='<td></td>';
-                                             $message.='<td></td>';
-                                              $message.='<td></td>';
-                                    }
+        //                                     $message.='<td></td>';
+        //                                      $message.='<td></td>';
+        //                                       $message.='<td></td>';
+        //                             }
 
-                                    $message.='<td>'.$approved_supplier.'</td>';
-                             $message.='</tr>';
-                }
+        //                             $message.='<td>'.$approved_supplier.'</td>';
+        //                      $message.='</tr>';
+        //         }
 
-                $message.='</table><hr>';
-                //http://222.127.236.182/web/mrs/
-                $message.="This email is generated as CMD Change the status of Item\n";
-                //$message.='<a href="http://222.127.236.182/web/mrs/Mrsdetails_Email/mrs_request_status/PR_FOR_APPROVED/'.$id.'">Click Link to Approved</a> ';
-                $message.='<a href="http://222.127.236.182/web/mrs/Mrsdetails_Email/send_email_po/APPROVED/'.$id.'">Click Link to Approved</a> ';
-                $message.='<a href="'.base_url().'Mrsdetails_Email/send_email_po/HOLD/'.$id.'">Click Link to Hold</a> ';
-                $message.='<a href="'.base_url().'Mrsdetails_Email/send_email_po/DISAPPROVED/'.$id.'">Click Link to Disapproved</a>';
-                //$getMrsNumber = $this->mrs_m->get_by_id($getMrsDet->mrshead_id);
-                $this->email->subject("PO No:".$pono);
-                $message.=$this->input->post('content');
-                $this->email->message(nl2br($message));                
-                $aa= $this->email->send(); 
-                 $this->email->print_debugger();              
+        //         $message.='</table><hr>';
+        //         //http://222.127.236.182/web/mrs/
+        //         $message.="This email is generated as CMD Change the status of Item\n";
+        //         //$message.='<a href="http://222.127.236.182/web/mrs/Mrsdetails_Email/mrs_request_status/PR_FOR_APPROVED/'.$id.'">Click Link to Approved</a> ';
+        //         $message.='<a href="http://222.127.236.182/web/mrs/Mrsdetails_Email/send_email_po/APPROVED/'.$id.'">Click Link to Approved</a> ';
+        //         $message.='<a href="'.base_url().'Mrsdetails_Email/send_email_po/HOLD/'.$id.'">Click Link to Hold</a> ';
+        //         $message.='<a href="'.base_url().'Mrsdetails_Email/send_email_po/DISAPPROVED/'.$id.'">Click Link to Disapproved</a>';
+        //         //$getMrsNumber = $this->mrs_m->get_by_id($getMrsDet->mrshead_id);
+        //         $this->email->subject("PO No:".$pono);
+        //         $message.=$this->input->post('content');
+        //         $this->email->message(nl2br($message));                
+        //         $aa= $this->email->send(); 
+        //          $this->email->print_debugger();              
 
-                 echo json_encode(array(
-                    "debugger" => $aa,
-                ));
+        //          echo json_encode(array(
+        //             "debugger" => $aa,
+        //         ));
+        // original source code
     }
 
     public function ajax_finance_approved($id)

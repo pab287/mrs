@@ -55,7 +55,11 @@ data-page-list="[10, 25, 50, 100, ALL]">
 <th data-field="action" data-align="center" data-halign="center" data-width="110">Action</th>
 </tr>
 </thead>
-<tbody></tbody>
+<tbody>
+  <tr>
+    <td colspan="11" class="text-center">Loading... Please Wait</td>
+  </tr>
+</tbody>
 </table>
 </div>
 </div>

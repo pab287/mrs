@@ -47,6 +47,9 @@ data-page-list="[10, 25, 50, 100, ALL]">
 </tr>
 </thead>
 <tbody>
+  <tr>
+    <td colspan="3" class="text-center">Loading... Please Wait</td>
+  </tr>
 </tbody>
 </table>
 </div>

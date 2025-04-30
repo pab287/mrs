@@ -44,7 +44,11 @@
           <th data-field="action" data-align="center" data-width="105px">Action</th>
         </tr>
       </thead>
-		<tbody></tbody>
+		<tbody>
+      <tr>
+        <td colspan="8" class="text-center">Loading... Please Wait</td>
+      </tr>
+    </tbody>
 		</table>
 		</div>
 		</div>
@@ -218,7 +222,7 @@
                     "dr": data.data[x][2],
                     "comp": data.data[x][3],
                     "sec": data.data[x][4],
-                    "pur": data.data[x][4],
+                    "pur": data.data[x][5],
                     "status": data.data[x][6],
                     "action": data.data[x][7],
                   };

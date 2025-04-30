@@ -1,6 +1,8 @@
 <?php defined('BASEPATH') OR exit('No direct script access allowed');
 class Add_supplier extends CI_Controller
 {
+    protected $requestLogTable = 'gccmrs.request_item_log';
+    
     public function __construct()
     {
         parent::__construct();
@@ -257,258 +259,546 @@ class Add_supplier extends CI_Controller
         $post = $this->input->post();
         $userId = $this->core_layout->getUserId();
         $total_qty = array();
+        $mrsdetails_id = array();
+
         if(isset($post) && $post){
-            $num = count($post['row']);
+            if(count($post['row'] > 1)){
+                $num = count($post['row']);
 
-            $mrsdetail_requested_qty = $this->db->get_where("gccmrs.mrsdetails", array("mrshead_id" => $post['id'], 'itemStatus' => 'CANVASSED'))->row();
-            foreach($post['row'] as $row){
-                array_push($total_qty, $row['altered_data']['qty']);
-            }
+                $mrsdetail_requested_qty = $this->db->get_where("gccmrs.mrsdetails", array("mrshead_id" => $post['id'], 'id' => $post['body_id'], 'itemStatus' => 'CANVASSED'))->row();
+                foreach($post['row'] as $row){
+                    array_push($total_qty, $row['altered_data']['qty']);
+                }
 
-            $_total = array_sum($total_qty);
-            $_requested = (float) $mrsdetail_requested_qty->requested_qty;
+                $_total = array_sum($total_qty);
+                $_requested = (float) $mrsdetail_requested_qty->requested_qty;
 
-            if($_total > $_requested){
-                echo json_encode(array(
-                    "status" => FALSE,
-                    'msg' => 'Quantity must not be greater than the requested Quantity'
-                ));
-            }else{
-                if($num > 1){   
-                    $mrsdetails = $this->db->get_where('gccmrs.mrsdetails', array("id" => $post['row']["s{$num}"]['id']))->row();
-                    $details_duplicate = array(
-                        'mrshead_id' => $mrsdetails->mrshead_id,
-                        'itemcode' => $mrsdetails->itemcode,
-                        'item_id' => $mrsdetails->item_id,
-                        'uom' => $mrsdetails->uom,
-                        'requested_qty' => $mrsdetails->requested_qty,
-                        'served_qty' => $mrsdetails->served_qty,
-                        'edited_qty' => $mrsdetails->edited_qty,
-                        'specs' => $mrsdetails->specs,
-                        'requirements' => $mrsdetails->requirements,
-                        'budgeted' => $mrsdetails->budgeted,
-                        'rfqnumber' => $mrsdetails->rfqnumber,
-                        'mrs_number' => $mrsdetails->mrs_number,
-                        'canvas_number' => $mrsdetails->canvas_number,
-                        'description' => $mrsdetails->description,
-                        'purchase_order_no' => $mrsdetails->purchase_order_no,
-                        'itemStatus' => $mrsdetails->itemStatus,
-                        'brand' => $mrsdetails->brand,
-                        'main_cat' => $mrsdetails->main_cat,
-                        'sub_cat' => $mrsdetails->sub_cat,
-                        'purpose' => $mrsdetails->purpose,
-                        'date_needed' => $mrsdetails->date_needed,
-                        'stock_code' => $mrsdetails->stock_code,
-                        'itempr' => $mrsdetails->itempr,
-                        'itempo' => $mrsdetails->itempo,
-                        'urgent' => $mrsdetails->urgent,
-                        'urgent_type' => $mrsdetails->urgent_type,
-                        'category' => $mrsdetails->category,
-                        'itempurpose' => $mrsdetails->itempurpose,
-                        'model' => $mrsdetails->model,
-                        'receive_dt' => $mrsdetails->receive_dt,
-                        'receive_by' => $mrsdetails->receive_by,
-                        'receive_remarks' => $mrsdetails->receive_remarks,
-                        'approved_date' => $mrsdetails->approved_date,
-                        'update_po_dt' => $mrsdetails->update_po_dt,
-                        'update_po_by' => $mrsdetails->update_po_by,
-                        'pr_date' => $mrsdetails->pr_date,
-                        'rr' => $mrsdetails->rr,
-                        'cancel_reason' => $mrsdetails->cancel_reason,
-                    );
-                    
-                    $itemsupplier = $this->db->get_where("gccmrs.itemsupplier", array("mrsdetailid" => $post['row']["s{$num}"]['id']))->row();
-                    $itemMeta = $this->db->get_where("gccmrs.itemsupplier_meta", array("meta_id" => $itemsupplier->id))->result_array();
-    
-                    for($i = 1; $i <= $num - 1; $i++){
-                        $q = $this->db->insert('gccmrs.mrsdetails', $details_duplicate);
-                        if($q){
-                            $detailsId = $this->db->insert_id();
-                            $itemsupplier_duplicate = array(
-                                "mrsdetailid" => $detailsId,
-                                "prno" => $itemsupplier->prno,
-                                "status" => $itemsupplier->status,
-                                "s1item" => $itemsupplier->s1item,
-                                "s1qty" => $itemsupplier->s1qty,
-                                "s1uom" => $itemsupplier->s1uom,
-                                "s1name" => $itemsupplier->s1name,
-                                "s1id" => $itemsupplier->s1id,
-                                "s1amount" => $itemsupplier->s1amount,
-                                "s1specs" => $itemsupplier->s1specs,
-                                "s1term" => $itemsupplier->s1term,
-                                "s1method" => $itemsupplier->s1method,
-                                "s1isawarded" => $itemsupplier->s1isawarded,
-                                "s1remarks" => $itemsupplier->s1remarks,
-                                "s2item" => $itemsupplier->s2item,
-                                "s2qty" => $itemsupplier->s2qty,
-                                "s2uom" => $itemsupplier->s2uom,
-                                "s2name" => $itemsupplier->s2name,
-                                "s2id" => $itemsupplier->s2id,
-                                "s2amount" => $itemsupplier->s2amount,
-                                "s2specs" => $itemsupplier->s2specs,
-                                "s2term" => $itemsupplier->s2term,
-                                "s2method" => $itemsupplier->s2method,
-                                "s2remarks" => $itemsupplier->s2remarks,
-                                "s3item" => $itemsupplier->s3item,
-                                "s3qty" => $itemsupplier->s3qty,
-                                "s3uom" => $itemsupplier->s3uom,
-                                "s3name" => $itemsupplier->s3name,
-                                "s3id" => $itemsupplier->s3id,
-                                "s3amount" => $itemsupplier->s3amount,
-                                "s3specs" => $itemsupplier->s3specs,
-                                "s3term" => $itemsupplier->s3term,
-                                "s3method" => $itemsupplier->s3method,
-                                "s3isawarded" => $itemsupplier->s3isawarded,
-                                "s3remarks" => $itemsupplier->s3remarks,
-                                "s4item" => $itemsupplier->s4item,
-                                "s4qty" => $itemsupplier->s4qty,
-                                "s4uom" => $itemsupplier->s4uom,
-                                "s4name" => $itemsupplier->s4name,
-                                "s4id" => $itemsupplier->s4id,
-                                "s4amount" => $itemsupplier->s4amount,
-                                "s4specs" => $itemsupplier->s4specs,
-                                "s4term" => $itemsupplier->s4term,
-                                "s4method" => $itemsupplier->s4method,
-                                "s4isawarded" => $itemsupplier->s4isawarded,
-                                "s4remarks" => $itemsupplier->s4remarks,
-                                "s5item" => $itemsupplier->s5item,
-                                "s5qty" => $itemsupplier->s5qty,
-                                "s5uom" => $itemsupplier->s5uom,
-                                "s5name" => $itemsupplier->s5name,
-                                "s5id" => $itemsupplier->s5id,
-                                "s5amount" => $itemsupplier->s5amount,
-                                "s5specs" => $itemsupplier->s5specs,
-                                "s5term" => $itemsupplier->s5term,
-                                "s5method" => $itemsupplier->s5method,
-                                "s5remarks" => $itemsupplier->s5remarks,
-                                "s1brand" => $itemsupplier->s1brand,
-                                "s2brand" => $itemsupplier->s2brand,
-                                "s3brand" => $itemsupplier->s3brand,
-                                "s4brand" => $itemsupplier->s4brand,
-                                "s5brand" => $itemsupplier->s5brand,
-                                "s1comment" => $itemsupplier->s1comment,
-                                "s2comment" => $itemsupplier->s2comment,
-                                "s3comment" => $itemsupplier->s3comment,
-                                "s4comment" => $itemsupplier->s4comment,
-                                "s5comment" => $itemsupplier->s5comment,
-                                "s1currency" => $itemsupplier->s1currency,
-                                "s2currency" => $itemsupplier->s2currency,
-                                "s3currency" => $itemsupplier->s3currency,
-                                "s4currency" => $itemsupplier->s4currency,
-                                "s5currency" => $itemsupplier->s5currency,
-                                "created_by" => $userId,
-                            );
-    
-                            $itemSupplier = $this->db->insert("gccmrs.itemsupplier", $itemsupplier_duplicate);
-                            if($itemSupplier){
-                                $itemId = $this->db->insert_id();
-                                foreach($itemMeta as $items){
-                                    unset($items['id']);
-                                    $items['meta_id'] = $itemId;
-                                    $this->db->insert("itemsupplier_meta", $items);
+                if($_total > $_requested){
+                    echo json_encode(array(
+                        "status" => FALSE,
+                        'msg' => 'Quantity must not be greater than the requested Quantity'
+                    ));
+                }else{
+                    if($num > 1){
+                        $mrsdetails = $this->db->get_where('gccmrs.mrsdetails', array("id" => $post['body_id']))->row();
+                        $details_duplicate = array(
+                            'mrshead_id' => $mrsdetails->mrshead_id,
+                            'itemcode' => $mrsdetails->itemcode,
+                            'item_id' => $mrsdetails->item_id,
+                            'uom' => $mrsdetails->uom,
+                            'requested_qty' => $mrsdetails->requested_qty,
+                            'served_qty' => $mrsdetails->served_qty,
+                            'edited_qty' => $mrsdetails->edited_qty,
+                            'specs' => $mrsdetails->specs,
+                            'requirements' => $mrsdetails->requirements,
+                            'budgeted' => $mrsdetails->budgeted,
+                            'rfqnumber' => $mrsdetails->rfqnumber,
+                            'mrs_number' => $mrsdetails->mrs_number,
+                            'canvas_number' => $mrsdetails->canvas_number,
+                            'description' => $mrsdetails->description,
+                            'purchase_order_no' => $mrsdetails->purchase_order_no,
+                            'itemStatus' => $mrsdetails->itemStatus,
+                            'brand' => $mrsdetails->brand,
+                            'main_cat' => $mrsdetails->main_cat,
+                            'sub_cat' => $mrsdetails->sub_cat,
+                            'purpose' => $mrsdetails->purpose,
+                            'date_needed' => $mrsdetails->date_needed,
+                            'stock_code' => $mrsdetails->stock_code,
+                            'itempr' => $mrsdetails->itempr,
+                            'itempo' => $mrsdetails->itempo,
+                            'urgent' => $mrsdetails->urgent,
+                            'urgent_type' => $mrsdetails->urgent_type,
+                            'category' => $mrsdetails->category,
+                            'itempurpose' => $mrsdetails->itempurpose,
+                            'model' => $mrsdetails->model,
+                            'receive_dt' => $mrsdetails->receive_dt,
+                            'receive_by' => $mrsdetails->receive_by,
+                            'receive_remarks' => $mrsdetails->receive_remarks,
+                            'approved_date' => $mrsdetails->approved_date,
+                            'update_po_dt' => $mrsdetails->update_po_dt,
+                            'update_po_by' => $mrsdetails->update_po_by,
+                            'pr_date' => $mrsdetails->pr_date,
+                            'rr' => $mrsdetails->rr,
+                            'cancel_reason' => $mrsdetails->cancel_reason,
+                        );
+
+                        $itemsupplier = $this->db->get_where("gccmrs.itemsupplier", array("mrsdetailid" => $post['body_id']))->row();
+                        $itemMeta = $this->db->get_where("gccmrs.itemsupplier_meta", array("meta_id" => $itemsupplier->id))->result_array();
+                        array_push($mrsdetails_id, $post['body_id']);
+
+                        for($i = 1; $i <= $num - 1; $i++){
+                            $q = $this->db->insert('gccmrs.mrsdetails', $details_duplicate);
+                            if($q){
+                                $detailsId = $this->db->insert_id();
+                                array_push($mrsdetails_id, $detailsId);
+                                $itemsupplier_duplicate = array(
+                                    "mrsdetailid" => $detailsId,
+                                    "prno" => $itemsupplier->prno,
+                                    "status" => $itemsupplier->status,
+                                    "s1item" => $itemsupplier->s1item,
+                                    "s1qty" => $itemsupplier->s1qty,
+                                    "s1uom" => $itemsupplier->s1uom,
+                                    "s1name" => $itemsupplier->s1name,
+                                    "s1id" => $itemsupplier->s1id,
+                                    "s1amount" => $itemsupplier->s1amount,
+                                    "s1specs" => $itemsupplier->s1specs,
+                                    "s1term" => $itemsupplier->s1term,
+                                    "s1method" => $itemsupplier->s1method,
+                                    "s1isawarded" => $itemsupplier->s1isawarded,
+                                    "s1remarks" => $itemsupplier->s1remarks,
+                                    "s2item" => $itemsupplier->s2item,
+                                    "s2qty" => $itemsupplier->s2qty,
+                                    "s2uom" => $itemsupplier->s2uom,
+                                    "s2name" => $itemsupplier->s2name,
+                                    "s2id" => $itemsupplier->s2id,
+                                    "s2amount" => $itemsupplier->s2amount,
+                                    "s2specs" => $itemsupplier->s2specs,
+                                    "s2term" => $itemsupplier->s2term,
+                                    "s2method" => $itemsupplier->s2method,
+                                    "s2remarks" => $itemsupplier->s2remarks,
+                                    "s3item" => $itemsupplier->s3item,
+                                    "s3qty" => $itemsupplier->s3qty,
+                                    "s3uom" => $itemsupplier->s3uom,
+                                    "s3name" => $itemsupplier->s3name,
+                                    "s3id" => $itemsupplier->s3id,
+                                    "s3amount" => $itemsupplier->s3amount,
+                                    "s3specs" => $itemsupplier->s3specs,
+                                    "s3term" => $itemsupplier->s3term,
+                                    "s3method" => $itemsupplier->s3method,
+                                    "s3isawarded" => $itemsupplier->s3isawarded,
+                                    "s3remarks" => $itemsupplier->s3remarks,
+                                    "s4item" => $itemsupplier->s4item,
+                                    "s4qty" => $itemsupplier->s4qty,
+                                    "s4uom" => $itemsupplier->s4uom,
+                                    "s4name" => $itemsupplier->s4name,
+                                    "s4id" => $itemsupplier->s4id,
+                                    "s4amount" => $itemsupplier->s4amount,
+                                    "s4specs" => $itemsupplier->s4specs,
+                                    "s4term" => $itemsupplier->s4term,
+                                    "s4method" => $itemsupplier->s4method,
+                                    "s4isawarded" => $itemsupplier->s4isawarded,
+                                    "s4remarks" => $itemsupplier->s4remarks,
+                                    "s5item" => $itemsupplier->s5item,
+                                    "s5qty" => $itemsupplier->s5qty,
+                                    "s5uom" => $itemsupplier->s5uom,
+                                    "s5name" => $itemsupplier->s5name,
+                                    "s5id" => $itemsupplier->s5id,
+                                    "s5amount" => $itemsupplier->s5amount,
+                                    "s5specs" => $itemsupplier->s5specs,
+                                    "s5term" => $itemsupplier->s5term,
+                                    "s5method" => $itemsupplier->s5method,
+                                    "s5remarks" => $itemsupplier->s5remarks,
+                                    "s1brand" => $itemsupplier->s1brand,
+                                    "s2brand" => $itemsupplier->s2brand,
+                                    "s3brand" => $itemsupplier->s3brand,
+                                    "s4brand" => $itemsupplier->s4brand,
+                                    "s5brand" => $itemsupplier->s5brand,
+                                    "s1comment" => $itemsupplier->s1comment,
+                                    "s2comment" => $itemsupplier->s2comment,
+                                    "s3comment" => $itemsupplier->s3comment,
+                                    "s4comment" => $itemsupplier->s4comment,
+                                    "s5comment" => $itemsupplier->s5comment,
+                                    "s1currency" => $itemsupplier->s1currency,
+                                    "s2currency" => $itemsupplier->s2currency,
+                                    "s3currency" => $itemsupplier->s3currency,
+                                    "s4currency" => $itemsupplier->s4currency,
+                                    "s5currency" => $itemsupplier->s5currency,
+                                    "created_by" => $userId,
+                                );
+        
+                                $itemSupplier = $this->db->insert("gccmrs.itemsupplier", $itemsupplier_duplicate);
+                                if($itemSupplier){
+                                    $itemId = $this->db->insert_id();
+                                    foreach($itemMeta as $items){
+                                        unset($items['id']);
+                                        $items['meta_id'] = $itemId;
+                                        $this->db->insert("itemsupplier_meta", $items);
+                                    }
                                 }
                             }
                         }
                     }
-                }
-                
-                $mrsdetail = $this->db->get_where("gccmrs.mrsdetails", array("mrshead_id" => $post['id'], 'itemStatus' => 'CANVASSED'))->result();
-                $count = 0;
-                foreach($mrsdetail as $key => $detail){
-                    $count = $key + 1;
-                    $_temp = $post['row']["s{$count}"];
-                    $remarks = (isset($_temp["remarks"]) && $_temp["remarks"])? $_temp["remarks"]: "";
-                    $amount = (isset($_temp["amount"]))? str_replace(",","",$_temp["amount"]): 0;
-                    $brand = (isset($_temp["brand"]))? $_temp["brand"]: NULL;
-                    $currency = (isset($_temp["currency"]))? $_temp["currency"]: "php";
-                    
-                    $sIndex = (isset($_temp["supplierno"]))? $_temp["supplierno"]: "s1";
-                    $mrsId = (isset($detail->id) && $detail->id)? $detail->id: 0;
-                    $selectedIndex = (isset($_temp["selected_index"]) && $_temp["selected_index"])? $_temp["selected_index"]: 0;
-    
-                    $alteredTemp = array();
-                    $updatedItemData = true;
-    
-                    if(isset($_temp["altered_data"]) && $_temp["altered_data"]){
-                        $alteredTemp = $_temp["altered_data"];
-                        if(isset($alteredTemp) && $alteredTemp){
-                            $alteredData = array();
-                            $alteredData["uom"] = $alteredTemp["uom"];
-                            $alteredData["requested_qty"] = str_replace(",", "", $alteredTemp["qty"]);
-                            $alteredData["edited_qty"] = 0;
-                            $alteredData['is_cloned'] = 1;
-    
-                            $alteredUpdate = $this->db->update("gccmrs.mrsdetails", $alteredData, array("id"=>$mrsId));
-                            if($alteredUpdate && $this->db->affected_rows() == 1){
-                                $updatedItemData = true;
+
+                    // $this->db->where('mrshead_id', $post['id']);
+                    // $this->db->where('itemStatus', 'CANVASSED');
+                    // $this->db->where_in('id', $mrsdetails_id);
+                    // $this->db->from("gccmrs.mrsdetails");
+                    // $mrsdetail = $this->db->get()->result();
+                    // $mrsdetail = $this->db->get_where("gccmrs.mrsdetails", array("mrshead_id" => $post['id'], 'itemStatus' => 'CANVASSED'))->result();
+                    $count = 0;
+                    foreach($post['row'] as $key => $_temp){
+                        $_id = $count++;
+                        $remarks = (isset($_temp["remarks"]) && $_temp["remarks"])? $_temp["remarks"]: "";
+                        $amount = (isset($_temp["amount"]))? str_replace(",","",$_temp["amount"]): 0;
+                        $brand = (isset($_temp["brand"]))? $_temp["brand"]: NULL;
+                        $currency = (isset($_temp["currency"]))? $_temp["currency"]: "php";
+                        $sIndex = (isset($_temp["supplierno"]))? $_temp["supplierno"]: "s1";
+                        $selectedIndex = (isset($_temp["selected_index"]) && $_temp["selected_index"])? $_temp["selected_index"]: 0;
+                        $mrsId = (isset($mrsdetails_id[$_id]) && $mrsdetails_id[$_id])? $mrsdetails_id[$_id]: 0;
+
+                        $alteredTemp = array();
+                        $updatedItemData = true;
+
+                        if(isset($_temp["altered_data"]) && $_temp["altered_data"]){
+                            $alteredTemp = $_temp["altered_data"];
+                            if(isset($alteredTemp) && $alteredTemp){
+                                $alteredData = array();
+                                $alteredData["uom"] = $alteredTemp["uom"];
+                                $alteredData["requested_qty"] = str_replace(",", "", $alteredTemp["qty"]);
+                                $alteredData["edited_qty"] = 0;
+                                $alteredData['is_cloned'] = 1;
+        
+                                $alteredUpdate = $this->db->update("gccmrs.mrsdetails", $alteredData, array("id"=>$mrsId));
+                                if($alteredUpdate && $this->db->affected_rows() == 1){
+                                    $updatedItemData = true;
+                                }
                             }
                         }
+
+                        if($_temp['supplierno']=='s1'){
+                            $field = 's1isawarded';
+                        }
+                        if($_temp['supplierno']=='s2'){
+                            $field = 's2isawarded';
+                        }
+                        if($_temp['supplierno']=='s3'){
+                            $field = 's3isawarded';
+                        }
+                        if($_temp['supplierno']=='s4'){
+                            $field = 's4isawarded';    
+                        }
+                        if($_temp['supplierno']=='s5'){
+                            $field = 's5isawarded';
+                        }
+
+                        $data_awarded = array();
+                        for($ii = 1; $ii<=5; $ii++){
+                            $data_awarded["s{$ii}isawarded"] = 0;
+                        }
+
+                        $update_awarded = $this->tblItemSupplier->update(array('mrsdetailid' => $mrsId), $data_awarded);  
+                        $data = array(
+                            $field => 1,  
+                            "status" => "AWARDED",
+                            "prno" => NULL,
+                            "{$sIndex}amount"=>floatval($amount),
+                            "{$sIndex}brand"=>$brand,
+                            "{$sIndex}currency"=>$currency,
+                            "{$sIndex}comment"=>$remarks,
+                        );
+
+                        if($alteredTemp["qty"] && $alteredTemp["uom"] && $updatedItemData){
+                            $data["{$sIndex}qty"] = str_replace(",", "", $alteredTemp["qty"]);
+                            $data["{$sIndex}uom"] = $alteredTemp["uom"];
+                        }
+
+                        $update = $this->tblItemSupplier->update(array('mrsdetailid' => $mrsId), $data);
+                        $arrSelected = $this->setSupplierMetaSelectedBrand($mrsId, $amount, $currency, $brand, $sIndex, $selectedIndex);
+
+                        if($this->check_item_if_po($mrsId) > 0){
+                            $this->db->update('pr_body2', array('itemstatus' => 'Cancelled PO'), array('mrsbody_id' => $mrsId));
+                        
+                            $this->db->select('pr_id');
+                            $this->db->from('pr_body2');
+                            $this->db->where('mrsbody_id', $mrsId);
+                            $q = $this->db->get()->row();
+                        
+                            $this->db->update('pr_head', array('pr_status' => 'Cancelled PO'), array('id' => $q->pr_id));
+                        }
+
+                        $data = array(
+                            'itemStatus' => 'AWARDED',
+                            'itempr' => NULL,
+                        );
+        
+                        // $update = $this->mrsdetails->update(array('id' => $mrsId), $data); 
+                        $update = $this->db->update("gccmrs.mrsdetails", $data, array("id"=>$mrsId)); 
                     }
-    
-                    if($_temp['supplierno']=='s1'){
-                        $field = 's1isawarded';
-                    }
-                    if($_temp['supplierno']=='s2'){
-                        $field = 's2isawarded';
-                    }
-                    if($_temp['supplierno']=='s3'){
-                        $field = 's3isawarded';
-                    }
-                    if($_temp['supplierno']=='s4'){
-                        $field = 's4isawarded';    
-                    }
-                    if($_temp['supplierno']=='s5'){
-                        $field = 's5isawarded';
-                    }
-    
-                    $data_awarded = array();
-                    for($ii = 1; $ii<=5; $ii++){
-                        $data_awarded["s{$ii}isawarded"] = 0;
-                    }
-    
-                    $update_awarded = $this->tblItemSupplier->update(array('mrsdetailid' => $mrsId), $data_awarded);  
-                    $data = array(
-                        $field => 1,  
-                        "status" => "AWARDED",
-                        "prno" => NULL,
-                        "{$sIndex}amount"=>floatval($amount),
-                        "{$sIndex}brand"=>$brand,
-                        "{$sIndex}currency"=>$currency,
-                        "{$sIndex}comment"=>$remarks,
-                    );
-    
-                    if($alteredTemp["qty"] && $alteredTemp["uom"] && $updatedItemData){
-                        $data["{$sIndex}qty"] = str_replace(",", "", $alteredTemp["qty"]);
-                        $data["{$sIndex}uom"] = $alteredTemp["uom"];
-                    }
-    
-                    $update = $this->tblItemSupplier->update(array('mrsdetailid' => $mrsId), $data);
-                    $arrSelected = $this->setSupplierMetaSelectedBrand($mrsId, $amount, $currency, $brand, $sIndex, $selectedIndex);
-    
-                    if($this->check_item_if_po($mrsId) > 0){
-                        $this->db->update('pr_body2', array('itemstatus' => 'Cancelled PO'), array('mrsbody_id' => $mrsId));
-                    
-                        $this->db->select('pr_id');
-                        $this->db->from('pr_body2');
-                        $this->db->where('mrsbody_id', $mrsId);
-                        $q = $this->db->get()->row();
-                    
-                        $this->db->update('pr_head', array('pr_status' => 'Cancelled PO'), array('id' => $q->pr_id));
-                    }
-    
-                    $data = array(
-                        'itemStatus' => 'AWARDED',
-                        'itempr' => NULL,
-                    );
-    
-                    $update = $this->mrsdetails->update(array('id' => $mrsId), $data); 
+
+                    $employeeId = $this->core_layout->getCurrentEmployeeId();
+                    $ndata = array();
+                    $ndata["mrshead_id"] = $post['id'];
+                    $ndata["notification"] = "Requested Item with item name `{$mrsdetail_requested_qty->description}` has been multiple awarded!";
+                    $ndata["type"] = "Awarded";
+                    $ndata["employee_id"] = $employeeId;
+                    $this->db->insert($this->requestLogTable, $ndata);
+
+                    echo json_encode(array(
+                        "status" => TRUE,
+                    ));
                 }
+            }else{
                 echo json_encode(array(
-                    "status" => TRUE,
+                    "status" => FALSE,
+                    'msg' => 'Please select additional supplier to proceed awarding of multiple supplier'
                 ));
             }
-
         }
+
+        // if(isset($post) && $post){
+        //     if(count($post['row']) > 1){
+        //         $num = count($post['row']);
+    
+        //         $mrsdetail_requested_qty = $this->db->get_where("gccmrs.mrsdetails", array("mrshead_id" => $post['id'], 'itemStatus' => 'CANVASSED'))->row();
+        //         foreach($post['row'] as $row){
+        //             array_push($total_qty, $row['altered_data']['qty']);
+        //         }
+    
+        //         $_total = array_sum($total_qty);
+        //         $_requested = (float) $mrsdetail_requested_qty->requested_qty;
+    
+        //         if($_total > $_requested){
+        //             echo json_encode(array(
+        //                 "status" => FALSE,
+        //                 'msg' => 'Quantity must not be greater than the requested Quantity'
+        //             ));
+        //         }else{
+        //             if($num > 1){   
+        //                 $mrsdetails = $this->db->get_where('gccmrs.mrsdetails', array("id" => $post['row']["s{$num}"]['id']))->row();
+        //                 $details_duplicate = array(
+        //                     'mrshead_id' => $mrsdetails->mrshead_id,
+        //                     'itemcode' => $mrsdetails->itemcode,
+        //                     'item_id' => $mrsdetails->item_id,
+        //                     'uom' => $mrsdetails->uom,
+        //                     'requested_qty' => $mrsdetails->requested_qty,
+        //                     'served_qty' => $mrsdetails->served_qty,
+        //                     'edited_qty' => $mrsdetails->edited_qty,
+        //                     'specs' => $mrsdetails->specs,
+        //                     'requirements' => $mrsdetails->requirements,
+        //                     'budgeted' => $mrsdetails->budgeted,
+        //                     'rfqnumber' => $mrsdetails->rfqnumber,
+        //                     'mrs_number' => $mrsdetails->mrs_number,
+        //                     'canvas_number' => $mrsdetails->canvas_number,
+        //                     'description' => $mrsdetails->description,
+        //                     'purchase_order_no' => $mrsdetails->purchase_order_no,
+        //                     'itemStatus' => $mrsdetails->itemStatus,
+        //                     'brand' => $mrsdetails->brand,
+        //                     'main_cat' => $mrsdetails->main_cat,
+        //                     'sub_cat' => $mrsdetails->sub_cat,
+        //                     'purpose' => $mrsdetails->purpose,
+        //                     'date_needed' => $mrsdetails->date_needed,
+        //                     'stock_code' => $mrsdetails->stock_code,
+        //                     'itempr' => $mrsdetails->itempr,
+        //                     'itempo' => $mrsdetails->itempo,
+        //                     'urgent' => $mrsdetails->urgent,
+        //                     'urgent_type' => $mrsdetails->urgent_type,
+        //                     'category' => $mrsdetails->category,
+        //                     'itempurpose' => $mrsdetails->itempurpose,
+        //                     'model' => $mrsdetails->model,
+        //                     'receive_dt' => $mrsdetails->receive_dt,
+        //                     'receive_by' => $mrsdetails->receive_by,
+        //                     'receive_remarks' => $mrsdetails->receive_remarks,
+        //                     'approved_date' => $mrsdetails->approved_date,
+        //                     'update_po_dt' => $mrsdetails->update_po_dt,
+        //                     'update_po_by' => $mrsdetails->update_po_by,
+        //                     'pr_date' => $mrsdetails->pr_date,
+        //                     'rr' => $mrsdetails->rr,
+        //                     'cancel_reason' => $mrsdetails->cancel_reason,
+        //                 );
+                        
+        //                 $itemsupplier = $this->db->get_where("gccmrs.itemsupplier", array("mrsdetailid" => $post['row']["s{$num}"]['id']))->row();
+        //                 $itemMeta = $this->db->get_where("gccmrs.itemsupplier_meta", array("meta_id" => $itemsupplier->id))->result_array();
+        
+        //                 for($i = 1; $i <= $num - 1; $i++){
+        //                     $q = $this->db->insert('gccmrs.mrsdetails', $details_duplicate);
+        //                     if($q){
+        //                         $detailsId = $this->db->insert_id();
+        //                         $itemsupplier_duplicate = array(
+        //                             "mrsdetailid" => $detailsId,
+        //                             "prno" => $itemsupplier->prno,
+        //                             "status" => $itemsupplier->status,
+        //                             "s1item" => $itemsupplier->s1item,
+        //                             "s1qty" => $itemsupplier->s1qty,
+        //                             "s1uom" => $itemsupplier->s1uom,
+        //                             "s1name" => $itemsupplier->s1name,
+        //                             "s1id" => $itemsupplier->s1id,
+        //                             "s1amount" => $itemsupplier->s1amount,
+        //                             "s1specs" => $itemsupplier->s1specs,
+        //                             "s1term" => $itemsupplier->s1term,
+        //                             "s1method" => $itemsupplier->s1method,
+        //                             "s1isawarded" => $itemsupplier->s1isawarded,
+        //                             "s1remarks" => $itemsupplier->s1remarks,
+        //                             "s2item" => $itemsupplier->s2item,
+        //                             "s2qty" => $itemsupplier->s2qty,
+        //                             "s2uom" => $itemsupplier->s2uom,
+        //                             "s2name" => $itemsupplier->s2name,
+        //                             "s2id" => $itemsupplier->s2id,
+        //                             "s2amount" => $itemsupplier->s2amount,
+        //                             "s2specs" => $itemsupplier->s2specs,
+        //                             "s2term" => $itemsupplier->s2term,
+        //                             "s2method" => $itemsupplier->s2method,
+        //                             "s2remarks" => $itemsupplier->s2remarks,
+        //                             "s3item" => $itemsupplier->s3item,
+        //                             "s3qty" => $itemsupplier->s3qty,
+        //                             "s3uom" => $itemsupplier->s3uom,
+        //                             "s3name" => $itemsupplier->s3name,
+        //                             "s3id" => $itemsupplier->s3id,
+        //                             "s3amount" => $itemsupplier->s3amount,
+        //                             "s3specs" => $itemsupplier->s3specs,
+        //                             "s3term" => $itemsupplier->s3term,
+        //                             "s3method" => $itemsupplier->s3method,
+        //                             "s3isawarded" => $itemsupplier->s3isawarded,
+        //                             "s3remarks" => $itemsupplier->s3remarks,
+        //                             "s4item" => $itemsupplier->s4item,
+        //                             "s4qty" => $itemsupplier->s4qty,
+        //                             "s4uom" => $itemsupplier->s4uom,
+        //                             "s4name" => $itemsupplier->s4name,
+        //                             "s4id" => $itemsupplier->s4id,
+        //                             "s4amount" => $itemsupplier->s4amount,
+        //                             "s4specs" => $itemsupplier->s4specs,
+        //                             "s4term" => $itemsupplier->s4term,
+        //                             "s4method" => $itemsupplier->s4method,
+        //                             "s4isawarded" => $itemsupplier->s4isawarded,
+        //                             "s4remarks" => $itemsupplier->s4remarks,
+        //                             "s5item" => $itemsupplier->s5item,
+        //                             "s5qty" => $itemsupplier->s5qty,
+        //                             "s5uom" => $itemsupplier->s5uom,
+        //                             "s5name" => $itemsupplier->s5name,
+        //                             "s5id" => $itemsupplier->s5id,
+        //                             "s5amount" => $itemsupplier->s5amount,
+        //                             "s5specs" => $itemsupplier->s5specs,
+        //                             "s5term" => $itemsupplier->s5term,
+        //                             "s5method" => $itemsupplier->s5method,
+        //                             "s5remarks" => $itemsupplier->s5remarks,
+        //                             "s1brand" => $itemsupplier->s1brand,
+        //                             "s2brand" => $itemsupplier->s2brand,
+        //                             "s3brand" => $itemsupplier->s3brand,
+        //                             "s4brand" => $itemsupplier->s4brand,
+        //                             "s5brand" => $itemsupplier->s5brand,
+        //                             "s1comment" => $itemsupplier->s1comment,
+        //                             "s2comment" => $itemsupplier->s2comment,
+        //                             "s3comment" => $itemsupplier->s3comment,
+        //                             "s4comment" => $itemsupplier->s4comment,
+        //                             "s5comment" => $itemsupplier->s5comment,
+        //                             "s1currency" => $itemsupplier->s1currency,
+        //                             "s2currency" => $itemsupplier->s2currency,
+        //                             "s3currency" => $itemsupplier->s3currency,
+        //                             "s4currency" => $itemsupplier->s4currency,
+        //                             "s5currency" => $itemsupplier->s5currency,
+        //                             "created_by" => $userId,
+        //                         );
+        
+        //                         $itemSupplier = $this->db->insert("gccmrs.itemsupplier", $itemsupplier_duplicate);
+        //                         if($itemSupplier){
+        //                             $itemId = $this->db->insert_id();
+        //                             foreach($itemMeta as $items){
+        //                                 unset($items['id']);
+        //                                 $items['meta_id'] = $itemId;
+        //                                 $this->db->insert("itemsupplier_meta", $items);
+        //                             }
+        //                         }
+        //                     }
+        //                 }
+        //             }
+                    
+        //             $mrsdetail = $this->db->get_where("gccmrs.mrsdetails", array("mrshead_id" => $post['id'], 'itemStatus' => 'CANVASSED'))->result();
+        //             $count = 0;
+        //             foreach($mrsdetail as $key => $detail){
+        //                 $count = $key + 1;
+        //                 // $_temp = $post['row']["s{$count}"];
+                        
+        //                 $mrsId = (isset($detail->id) && $detail->id)? $detail->id: 0;
+        //                 foreach($post['row'] as $_temp){
+        //                     $remarks = (isset($_temp["remarks"]) && $_temp["remarks"])? $_temp["remarks"]: "";
+        //                     $amount = (isset($_temp["amount"]))? str_replace(",","",$_temp["amount"]): 0;
+        //                     $brand = (isset($_temp["brand"]))? $_temp["brand"]: NULL;
+        //                     $currency = (isset($_temp["currency"]))? $_temp["currency"]: "php";
+                            
+        //                     $sIndex = (isset($_temp["supplierno"]))? $_temp["supplierno"]: "s1";
+        //                     $selectedIndex = (isset($_temp["selected_index"]) && $_temp["selected_index"])? $_temp["selected_index"]: 0;
+
+        //                     // var_dump($mrsId);
+                            
+        //                     $alteredTemp = array();
+        //                     $updatedItemData = true;
+                            
+        //                     if(isset($_temp["altered_data"]) && $_temp["altered_data"]){
+        //                         $alteredTemp = $_temp["altered_data"];
+        //                         if(isset($alteredTemp) && $alteredTemp){
+        //                             $alteredData = array();
+        //                             $alteredData["uom"] = $alteredTemp["uom"];
+        //                             $alteredData["requested_qty"] = str_replace(",", "", $alteredTemp["qty"]);
+        //                             $alteredData["edited_qty"] = 0;
+        //                             $alteredData['is_cloned'] = 1;
+            
+        //                             $alteredUpdate = $this->db->update("gccmrs.mrsdetails", $alteredData, array("id"=>$mrsId));
+        //                             if($alteredUpdate && $this->db->affected_rows() == 1){
+        //                                 $updatedItemData = true;
+        //                             }
+        //                         }
+        //                     }
+            
+        //                     if($_temp['supplierno']=='s1'){
+        //                         $field = 's1isawarded';
+        //                     }
+        //                     if($_temp['supplierno']=='s2'){
+        //                         $field = 's2isawarded';
+        //                     }
+        //                     if($_temp['supplierno']=='s3'){
+        //                         $field = 's3isawarded';
+        //                     }
+        //                     if($_temp['supplierno']=='s4'){
+        //                         $field = 's4isawarded';    
+        //                     }
+        //                     if($_temp['supplierno']=='s5'){
+        //                         $field = 's5isawarded';
+        //                     }
+            
+        //                     $data_awarded = array();
+        //                     for($ii = 1; $ii<=5; $ii++){
+        //                         $data_awarded["s{$ii}isawarded"] = 0;
+        //                     }
+            
+        //                     $update_awarded = $this->tblItemSupplier->update(array('mrsdetailid' => $mrsId), $data_awarded);  
+        //                     $data = array(
+        //                         $field => 1,  
+        //                         "status" => "AWARDED",
+        //                         "prno" => NULL,
+        //                         "{$sIndex}amount"=>floatval($amount),
+        //                         "{$sIndex}brand"=>$brand,
+        //                         "{$sIndex}currency"=>$currency,
+        //                         "{$sIndex}comment"=>$remarks,
+        //                     );
+            
+        //                     if($alteredTemp["qty"] && $alteredTemp["uom"] && $updatedItemData){
+        //                         $data["{$sIndex}qty"] = str_replace(",", "", $alteredTemp["qty"]);
+        //                         $data["{$sIndex}uom"] = $alteredTemp["uom"];
+        //                     }
+            
+        //                     $update = $this->tblItemSupplier->update(array('mrsdetailid' => $mrsId), $data);
+        //                     $arrSelected = $this->setSupplierMetaSelectedBrand($mrsId, $amount, $currency, $brand, $sIndex, $selectedIndex);
+            
+        //                     if($this->check_item_if_po($mrsId) > 0){
+        //                         $this->db->update('pr_body2', array('itemstatus' => 'Cancelled PO'), array('mrsbody_id' => $mrsId));
+                            
+        //                         $this->db->select('pr_id');
+        //                         $this->db->from('pr_body2');
+        //                         $this->db->where('mrsbody_id', $mrsId);
+        //                         $q = $this->db->get()->row();
+                            
+        //                         $this->db->update('pr_head', array('pr_status' => 'Cancelled PO'), array('id' => $q->pr_id));
+        //                     }
+            
+        //                     $data = array(
+        //                         'itemStatus' => 'AWARDED',
+        //                         'itempr' => NULL,
+        //                     );
+            
+        //                     $update = $this->mrsdetails->update(array('id' => $mrsId), $data); 
+        //                 }
+        
+        //             }
+        //             echo json_encode(array(
+        //                 "status" => TRUE,
+        //             ));
+        //         }
+        //     }else{
+        //         echo json_encode(array(
+        //             "status" => FALSE,
+        //             'msg' => 'Please select additional supplier to proceed awarding of multiple supplier'
+        //         ));
+        //     }
+        // }
     }
 	
 	private function updateAwardedAmount($id=null, $sAmount=0, $sIndex="s1", $selectedIndex=0){
@@ -1971,111 +2261,113 @@ class Add_supplier extends CI_Controller
             $this->mrs->update(array('mrsnumber' => $key->mrsno), $data);
         }
 
-        $config = Array(
-           'protocol' => 'smtp',
-           'smtp_host' => 'ssl://smtp.googlemail.com',  
-           'smtp_port' => 465, 
-           'smtp_user' => 'procureaide@gmail.com',
-           'smtp_pass' => 'user!234',
-           'mailtype'  => 'html', 
-           'charset'   => 'utf-8',//'iso-8859-1'
-        );   
+        // original source code
+    //     $config = Array(
+    //        'protocol' => 'smtp',
+    //        'smtp_host' => 'ssl://smtp.googlemail.com',  
+    //        'smtp_port' => 465, 
+    //        'smtp_user' => 'procureaide@gmail.com',
+    //        'smtp_pass' => 'user!234',
+    //        'mailtype'  => 'html', 
+    //        'charset'   => 'utf-8',//'iso-8859-1'
+    //     );   
 
-        $this->load->library('email', $config);
-        $this->email->set_newline("\r\n");
-        $this->email->from("procureaide@gccph.com", "Procurement System");
-        $this->email->to("julie.tolosa516@gmail.com");
-        //$this->email->cc('julie.tolosa516@gmail.com');
-        $this->email->cc('procureaide@gmail.com,julie.tolosa516@gmail.com,');
+    //     $this->load->library('email', $config);
+    //     $this->email->set_newline("\r\n");
+    //     $this->email->from("procureaide@gccph.com", "Procurement System");
+    //     $this->email->to("julie.tolosa516@gmail.com");
+    //     //$this->email->cc('julie.tolosa516@gmail.com');
+    //     $this->email->cc('procureaide@gmail.com,julie.tolosa516@gmail.com,');
 
-        if($getMrsDet->company=="GCC"||$getMrsDet->company=="MT AGG"||$getMrsDet->company=="Money Mill"||$getMrsDet->company=="7 11"||$getMrsDet->company=="Bago Crusher")
-        {
-            //$this->email->cc('amsartorio@gccph.com,jclucasan@gccph.com,procureaide@gmail.com');
-            //$this->email->cc('jc0cjp@gmail.com');
-        }
-        if($getMrsDet->company=="Crossscap"||$getMrsDet->company=="HWC"||$getMrsDet->company=="Wegaplas")
-        {
-            //$this->email->cc('ccdelapaz@gccph.com,jclucasan@gccph.com,procureaide@gmail.com');
-            //$this->email->cc('jc0cjp@gmail.com');
-        }
-        if($getMrsDet->company=="Proxima"||$getMrsDet->company=="VOP"||$getMrsDet->company=="TCD"||$getMrsDet->company=="One Comm"||$getMrsDet->company=="Lizares"||$getMrsDet->company=="Lacatan"||$getMrsDet->company=="Claparols")
-        {
-            //$this->email->cc('proxfin@gccph.com,jclucasan@gccph.com,procureaide@gmail.com');
-            //$this->email->cc('jc0cjp@gmail.com');
-        }
+    //     if($getMrsDet->company=="GCC"||$getMrsDet->company=="MT AGG"||$getMrsDet->company=="Money Mill"||$getMrsDet->company=="7 11"||$getMrsDet->company=="Bago Crusher")
+    //     {
+    //         //$this->email->cc('amsartorio@gccph.com,jclucasan@gccph.com,procureaide@gmail.com');
+    //         //$this->email->cc('jc0cjp@gmail.com');
+    //     }
+    //     if($getMrsDet->company=="Crossscap"||$getMrsDet->company=="HWC"||$getMrsDet->company=="Wegaplas")
+    //     {
+    //         //$this->email->cc('ccdelapaz@gccph.com,jclucasan@gccph.com,procureaide@gmail.com');
+    //         //$this->email->cc('jc0cjp@gmail.com');
+    //     }
+    //     if($getMrsDet->company=="Proxima"||$getMrsDet->company=="VOP"||$getMrsDet->company=="TCD"||$getMrsDet->company=="One Comm"||$getMrsDet->company=="Lizares"||$getMrsDet->company=="Lacatan"||$getMrsDet->company=="Claparols")
+    //     {
+    //         //$this->email->cc('proxfin@gccph.com,jclucasan@gccph.com,procureaide@gmail.com');
+    //         //$this->email->cc('jc0cjp@gmail.com');
+    //     }
 
-        $message = '';
+    //     $message = '';
 
-        // $sup  = $this->tblSuppliers->get_by_id($getMrsDet->supplier);
-         $message.="<b>Supplier: </b>".$getMrsDet->supplier."<br>";//$sup->supplier_name."<br>";
-        // $message.="<b>Address: </b>".$getMrsDet->address."<br>";
-        // $message.="<b>Contact No: </b>".$getMrsDet->contact_person."<br>";
-        // //$message.="Delivery: ".$getMrsDet->delivery."<br>";
-        // $message.="<b>Term: </b>".$getMrsDet->term."<br>";
-         $message.="<b>Request Date: </b>".$getMrsDet->req_date."<br>";
-        // $message.="<b>PR Status: </b>".$getMrsDet->pr_status."<br>";
-        //$message.="<b>Company: </b>".$getMrsDet->company."<br>";
+    //     // $sup  = $this->tblSuppliers->get_by_id($getMrsDet->supplier);
+    //      $message.="<b>Supplier: </b>".$getMrsDet->supplier."<br>";//$sup->supplier_name."<br>";
+    //     // $message.="<b>Address: </b>".$getMrsDet->address."<br>";
+    //     // $message.="<b>Contact No: </b>".$getMrsDet->contact_person."<br>";
+    //     // //$message.="Delivery: ".$getMrsDet->delivery."<br>";
+    //     // $message.="<b>Term: </b>".$getMrsDet->term."<br>";
+    //      $message.="<b>Request Date: </b>".$getMrsDet->req_date."<br>";
+    //     // $message.="<b>PR Status: </b>".$getMrsDet->pr_status."<br>";
+    //     //$message.="<b>Company: </b>".$getMrsDet->company."<br>";
 
        
-        // $this->email->subject("PR No:".$prno);
-        // $message.=$this->input->post('content');
-        // $message.= $this->load->view('templates/pr2',$datas,TRUE);
-        // $this->email->message($message);
+    //     // $this->email->subject("PR No:".$prno);
+    //     // $message.=$this->input->post('content');
+    //     // $message.= $this->load->view('templates/pr2',$datas,TRUE);
+    //     // $this->email->message($message);
 
-             /* $at = '';
-                  $bt = '';
-                 $g = $this->input->post('attachment');
-                    $x=0;
-                            if($g!=null){
-                                $x=1;
-                                    foreach ($g as $key=>$val) {
-                              foreach ($val as $keys ) {
-                                    $fet = trim($keys," ");
-                                    $bt = trim($keys," ");
-                                 $at = $this->email->attach(base_url().'server/php/files/'.$fet);
-                              }
-                        }
-                            }*/
+    //          /* $at = '';
+    //               $bt = '';
+    //              $g = $this->input->post('attachment');
+    //                 $x=0;
+    //                         if($g!=null){
+    //                             $x=1;
+    //                                 foreach ($g as $key=>$val) {
+    //                           foreach ($val as $keys ) {
+    //                                 $fet = trim($keys," ");
+    //                                 $bt = trim($keys," ");
+    //                              $at = $this->email->attach(base_url().'server/php/files/'.$fet);
+    //                           }
+    //                     }
+    //                         }*/
 
-           //include 'application/libraries/dompdf/src/Dompdf.php';
-                //    $pdf = new Dompdf('letter','portrait');
-                    // to test on windows xampp
+    //        //include 'application/libraries/dompdf/src/Dompdf.php';
+    //             //    $pdf = new Dompdf('letter','portrait');
+    //                 // to test on windows xampp
                 
 
-           //$this->pdf->load_view('mypdf');
-           // $pdf->load_view('templates/pr2',$datas,TRUE);
-           // $pdf->render();
+    //        //$this->pdf->load_view('mypdf');
+    //        // $pdf->load_view('templates/pr2',$datas,TRUE);
+    //        // $pdf->render();
 
-           // $pdf->stream("welcome.pdf");
+    //        // $pdf->stream("welcome.pdf");
 
-        //Load the library
-     //   $this->load->library('html2pdf');
+    //     //Load the library
+    //  //   $this->load->library('html2pdf');
         
-        //Set folder to save PDF to
-       // $this->html2pdf->folder('./assets/pdfs/');
+    //     //Set folder to save PDF to
+    //    // $this->html2pdf->folder('./assets/pdfs/');
         
-        //Set the filename to save/download as
-       // $this->html2pdf->filename('test.pdf');
+    //     //Set the filename to save/download as
+    //    // $this->html2pdf->filename('test.pdf');
         
-        //Set the paper defaults
-       // $this->html2pdf->paper('a4', 'portrait');
+    //     //Set the paper defaults
+    //    // $this->html2pdf->paper('a4', 'portrait');
 
-        include 'application/libraries/mpdf/mpdf.php';
-        $mpdf = new mPDF();
-        $mpdf->WriteHTML($this->load->view('templates/pr3',$datas,TRUE));
-        $mpdf->Output($prno.'.pdf','D');
+    //     include 'application/libraries/mpdf/mpdf.php';
+    //     $mpdf = new mPDF();
+    //     $mpdf->WriteHTML($this->load->view('templates/pr3',$datas,TRUE));
+    //     $mpdf->Output($prno.'.pdf','D');
        
-        /*$data = array(
-            'title' => 'PDF Created',
-            'message' => 'Hello World!'
-        );
+    //     /*$data = array(
+    //         'title' => 'PDF Created',
+    //         'message' => 'Hello World!'
+    //     );
         
-        $this->html2pdf->html($this->load->view('templates/pr3',$datas,TRUE));
+    //     $this->html2pdf->html($this->load->view('templates/pr3',$datas,TRUE));
         
-        if($path = $this->html2pdf->create('download')) {
+    //     if($path = $this->html2pdf->create('download')) {
           
             
-        }*/
+    //     }*/
+    // original source code
             echo json_encode(array(
                 "status" => TRUE,
             ));
@@ -2111,69 +2403,75 @@ class Add_supplier extends CI_Controller
         $getMrsDetails = $this->tblPr->resend_pr($id);
         
         if($getMrsDetails){
-            $datas = array();
-            $datas['mrshead'] = $this->mrs->get_by_id($id);
-            $datas['pass_id'] = $id;
-            $datas['item_Detail'] = $getMrsDetails;
-            $datas['getMrsDet'] = $getMrsDet;
-            $datas['item_Detail1'] = $this->load->model('Mrs_detail_m');
-            $datas['item_Detail1'] = $this->load->model('Mrs_detail_m');
-            $datas['id'] = $id;
+            // original source code
+            // $datas = array();
+            // $datas['mrshead'] = $this->mrs->get_by_id($id);
+            // $datas['pass_id'] = $id;
+            // $datas['item_Detail'] = $getMrsDetails;
+            // $datas['getMrsDet'] = $getMrsDet;
+            // $datas['item_Detail1'] = $this->load->model('Mrs_detail_m');
+            // $datas['item_Detail1'] = $this->load->model('Mrs_detail_m');
+            // $datas['id'] = $id;
 
-            $prno = "PR".date("y-").str_pad($id, 5, "0", STR_PAD_LEFT);
-            $data = array('prno'=>$prno);
+            // $prno = "PR".date("y-").str_pad($id, 5, "0", STR_PAD_LEFT);
+            // $data = array('prno'=>$prno);
 
-            $this->pr_head->update(array('id' => $id), $data);
-            $this->mrs->update(array('id' => $id), $data);
+            // $this->pr_head->update(array('id' => $id), $data);
+            // $this->mrs->update(array('id' => $id), $data);
 
-            $get_mrs_ids = $this->tblPr->get_by_pr_id($id);
+            // $get_mrs_ids = $this->tblPr->get_by_pr_id($id);
 
-            foreach ($get_mrs_ids as $key) {
-                $data2 = array('itempr'=>$prno);
-                $this->mrs->update(array('mrsnumber' => $key->mrsno), $data);
-            }
+            // foreach ($get_mrs_ids as $key) {
+            //     $data2 = array('itempr'=>$prno);
+            //     $this->mrs->update(array('mrsnumber' => $key->mrsno), $data);
+            // }
 
-            $sections = array();
-			$projectData = $this->tblSuppliers->getPurchaseRequestProjectSection($id);
-			if($projectData){
-				foreach ($projectData as $key => $value) {
-					if(isset($value->section) && $value->section){
-						$sections[] = strtoupper($value->section);
-					}
-				}
-			}
+            // $sections = array();
+			// $projectData = $this->tblSuppliers->getPurchaseRequestProjectSection($id);
+			// if($projectData){
+			// 	foreach ($projectData as $key => $value) {
+			// 		if(isset($value->section) && $value->section){
+			// 			$sections[] = strtoupper($value->section);
+			// 		}
+			// 	}
+			// }
 
-			$hasSection = false;
-            if(in_array("DPWH", $sections) || in_array("ASPHALT PLANT", $sections) || in_array("CONCRETE BATCHING PLANT", $sections)){ $hasSection = true; }
+			// $hasSection = false;
+            // if(in_array("DPWH", $sections) || in_array("ASPHALT PLANT", $sections) || in_array("CONCRETE BATCHING PLANT", $sections)){ $hasSection = true; }
             
-            $module = "mrs_pr_new_resend";
+            // $module = "mrs_pr_new_resend";
 			
-			$email_title = "RE: Procurement System | {$prno}";
-			$content_title = "{$prno} for Approval";
+			// $email_title = "RE: Procurement System | {$prno}";
+			// $content_title = "{$prno} for Approval";
 
-            $content = "";
-            $content.= $this->load->view('templates/pr_template_updated', $datas, TRUE);
+            // $content = "";
+            // $content.= $this->load->view('templates/pr_template_updated', $datas, TRUE);
 
-            $overrideMailer = array();
-            $overrideMailer["email_user"] = "procureaide@gmail.com";
-            $overrideMailer["email_pass"] = "user!234";
+            // $overrideMailer = array();
+            // $overrideMailer["email_user"] = "procureaide@gmail.com";
+            // $overrideMailer["email_pass"] = "user!234";
 
-            if(isset($getMrsDet->company) && strtoupper($getMrsDet->company) == "HWC" && $hasSection == true){
-                $module = "mrs_pr_asphalt_dpwh_new_resend";
-                /*** $overrideMailer["send_to"] = array("cmdumancas@gmail.com");
-                $overrideMailer["send_cc"] = array("busysanalyst@gccph.com", "esa@gccph.com", "mbedang@gccph.com", "canvasser03@gccph.com");
-                $overrideMailer["send_bcc"] = array("jp01@gccph.com", "qmsassistant@gccph.com");
-                /*** $module = "mrs_pr_asphalt_dpwh_new_resend"; ***/
-                /*** $overrideMailer["send_to"] = array("jp01@gccph.com");
-                $overrideMailer["send_cc"] = array("jp03@gccph.com"); ***/
-            }
+            // if(isset($getMrsDet->company) && strtoupper($getMrsDet->company) == "HWC" && $hasSection == true){
+            //     $module = "mrs_pr_asphalt_dpwh_new_resend";
+            //     /*** $overrideMailer["send_to"] = array("cmdumancas@gmail.com");
+            //     $overrideMailer["send_cc"] = array("busysanalyst@gccph.com", "esa@gccph.com", "mbedang@gccph.com", "canvasser03@gccph.com");
+            //     $overrideMailer["send_bcc"] = array("jp01@gccph.com", "qmsassistant@gccph.com");
+            //     /*** $module = "mrs_pr_asphalt_dpwh_new_resend"; ***/
+            //     /*** $overrideMailer["send_to"] = array("jp01@gccph.com");
+            //     $overrideMailer["send_cc"] = array("jp03@gccph.com"); ***/
+            // }
 
-            $sent_mail = $this->core_layout->send_email($module, $email_title, $content_title, $content, $overrideMailer);
-            if($sent_mail){
-                $resultset["response"] = true;
-            }else{
-                $resultset["response"] = false;
-            }
+            // $sent_mail = $this->core_layout->send_email($module, $email_title, $content_title, $content, $overrideMailer);
+            // if($sent_mail){
+            //     $resultset["response"] = true;
+            // }else{
+            //     $resultset["response"] = false;
+            // }
+            // original source code
+
+            // temp
+            $resultset["response"] = true;
+            // temp
         }else{
             $resultset["response"] = false;
         }

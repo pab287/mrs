@@ -49,7 +49,36 @@ class Pr_head_m extends CI_Model {
 
 	function get_datatables()
 	{
-		$query = $this->db->query('SELECT * FROM pr_head ORDER BY id desc'); //$this->db->get();
+		// $query = $this->db->query('SELECT * FROM pr_head ORDER BY id desc'); //$this->db->get();
+		// return $query->result();
+
+		$session_data = $this->session->userdata('logged_in');
+		$userId = $this->core_layout->getUserId();
+		$privileges = $session_data['privileges'];
+		$view_own = false;
+
+		$this->db->select('a.*');
+		$this->db->from('pr_head as a');
+		$this->db->join('pr_body2 as b', 'b.pr_id = a.id', 'left');
+		$this->db->join('mrshead as c', 'c.mrsnumber = b.mrsno', 'left');
+
+		for ($i=0; $i<sizeof($privileges); $i++) {
+			if($privileges[$i]->privilege_name == "view_own_request"){
+				$view_own = true;
+			}
+		}
+
+		if($view_own){
+			$this->db->join('boqm_users as d', 'd.boqm_id = c.boqm_id', 'left');
+
+			$this->db->where("c.created_by", $session_data["id"]);
+			$this->db->or_where('d.user_id', $userId);
+		}
+
+		$this->db->group_by('a.id');
+		$this->db->order_by('a.id', 'desc');
+		$query = $this->db->get();
+
 		return $query->result();
 	}
 
@@ -230,13 +259,47 @@ class Pr_head_m extends CI_Model {
 
 	public function get_pr_pending2()
 	{
-		$this->db->from('pr_head');
-		// $this->db->or_where('pr_status','PR For Approval');	
+		$session_data = $this->session->userdata('logged_in');
+		$userId = $this->core_layout->getUserId();
+		$privileges = $session_data['privileges'];
+		$view_own = false;
+
+		// $this->db->from('pr_head');
+		// // $this->db->or_where('pr_status','PR For Approval');	
+		// $this->db->group_start();
+		// $this->db->where('pr_status','PR For Approval');	
+		// $this->db->or_where('pr_status','PO For Approval');	
+		// $this->db->group_end();
+		// $query = $this->db->get();
+		// return $query->result();
+
+		$this->db->select('a.*');
+		$this->db->from('pr_head as a');
+		$this->db->join('pr_body2 as b', 'b.pr_id = a.id', 'left');
+		$this->db->join('mrshead as c', 'c.mrsnumber = b.mrsno', 'left');
+
+		for ($i=0; $i<sizeof($privileges); $i++) {
+			if($privileges[$i]->privilege_name == "view_own_request"){
+				$view_own = true;
+			}
+		}
+
+		if($view_own){
+			$this->db->join('boqm_users as d', 'd.boqm_id = c.boqm_id', 'left');
+
+			$this->db->where("c.created_by", $session_data["id"]);
+			$this->db->or_where('d.user_id', $userId);
+		}
+
 		$this->db->group_start();
-		$this->db->where('pr_status','PR For Approval');	
-		$this->db->or_where('pr_status','PO For Approval');	
+		$this->db->where('a.pr_status','PR For Approval');	
+		$this->db->or_where('a.pr_status','PO For Approval');	
 		$this->db->group_end();
+
+		$this->db->group_by('a.id');
+		$this->db->order_by('a.id', 'desc');
 		$query = $this->db->get();
+
 		return $query->result();
 	}
 
