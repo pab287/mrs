@@ -686,7 +686,7 @@ if(data.data.qne_status == "Pending"){
 
   function toDone(){
     swal({
-      title: "Approved PO",
+      title: "Approved P.O.",
       text: "Purchase Order must be in `Done` status to receive.",
       type: "warning",
       showCancelButton: false,

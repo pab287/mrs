@@ -166,7 +166,7 @@ class Mrs_detail_m extends CI_Model {
 			$update = $this->db->update($this->table, $post, $where);
 			$affectedRows = $this->db->affected_rows();
 			if($update && $affectedRows == 1){
-				if(isset($row) && count($row) > 0){
+				if(isset($row) && $row){
 					$ndata = array();
 					$ndata["mrshead_id"] = $row->mrshead_id;
 					$ndata["mrsdetail_id"] = $row->id;

@@ -20,7 +20,7 @@
 				</div>
 			</div>
 			<div class="row mb-5">
-				<div class="col-lg-3 col-md-4 col-sm-6 col-xs-12">
+				<div class="col-lg-4 col-md-4 col-sm-6 col-xs-12">
 					<a class="dashboard-stat dashboard-stat-v2 yellow-crusta">
 						<div class="visual">
 							<i class="fa fa-comments"></i>
@@ -33,7 +33,7 @@
 						</div>
 					</a>
 				</div>
-				<div class="col-lg-3 col-md-4 col-sm-6 col-xs-12">
+				<div class="col-lg-4 col-md-4 col-sm-6 col-xs-12">
 					<a class="dashboard-stat dashboard-stat-v2 default" href="<?php echo base_url("mrs?status=CANCELLED"); ?>">
 					<div class="visual">
 					<i class="fa fa-shopping-cart"></i>
@@ -46,7 +46,7 @@
 					</div>
 					</a>
 				</div>
-				<div class="col-lg-3 col-md-4 col-sm-6 col-xs-12">
+				<div class="col-lg-4 col-md-4 col-sm-6 col-xs-12">
 					<a class="dashboard-stat dashboard-stat-v2 yellow" href="<?php echo base_url("mrs?status=OVERDUE"); ?>">
 					<div class="visual">
 					<i class="fa fa-comments"></i>
@@ -66,7 +66,7 @@
 				</div>
 			</div>
 			<div class="row mb-5">
-				<div class="col-lg-3   col-md-4 col-sm-6 col-xs-12">
+				<div class="col-lg-4   col-md-4 col-sm-6 col-xs-12">
 					<a class="dashboard-stat dashboard-stat-v2 purple" href="<?php echo site_url("canvassing/company_list/pending"); ?>">
 					<div class="visual">
 					<i class="fa fa-bar-chart-o"></i>
@@ -79,7 +79,7 @@
 					</div>
 					</a>
 				</div>
-				<div class="col-lg-3 col-md-4 col-sm-6 col-xs-12">
+				<div class="col-lg-4 col-md-4 col-sm-6 col-xs-12">
 					<?php $redirectCanvass = "javascript:void(0);";
 						if($this->core_layout->getUserPrivilege("mrs_view_cnvass_sheet")){
 							$redirectCanvass = site_url("canvassing/company_list/canvassed");
@@ -97,7 +97,7 @@
 					</div>
 					</a>
 				</div>
-				<div class="col-lg-3 col-md-4 col-sm-6 col-xs-12">
+				<div class="col-lg-4 col-md-4 col-sm-6 col-xs-12">
 					<a class="dashboard-stat dashboard-stat-v2 blue" href="<?php echo site_url("canvassing/company_list/awarded"); ?>">
 					<div class="visual">
 					<i class="fa fa-shopping-cart"></i>
@@ -137,7 +137,7 @@
 			</div>
 		</div>
 		<div class="row">
-			<div class="col-lg-3 col-md-4 col-sm-6 col-xs-12">
+			<div class="col-lg-4 col-md-4 col-sm-6 col-xs-12">
 				<a class="dashboard-stat dashboard-stat-v2 blue" href="<?php echo base_url("pr_head/pr_list/?status=donepo"); ?>">
 				<div class="visual">
 				<i class="fa fa-comments"></i>
@@ -150,7 +150,7 @@
 				</div>
 				</a>
 			</div>
-			<div class="col-lg-3   col-md-4 col-sm-6 col-xs-12">
+			<div class="col-lg-4   col-md-4 col-sm-6 col-xs-12">
 				<a class="dashboard-stat dashboard-stat-v2 red" href="<?php echo base_url("pr_head/pr_list/?status=pending"); ?>">
 				<div class="visual">
 				<i class="fa fa-bar-chart-o"></i>
@@ -163,7 +163,7 @@
 				</div>
 				</a>
 			</div>
-			<div class="col-lg-3 col-md-4 col-sm-6 col-xs-12">
+			<div class="col-lg-4 col-md-4 col-sm-6 col-xs-12">
 				<a class="dashboard-stat dashboard-stat-v2 blue" href="<?php echo base_url("pr_head/pr_list/?status=approved"); ?>">
 				<div class="visual">
 				<i class="fa fa-comments"></i>
