@@ -150,7 +150,7 @@
 
                                         <div class="col-2 col-md-2">
                                             <div class="form-group">
-                                                <label>Date Received *</label>
+                                                <label>RS Date Received *</label>
                                                 <template v-if="item.is_editable == true">
                                                     <div class="input-group date dt_received">
                                                         <span class="input-group-addon">

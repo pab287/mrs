@@ -40,6 +40,7 @@ class Dashboard_m extends CI_Model {
 		$canvassed = $this->Mrs_detail_m->get_canvassed_items();
 		$awarded = $this->Mrs_detail_m->get_awarded_items();
 		$cancelled = $this->Mrs_detail_m->get_cancelled_items();
+		$for_verification = $this->Mrs_detail_m->get_for_verification_items();
 		/***
 		 * commented out due to dashboard removal of for Approval, Approved PR and Done PO status
 		 * $forApproval = $this->Mrs_detail_m->get_pending_pr2();
@@ -60,6 +61,7 @@ class Dashboard_m extends CI_Model {
 		if($forApproval){ $resultset["for_approval"] = number_format($forApproval); }
 		if($approvedPr){ $resultset["approved_pr"] = number_format($approvedPr); }
 		if($donePo){ $resultset["done_po"] = number_format($donePo); }
+		if($for_verification){ $resultset["for_verification"] = number_format($for_verification); }
 
 		/*** 
 		 * if($forApproval){ $resultset["for_approval"] = number_format($forApproval); }

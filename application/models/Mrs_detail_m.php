@@ -2019,4 +2019,10 @@ class Mrs_detail_m extends CI_Model {
 
 		return $query->row();
 	}
+
+	public function get_for_verification_items() {
+		$this->db->from($this->table);
+		$this->db->where('itemStatus','FOR VERIFICATION');
+		return $this->db->count_all_results();
+	}
 }

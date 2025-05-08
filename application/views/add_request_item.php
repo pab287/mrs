@@ -90,7 +90,7 @@
                                         </div>
                                         <div class="col-2 col-md-2">
                                             <div class="form-group">
-                                                <label>Date Needed *</label>
+                                                <label>RS Date Received *</label>
                                                 <div class="input-group date dt_rsreceived">
                                                     <span class="input-group-addon">
                                                         <i class="fa fa-calendar"></i>

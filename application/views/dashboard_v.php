@@ -16,21 +16,21 @@
 		if ($privileges[$i]->privilege_name == "view_request_status") { ?>
 			<div class="row mb-3">
 				<div class="col-md-12">
-					<h3 class="text-uppercase">Requests</h3>
+					<h3 class="text-uppercase">Request Items</h3>
 				</div>
 			</div>
 			<div class="row mb-5">
 				<div class="col-lg-3 col-md-4 col-sm-6 col-xs-12">
-					<a class="dashboard-stat dashboard-stat-v2 blue" href="<?php echo base_url("pr_head/pr_list/?status=donepo"); ?>">
-					<div class="visual">
-					<i class="fa fa-comments"></i>
-					</div>
-					<div class="details">
-					<div class="number">
-						<span class="tempCounterUp" v-bind:data-value="[counter.done_po? counter.done_po:0]">0</span>
-					</div>
-					<div class="desc"> DONE PO</div>
-					</div>
+					<a class="dashboard-stat dashboard-stat-v2 yellow-crusta">
+						<div class="visual">
+							<i class="fa fa-comments"></i>
+						</div>
+						<div class="details">
+							<div class="number">
+								<span class="tempCounterUp" v-bind:data-value="[counter.for_verification? counter.for_verification:0]">0</span>
+							</div>
+							<div class="desc"> For Verification</div>
+						</div>
 					</a>
 				</div>
 				<div class="col-lg-3 col-md-4 col-sm-6 col-xs-12">
@@ -137,6 +137,19 @@
 			</div>
 		</div>
 		<div class="row">
+			<div class="col-lg-3 col-md-4 col-sm-6 col-xs-12">
+				<a class="dashboard-stat dashboard-stat-v2 blue" href="<?php echo base_url("pr_head/pr_list/?status=donepo"); ?>">
+				<div class="visual">
+				<i class="fa fa-comments"></i>
+				</div>
+				<div class="details">
+				<div class="number">
+					<span class="tempCounterUp" v-bind:data-value="[counter.done_po? counter.done_po:0]">0</span>
+				</div>
+				<div class="desc"> DONE PO</div>
+				</div>
+				</a>
+			</div>
 			<div class="col-lg-3   col-md-4 col-sm-6 col-xs-12">
 				<a class="dashboard-stat dashboard-stat-v2 red" href="<?php echo base_url("pr_head/pr_list/?status=pending"); ?>">
 				<div class="visual">
