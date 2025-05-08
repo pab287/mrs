@@ -214,6 +214,7 @@ public function index()
 			'item_description' => $this->input->post('item_description'),
 			'item_category' => $this->input->post('item_category'),
 			'uom' => $this->input->post('uom'),
+			'company' => $this->input->post('company')
 		);
 		$insert = $this->tblInventoryitems->save($data);
 		$getItem = $this->tblInventoryitems->get_by_grp(substr($this->input->post('inventorycode'), 0,3));
