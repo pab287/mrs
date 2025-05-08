@@ -37,7 +37,7 @@
           <th data-field="status" data-align="center">Status</th>
           <th data-field="mrs" data-filter-control="input" data-width="105px">MRS #</th>
           <th data-field="rs" data-filter-control="input" data-width="105px">RS #</th>
-          <th data-field="dr" data-sortable="true" data-filter-control="datepicker" data-filter-datepicker-options='{"autoclose":true, "clearBtn": true, "todayHighlight": true, "orientation": "top"}'>Date Requested</th>
+          <th data-field="dr" data-sortable="true" data-filter-control="input">Date Requested</th>
           <th data-field="comp" data-filter-control="input">Company</th>
           <th data-field="sec" data-filter-control="input">Project</th>
           <th data-field="pur" data-filter-control="input">Purpose</th>

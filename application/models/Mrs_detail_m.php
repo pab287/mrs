@@ -45,13 +45,18 @@ class Mrs_detail_m extends CI_Model {
 			if(isset($post["urgency_date"]) && $post["urgency_date"]){
 				$post["urgency_date"] = date("Y-m-d", strtotime($post["urgency_date"]));
 			}
+
+			if (isset($post['date_received']) && $post['date_received']) {
+				$post['date_received'] = $post['date_received'];
+			}
+
 			if(isset($post["urgent_type"]) && $tempUrgent !== $post["urgent_type"]){
 				switch(strtolower($post["urgent_type"])){
 					case "safety":
 					case "stop operation":
-					$post["urgency_date"] = date("Y-m-d"); break;
+						$post["urgency_date"] = date("Y-m-d"); break;
 					case "last item":
-					$post["urgency_date"] = date("Y-m-d", strtotime("+2 days")); break;
+						$post["urgency_date"] = date("Y-m-d", strtotime("+2 days")); break;
 				}
 			}
 
@@ -1246,6 +1251,7 @@ class Mrs_detail_m extends CI_Model {
 				$post["section"] = (isset($post["section"]) && $post["section"] !== "other")? $post["section"]: "other section";
 				
 				$post["urgent_type"] = (isset($post["urgent_type"]) && $post["urgent_type"])? $post["urgent_type"]: "Not Urgent";
+				$post['date_received'] =(isset($post['date_received']) && $post['date_received']) ? $post['date_received'] : null;
 				$tempDate = (isset($post["urgency_date"]) && $post["urgency_date"])? $post["urgency_date"]: "0000-00-00";
 				$tempUrgency = $post["urgent_type"];
 				switch($tempUrgency){

@@ -88,8 +88,19 @@
                                                 </div>
                                             </div>
                                         </div>
+                                        <div class="col-2 col-md-2">
+                                            <div class="form-group">
+                                                <label>Date Needed *</label>
+                                                <div class="input-group date dt_rsreceived">
+                                                    <span class="input-group-addon">
+                                                        <i class="fa fa-calendar"></i>
+                                                    </span>
+                                                    <input id="date_received" name="date_received" type="text" class="form-control" data-validation="required" autocomplete="off" />
+                                                </div>
+                                            </div>
+                                        </div>
                                     </div>
-                                    <div class="row">
+                                    <!-- <div class="row">
                                         <div class="col-4 col-md-4">
                                             <div class="form-group">
                                                 <label>BOQ / BOM <small class="text-danger">( <strong>Optional</strong> )</small></label>
@@ -99,7 +110,7 @@
                                                 <small><strong><span class="text-danger">Note: </span> Select only for Applicable Projects</strong></small>
                                             </div>
                                         </div>
-                                    </div>
+                                    </div> -->
                                     <div class="row">
                                         <div class="col-4 col-md-4">
                                             <div class="form-group">
@@ -664,6 +675,15 @@
             allowInputToggle: true,
             minDate: tempMinDate,
             disabledDates: datesArray,
+        });
+
+        var rsReceived = $(".dt_rsreceived");
+        rsReceived.find("#date_received").prop("disabled", false);
+        rsReceived.datetimepicker({
+            format: "MMM DD, YYYY",
+            locale: "en",
+            allowInputToggle: true,
+            maxDate: moment(),
         });
     });
 

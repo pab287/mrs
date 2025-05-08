@@ -20,15 +20,26 @@ class Upload_model extends CI_Model{
 			$this->upload->initialize($config);
 			
 			if($files){
-				if(count($files["name"]) > 1){
-					foreach($files["name"] as $key => $image){
-						$_FILES["files"]["name"] = $files["name"][$key];
-						$_FILES["files"]["type"] = $files["type"][$key];
-						$_FILES["files"]["tmp_name"] = $files["tmp_name"][$key];
-						$_FILES["files"]["error"] = $files["error"][$key];
-						$_FILES["files"]["size"] = $files["size"][$key];
+				if (count($_FILES) > 1) {
+					foreach($_FILES as $key => $image) {
+						$_FILES['files']['name'] = $files['name'][$key];
+						$_FILES['files']['type'] = $files['type'][$key];
+						$_FILES['files']['tmp_name'] = $files['tmp_name'][$key];
+						$_FILES['files']['error'] = $files['error'][$key];
+						$_FILES['files']['size'] = $files['size'][$key];
 					}
 				}
+
+				/** Original source code that has a error in count() */
+				// if(count($files['name']) > 1){
+				// 	foreach($files["name"] as $key => $image){
+				// 		$_FILES["files"]["name"] = $files["name"][$key];
+				// 		$_FILES["files"]["type"] = $files["type"][$key];
+				// 		$_FILES["files"]["tmp_name"] = $files["tmp_name"][$key];
+				// 		$_FILES["files"]["error"] = $files["error"][$key];
+				// 		$_FILES["files"]["size"] = $files["size"][$key];
+				// 	}
+				// }
 				
 				if (!$this->upload->do_upload('files')){
 						$error = array('error' => $this->upload->display_errors());

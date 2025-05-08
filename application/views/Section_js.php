@@ -191,6 +191,12 @@
                          $("#form_Section").find(".select2").val("").trigger("change");
                          $('#modal_form_Section').modal('hide');
                          Sectionlist();
+
+                        if (save_method == 'add') {
+                          toastr.success('Successfully saved new Project');
+                        } else {
+                          toastr.success('Successfully updated Project');
+                        }
                       },
                       error: function (jqXHR, textStatus, errorThrown)
                       {
@@ -213,6 +219,7 @@
                            //if success reload ajax table
                           $('#modal_form_Section').modal('hide');
                            Sectionlist();
+                          toastr.success('Successfully deleted Project');
                         },
                         error: function (jqXHR, textStatus, errorThrown)
                         {

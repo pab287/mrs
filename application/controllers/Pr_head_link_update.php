@@ -229,9 +229,9 @@ class Pr_head_link_update extends CI_Controller
 					$postData["remarks"] = $remarks;
 					
 					// $sentx = $this->prbodytbl->sendEmailTemplate($postData); -> original source code
-					if($sentx){
-						$emailSent = true;
-					}
+					// if($sentx){
+					// 	$emailSent = true;
+					// }
 				}
 			}
 			

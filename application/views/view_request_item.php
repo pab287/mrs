@@ -135,20 +135,37 @@
                                             <div class="form-group">
                                                 <label>Date Needed *</label>
                                                 <template v-if="item.is_editable == true">
-                                                <div class="input-group date dt_rsneeded">
-                                                    <span class="input-group-addon">
-                                                        <i class="fa fa-calendar"></i>
-                                                    </span>
-                                                    <input id="urgency_date" name="urgency_date" type="text" class="form-control" data-validation="required" autocomplete="off" v-bind:disabled="item.isUrgent === '1'? true: false" v-model="item.urgency_date" />
-                                                </div>
+                                                    <div class="input-group date dt_rsneeded">
+                                                        <span class="input-group-addon">
+                                                            <i class="fa fa-calendar"></i>
+                                                        </span>
+                                                        <input id="urgency_date" name="urgency_date" type="text" class="form-control" data-validation="required" autocomplete="off" v-bind:disabled="item.isUrgent === '1'? true: false" v-model="item.urgency_date" />
+                                                    </div>
                                                 </template>
                                                 <template v-else>
-                                                <p class="form-control" disabled>{{item.urgency_date? item.urgency_date: ''}}</p>
+                                                    <p class="form-control" disabled>{{item.urgency_date? item.urgency_date: ''}}</p>
+                                                </template>
+                                            </div>
+                                        </div>
+
+                                        <div class="col-2 col-md-2">
+                                            <div class="form-group">
+                                                <label>Date Received *</label>
+                                                <template v-if="item.is_editable == true">
+                                                    <div class="input-group date dt_received">
+                                                        <span class="input-group-addon">
+                                                            <i class="fa fa-calendar"></i>
+                                                        </span>
+                                                        <input id="date_received" name="date_received" type="text" class="form-control" data-validation="required" autocomplete="off" v-model="item.date_received" />
+                                                    </div>
+                                                </template>
+                                                <template v-else>
+                                                    <p class="form-control" disabled>{{item.date_received? item.date_received: ''}}</p>
                                                 </template>
                                             </div>
                                         </div>
                                     </div>
-                                    <div class="row">
+                                    <!-- <div class="row">
                                         <div class="col-4 col-md-4">
                                             <div class="form-group">
                                                 <label>BOQ / BOM <small class="text-danger">( <strong>Optional</strong> )</small></label>
@@ -163,7 +180,7 @@
                                                 <small><strong><span class="text-danger">Note: </span> For BOQ / BOM</strong></small>
                                             </div>
                                         </div>
-                                    </div>
+                                    </div> -->
                                     <div class="row">
                                         <div class="col-4 col-md-4">
                                             <div class="form-group">
@@ -765,7 +782,7 @@ var vmData = new Vue({
             tempTextAreaLocation.remove();
         }
         setTimeout(function(){
-            if(item.isUrgent == "0"){
+            if(item.isUrgent == "0" || item.isUrgent == null){
                 var rsNeeded = $(".dt_rsneeded");
                 if(typeof rsNeeded !== "undefined"){
                     var d = new Date();
@@ -785,12 +802,22 @@ var vmData = new Vue({
                         format: "MMM DD, YYYY",
                         locale: "en",
                         allowInputToggle: true,
-                        minDate: tempMinDate,
+                        // minDate: tempMinDate,
                         disabledDates: datesArray,
                     });
                     rsNeeded.find("#urgency_date").val(item.urgency_date);
                 }
             }
+
+            var rsReceived = $(".dt_received");
+            rsReceived.find("#date_received").prop("disabled", false);
+            rsReceived.datetimepicker({
+                format: "MMM DD, YYYY",
+                locale: "en",
+                allowInputToggle: true,
+                maxDate: moment()
+            });
+            rsNeeded.find("#date_received").val(item.date_received);
         }, 500);
     }
 });

@@ -71,6 +71,7 @@
 		<!--   <link href="<?php echo base_url();?>assets/global/plugins/typeahead/typeahead.css" rel="stylesheet" type="text/css" />
 		<script src="<?php echo base_url();?>assets/global/plugins/typeahead/typeahead.bundle.min.js" type="text/javascript"></script> -->
 
+        <link rel="stylesheet" href="<?php echo base_url("assets/global/css/bootstrap-dialog.min.css"); ?>" type="text/css">
         <script>
             ;(function($){
                 $.fn.extend({
@@ -99,6 +100,12 @@
             })(jQuery);
         </script>
     </head>
+
+    <style>
+        .bootstrap-dialog .modal-dialog {
+            margin-top: 20vh !important
+        }
+    </style>
     <!-- END HEAD -->  
     <!-- <body class="page-header-fixed page-sidebar-closed-hide-logo page-content-white"> -->
 	<?php $hasPageIdentifier = $this->core_layout->hasPageIdentifier(); ?>

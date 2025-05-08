@@ -55,9 +55,9 @@ $tempPrApprovalUrl = $tempUrl."/pending";
           <th data-field="supp" data-width="*" data-filter-control="input">Supplier</th>
           <th data-field="prno" data-width="8%" data-filter-control="input">PR No</th>
           <!-- <th data-field="qne_prno" data-width="8%" data-filter-control="input">QNE PR #</th> -->
-          <th data-field="prdate" data-width="8%" data-filter-control="select">PO Date</th>
+          <th data-field="prdate" data-width="8%" data-filter-control="input">PO Date</th>
           <th data-field="qne" data-width="10%" data-filter-control="input">QNE PO No</th>
-          <th data-field="ad" data-width="10%" data-filter-control="select">Approved Date</th>
+          <th data-field="ad" data-width="10%" data-filter-control="input">Approved Date</th>
           <th data-field="status" data-width="10%" data-filter-control="select">Status</th>
           <th data-field="term" data-width="11%">Terms</th>
           <th data-field="action" data-width="12%" class="text-center">Action</th>

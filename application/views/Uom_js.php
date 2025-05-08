@@ -36,7 +36,6 @@
 							    "action": data.data[x][2], 
                           };
                         }
-                        console.log(a);
                         $('#table_Uom').bootstrapTable({ data: a });
                         $('#table_Uom').bootstrapTable('load',a);
                     },
@@ -68,7 +67,6 @@
             							 "action": data.data[x][2], 
                           };
                         }
-                        console.log(a);
                         $('#table_Uom').bootstrapTable('load', a);
                         var $lctable_Uom = $('#table_Uom');
 
@@ -173,6 +171,12 @@
                          //if success close modal and reload ajax table
                          $('#modal_form_Uom').modal('hide');
                          Uomlist();
+
+                        if (save_method == 'add') {
+                          toastr.success('Successfully saved new OUM');
+                        } else {
+                          toastr.success('Successfully updated OUM');
+                        }
                       },
                       error: function (jqXHR, textStatus, errorThrown)
                       {
@@ -195,6 +199,7 @@
                            //if success reload ajax table
                           $('#modal_form_Uom').modal('hide');
                            Uomlist();
+                           toastr.success('Successfully deleted OUM');
                         },
                         error: function (jqXHR, textStatus, errorThrown)
                         {

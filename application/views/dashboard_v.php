@@ -14,65 +14,116 @@
 		<div id="dashboard-record_count">
 		<?php for ($i=0; $i<sizeof($privileges); $i++) {
 		if ($privileges[$i]->privilege_name == "view_request_status") { ?>
-		<div class="row">
-			<div class="col-lg-3   col-md-4 col-sm-6 col-xs-12">
-				<a class="dashboard-stat dashboard-stat-v2 purple" href="<?php echo site_url("canvassing/company_list/pending"); ?>">
-				<div class="visual">
-				<i class="fa fa-bar-chart-o"></i>
+			<div class="row mb-3">
+				<div class="col-md-12">
+					<h3 class="text-uppercase">Requests</h3>
 				</div>
-				<div class="details">
-				<div class="number">
-					<span class="tempCounterUp" v-bind:data-value="[counter.for_canvassing? counter.for_canvassing:0]">0</span>
-				</div>
-				<div class="desc"> For Canvassing </div>
-				</div>
-				</a>
 			</div>
-			<div class="col-lg-3 col-md-4 col-sm-6 col-xs-12">
-				<?php $redirectCanvass = "javascript:void(0);";
-					if($this->core_layout->getUserPrivilege("mrs_view_cnvass_sheet")){
-						$redirectCanvass = site_url("canvassing/company_list/canvassed");
-					}
-				?>
-				<a class="dashboard-stat dashboard-stat-v2 yellow-crusta" href="<?php echo $redirectCanvass; ?>">
-				<div class="visual">
-				<i class="fa fa-comments"></i>
+			<div class="row mb-5">
+				<div class="col-lg-3 col-md-4 col-sm-6 col-xs-12">
+					<a class="dashboard-stat dashboard-stat-v2 blue" href="<?php echo base_url("pr_head/pr_list/?status=donepo"); ?>">
+					<div class="visual">
+					<i class="fa fa-comments"></i>
+					</div>
+					<div class="details">
+					<div class="number">
+						<span class="tempCounterUp" v-bind:data-value="[counter.done_po? counter.done_po:0]">0</span>
+					</div>
+					<div class="desc"> DONE PO</div>
+					</div>
+					</a>
 				</div>
-				<div class="details">
-				<div class="number">
-					<span class="tempCounterUp" v-bind:data-value="[counter.canvassed? counter.canvassed:0]">0</span>
+				<div class="col-lg-3 col-md-4 col-sm-6 col-xs-12">
+					<a class="dashboard-stat dashboard-stat-v2 default" href="<?php echo base_url("mrs?status=CANCELLED"); ?>">
+					<div class="visual">
+					<i class="fa fa-shopping-cart"></i>
+					</div>
+					<div class="details">
+					<div class="number">
+						<span class="tempCounterUp" v-bind:data-value="[counter.cancelled? counter.cancelled:0]">0</span>
+					</div>
+					<div class="desc"> Cancelled </div>
+					</div>
+					</a>
 				</div>
-				<div class="desc"> Canvassed</div>
+				<div class="col-lg-3 col-md-4 col-sm-6 col-xs-12">
+					<a class="dashboard-stat dashboard-stat-v2 yellow" href="<?php echo base_url("mrs?status=OVERDUE"); ?>">
+					<div class="visual">
+					<i class="fa fa-comments"></i>
+					</div>
+					<div class="details">
+					<div class="number">
+						<span class="tempCounterUp" v-bind:data-value="[counter.overdue_item? counter.overdue_item:0]">0</span>
+					</div>
+					<div class="desc"> Overdue Item</div>
+					</div>
+					</a>
 				</div>
-				</a>
 			</div>
-			<div class="col-lg-3 col-md-4 col-sm-6 col-xs-12">
-				<a class="dashboard-stat dashboard-stat-v2 blue" href="<?php echo site_url("canvassing/company_list/awarded"); ?>">
-				<div class="visual">
-				<i class="fa fa-shopping-cart"></i>
+			<div class="row mb-3">
+				<div class="col-md-12">
+					<h3 class="text-uppercase">Canvassing</h3>
 				</div>
-				<div class="details">
-				<div class="number">
-					<span class="tempCounterUp" v-bind:data-value="[counter.awarded? counter.awarded:0]">0</span>
-				</div>
-				<div class="desc"> Awarded </div>
-				</div>
-				</a>
 			</div>
-			<div class="col-lg-3 col-md-4 col-sm-6 col-xs-12">
-				<a class="dashboard-stat dashboard-stat-v2 default" href="<?php echo base_url("mrs?status=CANCELLED"); ?>">
-				<div class="visual">
-				<i class="fa fa-shopping-cart"></i>
+			<div class="row mb-5">
+				<div class="col-lg-3   col-md-4 col-sm-6 col-xs-12">
+					<a class="dashboard-stat dashboard-stat-v2 purple" href="<?php echo site_url("canvassing/company_list/pending"); ?>">
+					<div class="visual">
+					<i class="fa fa-bar-chart-o"></i>
+					</div>
+					<div class="details">
+					<div class="number">
+						<span class="tempCounterUp" v-bind:data-value="[counter.for_canvassing? counter.for_canvassing:0]">0</span>
+					</div>
+					<div class="desc"> For Canvassing </div>
+					</div>
+					</a>
 				</div>
-				<div class="details">
-				<div class="number">
-					<span class="tempCounterUp" v-bind:data-value="[counter.cancelled? counter.cancelled:0]">0</span>
+				<div class="col-lg-3 col-md-4 col-sm-6 col-xs-12">
+					<?php $redirectCanvass = "javascript:void(0);";
+						if($this->core_layout->getUserPrivilege("mrs_view_cnvass_sheet")){
+							$redirectCanvass = site_url("canvassing/company_list/canvassed");
+						}
+					?>
+					<a class="dashboard-stat dashboard-stat-v2 yellow-crusta" href="<?php echo $redirectCanvass; ?>">
+					<div class="visual">
+					<i class="fa fa-comments"></i>
+					</div>
+					<div class="details">
+					<div class="number">
+						<span class="tempCounterUp" v-bind:data-value="[counter.canvassed? counter.canvassed:0]">0</span>
+					</div>
+					<div class="desc"> Canvassed</div>
+					</div>
+					</a>
 				</div>
-				<div class="desc"> Cancelled </div>
+				<div class="col-lg-3 col-md-4 col-sm-6 col-xs-12">
+					<a class="dashboard-stat dashboard-stat-v2 blue" href="<?php echo site_url("canvassing/company_list/awarded"); ?>">
+					<div class="visual">
+					<i class="fa fa-shopping-cart"></i>
+					</div>
+					<div class="details">
+					<div class="number">
+						<span class="tempCounterUp" v-bind:data-value="[counter.awarded? counter.awarded:0]">0</span>
+					</div>
+					<div class="desc"> Awarded </div>
+					</div>
+					</a>
 				</div>
-				</a>
+				<div class="col-lg-3 col-md-4 col-sm-6 col-xs-12" hidden>
+					<a class="dashboard-stat dashboard-stat-v2 default" href="<?php echo base_url("mrs?status=CANCELLED"); ?>">
+					<div class="visual">
+					<i class="fa fa-shopping-cart"></i>
+					</div>
+					<div class="details">
+					<div class="number">
+						<span class="tempCounterUp" v-bind:data-value="[counter.cancelled? counter.cancelled:0]">0</span>
+					</div>
+					<div class="desc"> Cancelled </div>
+					</div>
+					</a>
+				</div>
 			</div>
-		</div>
 		<?php }
 		} ?>
 		<?php
@@ -80,8 +131,13 @@
 		if ($privileges[$i]->privilege_name == "cmd_approval") { 
 
 		?>
+		<div class="row mb-3">
+			<div class="col-md-12">
+				<h3 class="text-uppercase">Purchase Order</h3>
+			</div>
+		</div>
 		<div class="row">
-			<!-- <div class="col-lg-3   col-md-4 col-sm-6 col-xs-12">
+			<div class="col-lg-3   col-md-4 col-sm-6 col-xs-12">
 				<a class="dashboard-stat dashboard-stat-v2 red" href="<?php echo base_url("pr_head/pr_list/?status=pending"); ?>">
 				<div class="visual">
 				<i class="fa fa-bar-chart-o"></i>
@@ -107,34 +163,7 @@
 				</div>
 				</a>
 			</div>
-			<div class="col-lg-3 col-md-4 col-sm-6 col-xs-12">
-				<a class="dashboard-stat dashboard-stat-v2 blue" href="<?php echo base_url("pr_head/pr_list/?status=donepo"); ?>">
-				<div class="visual">
-				<i class="fa fa-comments"></i>
-				</div>
-				<div class="details">
-				<div class="number">
-					<span class="tempCounterUp" v-bind:data-value="[counter.done_po? counter.done_po:0]">0</span>
-				</div>
-				<div class="desc"> DONE PO</div>
-				</div>
-				</a>
-			</div> -->
-			<div class="col-lg-3 col-md-4 col-sm-6 col-xs-12">
-				<a class="dashboard-stat dashboard-stat-v2 yellow" href="<?php echo base_url("mrs?status=OVERDUE"); ?>">
-				<div class="visual">
-				<i class="fa fa-comments"></i>
-				</div>
-				<div class="details">
-				<div class="number">
-					<span class="tempCounterUp" v-bind:data-value="[counter.overdue_item? counter.overdue_item:0]">0</span>
-				</div>
-				<div class="desc"> Overdue Item</div>
-				</div>
-				</a>
-			</div>
 		</div>
-
 		<?php }
 		} ?>
 		</div>

@@ -181,6 +181,7 @@ function descActionFormatter(value, row, index){
 
 function statusFormatter(value, row, index){
 	var _htmlObject = "";
+	console.log(value);
 	switch(value){
 		case "FOR VERIFICATION": _htmlObject = "<span class='label label-sm label-custom_status bg-orange bg-font-orange'>"+value+"</span>"; break;
 		case "PENDING": _htmlObject = "<span class='label label-sm label-custom_status bg-orange bg-font-orange'>"+value+"</span>"; break;
@@ -190,14 +191,20 @@ function statusFormatter(value, row, index){
 		case "CANVASSED": _htmlObject = "<span class='label label-sm label-custom_status label-success'>"+value+"</span>"; break;
 		case "AWARDED": _htmlObject = "<span class='label label-sm label-custom_status label-success'>"+value+"</span>"; break;
 		case "CANCELLED": _htmlObject = "<span class='label label-sm label-custom_status label-danger'>"+value+"</span>"; break;
-		case "Complete": _htmlObject = "<span class='label label-sm label-custom_status label-primary'>"+value+"</span>"; break;
+		case "Cancelled PR": _htmlObject = "<span class='label label-sm label-custom_status label-danger'>"+value+"</span>"; break;
+		case "Completed": _htmlObject = "<span class='label label-sm label-custom_status label-primary'>"+value+"</span>"; break;
 		case "Done PO": _htmlObject = "<span class='label label-sm label-custom_status label-primary'>"+value+"</span>"; break;
+		case "DONE PO": _htmlObject = "<span class='label label-sm label-custom_status label-primary'>"+value+"</span>"; break;
 		case "PO For Approval": _htmlObject = "<span class='label label-sm label-custom_status bg-green-jungle'>"+value+"</span>"; break;
+		case "PR For Approval": _htmlObject = "<span class='label label-sm label-custom_status bg-green-jungle'>"+value+"</span>"; break;
 		case "Approved PO": _htmlObject = "<span class='label label-sm label-custom_status label-info'>"+value+"</span>"; break;
+		case "Approved PR": _htmlObject = "<span class='label label-sm label-custom_status label-info'>"+value+"</span>"; break;
 		case "Disapproved PO": _htmlObject = "<span class='label label-sm label-custom_status label-danger'>"+value+"</span>"; break;
+		case "Disapproved PR": _htmlObject = "<span class='label label-sm label-custom_status label-danger'>"+value+"</span>"; break;
 		case "Recanvass": _htmlObject = "<span class='label label-sm label-custom_status label-warning'>"+value+"</span>"; break;
 		case "Cancelled PO": _htmlObject = "<span class='label label-sm label-custom_status bg-dark'>"+value+"</span>"; break;
 		case "Received": _htmlObject = "<span class='label label-sm label-custom_status label-primary'>"+value+"</span>"; break;
+		case "In Progress": _htmlObject = "<span class='label label-sm label-custom_status bg-purple bg-font-purple'>"+value+"</span>"; break;
 	}
 	return _htmlObject;
 }
@@ -276,6 +283,12 @@ function advanceSearchRequestItem(){
 				placeholder: "Select an option",
 				allowClear: true,
 			});
+
+			_modalRequestItemSearch.find("#category").select2({
+				width: "100%",
+				placeholder: "Select an option",
+				allowClear: true,
+			})
 		}
 	});
 }

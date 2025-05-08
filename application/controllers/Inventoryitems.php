@@ -246,17 +246,17 @@ public function index()
 			$catHighval= max($catval);
 	   	}
 		$arr = end($data);
-		$count=count($arr);
+		// $count=count($arr);
 
         if(empty($data) ){        	
         	//echo"null";
-			return ($x);
+			return $x;
         }else{
         	//echo "not null";
         	$y = $catHighval+$x;
         	$v=str_pad($y, 2, "0", STR_PAD_LEFT);
         	//echo $v;
-        	return ($v);
+        	return $v;
         }
     }
 

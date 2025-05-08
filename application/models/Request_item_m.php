@@ -152,7 +152,7 @@ class Request_item_m extends CI_Model {
 				$arrFields = array();
 				foreach($filter as $key => $value){
 					if(($key == "mrsnumber" || $key == "mrscontrolno" || $key == "pono" || $key == "prno") && $value){ $arrFields["h.{$key}"] = $value; }
-					if(($key == "description" || $key == "itemStatus" ||$key == "rr") && $value){ $arrFields["b.{$key}"] = $value; }
+					if(($key == "description" || $key == "itemStatus" ||$key == "rr" || $key == 'category') && $value){ $arrFields["b.{$key}"] = $value; }
 					if($key == "project" && $value){ $arrFields["x.code"] = $value; }
 				}
 
@@ -285,7 +285,7 @@ class Request_item_m extends CI_Model {
 			}else{
 				foreach($filter as $key => $value){
 					if(($key == "mrsnumber" || $key == "mrscontrolno" || $key == "pono" || $key == "prno") && $value){ $arrFields["h.{$key}"] = $value; }
-					if(($key == "description" || $key == "itemStatus" || $key == "rr") && $value){ $arrFields["b.{$key}"] = $value; }
+					if(($key == "description" || $key == "itemStatus" || $key == "rr" || $key == 'category') && $value){ $arrFields["b.{$key}"] = $value; }
 					if($key == "project" && $value){ $arrFields["x.code"] = $value; }
 					if($key == "section" && $value && is_numeric($value)){ $arrFields["h.section"] = $value; }
 					if($key == "other_section" && $value && is_numeric($value)){ $arrFields["h.other_section"] = $value; }
@@ -530,6 +530,7 @@ class Request_item_m extends CI_Model {
 	function getSearchFilterOptions(){
 		$resultset = array();
 		$projectx = array();
+		$categoryx = array();
 		$itemStatus = array("FOR VERIFICATION", "ONHAND", "NO STOCK", "FOR CANVASSING", "CANCELLED", 
 		"CANVASSED", "AWARDED", "Done PO", "Complete", "PO For Approval", "Approved PO", "Dispproved PO", "Cancelled PO");
 
@@ -540,8 +541,16 @@ class Request_item_m extends CI_Model {
 			}
 		}
 
+		$category = $this->db->order_by('description', 'asc')->get('itemcategory');
+		if ($category->num_rows() > 0) {
+			foreach ($category->result() as $rs) {
+				$categoryx[$rs->description] = $rs->description;
+			}
+		}
+
 		$resultset["project"] = $projectx;
 		$resultset["item_status"] = $itemStatus;
+		$resultset['category'] = $categoryx;
 
 		return $resultset;
 	}

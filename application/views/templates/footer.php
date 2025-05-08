@@ -286,5 +286,6 @@ $id = (isset($ndata["id"]) && $ndata["id"])? $ndata["id"]: 0;
         <script src="<?php echo base_url();?>assets/global/plugins/input-mask/jquery.mask.js"></script>
         <script src="<?php echo base_url("assets/global/js/custom-footer.js");?>" type="text/javascript"></script>
             <!-- END THEME LAYOUT SCRIPTS -->
+        <script src="<?php echo base_url("assets/global/js/bootstrap-dialog.min.js");?>" type="text/javascript"></script>
   </body>
 </html>

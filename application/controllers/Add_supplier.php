@@ -262,7 +262,7 @@ class Add_supplier extends CI_Controller
         $mrsdetails_id = array();
 
         if(isset($post) && $post){
-            if(count($post['row'] > 1)){
+            if(count($post['row']) > 1){
                 $num = count($post['row']);
 
                 $mrsdetail_requested_qty = $this->db->get_where("gccmrs.mrsdetails", array("mrshead_id" => $post['id'], 'id' => $post['body_id'], 'itemStatus' => 'CANVASSED'))->row();

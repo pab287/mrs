@@ -178,10 +178,12 @@
                 $('#form')[0].reset(); // reset form on modals
                 /*$('[name="emp_id"]').trigger('chosen:updated');
                 $('[name="group_id2"]').trigger('chosen:updated');*/
+                $('#emp-add-name').show();
                 $('[name="emp_id"]').select2('val', '');
                 $('[name="group_id2"]').select2('val', '');
                 $('#user_grp').show();
                 $('#pw').show();
+                $("#employee-name").hide();
                 $('#modal_form').modal({backdrop:'static',keyboard: true}); // show bootstrap modal
                 $('.modal-title').text('Add User'); // Set Title to Bootstrap modal title
               }
@@ -199,7 +201,10 @@
                   {           
                     $('[name="id"]').val(data.id);
                     //$('[name="emp_id"]').val(data.emp_id).trigger('chosen:updated');
-                    $('[name="emp_id"]').select2('val', data.emp_id);
+                    // $('[name="emp_id"]').select2('val', data.emp_id);
+                    $('#emp-add-name').hide();
+                    $("#employee-name").show();
+                    $("#emp-name").text(data.firstname + ' ' + data.lastname);
                     $('[name="email"]').val(data.email);
                     $('[name="username"]').val(data.username);
                     $('[name="password"]').val(data.password);
@@ -240,6 +245,8 @@
                         get_group_privileges($('[name="group_id2"]').val(), data.data[0]);
                         $('#modal_form').modal('hide');
                         list();
+
+                        toastr.success('Successfully added new user');
                       };
                     },
                     error: function (jqXHR, textStatus, errorThrown)
@@ -260,6 +267,8 @@
                       //if success close modal and reload ajax table
                       $('#modal_form').modal('hide');
                       list();
+
+                      toastr.success('Successfully updated user');
                     },
                     error: function (jqXHR, textStatus, errorThrown)
                     {
@@ -290,6 +299,8 @@
                            delete_all_privileges(id);
                            dialog.close();
                            list();
+
+                           toastr.success('Successfully deleted user');
                         },
                         error: function (jqXHR, textStatus, errorThrown)
                         {
@@ -597,6 +608,7 @@
                             dialog.close();
                             list();
                             list_suspended();
+                            toastr.success('Successfully suspended user');
                         },
                         error: function (jqXHR, textStatus, errorThrown)
                         {
@@ -635,6 +647,7 @@
                             dialog.close();
                             list();
                             list_suspended();
+                            toastr.success('Successfully unsuspend user');
                         },
                         error: function (jqXHR, textStatus, errorThrown)
                         {
@@ -700,8 +713,11 @@
                       <div class="form-body">
                         <div class="form-group">
                           <label class="control-label col-md-3">Name</label>
-                          <div class="col-md-9">
+                          <div class="col-md-9" id="emp-add-name">
                             <select name="emp_id" data-placeholder="Select..." class="form-control"></select>
+                          </div>
+                          <div class="col-md-9" id="employee-name">
+                             <p class="form-control" id="emp-name" style="margin: 0 !important"></p>
                           </div>
                         </div>
                         <div class="form-group">

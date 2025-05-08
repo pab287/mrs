@@ -235,7 +235,7 @@ class Users extends CI_Controller {
 	
 	public function ajax_delete($id)
 	{
-		$this->users_m->delete_by_id($id);
+		$this->Users_m->delete_by_id($id);
 		echo json_encode(array("status" => TRUE));
 	}
 

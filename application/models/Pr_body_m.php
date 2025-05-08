@@ -731,10 +731,10 @@ class Pr_body_m extends CI_Model {
 					$postData["status"] = $itemStatus;
 					$postData["remarks"] = $remarks;
 					
-					$sentx = $this->sendEmailTemplate($postData);
-					if($sentx){
-						$emailSent = true;
-					}
+					// $sentx = $this->sendEmailTemplate($postData);
+					// if($sentx){
+					// 	$emailSent = true;
+					// }
 				}
 			}
 			
@@ -799,10 +799,10 @@ class Pr_body_m extends CI_Model {
 					$postData["status"] = $itemStatus;
 					$postData["remarks"] = $remarks;
 					
-					$sentx = $this->sendEmailTemplate($postData);
-					if($sentx){
-						$emailSent = true;
-					}
+					// $sentx = $this->sendEmailTemplate($postData);
+					// if($sentx){
+					// 	$emailSent = true;
+					// }
 				}
 			}
 			

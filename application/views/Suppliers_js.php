@@ -170,6 +170,12 @@ $.validate({
 		success: function(data){
 			$('#modal_form_Suppliers').modal('hide');
 			Supplierslist();
+
+			if (save_method == 'add') {
+				toastr.success('Successfully saved new Supplier');
+			} else {
+				toastr.success('Successfully updated Supplier');
+			}
 		}, error: function (jqXHR, textStatus, errorThrown){
 			alert('Error adding / update data');
 		}
@@ -212,6 +218,7 @@ function delete_Suppliers(id){
 				//if success reload ajax table
 				$('#modal_form_Suppliers').modal('hide');
 				Supplierslist();
+				toastr.success('Successfully deleted Supplier');
 			}, error: function (jqXHR, textStatus, errorThrown){
 				alert('Error adding / update data');
 			}

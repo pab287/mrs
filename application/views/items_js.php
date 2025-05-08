@@ -223,6 +223,11 @@ function save_Inventoryitems_data(){
     success: function(data){
         $('#modal_form_Inventoryitems').modal('hide');
         Inventoryitemslist();
+        if (save_method == 'add') {
+          toastr.success('Successfully saved new Item');
+        } else {
+          toastr.success('Successfully updated Item');
+        }
     }, error: function (jqXHR, textStatus, errorThrown){
       alert('Error adding / update data');
     }
@@ -241,6 +246,7 @@ function delete_Inventoryitems(id){
             //if success reload ajax table
           $('#modal_form_Inventoryitems').modal('hide');
             Inventoryitemslist();
+            toastr.success('Successfully deleted an item');
         },
         error: function (jqXHR, textStatus, errorThrown)
         {

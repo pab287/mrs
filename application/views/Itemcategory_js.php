@@ -20,7 +20,6 @@ function Itemcategorylist(){
     success: function(data){    
       var a = new Array();  
       for (x = 0; x < data.data.length; x++) {
-        console.log(data.data[x]);
         a[x] = {
           "code": data.data[x][0],
           "description": data.data[x][1],
@@ -78,6 +77,12 @@ function save_Itemcategory(){
     success: function(data){
       $('#modal_form_Itemcategory').modal('hide');
       Itemcategorylist();
+
+      if (save_method == 'add') {
+        toastr.success('Successfully saved new Category');
+      } else {
+        toastr.success('Successfully updated Category');
+      }
     }, error: function (jqXHR, textStatus, errorThrown){
       toastr.error('Error adding / update data', 'item category', { timeOut: 5000 });
     }
@@ -93,6 +98,7 @@ function delete_Itemcategory(id){
       success: function(data){
         $('#modal_form_Itemcategory').modal('hide');
         Itemcategorylist();
+        toastr.success('Successfully deleted Category');
       }, error: function (jqXHR, textStatus, errorThrown){
         toastr.error('Error adding / update data', 'item category', { timeOut: 5000 });
       }

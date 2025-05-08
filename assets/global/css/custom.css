@@ -141,7 +141,12 @@ tr.row-disabled td.qty { text-align: right; }
   background: url('../../images/datatables/resources/details_open.png') no-repeat center center !important;
   cursor: pointer;
 }
+
 .dataTables_wrapper table.dataTable tbody tr.details td.details-control {
+  background: url('../../images/datatables/resources/details_close.png') no-repeat center center !important;
+}
+
+.dataTables_wrapper table.dataTable tbody tr.shown td.details-control {
   background: url('../../images/datatables/resources/details_close.png') no-repeat center center !important;
 }
 
