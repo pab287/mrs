@@ -1067,6 +1067,7 @@ class Mrs_detail_m extends CI_Model {
 				$qTemp = $this->db->get_where($this->table, $post);
 				if($qTemp->num_rows() == 1){
 					$tempRow = $qTemp->row();
+					$tempRow->mrsdetails_id = $post['id'];
 					$tempRow->message = $tempRemarks;
 					$tempRow->status = 4;
 					$tempRow->created_by = $employeeId;
@@ -1121,6 +1122,7 @@ class Mrs_detail_m extends CI_Model {
 				$qTemp = $this->db->get_where($this->table, $post);
 				if($qTemp->num_rows() == 1){
 					$tempRow = $qTemp->row();
+					$tempRow->mrsdetails_id = $post['id'];
 					$tempRow->message = $tempRemarks;
 					$tempRow->status = 3;
 					$tempRow->created_by = $employeeId;

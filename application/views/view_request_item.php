@@ -1001,11 +1001,15 @@ var dtTable = function(){
             typeof isEditable !== "undefined" && isEditable == true){
                 _tempButton += "<li><a href='javascript:void(0);' onclick='attachmentImageTrigger("+row.id+")'><i class='fa fa-file-image-o'></i> Attach Image</a></li>";
             }
-            if(typeof tempStatus !== "undefined" && (tempStatus !== "CANCELLED" || tempStatus !== "Done PO") && 
-            typeof rowStatus !== "undefined" && (rowStatus !== "CANCELLED" || rowStatus == "PR For Approval" || rowStatus == "PO For Approval" ) && 
-            typeof isEditable !== "undefined" && isEditable == true){
+            // if(typeof tempStatus !== "undefined" && (tempStatus !== "CANCELLED" || tempStatus !== "Done PO") && 
+            // typeof rowStatus !== "undefined" && (rowStatus !== "CANCELLED" || rowStatus == "PR For Approval" || rowStatus == "PO For Approval" ) && 
+            // typeof isEditable !== "undefined" && isEditable == true){
+            //     _tempButton += "<li><a href='javascript:void(0);' onclick='cancelPrItemModalTrigger("+row.id+")'><i class='fa fa-ban'></i> Cancel PO</a></li>";
+            // }
+            if (typeof rowStatus !== 'undefined' && (rowStatus.toUpperCase() == 'PR FOR APPROVAL' || rowStatus.toUpperCase() == "PO FOR APPROVAL") && typeof isEditable !== "undefined" && isEditable == true) {
                 _tempButton += "<li><a href='javascript:void(0);' onclick='cancelPrItemModalTrigger("+row.id+")'><i class='fa fa-ban'></i> Cancel PO</a></li>";
             }
+
             if(typeof tempStatus !== "undefined" && (tempStatus == "FOR VERIFICATION" || tempStatus == "PENDING" || tempStatus == 'IN PROGRESS')){
                 if(typeof isEditable !== "undefined" && isEditable == true){
                     /* user and requestor section */
@@ -1032,7 +1036,7 @@ var dtTable = function(){
             html += "</div>";
 
             if(_tempButton == "" && (rowStatus !== "FOR VERIFICATION" || rowStatus !== "PENDING" || rowStatus !== "NO STOCK")){ html = "---"; }
-            else if(rowStatus == "CANCELLED" || rowStatus == "Done PO"){ html = "---"; }
+            else if(rowStatus == "CANCELLED" || rowStatus == "Done PO" || rowStatus == 'Received'){ html = '<span class="fa fa-lock" style="font-size:20px !important"></span>'; }
             return html;
         }
     }],
