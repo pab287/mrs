@@ -169,7 +169,7 @@ class Canvassing extends CI_Controller {
 		
 		$this->db->select($sqlSelect);
 		$this->db->from("mrsdetails a");
-		$this->db->join("mrshead b", "b.id = a.mrshead_id");
+		$this->db->join("mrshead b", "b.id = a.mrshead_id", 'LEFT');
 		$this->db->join("itemsupplier c", "c.mrsdetailid = a.id", "left");
 		/*** $this->db->join("inventoryitems d", "d.item_description LIKE CONCAT('%', a.description, '%')", "left") ***/
 		$this->db->join("inventoryitems d", "d.item_description = a.description", "left");

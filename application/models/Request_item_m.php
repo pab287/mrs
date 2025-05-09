@@ -23,7 +23,7 @@ class Request_item_m extends CI_Model {
 		}
 	}
 
-	function getRequestItem(){
+	function getRequestItem($status = null){
 		$get = $this->input->get();
 		$limit = (isset($get["limit"]) && $get["limit"])? $get["limit"]: 10;
 		$offset = (isset($get["offset"]) && $get["offset"])? $get["offset"]: 0;
@@ -37,17 +37,18 @@ class Request_item_m extends CI_Model {
 		$allPost = array();
 		$allPostCount = 0;
 		$allPostNoFilterCount = 0;
+		
+		$status = str_replace("%20", " ", $status);
 
 		if($filter){
-			$allPost = $this->get_all_searched_post($limit, $offset, $filter, $sort, $order);
-			$allPostCount = $this->get_all_searched_count($filter);
-			$allPostNoFilterCount = $this->get_all_searched_count($filter);
+			$allPost = $this->get_all_searched_post($limit, $offset, $filter, $sort, $order, $status);
+			$allPostCount = $this->get_all_searched_count($filter, $status);
+			$allPostNoFilterCount = $this->get_all_searched_count($filter, $status);
 		}else{
-			$allPost = $this->get_all_post($limit, $offset, $sort, $order);
-			$allPostCount = $this->get_all_post_count();
-			$allPostNoFilterCount = $this->get_all_post_count();
+			$allPost = $this->get_all_post($limit, $offset, $sort, $order, $status);
+			$allPostCount = $this->get_all_post_count($status);
+			$allPostNoFilterCount = $this->get_all_post_count($status);
 		}
-
 
 		if(count($allPost) > 0){
 			$resultset["rows"] = $allPost;
@@ -63,7 +64,8 @@ class Request_item_m extends CI_Model {
 		return $resultset;
 	}
 
-	function get_all_post($limit=10, $offset=0, $sort="id", $order="DESC"){
+	function get_all_post($limit=10, $offset=0, $sort="id", $order="DESC", $status = null){
+		$cdate = date('Y-m-d');
 		// $employeeId = $this->core_layout->getCurrentEmployeeId();
 		$userId = $this->core_layout->getUserId();
 		$sortOrder = array(
@@ -95,28 +97,42 @@ class Request_item_m extends CI_Model {
 		$this->db->join('gccmaster.tblusers user1', 'user1.id = h.created_by', "LEFT");
 		$this->db->join('gccmaster.tblemployees prep1', 'prep1.id = user1.emp_id', "LEFT");
 		$this->db->join('section s', 's.id = h.section', "LEFT");
-		$this->db->join('boqm boqm', 'boqm.id = h.boqm_id', "LEFT");
-		$this->db->join('boqm_users bs', 'bs.boqm_id = boqm.id', "LEFT");
+		// $this->db->join('boqm boqm', 'boqm.id = h.boqm_id', "LEFT");
+		// $this->db->join('boqm_users bs', 'bs.boqm_id = boqm.id', "LEFT");
+
+		if ($status) {
+			if ($status != 'OVERDUE') {
+				$this->db->where('b.itemStatus', $status);
+			} else {
+				$this->db->where('b.itemStatus !=', 'CANCELLED');
+				$this->db->where('b.date_needed <', $cdate);
+				$this->db->where('b.itempr', NULL);
+			}
+		}
 
 		if(in_array("view_own_request", $this->privilegeNames)){
 			$this->db->where("h.created_by", $this->sessionId);
-			$this->db->or_where('bs.user_id', $userId);
+			// $this->db->or_where('bs.user_id', $userId);
 		}
 
 		$this->db->limit($limit, $offset);
 		/*** $this->db->order_by('h.mrscontrolno','desc'); ***/
 		$this->db->order_by($tempSorting, $order);
-		$this->db->group_by(array('b.itemcode', 'itemStatus'));
+		// $this->db->group_by(array('b.itemcode', 'b.itemStatus'));
+		if ($status && $status != 'CANCELLED') {
+			$this->db->group_by(array('b.itemcode', 'b.itemStatus'));
+		}
 
 		$query = $this->db->get();
 		if($query->num_rows() > 0){ return $query->result(); }
 		else{ return array(); }
 	}
 
-	function get_all_searched_count($filter = array()){
+	function get_all_searched_count($filter = array(), $status = null){
 		// $employeeId = $this->core_layout->getCurrentEmployeeId();
 		$userId = $this->core_layout->getUserId();
 		$resultTotal = 0;
+		$cdate = date('Y-m-d');
 
 		if($filter){
 			if(isset($filter["all"]) && $filter["all"]){
@@ -130,12 +146,22 @@ class Request_item_m extends CI_Model {
 				$this->db->join('section s1', 's1.id = h.section AND s1.parent_id = 0', 'left');
 				$this->db->join('gccmaster.tblemployees r1', 'r1.id = h.prepared_by', 'left');
 				$this->db->join('gccmaster.tblemployees e1', 'e1.id = h.encoded_by', 'left');
-				$this->db->join('boqm boqm', 'boqm.id = h.boqm_id', "LEFT");
-				$this->db->join('boqm_users bs', 'bs.boqm_id = boqm.id', "LEFT");
+				// $this->db->join('boqm boqm', 'boqm.id = h.boqm_id', "LEFT");
+				// $this->db->join('boqm_users bs', 'bs.boqm_id = boqm.id', "LEFT");
+
+				if ($status) {
+					if ($status != 'OVERDUE') {
+						$this->db->where('b.itemStatus', $status);
+					} else {
+						$this->db->where('b.itemStatus !=', 'CANCELLED');
+						$this->db->where('b.date_needed <', $cdate);
+						$this->db->where('b.itempr', NULL);
+					}
+				}
 
 				if(in_array("view_own_request", $this->privilegeNames)){
 					$this->db->where("h.created_by", $this->sessionId);
-					$this->db->or_where('bs.user_id', $userId);
+					// $this->db->or_where('bs.user_id', $userId);
 				}
 				
 				$this->db->group_by(array('b.itemcode', 'itemStatus'));
@@ -169,13 +195,16 @@ class Request_item_m extends CI_Model {
 					$this->db->join('itemsupplier i', 'b.id = i.mrsdetailid', 'left');
 					$this->db->join('project x', 'x.code = h.project', 'left');
 					$this->db->join('boqm boqm', 'boqm.id = h.boqm_id', "LEFT");
-					$this->db->join('boqm_users bs', 'bs.boqm_id = boqm.id', "LEFT");
+					// $this->db->join('boqm_users bs', 'bs.boqm_id = boqm.id', "LEFT");
 					if(in_array("view_own_request", $this->privilegeNames)){
 						$this->db->where("h.created_by", $this->sessionId);
-						$this->db->or_where('bs.user_id', $userId);
+						// $this->db->or_where('bs.user_id', $userId);
 					}
 
-					$this->db->group_by(array('b.itemcode', 'itemStatus'));
+					if ($status && $status != 'CANCELLED') {
+						$this->db->group_by(array('b.itemcode', 'b.itemStatus'));
+					}
+
 					$this->db->where($arrFields);
 					if($arrLikeDescription){ $this->db->like("b.description", $arrLikeDescription); }
 					$query = $this->db->get();
@@ -189,9 +218,10 @@ class Request_item_m extends CI_Model {
 		return $resultTotal;
 	}
 
-	function get_all_searched_post($limit=10, $offset=0, $filter = array(), $sort="id", $order="DESC"){
+	function get_all_searched_post($limit=10, $offset=0, $filter = array(), $sort="id", $order="DESC", $status = null){
 		// $employeeId = $this->core_layout->getCurrentEmployeeId();
 		$userId = $this->core_layout->getUserId();
+		$cdate = date('Y-m-d');
 
 		$searchFilterIds = $this->search_filter($filter);
 		$sortOrder = array(
@@ -223,16 +253,28 @@ class Request_item_m extends CI_Model {
 			$this->db->join('gccmaster.tblusers user1', 'user1.id = h.created_by', 'left');
 			$this->db->join('gccmaster.tblemployees prep1', 'prep1.id = user1.emp_id', 'left');
 			$this->db->join('section s', 's.id = h.section', "LEFT");
-			$this->db->join('boqm boqm', 'boqm.id = h.boqm_id', "LEFT");
-			$this->db->join('boqm_users bs', 'bs.boqm_id = boqm.id', "LEFT");
+			// $this->db->join('boqm boqm', 'boqm.id = h.boqm_id', "LEFT");
+			// $this->db->join('boqm_users bs', 'bs.boqm_id = boqm.id', "LEFT");
 			$this->db->where_in("b.id", $searchFilterIds);
+
+			if ($status) {
+				if ($status != 'OVERDUE') {
+					$this->db->where('b.itemStatus', $status);
+				} else {
+					$this->db->where('b.itemStatus !=', 'CANCELLED');
+					$this->db->where('b.date_needed <', $cdate);
+					$this->db->where('b.itempr', NULL);
+				}
+			}
 
 			if(in_array("view_own_request", $this->privilegeNames)){
 				$this->db->where("h.created_by", $this->sessionId);
-				$this->db->or_where('bs.user_id', $userId);
+				// $this->db->or_where('bs.user_id', $userId);
 			}
 
-			$this->db->group_by(array('b.itemcode', 'itemStatus'));
+			if ($status && $status != 'CANCELLED') {
+				$this->db->group_by(array('b.itemcode', 'b.itemStatus'));
+			}
 
 			$this->db->limit($limit, $offset);
 			$this->db->order_by($tempSorting, $order);
@@ -324,26 +366,38 @@ class Request_item_m extends CI_Model {
 		return $ids;
 	}
 
-	function get_all_post_count(){
+	function get_all_post_count($status = null){
 		// $employeeId = $this->core_layout->getCurrentEmployeeId();
 		$userId = $this->core_layout->getUserId();
+		$cdate = date('Y-m-d');
 
 		$this->db->from('mrsdetails b');
 		$this->db->join('mrshead h', 'b.mrshead_id = h.id', "LEFT");
 		$this->db->join('itemsupplier i', 'b.id = i.mrsdetailid', "LEFT");
 		$this->db->join('project x', 'x.code = h.project', "LEFT");
-		$this->db->join('boqm boqm', 'boqm.id = h.boqm_id', "LEFT");
-		$this->db->join('boqm_users bs', 'bs.boqm_id = boqm.id', "LEFT");
+		// $this->db->join('boqm boqm', 'boqm.id = h.boqm_id', "LEFT");
+		// $this->db->join('boqm_users bs', 'bs.boqm_id = boqm.id', "LEFT");
+
+		if ($status) {
+			if ($status != 'OVERDUE') {
+				$this->db->where('b.itemStatus', $status);
+			} else {
+				$this->db->where('b.itemStatus !=', 'CANCELLED');
+				$this->db->where('b.date_needed <', $cdate);
+				$this->db->where('b.itempr', NULL);
+			}
+		}
 
 		if(in_array("view_own_request", $this->privilegeNames)){
 			$this->db->where("h.created_by", $this->sessionId);
-			$this->db->or_where('bs.user_id', $userId);
+			// $this->db->or_where('bs.user_id', $userId);
 		}
 
-		$this->db->group_by(array('b.itemcode', 'itemStatus'));
+		if ($status && $status != 'CANCELLED') {
+			$this->db->group_by(array('b.itemcode', 'b.itemStatus'));
+		}
 
 		$query = $this->db->get();
-
 		return $query->num_rows();
 	}
 
@@ -564,11 +618,11 @@ class Request_item_m extends CI_Model {
 
 		if(in_array('admin_canvassing', $this->privilegeNames) === false){
 			$this->db->join("{$this->mrsheadTable} b", 'b.id = a.mrshead_id', 'LEFT');
-    		$this->db->join("{$this->boqmUsersTable} d", "d.boqm_id = b.boqm_id", 'LEFT');
+    		// $this->db->join("{$this->boqmUsersTable} d", "d.boqm_id = b.boqm_id", 'LEFT');
 
 			$this->db->where('b.created_by', $this->sessionId);
-			$this->db->or_where('d.user_id', $userId);
-			$this->db->where('d.user_id !=', null);
+			// $this->db->or_where('d.user_id', $userId);
+			// $this->db->where('d.user_id !=', null);
 		}
 
 		$query = $this->db->get();

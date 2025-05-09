@@ -70,8 +70,8 @@ class Request extends CI_Controller{
 		}
 	}
 
-	function get_item_request(){
-		$data = $this->request_item->getRequestItem();
+	function get_item_request($status = null){
+		$data = $this->request_item->getRequestItem($status);
 
 		$this->output
         ->set_content_type('json')

@@ -3,6 +3,7 @@ $privNames = array();
 if($privileges){
 	foreach($privileges as $priv){ $privNames[] = $priv->privilege_name; }
 }
+$status = (isset($_GET['status']) && $_GET['status']) ? $_GET['status'] : null;
 ?>
 <div class="page-content-wrapper">
 <div class="page-content">
@@ -38,7 +39,7 @@ if($privileges){
 					data-toolbar="#toolbar-rs_item"
 					data-page-size="10"
 					data-ajax-options="ajaxOptions"
-					data-url="<?php echo site_url("request/get_item_request"); ?>"
+					data-url="<?php echo site_url("request/get_item_request") . "/{$status}"; ?>"
 					data-side-pagination="server"
 					data-pagination="true"
 					data-id-field="mrsnumber"

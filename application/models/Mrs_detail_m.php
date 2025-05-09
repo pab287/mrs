@@ -1562,12 +1562,18 @@ class Mrs_detail_m extends CI_Model {
 	}
 
 	public function get_pending_items(){
-		$this->db->from('mrsdetails b');
-		$this->db->join('mrshead h', 'b.mrshead_id = h.id');
-		$this->db->join('itemsupplier i', 'b.id = i.mrsdetailid', 'left');
-		$this->db->where('itemStatus','PENDING');
-		$this->db->or_where('itemStatus','FOR CANVASSING');
-		$this->db->group_by("b.id, h.id");
+		// $this->db->from('mrsdetails b');
+		// $this->db->join('mrshead h', 'b.mrshead_id = h.id');
+		// $this->db->join('itemsupplier i', 'b.id = i.mrsdetailid', 'left');
+
+		// $this->db->group_start();
+		// 	$this->db->where('b.itemStatus','PENDING');
+		// 	$this->db->or_where('b.itemStatus','FOR CANVASSING');
+		// $this->db->group_end();
+
+		// $this->db->group_by("b.id, h.id");
+		$this->db->from('mrsdetails');
+		$this->db->where('itemStatus', 'FOR CANVASSING');
 		$query = $this->db->get();
 		return $query->num_rows();
 	}

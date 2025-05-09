@@ -21,7 +21,7 @@
 			</div>
 			<div class="row mb-5">
 				<div class="col-lg-4 col-md-4 col-sm-6 col-xs-12">
-					<a class="dashboard-stat dashboard-stat-v2 yellow-crusta">
+					<a class="dashboard-stat dashboard-stat-v2 yellow-crusta" href="<?php echo base_url("request?status=FOR VERIFICATION"); ?>">
 						<div class="visual">
 							<i class="fa fa-comments"></i>
 						</div>
@@ -34,7 +34,7 @@
 					</a>
 				</div>
 				<div class="col-lg-4 col-md-4 col-sm-6 col-xs-12">
-					<a class="dashboard-stat dashboard-stat-v2 default" href="<?php echo base_url("mrs?status=CANCELLED"); ?>">
+					<a class="dashboard-stat dashboard-stat-v2 default" href="<?php echo base_url("request?status=CANCELLED"); ?>">
 					<div class="visual">
 					<i class="fa fa-shopping-cart"></i>
 					</div>
@@ -47,7 +47,7 @@
 					</a>
 				</div>
 				<div class="col-lg-4 col-md-4 col-sm-6 col-xs-12">
-					<a class="dashboard-stat dashboard-stat-v2 yellow" href="<?php echo base_url("mrs?status=OVERDUE"); ?>">
+					<a class="dashboard-stat dashboard-stat-v2 yellow" href="<?php echo base_url("request?status=OVERDUE"); ?>">
 					<div class="visual">
 					<i class="fa fa-comments"></i>
 					</div>
