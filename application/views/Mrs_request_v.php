@@ -30,7 +30,7 @@
 		</div>
 		<div class="portlet-body">
 		<table id="table" class="table" data-page-size="10" data-search="true" data-show-export="true" 
-		data-pagination="true" data-filter-control="true" data-id-field="mrsnumber" data-unique-id="id"
+		data-pagination="true" data-filter-control="true" data-id-field="mrsnumber" data-unique-id="id" data-check-on-init="true"
 		data-page-list="[10, 20, 30, 50, ALL]"  data-sort-order="desc" data-toolbar="#toolbar-rs">
       <thead>
         <tr>                                          
@@ -246,6 +246,7 @@
                                       data: a,
 
                  });     
+                 $('#table').bootstrapTable('load', a);
  //$('[data-toggle="popover"]').popover();
               }
               ,

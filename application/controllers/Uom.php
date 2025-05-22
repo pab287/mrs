@@ -66,6 +66,7 @@ public function ajax_list()
 		$list = $this->tblUom->get_datatables();
 		$data = array();
 		//$no = "";
+		$button = '';
 		
 		foreach ($list as $myList) {
 			//$no++;
@@ -73,7 +74,7 @@ public function ajax_list()
 			                        $row[] = $myList->uom_code;
 $row[] = $myList->uom_desc;
 			$privileges = $session_data['privileges'];
-			$button = '';
+			
 
 
 		    for ($i=0; $i<sizeof($privileges); $i++) { 

@@ -48,6 +48,7 @@ $tempPrApprovalUrl = $tempUrl."/pending";
           data-unique-id="id"
           data-page-list="[10, 25, 50, 100, ALL]" 
           data-sort-name="name" 
+          data-check-on-init="true"
           data-sort-order="desc">
           <thead>
           <tr>
@@ -65,7 +66,7 @@ $tempPrApprovalUrl = $tempUrl."/pending";
           </thead>
           <tbody>
             <tr>
-              <td colspan="10" class="text-center">Loading, please wait...</td>  
+              <!-- <td colspan="10" class="text-center">Loading, please wait...</td>   -->
             </tr>
           </tbody>
           </table>
@@ -481,6 +482,7 @@ function pr_list()
             };
           }
           $('#table').bootstrapTable({ data: a });
+          $('#table').bootstrapTable('load',a);
           $('#table').bootstrapTable('hideColumn', 'id');
         }
         ,

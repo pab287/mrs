@@ -56,7 +56,7 @@
 		$list = $this->tblSuppliers->get_datatables();
 		$data = array();
 		//$no = "";
-		
+		$button = '';
 		foreach ($list as $myList) {
 			//$no++;
 			$row = array();
@@ -71,7 +71,7 @@
 			$row[] = $myList->address;
 			$row[] = $myList->email;
 			$privileges = $session_data['privileges'];
-			$button = '';
+			
 
 		    for ($i=0; $i<sizeof($privileges); $i++) { 
 
