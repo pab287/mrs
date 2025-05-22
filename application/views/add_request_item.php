@@ -683,7 +683,7 @@
             format: "MMM DD, YYYY",
             locale: "en",
             allowInputToggle: true,
-            maxDate: moment(),
+            maxDate: moment().add(7, 'days'),
         });
     });
 
@@ -842,24 +842,24 @@
 var search_item = function(){
 	$("#item_name").autocomplete({
         source: function(request, response) {
-		 $.ajax({
-			 url: "<?php echo site_url('Inventoryitems/searchitem'); ?>",
-			 type: "POST",
-			 data: request,
-			 global: false,
-			 dataType: "json",
-			 success: function(data) {
-				 var resp = $.map(data, function(obj) {
-                     return {
-                         label: obj.item_description,
-                         value: obj.item_description,
-                         unit: obj.uom,
-                         item_code: obj.inventorycode,
-                     }
-				 });
-				 response(resp.slice(0, 100));
-			 }
-		 });
+        $.ajax({
+            url: "<?php echo site_url('Inventoryitems/searchitem'); ?>",
+            type: "POST",
+            data: request,
+            global: false,
+            dataType: "json",
+            success: function(data) {
+                var resp = $.map(data, function(obj) {
+                    return {
+                        label: obj.item_description,
+                        value: obj.item_description,
+                        unit: obj.uom,
+                        item_code: obj.inventorycode,
+                    }
+                });
+                response(resp.slice(0, 100));
+            }
+        });
         }, select: function (event, ui) {
             var uom = ui.item.unit;
             var itemCode = ui.item.item_code;

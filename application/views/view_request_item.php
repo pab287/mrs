@@ -815,7 +815,7 @@ var vmData = new Vue({
                 format: "MMM DD, YYYY",
                 locale: "en",
                 allowInputToggle: true,
-                maxDate: moment()
+                maxDate: moment().add(7, 'days')
             });
             rsNeeded.find("#date_received").val(item.date_received);
         }, 500);
