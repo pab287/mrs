@@ -56,7 +56,7 @@
 		$list = $this->tblSuppliers->get_datatables();
 		$data = array();
 		//$no = "";
-		$button = '';
+		
 		foreach ($list as $myList) {
 			//$no++;
 			$row = array();
@@ -72,7 +72,7 @@
 			$row[] = $myList->email;
 			$privileges = $session_data['privileges'];
 			
-
+			$button = '';
 		    for ($i=0; $i<sizeof($privileges); $i++) { 
 
                if ($privileges[$i]->privilege_name == "Suppliers_edit") 
@@ -90,7 +90,7 @@
 			$data[] = $row;
 		}
 
-		$row[] = $button;
+		// $row[] = $button;
 		$output = array(
 		 				"data" => $data,
 				);

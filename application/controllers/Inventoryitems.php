@@ -135,7 +135,7 @@ public function index()
 		$session_data = $this->session->userdata('logged_in');
 		$list = $this->tblInventoryitems->get_all_items();
 		$data = array();
-		$button = '';
+		
 		foreach ($list as $myList)
 		{
 			$row = array();
@@ -145,7 +145,7 @@ public function index()
 			$row[] = $myList->company;
 			$row[] = $myList->category_desc;
 			$privileges = $session_data['privileges'];
-			
+			$button = '';
 		    for ($i=0; $i<sizeof($privileges); $i++)
 		    { 
                if ($privileges[$i]->privilege_name == "Inventoryitems_edit") 
@@ -159,7 +159,7 @@ public function index()
 			//$row[] = substr($myList->stockCode,0,3);
 			$data[] = $row;
 		}
-		$row[] = $button;
+		// $row[] = $button;
 		$output = array(
 		 	"data" => $data,
 		);
