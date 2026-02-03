@@ -855,7 +855,7 @@ class Mrs_detail_m extends CI_Model {
 		$employeeId = $this->core_layout->getUserId();
 		if($post){
 			$orderx = (isset($post["order"]) && $post["order"])? $post["order"]: false;
-			$columns = array("item_name", "qty", "unit", "category", "id", "user_id", "itemcode");
+			$columns = array("item_name", "qty", "unit", "category", "id", "user_id", "itemcode", 'specification');
 			$dir = "DESC";
 			$order = "id";
 			if($orderx){
@@ -894,6 +894,7 @@ class Mrs_detail_m extends CI_Model {
 					$nestedData['qty'] = $pst->qty;
 					$nestedData['unit'] = $pst->unit;
 					$nestedData['category'] = $pst->category;
+					$nestedData['specification'] = $pst->specification;
 					$data[] = $nestedData;
 				}
 			}
