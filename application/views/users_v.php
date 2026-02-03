@@ -452,7 +452,7 @@
                       },
                       error: function (jqXHR, textStatus, errorThrown)
                       {
-                        alert('error');
+                        // alert('error');
                       }
                     });
                     //console.log(i + ": Checked!");
@@ -471,7 +471,7 @@
                       },
                       error: function (jqXHR, textStatus, errorThrown)
                       {
-                        alert('error');
+                        // alert('error');
                       }
                     });
                     //console.log(i + ": Unchecked!");
