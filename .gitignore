@@ -35,3 +35,6 @@ application/config/database.php
 uploads/*
 server/php/files
 server/php/files/*
+
+node_modules
+node_modules/*
